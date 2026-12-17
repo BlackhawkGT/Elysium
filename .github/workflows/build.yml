@@ -56,7 +56,7 @@ jobs:
       # so they can be cached between runs
       DEPS_DIR: ${{ github.workspace }}/.deps
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # The resources repository (the launcher menu's pieces and the subtitles) at resources/
           submodules: true
@@ -79,7 +79,7 @@ jobs:
 
       - name: Restore the fetched libraries
         id: deps
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .deps/*-src
           key: deps-${{ matrix.name }}-${{ hashFiles('cmake/deps.cmake') }}

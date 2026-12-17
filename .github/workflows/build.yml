@@ -1,0 +1,167 @@
+name: Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: "Version to publish as a GitHub Release (for example v0.1.0). Leave empty to only build."
+        required: false
+        default: ""
+
+# A newer push stops the checks still running for an older one (runs started by hand are never stopped)
+concurrency:
+  group: build-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            package: elysium-win32-x86_64
+          - name: Windows ARM
+            os: windows-latest
+            package: elysium-win32-arm
+          - name: Linux
+            os: ubuntu-24.04
+            package: elysium-linux-x86_64
+          - name: Linux ARM
+            os: ubuntu-24.04-arm
+            package: elysium-linux-arm64
+          - name: macOS
+            os: macos-latest
+            package: elysium-macos-arm64
+          - name: macOS Intel
+            os: macos-latest
+            package: elysium-macos-x86_64
+          - name: iOS
+            os: macos-latest
+          - name: Android
+            os: ubuntu-24.04
+    runs-on: ${{ matrix.os }}
+    env:
+      # The fetched libraries (SDL3, volk, vk-bootstrap, VMA, Vulkan headers) live here, outside the build folder,
+      # so they can be cached between runs
+      DEPS_DIR: ${{ github.workspace }}/.deps
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The resources repository (the launcher menu's pieces and the subtitles) at resources/
+          submodules: true
+
+      - name: Install the Linux build packages
+        if: startsWith(matrix.name, 'Linux')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build pkg-config \
+            libasound2-dev libpulse-dev libpipewire-0.3-dev \
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev \
+            libxkbcommon-dev libwayland-dev wayland-protocols libdecor-0-dev libegl1-mesa-dev libdrm-dev libgbm-dev \
+            libdbus-1-dev libudev-dev libibus-1.0-dev
+
+      - name: Install Ninja
+        if: matrix.name == 'Android'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+
+      - name: Restore the fetched libraries
+        id: deps
+        uses: actions/cache@v4
+        with:
+          path: .deps/*-src
+          key: deps-${{ matrix.name }}-${{ hashFiles('cmake/deps.cmake') }}
+
+      - name: Configure
+        shell: bash
+        run: |
+          options=(-DFETCHCONTENT_BASE_DIR="$DEPS_DIR")
+          # With the libraries restored from the cache, don't download anything
+          if [ "${{ steps.deps.outputs.cache-hit }}" = "true" ]; then
+            options+=(-DFETCHCONTENT_FULLY_DISCONNECTED=ON)
+          fi
+          case "${{ matrix.name }}" in
+            Windows)
+              cmake -S . -B build -A x64 "${options[@]}" ;;
+            "Windows ARM")
+              cmake -S . -B build -A ARM64 "${options[@]}" ;;
+            Linux|"Linux ARM")
+              cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release "${options[@]}" ;;
+            macOS)
+              cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 \
+                -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 "${options[@]}" ;;
+            "macOS Intel")
+              cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=x86_64 \
+                -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 "${options[@]}" ;;
+            iOS)
+              cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos \
+                -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 "${options[@]}" ;;
+            Android)
+              cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+                -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_LATEST_HOME/build/cmake/android.toolchain.cmake" \
+                -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 "${options[@]}" ;;
+          esac
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Package
+        id: package
+        if: github.event_name == 'workflow_dispatch' && matrix.package
+        shell: bash
+        run: |
+          cmake --install build --config Release --prefix "package/${{ matrix.package }}"
+          cd package
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            file="${{ matrix.package }}.zip"
+            7z a "$file" "${{ matrix.package }}"
+          else
+            file="${{ matrix.package }}.tar.gz"
+            tar czf "$file" "${{ matrix.package }}"
+          fi
+          echo "file=package/$file" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'workflow_dispatch' && matrix.package
+        with:
+          path: ${{ steps.package.outputs.file }}
+          archive: false
+          if-no-files-found: error
+
+  # Only when started by hand with a version number. The release holds the six packages; a failed check on iOS or
+  # Android doesn't hold it up, but a missing package does.
+  release:
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.release_version != '' }}
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: packages
+          merge-multiple: true
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.release_version }}
+        run: |
+          packages="elysium-win32-x86_64.zip elysium-win32-arm.zip"
+          packages="$packages elysium-linux-x86_64.tar.gz elysium-linux-arm64.tar.gz"
+          packages="$packages elysium-macos-arm64.tar.gz elysium-macos-x86_64.tar.gz"
+          for package in $packages; do
+            if [ ! -f "packages/$package" ]; then
+              echo "The package $package is missing (its build failed), so nothing is published."
+              exit 1
+            fi
+          done
+          gh release create "$VERSION" packages/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Elysium $VERSION" \
+            --notes "Windows, Linux and macOS builds of Elysium, for x86_64 and ARM. The program copies the files it needs from your own Mega Man Legends 2 PS1 disc image the first time it starts."

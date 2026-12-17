@@ -1,0 +1,27 @@
+build/
+build32/
+# private working notes
+/AGENTS.md
+/CLAUDE.md
+/.claude/
+/notes/
+/archive/
+/.vs/
+/out/
+/tests/
+*.user
+# never commit game data: the imported data folder, disc images, executables
+data/
+*.exe
+*.bin
+*.iso
+*.cue
+*.img
+*.dat
+*.xa
+# working files: traces of the demos and the tool that records them
+/port.txt
+/ps1.txt
+/tools/ps1_trace.py
+/tools/ps1_trace_parts/
+__pycache__/

@@ -1,0 +1,15 @@
+#ifndef MML2_MAIN_THREAD_INITIALIZATION_H
+#define MML2_MAIN_THREAD_INITIALIZATION_H
+
+#include "main_threads.h"
+
+#define MAIN_THREAD_COUNT 4
+#define MAIN_THREAD_STACK_BASE FILE_MEMORY(0x801FEC00u)
+#define MAIN_THREAD_STACK_SIZE 1024
+#define MAIN_THREAD_INITIAL_STATUS 0x40000404u
+#define MAIN_BIOS_TABLES ((struct ToT *)0x100)
+#define MAIN_BIOS_THREAD_TABLE (((struct ToT *)0x100)[2])
+
+void InitializeTaskStackArena(void);
+
+#endif

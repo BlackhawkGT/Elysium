@@ -1,0 +1,134 @@
+#ifndef MML2_SAVE_DATA_H
+#define MML2_SAVE_DATA_H
+
+#include "scalar_types.h"
+
+typedef struct SavedHighScore {
+    uint32_t initialPairs[2]; /* two 16-bit initials per word; the second ends with the end mark */
+    uint32_t score;
+} SavedHighScore;
+
+typedef union SavedHighScoreData {
+    SavedHighScore record;
+    struct {
+        uint16_t initials[3];
+        uint16_t initialsEnd;
+        uint32_t score;
+    } values;
+    uint32_t words[3];
+} SavedHighScoreData;
+
+typedef struct SavedWeaponLevels {
+    uint8_t levels[5];
+    uint8_t _05[3];
+} SavedWeaponLevels;
+
+typedef struct SaveData {
+    uint16_t magic;
+    uint8_t iconFlag;
+    uint8_t blockCount;
+    char title[64];
+    uint8_t unused[0x1C];
+    uint16_t iconPalette[16];
+    uint8_t iconImage[128];
+    uint8_t _100[0x28];
+    uint8_t stage;
+    uint8_t area;
+    uint8_t region;
+    uint8_t playerBodyKind;
+    uint8_t storyProgress;
+    uint8_t sceneCommandCounter;
+    uint8_t difficulty;
+    uint8_t location;
+    uint32_t bestClearTime;
+    uint16_t highestDifficultyCleared;
+    uint16_t clearCount;
+    uint32_t playTime;
+    uint32_t secondPlayTime;
+    uint8_t _140[0x3C];
+    int32_t headerChecksum;
+    uint8_t _180[0x80];
+    uint32_t zenny;
+    uint32_t unusedProgressWord;
+    uint32_t lastDamage;
+    uint32_t lastDamageCopy;
+    uint32_t enemyDefeatCount;
+    uint32_t secondEnemyDefeatCount;
+    uint16_t reputation;
+    uint16_t upgradeCostMeter;
+    uint8_t reputationLevel;
+    uint8_t upgradeCostLevel;
+    uint8_t _21E[2];
+    uint8_t monoSound;
+    uint8_t minimapSetting;
+    uint8_t messageRubyEnabled;
+    uint8_t _223;
+    uint8_t buttonLayout;
+    uint8_t analogButtonLayout;
+    uint8_t invertLook;
+    uint8_t vibrationOff;
+    uint8_t specialWeaponAutoLockOn;
+    uint8_t mainWeaponAutoLockOn;
+    uint8_t _22A[2];
+    uint8_t energyCanteenCharge;
+    uint8_t energyCanteenCapacity;
+    uint8_t medicineDoses;
+    uint8_t medicineCapacity;
+    uint8_t unusedProgressByte;
+    uint8_t quizCourse1Record;
+    uint8_t quizCourse2Record;
+    uint8_t quizCourse3Record;
+    uint16_t pokteRepairPaid;
+    uint16_t founderStatueDonations;
+    uint32_t regionChangeCounters[2];
+    uint8_t lastCountedRegion;
+    uint8_t _241[3];
+    uint8_t effectsVolume;
+    uint8_t musicVolume;
+    uint8_t _246[2];
+    uint16_t screenPositionX;
+    uint16_t screenPositionY;
+    uint8_t rollDiaryEntries[0x20];
+    uint8_t _26C[0x10];
+    int32_t progressChecksum;
+    int32_t playerPosition[3];
+    uint16_t playerHeading;
+    uint16_t _28E;
+    uint16_t playerLife;
+    uint16_t playerMaxLife;
+    uint16_t playerStateBits;
+    uint8_t beingPulled;
+    uint8_t maxSinkDepth;
+    uint8_t slowdown;
+    uint8_t slipping;
+    uint8_t underwater;
+    uint8_t drag;
+    uint16_t statusTimers[4];
+    uint8_t equippedSpecialWeapon;
+    uint8_t selectedMainWeapon;
+    uint8_t specialWeaponAllowed;
+    uint8_t _2A7;
+    uint16_t specialWeaponMaxReserve;
+    uint16_t specialWeaponReserve;
+    uint16_t specialWeaponMaxEnergy;
+    uint16_t specialWeaponRecharge;
+    uint16_t specialWeaponShotCost;
+    uint16_t specialWeaponEnergy;
+    uint8_t equippedHelmet;
+    uint8_t equippedShoes;
+    uint8_t equippedArmor;
+    uint8_t _2B7;
+    uint32_t equippedBusterParts;
+    uint8_t ownedBusterParts[0x24];
+    SavedWeaponLevels weaponLevels[20];
+    uint8_t _380[0x7C];
+    int32_t playerChecksum;
+    uint8_t gameFlags[0x120];
+    uint8_t collisionWorkspace[0x600];
+    uint32_t autoNav[5];
+    SavedHighScore highScores[9];
+    uint8_t _BA0[0x5C];
+    int32_t dataChecksum;
+} SaveData;
+
+#endif

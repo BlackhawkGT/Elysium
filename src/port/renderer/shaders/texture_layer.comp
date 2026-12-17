@@ -1,0 +1,26 @@
+#version 450
+// Makes a texture page's layer of ready colors, each texel the palette's color for the texel's number.
+
+layout(local_size_x = 8, local_size_y = 8) in;
+
+// Each page's texel numbers, a layer for a page at a color depth
+layout(set = 0, binding = 0) uniform usampler2DArray numbers;
+// Written as whole numbers, so every color arrives exactly
+layout(set = 0, binding = 1, rgba8ui) uniform writeonly uimage2DArray layers;
+layout(std430, set = 0, binding = 2) readonly buffer Tables {
+    uint words[];
+};
+
+layout(push_constant) uniform Settings {
+    uint page;     // the numbers' layer
+    uint layer;    // the layer to make
+    uint palette;  // where the palette's colors start in the tables, red in the low byte and the mask bit on top
+} settings;
+
+void main()
+{
+    ivec2 at = ivec2(gl_GlobalInvocationID.xy);
+    uint color = words[settings.palette + texelFetch(numbers, ivec3(at, settings.page), 0).r];
+    imageStore(layers, ivec3(at, settings.layer),
+               uvec4(color & 255u, (color >> 8) & 255u, (color >> 16) & 255u, color >> 24));
+}

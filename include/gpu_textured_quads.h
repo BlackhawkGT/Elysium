@@ -1,0 +1,43 @@
+#ifndef MML2_GPU_TEXTURED_QUADS_H
+#define MML2_GPU_TEXTURED_QUADS_H
+#include "scalar_types.h"
+typedef struct POLY_GT4 {
+    uint32_t tag;
+    uint8_t r0;
+    uint8_t g0;
+    uint8_t b0;
+    uint8_t code;
+    int16_t x0;
+    int16_t y0;
+    uint8_t u0;
+    uint8_t v0;
+    uint16_t clut;
+    uint8_t r1;
+    uint8_t g1;
+    uint8_t b1;
+    uint8_t p1;
+    int16_t x1;
+    int16_t y1;
+    uint8_t u1;
+    uint8_t v1;
+    uint16_t tpage;
+    uint8_t r2;
+    uint8_t g2;
+    uint8_t b2;
+    uint8_t p2;
+    int16_t x2;
+    int16_t y2;
+    uint8_t u2;
+    uint8_t v2;
+    uint16_t pad2;
+    uint8_t r3;
+    uint8_t g3;
+    uint8_t b3;
+    uint8_t p3;
+    int16_t x3;
+    int16_t y3;
+    uint8_t u3;
+    uint8_t v3;
+    uint16_t pad3;
+} POLY_GT4;
+#endif

@@ -1,0 +1,27 @@
+#ifndef MML2_STAGE_PROPS_TABLES_H
+#define MML2_STAGE_PROPS_TABLES_H
+
+#include "collision_shape.h"
+#include "position_spot.h"
+
+extern CollisionShape g_defensePlatformAPropsCollisionShape;
+extern CollisionShape g_defensePlatformBPropsCollisionShape;
+extern CollisionCylinder g_defensePlatformBPropsExtraCollisionShapes[1];
+extern PositionSpot g_defensePlatformBPropsVariant2LowSpot;
+extern PositionSpot g_defensePlatformBPropsVariant3HighSpot;
+extern PositionSpot g_defensePlatformBPropsVariant3LowSpot;
+extern uint8_t g_defensePlatformBPropsModels[4];
+extern CollisionCylinder g_examinablePropCollisionShapes;
+extern uint8_t g_flutterBedroomPropMessages[8];
+extern CollisionShape g_kimotomaEPropsCollisionShape;
+extern CollisionShape g_kimotomaFPropsCollisionShape;
+extern uint8_t g_ninoHangarPropsModels[16];
+extern CollisionShape g_ninoHangarPropsCollisionShape;
+extern CollisionShape g_yosyonkeCityLiftablePropCollisionShape;
+extern CollisionCylinder g_yosyonkeCityLiftablePropExtraCollisionShapes[1];
+extern CollisionShape g_yosyonkeCityExaminablePropCollisionShape;
+extern CollisionCylinder g_yosyonkeCityExaminablePropExtraCollisionShapes[1];
+extern CollisionShape g_yosyonkeLandingPadCollisionShape;
+extern CollisionCylinder g_yosyonkeLandingPadExtraCollisionShapes[1];
+
+#endif

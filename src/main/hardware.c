@@ -1,0 +1,143 @@
+#include "ps1_libgpu.h"
+#include "ps1_libapi.h"
+#include "controller.h"
+#include "debug_font.h"
+#include "draw_env.h"
+#include "game_globals.h"
+#include "libgpu.h"
+#include "main_hardware.h"
+#include "packet_tags.h"
+#include "render_functions.h"
+#include "main_draw_commands.h"
+
+/* 0x8001D798 */
+void StopAudioTimer(void)
+{
+    StopRCnt(ROOT_COUNTER_2);
+    DisableEvent(g_audioTimerEvent);
+}
+
+/* 0x800171D0 */
+void InitializeDebugText(void)
+{
+    g_debugTextBuffer[0] = 0;
+    g_debugTextEnd = g_debugTextBuffer;
+    g_debugTextPage = 0;
+    g_selectedDebugTextPage = 0;
+}
+
+/* 0x800171F8 */
+void DrawDebugText(void)
+{
+    uint8_t *text;
+    int16_t startX;
+    int16_t x;
+    int16_t y;
+    uint8_t color;
+    uint8_t glyphColor;
+    DebugGlyphPacket *glyph;
+    DR_MODE *mode;
+    uint32_t *ot;
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[8];
+    if (g_screenWipeActive == 0) {
+        if (g_controller1.held & PAD_SELECT) {
+            if (g_controller1.repeat & PAD_UP) {
+                g_selectedDebugTextPage++;
+            } else if (g_controller1.repeat & PAD_DOWN) {
+                g_selectedDebugTextPage--;
+            } else if (g_controller1.repeat & PAD_RIGHT) {
+                g_selectedDebugTextPage += 10;
+            } else if (g_controller1.repeat & PAD_LEFT) {
+                g_selectedDebugTextPage -= 10;
+            }
+            if (g_selectedDebugTextPage >= 31) {
+                g_selectedDebugTextPage = 0;
+            }
+            if (g_selectedDebugTextPage < 0) {
+                g_selectedDebugTextPage = 30;
+            }
+        }
+        if (g_debugTextEnd != g_debugTextBuffer) {
+            if (++g_debugFontFrameTimer == 10) {
+                g_debugFontFrameTimer = 0;
+                if (++g_debugFontFrameColor == 5) {
+                    g_debugFontFrameColor = 0;
+                }
+            }
+            text = g_debugTextBuffer;
+            while (text < g_debugTextEnd) {
+                x = *text++ << 8;
+                x += *text++;
+                startX = x;
+                y = *text++ << 8;
+                y |= *text++;
+                color = *text++;
+                for (;;) {
+                    switch (*text) {
+                        case 0:
+                            text++;
+                            g_debugFontBlinking = 0;
+                            goto nextMessage;
+                        case 7:
+                            g_debugFontBlinking ^= 1;
+                            g_debugFontColorIndex = g_debugFontFrameColor;
+                            break;
+                        case 8:
+                            x -= 8;
+                            break;
+                        case 9:
+                            x += 32;
+                            break;
+                        case 10:
+                            x = startX;
+                            /* A new line also moves down a row, so this falls through. */
+                        case 11:
+                            y += 8;
+                            break;
+                        case 12:
+                            text++;
+                            color = *text - '0';
+                            break;
+                        case 13:
+                            break;
+                        case ' ':
+                            x += 8;
+                            break;
+                        default:
+                            glyphColor = color;
+                            if (g_debugFontBlinking != 0) {
+                                glyphColor = g_debugTextColors[g_debugFontColorIndex];
+                                if (++g_debugFontColorIndex == 5) {
+                                    g_debugFontColorIndex = 0;
+                                }
+                            }
+                            if (*text >= '_') {
+                                *text -= '_';
+                                glyphColor += 8;
+                            } else {
+                                *text -= '!';
+                            }
+                            glyph = (*(DebugGlyphPacket **)&g_nextPacket)++;
+                            setSprt8(glyph);
+                            setRGB0(glyph, 0x80, 0x80, 0x80);
+                            setXY0(glyph, x, y);
+                            setUV0(glyph, (*text & 1) * 8 - 0x10, (*text & 0xfe) * 4);
+                            x += 8;
+                            glyph->clut = g_debugTextCluts[glyphColor];
+                            ot = &g_currentDrawBuffer->orderingTable[0];
+                            addPrim(ot, glyph);
+                            break;
+                    }
+                    text++;
+                }
+            nextMessage:;
+            }
+            mode = (*(DR_MODE **)&g_nextPacket)++;
+            SetDrawMode(mode, 0, 0, 0x1f, 0);
+            ot = &g_currentDrawBuffer->orderingTable[0];
+            addPrims(ot, mode, mode);
+            g_debugTextEnd = g_debugTextBuffer;
+        }
+    }
+}

@@ -1,0 +1,8 @@
+#ifndef MML2_LOOPING_MODEL_COLLISION_H
+#define MML2_LOOPING_MODEL_COLLISION_H
+#include "entity.h"
+#include "player.h"
+extern CollisionShape g_loopingAnimatedModelCollisionShape;
+extern CollisionShape g_stage46LoopingAnimatedModelCollisionShape;
+extern CollisionShape g_flutterALoopingAnimatedModelCollisionShape;
+#endif

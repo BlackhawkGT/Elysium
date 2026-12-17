@@ -1,0 +1,80 @@
+#include "entity_spawn.h"
+#include "entity.h"
+#include "player.h"
+#include "scene_script.h"
+
+/* Entities the camera script spawns. */
+/* clang-format off */
+/* 0x800FB874 */
+EntitySpawn g_motherZoneEvent6BSlot0Spawn[1] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE | ENTITY_DRAWN_OFF_SCREEN, 0, SPAWN_ACTOR, 0x02, 0x7D, 1, 0, 0, { 0, 0, 0, 0 }, 0, 512, -512, 0 },
+};
+/* clang-format on */
+
+/* 0x800FB89C */
+SceneWord g_motherZoneEvent6BCameraScript[] = {
+    SCENE_AT_FRAME(0),
+    SCENE_MAP_SCALE(1),
+    SCENE_FOCUS_ON_PLAYER(-16, -144, 0),
+    SCENE_CAMERA_ANGLE(-768, -40, 244),
+
+    SCENE_AT_CUE(1, 0),
+    SCENE_MAP_SCALE(0),
+    SCENE_FOCUS_AT(-152, -164, -2851),
+    SCENE_CAMERA_ANGLE(2276, 32, 612),
+
+    SCENE_AT_CUE(1, 40),
+    SCENE_MAP_SCALE(0),
+    SCENE_SPAWN(g_motherZoneEvent6BSlot0Spawn),
+    SCENE_FOCUS_AT(56, -312, -800),
+    SCENE_CAMERA_ANGLE(2400, -160, 1104),
+
+    SCENE_AT_CUE(1, 210),
+    SCENE_FOCUS_AT(0, -320, -512),
+    SCENE_CAMERA_ANGLE(0, -132, 880),
+
+    SCENE_AT_CUE(2, 0),
+    SCENE_MAP_SCALE(2),
+    SCENE_FOCUS_ON_PLAYER(0, -144, 0),
+    SCENE_CAMERA_ANGLE(2340, 320, 128),
+
+    SCENE_AT_CUE(3, 0),
+    SCENE_MAP_SCALE(0),
+    SCENE_FOCUS_AT(276, -248, -878),
+    SCENE_CAMERA_ANGLE(3080, -132, 928),
+
+    SCENE_AT_CUE(3, 210),
+    SCENE_MAP_SCALE(1),
+    SCENE_FOCUS_ON_ENTITY(0, -8, -442, -20),
+    SCENE_CAMERA_ANGLE(3623, -104, 212),
+
+    SCENE_AT_CUE(3, 360),
+    SCENE_MAP_SCALE(1),
+    SCENE_FOCUS_ON_PLAYER(0, -160, 0),
+    SCENE_CAMERA_ANGLE(2880, 0, 120),
+
+    SCENE_AT_CUE(3, 520),
+    SCENE_MAP_SCALE(1),
+    SCENE_FOCUS_AT(-32, -384, -672),
+    SCENE_CAMERA_ANGLE(2384, 256, 480),
+
+    SCENE_AT_CUE(3, 840),
+    SCENE_MAP_SCALE(1),
+    SCENE_FOCUS_ON_ENTITY(0, -8, -442, -20),
+    SCENE_CAMERA_ANGLE(3623, -104, 212),
+
+    SCENE_AT_CUE(4, 0),
+    SCENE_MAP_SCALE(1),
+    SCENE_CAMERA_PLACED,
+    SCENE_FOCUS_ON_PLAYER(0, -208, 0),
+    SCENE_CAMERA_AT(80, -340, -972),
+    SCENE_GLIDE_FOCUS(GLIDE_STEADY, 120, 0, -96, 0),
+
+    SCENE_AT_CUE(4, 370),
+    SCENE_MAP_SCALE(0),
+    SCENE_FOCUS_STAYS,
+    SCENE_CAMERA_ORBITS,
+    SCENE_FOCUS_AT(-64, -268, -896),
+    SCENE_CAMERA_ANGLE(3905, -160, 676),
+    SCENE_END,
+};

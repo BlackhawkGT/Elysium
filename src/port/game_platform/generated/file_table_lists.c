@@ -1,0 +1,1234 @@
+/* Made from the game code. Don't edit. */
+extern const FileTable g_fileTables_entity_actors_actor_2c_icefield_data[];
+extern const FileTable g_fileTables_entity_animals_nino_ruins_fish_data[];
+extern const FileTable g_fileTables_entity_animals_pig_data[];
+extern const FileTable g_fileTables_entity_bosses_blitzkrieg_12_data[];
+extern const FileTable g_fileTables_entity_bosses_blitzkrieg_2_data[];
+extern const FileTable g_fileTables_entity_bosses_blitzkrieg_3_data[];
+extern const FileTable g_fileTables_entity_bosses_blitzkrieg_4_data[];
+extern const FileTable g_fileTables_entity_bosses_blitzkrieg_7_data[];
+extern const FileTable g_fileTables_entity_bosses_blitzkrieg_data[];
+extern const FileTable g_fileTables_entity_bosses_bola_2_data[];
+extern const FileTable g_fileTables_entity_bosses_bola_5_data[];
+extern const FileTable g_fileTables_entity_bosses_bola_6_data[];
+extern const FileTable g_fileTables_entity_bosses_drill_bon_data[];
+extern const FileTable g_fileTables_entity_bosses_galgalfummi_data[];
+extern const FileTable g_fileTables_entity_bosses_galgalfummi_tongue_data[];
+extern const FileTable g_fileTables_entity_bosses_geetz_3_data[];
+extern const FileTable g_fileTables_entity_bosses_gemeinschaft_calinca_tundra_4_data[];
+extern const FileTable g_fileTables_entity_bosses_gemeinschaft_calinca_tundra_6_data[];
+extern const FileTable g_fileTables_entity_bosses_gemeinschaft_calinca_tundra_data[];
+extern const FileTable g_fileTables_entity_bosses_gemeinschaft_glyde_car_2_data[];
+extern const FileTable g_fileTables_entity_bosses_gemeinschaft_glyde_car_calinca_tundra_2_data[];
+extern const FileTable g_fileTables_entity_bosses_gemeinschaft_glyde_car_calinca_tundra_3_data[];
+extern const FileTable g_fileTables_entity_bosses_gemeinschaft_glyde_car_calinca_tundra_6_data[];
+extern const FileTable g_fileTables_entity_bosses_gemeinschaft_glyde_car_calinca_tundra_7_data[];
+extern const FileTable g_fileTables_entity_bosses_gemeinschaft_glyde_car_calinca_tundra_data[];
+extern const FileTable g_fileTables_entity_bosses_gemeinschaft_glyde_car_data[];
+extern const FileTable g_fileTables_entity_bosses_hover_gustaff_data[];
+extern const FileTable g_fileTables_entity_bosses_jagd_krabbe_data[];
+extern const FileTable g_fileTables_entity_bosses_janfoden_data[];
+extern const FileTable g_fileTables_entity_bosses_klaymoor_nino_ruins_data[];
+extern const FileTable g_fileTables_entity_bosses_klaymoor_opening_scenes_data[];
+extern const FileTable g_fileTables_entity_bosses_klaymoor_opening_scenes_faces[];
+extern const FileTable g_fileTables_entity_bosses_klaymoor_projectile_3_data[];
+extern const FileTable g_fileTables_entity_bosses_klaymoor_projectile_data[];
+extern const FileTable g_fileTables_entity_bosses_mutti_2_data[];
+extern const FileTable g_fileTables_entity_bosses_mutti_3_data[];
+extern const FileTable g_fileTables_entity_bosses_mutti_data[];
+extern const FileTable g_fileTables_entity_bosses_rimblemenji_2_data[];
+extern const FileTable g_fileTables_entity_bosses_rimblemenji_core_data[];
+extern const FileTable g_fileTables_entity_bosses_rimblemenji_data[];
+extern const FileTable g_fileTables_entity_bosses_sera_second_form_data[];
+extern const FileTable g_fileTables_entity_bosses_wojigairon_2_data[];
+extern const FileTable g_fileTables_entity_bosses_wojigairon_3_data[];
+extern const FileTable g_fileTables_entity_bosses_wojigairon_5_data[];
+extern const FileTable g_fileTables_entity_bosses_wojigairon_7_data[];
+extern const FileTable g_fileTables_entity_bosses_wojigairon_data[];
+extern const FileTable g_fileTables_entity_bosses_wojigairon_fire_breath_2_data[];
+extern const FileTable g_fileTables_entity_characters_appo_and_dah_calbania_plains_data[];
+extern const FileTable g_fileTables_entity_characters_appo_and_dah_front_of_base_4_data[];
+extern const FileTable g_fileTables_entity_characters_appo_and_dah_front_of_base_data[];
+extern const FileTable g_fileTables_entity_characters_barrell_4_data[];
+extern const FileTable g_fileTables_entity_characters_barrell_data[];
+extern const FileTable g_fileTables_entity_characters_birdbot_3_data[];
+extern const FileTable g_fileTables_entity_characters_birdbot_data[];
+extern const FileTable g_fileTables_entity_characters_birdbot_pilot_data[];
+extern const FileTable g_fileTables_entity_characters_birdbot_variant1_data[];
+extern const FileTable g_fileTables_entity_characters_bluecher_5_faces[];
+extern const FileTable g_fileTables_entity_characters_bluecher_data[];
+extern const FileTable g_fileTables_entity_characters_bluecher_faces[];
+extern const FileTable g_fileTables_entity_characters_data_flutter_fire_4_data[];
+extern const FileTable g_fileTables_entity_characters_data_flutter_fire_4_faces[];
+extern const FileTable g_fileTables_entity_characters_data_flutter_fire_5_data[];
+extern const FileTable g_fileTables_entity_characters_gatz_data[];
+extern const FileTable g_fileTables_entity_characters_geetz_human_form_after_forbidden_island_data[];
+extern const FileTable g_fileTables_entity_characters_geetz_human_form_after_forbidden_island_faces[];
+extern const FileTable g_fileTables_entity_characters_glyde_opening_scenes_data[];
+extern const FileTable g_fileTables_entity_characters_glyde_opening_scenes_faces[];
+extern const FileTable g_fileTables_entity_characters_glyde_scenes_data[];
+extern const FileTable g_fileTables_entity_characters_glyde_scenes_faces[];
+extern const FileTable g_fileTables_entity_characters_guildmaster_nino_arrival_2_data[];
+extern const FileTable g_fileTables_entity_characters_guildmaster_nino_arrival_data[];
+extern const FileTable g_fileTables_entity_characters_johnny_2_data[];
+extern const FileTable g_fileTables_entity_characters_johnny_5_data[];
+extern const FileTable g_fileTables_entity_characters_johnny_data[];
+extern const FileTable g_fileTables_entity_characters_johnny_defense_platform_2_data[];
+extern const FileTable g_fileTables_entity_characters_johnny_defense_platform_data[];
+extern const FileTable g_fileTables_entity_characters_johnny_faces[];
+extern const FileTable g_fileTables_entity_characters_nino_gun_crewman_2_data[];
+extern const FileTable g_fileTables_entity_characters_nino_gun_crewman_data[];
+extern const FileTable g_fileTables_entity_characters_roll_2_data[];
+extern const FileTable g_fileTables_entity_characters_roll_cutscenes_data[];
+extern const FileTable g_fileTables_entity_characters_roll_cutscenes_faces[];
+extern const FileTable g_fileTables_entity_characters_roll_data[];
+extern const FileTable g_fileTables_entity_characters_roll_faces[];
+extern const FileTable g_fileTables_entity_characters_roll_flutter_bridge_scene_data[];
+extern const FileTable g_fileTables_entity_characters_roll_flutter_bridge_scene_faces[];
+extern const FileTable g_fileTables_entity_characters_roll_flutter_rooms_data[];
+extern const FileTable g_fileTables_entity_characters_sera_sulphur_bottom_data[];
+extern const FileTable g_fileTables_entity_characters_sera_sulphur_bottom_faces[];
+extern const FileTable g_fileTables_entity_characters_servbot_11_data[];
+extern const FileTable g_fileTables_entity_characters_servbot_13_data[];
+extern const FileTable g_fileTables_entity_characters_servbot_2_data[];
+extern const FileTable g_fileTables_entity_characters_servbot_8_data[];
+extern const FileTable g_fileTables_entity_characters_servbot_calinca_tundra_data[];
+extern const FileTable g_fileTables_entity_characters_servbot_common_data[];
+extern const FileTable g_fileTables_entity_characters_servbot_data[];
+extern const FileTable g_fileTables_entity_characters_servbot_pokte_data[];
+extern const FileTable g_fileTables_entity_characters_shu_2_data[];
+extern const FileTable g_fileTables_entity_characters_shu_data[];
+extern const FileTable g_fileTables_entity_characters_shu_faces[];
+extern const FileTable g_fileTables_entity_characters_sulphur_bottom_sailor_data[];
+extern const FileTable g_fileTables_entity_characters_teisel_opening_scenes_data[];
+extern const FileTable g_fileTables_entity_characters_teisel_opening_scenes_faces[];
+extern const FileTable g_fileTables_entity_characters_teisel_train_scenes_2_data[];
+extern const FileTable g_fileTables_entity_characters_teisel_train_scenes_data[];
+extern const FileTable g_fileTables_entity_characters_teisel_train_scenes_faces[];
+extern const FileTable g_fileTables_entity_characters_townsperson_3_data[];
+extern const FileTable g_fileTables_entity_characters_townsperson_6_data[];
+extern const FileTable g_fileTables_entity_characters_townsperson_9_data[];
+extern const FileTable g_fileTables_entity_characters_townsperson_data[];
+extern const FileTable g_fileTables_entity_characters_townsperson_idle_habits_data[];
+extern const FileTable g_fileTables_entity_characters_townsperson_nino_hangar_data[];
+extern const FileTable g_fileTables_entity_characters_tron_data[];
+extern const FileTable g_fileTables_entity_characters_tron_faces[];
+extern const FileTable g_fileTables_entity_characters_tron_opening_scenes_data[];
+extern const FileTable g_fileTables_entity_characters_tron_opening_scenes_faces[];
+extern const FileTable g_fileTables_entity_characters_tron_pokte_2_data[];
+extern const FileTable g_fileTables_entity_characters_yuna_mother_zone_data[];
+extern const FileTable g_fileTables_entity_characters_yuna_mother_zone_faces[];
+extern const FileTable g_fileTables_entity_common_animated_sprite_and_color_burst_data[];
+extern const FileTable g_fileTables_entity_common_common_models_3_data[];
+extern const FileTable g_fileTables_entity_common_common_units_data[];
+extern const FileTable g_fileTables_entity_cutscene_actors_camerawoman_data[];
+extern const FileTable g_fileTables_entity_cutscene_actors_flutter_helm_data[];
+extern const FileTable g_fileTables_entity_cutscene_actors_ktox_airship_data[];
+extern const FileTable g_fileTables_entity_cutscene_actors_microphone_data[];
+extern const FileTable g_fileTables_entity_cutscene_actors_yuna_body_4_data[];
+extern const FileTable g_fileTables_entity_cutscene_actors_yuna_body_data[];
+extern const FileTable g_fileTables_entity_cutscene_actors_yuna_body_faces[];
+extern const FileTable g_fileTables_entity_effects_appo_and_dah_shot_2_data[];
+extern const FileTable g_fileTables_entity_effects_attached_glow_states_data[];
+extern const FileTable g_fileTables_entity_effects_blitzkrieg_missile_data[];
+extern const FileTable g_fileTables_entity_effects_blitzkrieg_shockwave_data[];
+extern const FileTable g_fileTables_entity_effects_bouncing_debris_data[];
+extern const FileTable g_fileTables_entity_effects_crumble_dust_data[];
+extern const FileTable g_fileTables_entity_effects_crusher_blast_data[];
+extern const FileTable g_fileTables_entity_effects_cutscene_battle_effect_2_data[];
+extern const FileTable g_fileTables_entity_effects_cutscene_battle_effect_3_data[];
+extern const FileTable g_fileTables_entity_effects_cutscene_battle_effect_5_data[];
+extern const FileTable g_fileTables_entity_effects_cutscene_battle_effect_6_data[];
+extern const FileTable g_fileTables_entity_effects_cutscene_battle_effect_data[];
+extern const FileTable g_fileTables_entity_effects_damaged_ship_smoke_3_data[];
+extern const FileTable g_fileTables_entity_effects_damaged_ship_smoke_4_data[];
+extern const FileTable g_fileTables_entity_effects_drill_bon_chasing_bomb_saul_kada_ruins_data[];
+extern const FileTable g_fileTables_entity_effects_effects_data[];
+extern const FileTable g_fileTables_entity_effects_electric_ball_data[];
+extern const FileTable g_fileTables_entity_effects_enemy_shots_data[];
+extern const FileTable g_fileTables_entity_effects_energy_ball_burst_2_data[];
+extern const FileTable g_fileTables_entity_effects_energy_ball_shot_2_data[];
+extern const FileTable g_fileTables_entity_effects_explosion_blast_data[];
+extern const FileTable g_fileTables_entity_effects_extending_beam_data[];
+extern const FileTable g_fileTables_entity_effects_fingerii_energy_ball_data[];
+extern const FileTable g_fileTables_entity_effects_fingerii_energy_ring_data[];
+extern const FileTable g_fileTables_entity_effects_flame_spray_data[];
+extern const FileTable g_fileTables_entity_effects_flares_and_glows_3_data[];
+extern const FileTable g_fileTables_entity_effects_flares_and_glows_data[];
+extern const FileTable g_fileTables_entity_effects_flutter_fire_flames_data[];
+extern const FileTable g_fileTables_entity_effects_forbidden_island_storm_2_data[];
+extern const FileTable g_fileTables_entity_effects_forbidden_island_storm_3_data[];
+extern const FileTable g_fileTables_entity_effects_forbidden_island_storm_data[];
+extern const FileTable g_fileTables_entity_effects_gas_cloud_data[];
+extern const FileTable g_fileTables_entity_effects_gemeinschaft_energy_ball_3_data[];
+extern const FileTable g_fileTables_entity_effects_gemeinschaft_energy_ball_data[];
+extern const FileTable g_fileTables_entity_effects_golbesh_status_spray_data[];
+extern const FileTable g_fileTables_entity_effects_gray_particles_2_data[];
+extern const FileTable g_fileTables_entity_effects_gray_particles_data[];
+extern const FileTable g_fileTables_entity_effects_ground_shockwave_data[];
+extern const FileTable g_fileTables_entity_effects_harin_shot_data[];
+extern const FileTable g_fileTables_entity_effects_homing_energy_ball_data[];
+extern const FileTable g_fileTables_entity_effects_homing_torpedo_data[];
+extern const FileTable g_fileTables_entity_effects_janfoden_bomb_data[];
+extern const FileTable g_fileTables_entity_effects_lobbed_shot_data[];
+extern const FileTable g_fileTables_entity_effects_moth_spore_cloud_2_data[];
+extern const FileTable g_fileTables_entity_effects_nino_defense_gun_shell_2_data[];
+extern const FileTable g_fileTables_entity_effects_retained_part_fade_data[];
+extern const FileTable g_fileTables_entity_effects_rimblemenji_gel_glob_data[];
+extern const FileTable g_fileTables_entity_effects_rising_smoke_data[];
+extern const FileTable g_fileTables_entity_effects_rising_smoke_puffs_data[];
+extern const FileTable g_fileTables_entity_effects_rush_mammoo_beam_data[];
+extern const FileTable g_fileTables_entity_effects_sera_laser_beam_data[];
+extern const FileTable g_fileTables_entity_effects_sky_effects_data[];
+extern const FileTable g_fileTables_entity_effects_snowlbit_shot_3_data[];
+extern const FileTable g_fileTables_entity_effects_snowlbit_shot_data[];
+extern const FileTable g_fileTables_entity_effects_special_weapon_shots_data[];
+extern const FileTable g_fileTables_entity_effects_spinning_star_flash_data[];
+extern const FileTable g_fileTables_entity_effects_stage_units_5_data[];
+extern const FileTable g_fileTables_entity_effects_stage_units_6_data[];
+extern const FileTable g_fileTables_entity_effects_stage_units_data[];
+extern const FileTable g_fileTables_entity_effects_storm_lightning_data[];
+extern const FileTable g_fileTables_entity_effects_sun_lens_flare_data[];
+extern const FileTable g_fileTables_entity_effects_triangle_shards_3_data[];
+extern const FileTable g_fileTables_entity_effects_triangle_shards_data[];
+extern const FileTable g_fileTables_entity_effects_underwater_bubbles_3_data[];
+extern const FileTable g_fileTables_entity_effects_weather_particles_data[];
+extern const FileTable g_fileTables_entity_effects_wojigairon_homing_orb_data[];
+extern const FileTable g_fileTables_entity_effects_wojigairon_shot_3_data[];
+extern const FileTable g_fileTables_entity_entity_callback_states_data[];
+extern const FileTable g_fileTables_entity_entity_controller_states_data[];
+extern const FileTable g_fileTables_entity_machines_bonne_drache_saul_kada_6_data[];
+extern const FileTable g_fileTables_entity_machines_bonne_drache_saul_kada_7_data[];
+extern const FileTable g_fileTables_entity_machines_bonne_drache_saul_kada_data[];
+extern const FileTable g_fileTables_entity_machines_bonne_tank_data[];
+extern const FileTable g_fileTables_entity_machines_calinca_train_calinca_tundra_2_data[];
+extern const FileTable g_fileTables_entity_machines_calinca_train_calinca_tundra_3_data[];
+extern const FileTable g_fileTables_entity_machines_calinca_train_calinca_tundra_4_data[];
+extern const FileTable g_fileTables_entity_machines_calinca_train_calinca_tundra_data[];
+extern const FileTable g_fileTables_entity_machines_dropship_data[];
+extern const FileTable g_fileTables_entity_machines_flutter_flying_ship_dock_data[];
+extern const FileTable g_fileTables_entity_machines_flutter_nino_arrival_data[];
+extern const FileTable g_fileTables_entity_machines_flying_ship_dock_elevator_data[];
+extern const FileTable g_fileTables_entity_machines_glyde_drache_3_data[];
+extern const FileTable g_fileTables_entity_machines_glyde_drache_6_data[];
+extern const FileTable g_fileTables_entity_machines_glyde_drache_ace_2_data[];
+extern const FileTable g_fileTables_entity_machines_glyde_drache_ace_4_data[];
+extern const FileTable g_fileTables_entity_machines_glyde_drache_ace_7_data[];
+extern const FileTable g_fileTables_entity_machines_glyde_drache_ace_data[];
+extern const FileTable g_fileTables_entity_machines_glyde_drache_data[];
+extern const FileTable g_fileTables_entity_machines_glyde_drache_defense_platform_data[];
+extern const FileTable g_fileTables_entity_machines_glyde_machine_gun_3_data[];
+extern const FileTable g_fileTables_entity_machines_glyde_missile_launcher_data[];
+extern const FileTable g_fileTables_entity_machines_glyde_tank_2_data[];
+extern const FileTable g_fileTables_entity_machines_glyde_tank_4_data[];
+extern const FileTable g_fileTables_entity_machines_glyde_tank_7_data[];
+extern const FileTable g_fileTables_entity_machines_glyde_tank_data[];
+extern const FileTable g_fileTables_entity_machines_glyde_tochka_4_data[];
+extern const FileTable g_fileTables_entity_machines_glyde_tochka_data[];
+extern const FileTable g_fileTables_entity_machines_glydes_airship_2_data[];
+extern const FileTable g_fileTables_entity_machines_glydes_airship_flying_ship_dock_data[];
+extern const FileTable g_fileTables_entity_machines_gun_turret_data[];
+extern const FileTable g_fileTables_entity_machines_icefield_dropship_data[];
+extern const FileTable g_fileTables_entity_machines_leopordo_2_data[];
+extern const FileTable g_fileTables_entity_machines_leopordo_5_data[];
+extern const FileTable g_fileTables_entity_machines_leopordo_6_data[];
+extern const FileTable g_fileTables_entity_machines_leopordo_data[];
+extern const FileTable g_fileTables_entity_machines_nino_defense_gun_5_data[];
+extern const FileTable g_fileTables_entity_machines_nino_defense_gun_data[];
+extern const FileTable g_fileTables_entity_machines_parabola_gun_data[];
+extern const FileTable g_fileTables_entity_machines_roll_workshop_data[];
+extern const FileTable g_fileTables_entity_machines_servbot_mole_data[];
+extern const FileTable g_fileTables_entity_machines_sulphur_bottom_ship_gramps_ship_scene_data[];
+extern const FileTable g_fileTables_entity_models_actor_linked_model_data[];
+extern const FileTable g_fileTables_entity_models_defense_area_barrier_data[];
+extern const FileTable g_fileTables_entity_models_flame_trail_data[];
+extern const FileTable g_fileTables_entity_models_spinning_platform_3_data[];
+extern const FileTable g_fileTables_entity_models_spinning_platform_5_data[];
+extern const FileTable g_fileTables_entity_models_spinning_platform_7_data[];
+extern const FileTable g_fileTables_entity_models_spinning_platform_9_data[];
+extern const FileTable g_fileTables_entity_models_spinning_platform_data[];
+extern const FileTable g_fileTables_entity_objects_apple_data[];
+extern const FileTable g_fileTables_entity_objects_blitzkrieg_thrown_goods_data[];
+extern const FileTable g_fileTables_entity_objects_breakable_floor_2_data[];
+extern const FileTable g_fileTables_entity_objects_breakable_floor_data[];
+extern const FileTable g_fileTables_entity_objects_calinca_ruins_barrier_data[];
+extern const FileTable g_fileTables_entity_objects_crate_6_data[];
+extern const FileTable g_fileTables_entity_objects_crate_data[];
+extern const FileTable g_fileTables_entity_objects_damaging_particles_data[];
+extern const FileTable g_fileTables_entity_objects_debris_chunk_2_data[];
+extern const FileTable g_fileTables_entity_objects_debris_chunk_data[];
+extern const FileTable g_fileTables_entity_objects_defense_area_crumbling_floor_data[];
+extern const FileTable g_fileTables_entity_objects_defense_area_sliding_door_data[];
+extern const FileTable g_fileTables_entity_objects_examinable_object_data[];
+extern const FileTable g_fileTables_entity_objects_flickering_barrier_data[];
+extern const FileTable g_fileTables_entity_objects_flying_ship_dock_props_data[];
+extern const FileTable g_fileTables_entity_objects_glyde_bomb_2_data[];
+extern const FileTable g_fileTables_entity_objects_glyde_bomb_5_data[];
+extern const FileTable g_fileTables_entity_objects_glyde_bomb_6_data[];
+extern const FileTable g_fileTables_entity_objects_glyde_missile_calinca_tundra_data[];
+extern const FileTable g_fileTables_entity_objects_hunter_seeker_shot_3_data[];
+extern const FileTable g_fileTables_entity_objects_icefield_capsule_data[];
+extern const FileTable g_fileTables_entity_objects_kimotoma_founder_statue_2_data[];
+extern const FileTable g_fileTables_entity_objects_kimotoma_founder_statue_data[];
+extern const FileTable g_fileTables_entity_objects_lobbed_bomb_calinca_tundra_data[];
+extern const FileTable g_fileTables_entity_objects_mimic_4_data[];
+extern const FileTable g_fileTables_entity_objects_mimic_data[];
+extern const FileTable g_fileTables_entity_objects_missile_calinca_tundra_data[];
+extern const FileTable g_fileTables_entity_objects_rotating_ice_blades_2_data[];
+extern const FileTable g_fileTables_entity_objects_rotating_ice_blades_data[];
+extern const FileTable g_fileTables_entity_objects_ruins_boulder_2_data[];
+extern const FileTable g_fileTables_entity_objects_ruins_boulder_3_data[];
+extern const FileTable g_fileTables_entity_objects_sera_sweeping_beam_2_data[];
+extern const FileTable g_fileTables_entity_objects_sera_sweeping_beam_data[];
+extern const FileTable g_fileTables_entity_objects_spinning_blade_trap_data[];
+extern const FileTable g_fileTables_entity_objects_stage_props_data[];
+extern const FileTable g_fileTables_entity_objects_stalactite_3_data[];
+extern const FileTable g_fileTables_entity_objects_stalactite_data[];
+extern const FileTable g_fileTables_entity_objects_treasure_chest_data[];
+extern const FileTable g_fileTables_entity_pickups_floating_treasure_data[];
+extern const FileTable g_fileTables_entity_pickups_glydes_base_gate_key_2_data[];
+extern const FileTable g_fileTables_entity_pickups_glydes_base_gate_key_data[];
+extern const FileTable g_fileTables_entity_pickups_item_pickup_2_data[];
+extern const FileTable g_fileTables_entity_pickups_item_pickup_data[];
+extern const FileTable g_fileTables_entity_pickups_race_hourglass_2_data[];
+extern const FileTable g_fileTables_entity_pickups_race_hourglass_data[];
+extern const FileTable g_fileTables_entity_pickups_saul_kada_ruins_door_key_2_data[];
+extern const FileTable g_fileTables_entity_pickups_saul_kada_ruins_door_key_data[];
+extern const FileTable g_fileTables_entity_pickups_saul_kada_ruins_key_data[];
+extern const FileTable g_fileTables_entity_reaverbots_amistal_2_data[];
+extern const FileTable g_fileTables_entity_reaverbots_amistal_data[];
+extern const FileTable g_fileTables_entity_reaverbots_bal_kacche_2_data[];
+extern const FileTable g_fileTables_entity_reaverbots_bal_kacche_defense_area_data[];
+extern const FileTable g_fileTables_entity_reaverbots_bal_kacche_license_test_data[];
+extern const FileTable g_fileTables_entity_reaverbots_bal_kacche_saul_kada_2_data[];
+extern const FileTable g_fileTables_entity_reaverbots_bal_kacche_saul_kada_data[];
+extern const FileTable g_fileTables_entity_reaverbots_balfura_data[];
+extern const FileTable g_fileTables_entity_reaverbots_engurbot_data[];
+extern const FileTable g_fileTables_entity_reaverbots_fingerii_data[];
+extern const FileTable g_fileTables_entity_reaverbots_frongel_manda_ruins_2_data[];
+extern const FileTable g_fileTables_entity_reaverbots_frongel_manda_ruins_data[];
+extern const FileTable g_fileTables_entity_reaverbots_ganburi_data[];
+extern const FileTable g_fileTables_entity_reaverbots_ganburi_limb_3_data[];
+extern const FileTable g_fileTables_entity_reaverbots_ganburi_limb_4_data[];
+extern const FileTable g_fileTables_entity_reaverbots_ganburi_limb_data[];
+extern const FileTable g_fileTables_entity_reaverbots_giwan_2_data[];
+extern const FileTable g_fileTables_entity_reaverbots_giwan_data[];
+extern const FileTable g_fileTables_entity_reaverbots_golbesh_2_data[];
+extern const FileTable g_fileTables_entity_reaverbots_golbesh_3_data[];
+extern const FileTable g_fileTables_entity_reaverbots_golbesh_data[];
+extern const FileTable g_fileTables_entity_reaverbots_harin_4_data[];
+extern const FileTable g_fileTables_entity_reaverbots_harin_data[];
+extern const FileTable g_fileTables_entity_reaverbots_horokko_2_data[];
+extern const FileTable g_fileTables_entity_reaverbots_horokko_3_data[];
+extern const FileTable g_fileTables_entity_reaverbots_jakko_4_data[];
+extern const FileTable g_fileTables_entity_reaverbots_jakko_5_data[];
+extern const FileTable g_fileTables_entity_reaverbots_jakko_data[];
+extern const FileTable g_fileTables_entity_reaverbots_jumping_horokko_2_data[];
+extern const FileTable g_fileTables_entity_reaverbots_jumping_horokko_3_data[];
+extern const FileTable g_fileTables_entity_reaverbots_juraid_data[];
+extern const FileTable g_fileTables_entity_reaverbots_juunid_2_data[];
+extern const FileTable g_fileTables_entity_reaverbots_juunid_data[];
+extern const FileTable g_fileTables_entity_reaverbots_koni_2_data[];
+extern const FileTable g_fileTables_entity_reaverbots_koni_3_data[];
+extern const FileTable g_fileTables_entity_reaverbots_koni_data[];
+extern const FileTable g_fileTables_entity_reaverbots_kuruguru_data[];
+extern const FileTable g_fileTables_entity_reaverbots_mammoo_2_data[];
+extern const FileTable g_fileTables_entity_reaverbots_mammoo_data[];
+extern const FileTable g_fileTables_entity_reaverbots_midosu_data[];
+extern const FileTable g_fileTables_entity_reaverbots_miitan_data[];
+extern const FileTable g_fileTables_entity_reaverbots_miroc_2_data[];
+extern const FileTable g_fileTables_entity_reaverbots_miroc_data[];
+extern const FileTable g_fileTables_entity_reaverbots_mirumijee_2_data[];
+extern const FileTable g_fileTables_entity_reaverbots_mirumijee_data[];
+extern const FileTable g_fileTables_entity_reaverbots_nakel_data[];
+extern const FileTable g_fileTables_entity_reaverbots_norieibi_2_data[];
+extern const FileTable g_fileTables_entity_reaverbots_norieibi_data[];
+extern const FileTable g_fileTables_entity_reaverbots_otomarn_3_data[];
+extern const FileTable g_fileTables_entity_reaverbots_otomarn_data[];
+extern const FileTable g_fileTables_entity_reaverbots_poh_2_data[];
+extern const FileTable g_fileTables_entity_reaverbots_poh_4_data[];
+extern const FileTable g_fileTables_entity_reaverbots_poh_data[];
+extern const FileTable g_fileTables_entity_reaverbots_rush_mammoo_6_data[];
+extern const FileTable g_fileTables_entity_reaverbots_rush_mammoo_8_data[];
+extern const FileTable g_fileTables_entity_reaverbots_sharukurusu_data[];
+extern const FileTable g_fileTables_entity_reaverbots_shoebafun_data[];
+extern const FileTable g_fileTables_entity_reaverbots_small_amistal_data[];
+extern const FileTable g_fileTables_entity_reaverbots_snowlbit_data[];
+extern const FileTable g_fileTables_entity_reaverbots_sukaritt_data[];
+extern const FileTable g_fileTables_entity_reaverbots_tarble_2_data[];
+extern const FileTable g_fileTables_entity_reaverbots_tarble_data[];
+extern const FileTable g_fileTables_entity_reaverbots_wolfon_data[];
+extern const FileTable g_fileTables_entity_sight_check_data[];
+extern const FileTable g_fileTables_menu_equipment_page_2_data[];
+extern const FileTable g_fileTables_menu_shop_2_data[];
+extern const FileTable g_fileTables_menu_shop_4_data[];
+extern const FileTable g_fileTables_menu_shop_data[];
+extern const FileTable g_fileTables_menu_shop_menu_data[];
+extern const FileTable g_fileTables_menu_title_screen_data[];
+extern const FileTable g_fileTables_menu_weapon_development_defense_platform_6_data[];
+extern const FileTable g_fileTables_menu_weapon_development_defense_platform_data[];
+extern const FileTable g_fileTables_menu_weapon_development_defense_platform_timelines[];
+extern const FileTable g_fileTables_menu_weapon_development_flutter_data[];
+extern const FileTable g_fileTables_player_gameplay_core_2_data[];
+extern const FileTable g_fileTables_render_texture_animation_data[];
+extern const FileTable g_fileTables_scene_door_scenes_2_data[];
+extern const FileTable g_fileTables_scene_door_scenes_3_data[];
+extern const FileTable g_fileTables_scene_door_scenes_3_timelines[];
+extern const FileTable g_fileTables_scene_door_scenes_4_data[];
+extern const FileTable g_fileTables_scene_door_scenes_5_data[];
+extern const FileTable g_fileTables_scene_door_scenes_6_data[];
+extern const FileTable g_fileTables_scene_door_scenes_6_timelines[];
+extern const FileTable g_fileTables_scene_door_scenes_9_data[];
+extern const FileTable g_fileTables_scene_door_scenes_data[];
+extern const FileTable g_fileTables_scene_events_calbania_event_1d_2_data[];
+extern const FileTable g_fileTables_scene_events_calbania_event_1d_data[];
+extern const FileTable g_fileTables_scene_events_calbania_event_1d_faces[];
+extern const FileTable g_fileTables_scene_events_calbania_event_1d_scripts[];
+extern const FileTable g_fileTables_scene_events_calbania_event_1e_2_data[];
+extern const FileTable g_fileTables_scene_events_calbania_event_1e_data[];
+extern const FileTable g_fileTables_scene_events_calbania_event_1e_faces[];
+extern const FileTable g_fileTables_scene_events_calbania_event_1f_2_data[];
+extern const FileTable g_fileTables_scene_events_calbania_event_20_2_data[];
+extern const FileTable g_fileTables_scene_events_calbania_event_20_data[];
+extern const FileTable g_fileTables_scene_events_calbania_event_21_2_data[];
+extern const FileTable g_fileTables_scene_events_calbania_event_21_data[];
+extern const FileTable g_fileTables_scene_events_calbania_event_21_faces[];
+extern const FileTable g_fileTables_scene_events_calbania_event_21_scripts[];
+extern const FileTable g_fileTables_scene_events_calbania_event_22_3_data[];
+extern const FileTable g_fileTables_scene_events_calbania_event_22_data[];
+extern const FileTable g_fileTables_scene_events_calbania_event_25_2_data[];
+extern const FileTable g_fileTables_scene_events_calbania_event_25_3_data[];
+extern const FileTable g_fileTables_scene_events_calbania_event_25_faces[];
+extern const FileTable g_fileTables_scene_events_calbania_event_25_scripts[];
+extern const FileTable g_fileTables_scene_events_calbania_event_25_timelines[];
+extern const FileTable g_fileTables_scene_events_calbania_event_26_2_scripts[];
+extern const FileTable g_fileTables_scene_events_calbania_event_26_data[];
+extern const FileTable g_fileTables_scene_events_calbania_event_69_3_data[];
+extern const FileTable g_fileTables_scene_events_calbania_event_69_data[];
+extern const FileTable g_fileTables_scene_events_calinca_event_71_2_data[];
+extern const FileTable g_fileTables_scene_events_flutter_event_4c_faces[];
+extern const FileTable g_fileTables_scene_events_forbidden_island_event_28_data[];
+extern const FileTable g_fileTables_scene_events_forbidden_island_event_28_scripts[];
+extern const FileTable g_fileTables_scene_events_forbidden_island_event_28_timelines[];
+extern const FileTable g_fileTables_scene_events_forbidden_island_event_29_2_data[];
+extern const FileTable g_fileTables_scene_events_forbidden_island_event_29_data[];
+extern const FileTable g_fileTables_scene_events_forbidden_island_event_2a_data[];
+extern const FileTable g_fileTables_scene_events_forbidden_island_event_2a_scripts[];
+extern const FileTable g_fileTables_scene_events_manda_event_1b_3_data[];
+extern const FileTable g_fileTables_scene_events_manda_event_1b_faces[];
+extern const FileTable g_fileTables_scene_events_manda_event_1b_scripts[];
+extern const FileTable g_fileTables_scene_events_manda_event_1b_timelines[];
+extern const FileTable g_fileTables_scene_events_manda_event_1c_2_data[];
+extern const FileTable g_fileTables_scene_events_manda_event_1c_2_faces[];
+extern const FileTable g_fileTables_scene_events_manda_event_1c_2_scripts[];
+extern const FileTable g_fileTables_scene_events_manda_event_1c_2_timelines[];
+extern const FileTable g_fileTables_scene_events_manda_event_1c_4_data[];
+extern const FileTable g_fileTables_scene_events_manda_event_1c_data[];
+extern const FileTable g_fileTables_scene_events_nino_event_32_3_data[];
+extern const FileTable g_fileTables_scene_events_nino_event_36_data[];
+extern const FileTable g_fileTables_scene_events_nino_event_36_faces[];
+extern const FileTable g_fileTables_scene_events_nino_event_36_scripts[];
+extern const FileTable g_fileTables_scene_events_nino_event_37_data[];
+extern const FileTable g_fileTables_scene_events_nino_event_38_data[];
+extern const FileTable g_fileTables_scene_events_nino_event_38_scripts[];
+extern const FileTable g_fileTables_scene_events_nino_event_39_3_data[];
+extern const FileTable g_fileTables_scene_events_nino_event_39_faces[];
+extern const FileTable g_fileTables_scene_events_nino_event_39_scripts[];
+extern const FileTable g_fileTables_scene_events_nino_event_39_timelines[];
+extern const FileTable g_fileTables_scene_events_nino_event_3a_3_data[];
+extern const FileTable g_fileTables_scene_events_nino_event_3a_data[];
+extern const FileTable g_fileTables_scene_events_nino_event_3a_faces[];
+extern const FileTable g_fileTables_scene_events_nino_event_3a_scripts[];
+extern const FileTable g_fileTables_scene_events_nino_event_3a_timelines[];
+extern const FileTable g_fileTables_scene_events_nino_event_3b_3_data[];
+extern const FileTable g_fileTables_scene_events_nino_event_3b_data[];
+extern const FileTable g_fileTables_scene_events_nino_event_3b_faces[];
+extern const FileTable g_fileTables_scene_events_nino_event_3b_scripts[];
+extern const FileTable g_fileTables_scene_events_nino_event_3d_data[];
+extern const FileTable g_fileTables_scene_events_nino_event_3e_2_data[];
+extern const FileTable g_fileTables_scene_events_nino_event_3e_scripts[];
+extern const FileTable g_fileTables_scene_events_nino_ruins_event_15_2_data[];
+extern const FileTable g_fileTables_scene_events_nino_ruins_event_15_faces[];
+extern const FileTable g_fileTables_scene_events_nino_ruins_event_15_scripts[];
+extern const FileTable g_fileTables_scene_events_nino_ruins_event_16_2_data[];
+extern const FileTable g_fileTables_scene_events_nino_ruins_event_16_faces[];
+extern const FileTable g_fileTables_scene_events_nino_ruins_event_16_scripts[];
+extern const FileTable g_fileTables_scene_events_nino_ruins_event_16_timelines[];
+extern const FileTable g_fileTables_scene_events_nino_ruins_event_17_3_data[];
+extern const FileTable g_fileTables_scene_events_nino_ruins_event_17_faces[];
+extern const FileTable g_fileTables_scene_events_nino_ruins_event_17_scripts[];
+extern const FileTable g_fileTables_scene_events_nino_ruins_event_19_3_data[];
+extern const FileTable g_fileTables_scene_events_nino_ruins_event_19_faces[];
+extern const FileTable g_fileTables_scene_events_nino_ruins_event_19_scripts[];
+extern const FileTable g_fileTables_scene_events_nino_ruins_event_19_timelines[];
+extern const FileTable g_fileTables_scene_events_saul_kada_event_5d_3_data[];
+extern const FileTable g_fileTables_scene_events_saul_kada_event_5d_data[];
+extern const FileTable g_fileTables_scene_events_saul_kada_event_5e_2_data[];
+extern const FileTable g_fileTables_scene_events_saul_kada_event_5e_scripts[];
+extern const FileTable g_fileTables_scene_events_saul_kada_ruins_event_2d_2_data[];
+extern const FileTable g_fileTables_scene_events_saul_kada_ruins_event_2d_data[];
+extern const FileTable g_fileTables_scene_events_saul_kada_ruins_event_2d_scripts[];
+extern const FileTable g_fileTables_scene_events_saul_kada_ruins_event_2f_3_data[];
+extern const FileTable g_fileTables_scene_events_saul_kada_ruins_event_2f_data[];
+extern const FileTable g_fileTables_scene_events_stage_39_event_05_data[];
+extern const FileTable g_fileTables_scene_events_stage_39_event_05_faces[];
+extern const FileTable g_fileTables_scene_events_stage_39_event_05_scripts[];
+extern const FileTable g_fileTables_scene_events_stage_39_event_68_data[];
+extern const FileTable g_fileTables_scene_events_stage_39_event_68_scripts[];
+extern const FileTable g_fileTables_scene_events_stage_53_event_60_3_data[];
+extern const FileTable g_fileTables_scene_events_stage_53_event_60_scripts[];
+extern const FileTable g_fileTables_scene_events_stage_53_event_61_3_data[];
+extern const FileTable g_fileTables_scene_events_stage_53_event_61_scripts[];
+extern const FileTable g_fileTables_scene_events_stage_53_event_62_3_data[];
+extern const FileTable g_fileTables_scene_events_stage_53_event_62_data[];
+extern const FileTable g_fileTables_scene_events_stage_53_event_62_scripts[];
+extern const FileTable g_fileTables_scene_events_stage_54_event_76_data[];
+extern const FileTable g_fileTables_scene_events_sulphur_bottom_deck_event_59_data[];
+extern const FileTable g_fileTables_scene_line_crossing_triggers_data[];
+extern const FileTable g_fileTables_scene_message_triggers_data[];
+extern const FileTable g_fileTables_scene_scene_resource_initializers_data[];
+extern const FileTable g_fileTables_scene_scene_transition_data[];
+extern const FileTable g_fileTables_scene_shared_event_scenes_2_data[];
+extern const FileTable g_fileTables_scene_shared_event_scenes_3_data[];
+extern const FileTable g_fileTables_scene_shared_event_scenes_data[];
+extern const FileTable g_fileTables_scene_shared_event_scenes_timelines[];
+extern const FileTable g_fileTables_scene_state_runners_2_data[];
+extern const FileTable g_fileTables_scene_state_runners_3_data[];
+extern const FileTable g_fileTables_scene_state_runners_data[];
+extern const FileTable g_fileTables_stage_abandoned_mine_data[];
+extern const FileTable g_fileTables_stage_area_controllers_10_data[];
+extern const FileTable g_fileTables_stage_area_controllers_data[];
+extern const FileTable g_fileTables_stage_area_spawn_scripts_data[];
+extern const FileTable g_fileTables_stage_calbania_base_front_4_data[];
+extern const FileTable g_fileTables_stage_calbania_base_front_data[];
+extern const FileTable g_fileTables_stage_calbania_plains_a_data[];
+extern const FileTable g_fileTables_stage_calbania_plains_and_calinca_ruins_areas_data[];
+extern const FileTable g_fileTables_stage_calbania_plains_b_data[];
+extern const FileTable g_fileTables_stage_calbania_plains_c_data[];
+extern const FileTable g_fileTables_stage_calinca_ruins_a_data[];
+extern const FileTable g_fileTables_stage_calinca_ruins_c_data[];
+extern const FileTable g_fileTables_stage_calinca_tundra_a_data[];
+extern const FileTable g_fileTables_stage_calinca_tundra_b_2_data[];
+extern const FileTable g_fileTables_stage_calinca_tundra_b_data[];
+extern const FileTable g_fileTables_stage_defense_area_a_data[];
+extern const FileTable g_fileTables_stage_defense_area_b_data[];
+extern const FileTable g_fileTables_stage_defense_platform_a_data[];
+extern const FileTable g_fileTables_stage_defense_platform_b_data[];
+extern const FileTable g_fileTables_stage_defense_platform_c_2_data[];
+extern const FileTable g_fileTables_stage_defense_platform_c_data[];
+extern const FileTable g_fileTables_stage_flutter_a_data[];
+extern const FileTable g_fileTables_stage_flutter_b_data[];
+extern const FileTable g_fileTables_stage_flutter_c_data[];
+extern const FileTable g_fileTables_stage_flutter_e_data[];
+extern const FileTable g_fileTables_stage_glydes_base_a_2_data[];
+extern const FileTable g_fileTables_stage_glydes_base_a_data[];
+extern const FileTable g_fileTables_stage_glydes_base_b_data[];
+extern const FileTable g_fileTables_stage_guild_ruins_data[];
+extern const FileTable g_fileTables_stage_icefield_a_3_data[];
+extern const FileTable g_fileTables_stage_icefield_a_data[];
+extern const FileTable g_fileTables_stage_icefield_b_2_data[];
+extern const FileTable g_fileTables_stage_icefield_b_data[];
+extern const FileTable g_fileTables_stage_icefield_c_2_data[];
+extern const FileTable g_fileTables_stage_icefield_c_data[];
+extern const FileTable g_fileTables_stage_kimotoma_a_data[];
+extern const FileTable g_fileTables_stage_kimotoma_auto_nav_data[];
+extern const FileTable g_fileTables_stage_kimotoma_b_data[];
+extern const FileTable g_fileTables_stage_kimotoma_c_data[];
+extern const FileTable g_fileTables_stage_kimotoma_caverns_2_data[];
+extern const FileTable g_fileTables_stage_kimotoma_d_data[];
+extern const FileTable g_fileTables_stage_kimotoma_e_data[];
+extern const FileTable g_fileTables_stage_kimotoma_f_data[];
+extern const FileTable g_fileTables_stage_kito_village_data[];
+extern const FileTable g_fileTables_stage_manda_ruins_a_data[];
+extern const FileTable g_fileTables_stage_manda_ruins_b_3_data[];
+extern const FileTable g_fileTables_stage_manda_ruins_c_data[];
+extern const FileTable g_fileTables_stage_mother_zone_b_data[];
+extern const FileTable g_fileTables_stage_mother_zone_c_data[];
+extern const FileTable g_fileTables_stage_mother_zone_f_data[];
+extern const FileTable g_fileTables_stage_nino_roof_2_data[];
+extern const FileTable g_fileTables_stage_nino_roof_data[];
+extern const FileTable g_fileTables_stage_nino_ruins_a_data[];
+extern const FileTable g_fileTables_stage_nino_ruins_b_data[];
+extern const FileTable g_fileTables_stage_nino_ruins_entities_data[];
+extern const FileTable g_fileTables_stage_nino_ship_dock_2_data[];
+extern const FileTable g_fileTables_stage_nino_ship_dock_data[];
+extern const FileTable g_fileTables_stage_nino_ship_dock_spawner_data[];
+extern const FileTable g_fileTables_stage_pokte_caverns_a_data[];
+extern const FileTable g_fileTables_stage_pokte_caverns_b_data[];
+extern const FileTable g_fileTables_stage_pokte_plains_data[];
+extern const FileTable g_fileTables_stage_pokte_village_data[];
+extern const FileTable g_fileTables_stage_race_course_3_data[];
+extern const FileTable g_fileTables_stage_race_course_checkpoints_data[];
+extern const FileTable g_fileTables_stage_race_course_loop_data[];
+extern const FileTable g_fileTables_stage_race_course_menu_data[];
+extern const FileTable g_fileTables_stage_race_course_steps_data[];
+extern const FileTable g_fileTables_stage_ruminoa_a_data[];
+extern const FileTable g_fileTables_stage_ruminoa_b_data[];
+extern const FileTable g_fileTables_stage_saul_kada_desert_data[];
+extern const FileTable g_fileTables_stage_saul_kada_ruins_a_data[];
+extern const FileTable g_fileTables_stage_saul_kada_ruins_b_data[];
+extern const FileTable g_fileTables_stage_saul_kada_ruins_c_data[];
+extern const FileTable g_fileTables_stage_saul_kada_ruins_d_data[];
+extern const FileTable g_fileTables_stage_saul_kada_ruins_e_data[];
+extern const FileTable g_fileTables_stage_saul_kada_ruins_group_triggers_2_data[];
+extern const FileTable g_fileTables_stage_saul_kada_ruins_group_triggers_data[];
+extern const FileTable g_fileTables_stage_screen_wave_steps_data[];
+extern const FileTable g_fileTables_stage_stage_00_data[];
+extern const FileTable g_fileTables_stage_stage_03_data[];
+extern const FileTable g_fileTables_stage_stage_1c_data[];
+extern const FileTable g_fileTables_stage_stage_39_data[];
+extern const FileTable g_fileTables_stage_stage_3a_data[];
+extern const FileTable g_fileTables_stage_stage_46_data[];
+extern const FileTable g_fileTables_stage_stage_49_data[];
+extern const FileTable g_fileTables_stage_stage_52_data[];
+extern const FileTable g_fileTables_stage_stage_53_data[];
+extern const FileTable g_fileTables_stage_stage_54_data[];
+extern const FileTable g_fileTables_stage_stage_59_data[];
+extern const FileTable g_fileTables_stage_stage_5a_data[];
+extern const FileTable g_fileTables_stage_stage_5b_data[];
+extern const FileTable g_fileTables_stage_sulphur_bottom_a_data[];
+extern const FileTable g_fileTables_stage_sulphur_bottom_b_data[];
+extern const FileTable g_fileTables_stage_sulphur_bottom_deck_data[];
+extern const FileTable g_fileTables_stage_sulphur_bottom_dock_data[];
+extern const FileTable g_fileTables_stage_yosyonke_a_data[];
+extern const FileTable g_fileTables_stage_yosyonke_b_data[];
+extern const FileTable g_fileTables_stage_yosyonke_c_data[];
+extern const FileTable g_fileTables_stage_yosyonke_city_data[];
+extern const FileTable g_fileTables_stage_yosyonke_d_data[];
+extern const FileTable g_fileTables_system_save_data_2_data[];
+extern const FileTable g_fileTables_world_map_screen_drawing_10_data[];
+extern const FileTable g_fileTables_world_map_screen_drawing_12_data[];
+extern const FileTable g_fileTables_world_map_screen_drawing_15_data[];
+extern const FileTable g_fileTables_world_map_screen_drawing_16_data[];
+extern const FileTable g_fileTables_world_map_screen_drawing_2_data[];
+extern const FileTable g_fileTables_world_map_screen_drawing_4_data[];
+extern const FileTable g_fileTables_world_map_screen_drawing_5_data[];
+extern const FileTable g_fileTables_world_map_screen_drawing_8_data[];
+extern const FileTable g_fileTables_world_minimap_drawing_12_data[];
+extern const FileTable g_fileTables_world_minimap_drawing_2_data[];
+extern const FileTable g_fileTables_world_minimap_drawing_3_data[];
+extern const FileTable g_fileTables_world_minimap_drawing_4_data[];
+extern const FileTable g_fileTables_world_minimap_drawing_5_data[];
+extern const FileTable g_fileTables_world_minimap_drawing_6_data[];
+extern const FileTable g_fileTables_world_minimap_drawing_7_data[];
+extern const FileTable g_fileTables_world_minimap_drawing_8_data[];
+extern const FileTable g_fileTables_world_minimap_drawing_data[];
+
+/* Every C file's list of the tables a load of their file puts back */
+const FileTable *const g_fileTableLists[] = {
+    g_fileTables_entity_actors_actor_2c_icefield_data,
+    g_fileTables_entity_animals_nino_ruins_fish_data,
+    g_fileTables_entity_animals_pig_data,
+    g_fileTables_entity_bosses_blitzkrieg_12_data,
+    g_fileTables_entity_bosses_blitzkrieg_2_data,
+    g_fileTables_entity_bosses_blitzkrieg_3_data,
+    g_fileTables_entity_bosses_blitzkrieg_4_data,
+    g_fileTables_entity_bosses_blitzkrieg_7_data,
+    g_fileTables_entity_bosses_blitzkrieg_data,
+    g_fileTables_entity_bosses_bola_2_data,
+    g_fileTables_entity_bosses_bola_5_data,
+    g_fileTables_entity_bosses_bola_6_data,
+    g_fileTables_entity_bosses_drill_bon_data,
+    g_fileTables_entity_bosses_galgalfummi_data,
+    g_fileTables_entity_bosses_galgalfummi_tongue_data,
+    g_fileTables_entity_bosses_geetz_3_data,
+    g_fileTables_entity_bosses_gemeinschaft_calinca_tundra_4_data,
+    g_fileTables_entity_bosses_gemeinschaft_calinca_tundra_6_data,
+    g_fileTables_entity_bosses_gemeinschaft_calinca_tundra_data,
+    g_fileTables_entity_bosses_gemeinschaft_glyde_car_2_data,
+    g_fileTables_entity_bosses_gemeinschaft_glyde_car_calinca_tundra_2_data,
+    g_fileTables_entity_bosses_gemeinschaft_glyde_car_calinca_tundra_3_data,
+    g_fileTables_entity_bosses_gemeinschaft_glyde_car_calinca_tundra_6_data,
+    g_fileTables_entity_bosses_gemeinschaft_glyde_car_calinca_tundra_7_data,
+    g_fileTables_entity_bosses_gemeinschaft_glyde_car_calinca_tundra_data,
+    g_fileTables_entity_bosses_gemeinschaft_glyde_car_data,
+    g_fileTables_entity_bosses_hover_gustaff_data,
+    g_fileTables_entity_bosses_jagd_krabbe_data,
+    g_fileTables_entity_bosses_janfoden_data,
+    g_fileTables_entity_bosses_klaymoor_nino_ruins_data,
+    g_fileTables_entity_bosses_klaymoor_opening_scenes_data,
+    g_fileTables_entity_bosses_klaymoor_opening_scenes_faces,
+    g_fileTables_entity_bosses_klaymoor_projectile_3_data,
+    g_fileTables_entity_bosses_klaymoor_projectile_data,
+    g_fileTables_entity_bosses_mutti_2_data,
+    g_fileTables_entity_bosses_mutti_3_data,
+    g_fileTables_entity_bosses_mutti_data,
+    g_fileTables_entity_bosses_rimblemenji_2_data,
+    g_fileTables_entity_bosses_rimblemenji_core_data,
+    g_fileTables_entity_bosses_rimblemenji_data,
+    g_fileTables_entity_bosses_sera_second_form_data,
+    g_fileTables_entity_bosses_wojigairon_2_data,
+    g_fileTables_entity_bosses_wojigairon_3_data,
+    g_fileTables_entity_bosses_wojigairon_5_data,
+    g_fileTables_entity_bosses_wojigairon_7_data,
+    g_fileTables_entity_bosses_wojigairon_data,
+    g_fileTables_entity_bosses_wojigairon_fire_breath_2_data,
+    g_fileTables_entity_characters_appo_and_dah_calbania_plains_data,
+    g_fileTables_entity_characters_appo_and_dah_front_of_base_4_data,
+    g_fileTables_entity_characters_appo_and_dah_front_of_base_data,
+    g_fileTables_entity_characters_barrell_4_data,
+    g_fileTables_entity_characters_barrell_data,
+    g_fileTables_entity_characters_birdbot_3_data,
+    g_fileTables_entity_characters_birdbot_data,
+    g_fileTables_entity_characters_birdbot_pilot_data,
+    g_fileTables_entity_characters_birdbot_variant1_data,
+    g_fileTables_entity_characters_bluecher_5_faces,
+    g_fileTables_entity_characters_bluecher_data,
+    g_fileTables_entity_characters_bluecher_faces,
+    g_fileTables_entity_characters_data_flutter_fire_4_data,
+    g_fileTables_entity_characters_data_flutter_fire_4_faces,
+    g_fileTables_entity_characters_data_flutter_fire_5_data,
+    g_fileTables_entity_characters_gatz_data,
+    g_fileTables_entity_characters_geetz_human_form_after_forbidden_island_data,
+    g_fileTables_entity_characters_geetz_human_form_after_forbidden_island_faces,
+    g_fileTables_entity_characters_glyde_opening_scenes_data,
+    g_fileTables_entity_characters_glyde_opening_scenes_faces,
+    g_fileTables_entity_characters_glyde_scenes_data,
+    g_fileTables_entity_characters_glyde_scenes_faces,
+    g_fileTables_entity_characters_guildmaster_nino_arrival_2_data,
+    g_fileTables_entity_characters_guildmaster_nino_arrival_data,
+    g_fileTables_entity_characters_johnny_2_data,
+    g_fileTables_entity_characters_johnny_5_data,
+    g_fileTables_entity_characters_johnny_data,
+    g_fileTables_entity_characters_johnny_defense_platform_2_data,
+    g_fileTables_entity_characters_johnny_defense_platform_data,
+    g_fileTables_entity_characters_johnny_faces,
+    g_fileTables_entity_characters_nino_gun_crewman_2_data,
+    g_fileTables_entity_characters_nino_gun_crewman_data,
+    g_fileTables_entity_characters_roll_2_data,
+    g_fileTables_entity_characters_roll_cutscenes_data,
+    g_fileTables_entity_characters_roll_cutscenes_faces,
+    g_fileTables_entity_characters_roll_data,
+    g_fileTables_entity_characters_roll_faces,
+    g_fileTables_entity_characters_roll_flutter_bridge_scene_data,
+    g_fileTables_entity_characters_roll_flutter_bridge_scene_faces,
+    g_fileTables_entity_characters_roll_flutter_rooms_data,
+    g_fileTables_entity_characters_sera_sulphur_bottom_data,
+    g_fileTables_entity_characters_sera_sulphur_bottom_faces,
+    g_fileTables_entity_characters_servbot_11_data,
+    g_fileTables_entity_characters_servbot_13_data,
+    g_fileTables_entity_characters_servbot_2_data,
+    g_fileTables_entity_characters_servbot_8_data,
+    g_fileTables_entity_characters_servbot_calinca_tundra_data,
+    g_fileTables_entity_characters_servbot_common_data,
+    g_fileTables_entity_characters_servbot_data,
+    g_fileTables_entity_characters_servbot_pokte_data,
+    g_fileTables_entity_characters_shu_2_data,
+    g_fileTables_entity_characters_shu_data,
+    g_fileTables_entity_characters_shu_faces,
+    g_fileTables_entity_characters_sulphur_bottom_sailor_data,
+    g_fileTables_entity_characters_teisel_opening_scenes_data,
+    g_fileTables_entity_characters_teisel_opening_scenes_faces,
+    g_fileTables_entity_characters_teisel_train_scenes_2_data,
+    g_fileTables_entity_characters_teisel_train_scenes_data,
+    g_fileTables_entity_characters_teisel_train_scenes_faces,
+    g_fileTables_entity_characters_townsperson_3_data,
+    g_fileTables_entity_characters_townsperson_6_data,
+    g_fileTables_entity_characters_townsperson_9_data,
+    g_fileTables_entity_characters_townsperson_data,
+    g_fileTables_entity_characters_townsperson_idle_habits_data,
+    g_fileTables_entity_characters_townsperson_nino_hangar_data,
+    g_fileTables_entity_characters_tron_data,
+    g_fileTables_entity_characters_tron_faces,
+    g_fileTables_entity_characters_tron_opening_scenes_data,
+    g_fileTables_entity_characters_tron_opening_scenes_faces,
+    g_fileTables_entity_characters_tron_pokte_2_data,
+    g_fileTables_entity_characters_yuna_mother_zone_data,
+    g_fileTables_entity_characters_yuna_mother_zone_faces,
+    g_fileTables_entity_common_animated_sprite_and_color_burst_data,
+    g_fileTables_entity_common_common_models_3_data,
+    g_fileTables_entity_common_common_units_data,
+    g_fileTables_entity_cutscene_actors_camerawoman_data,
+    g_fileTables_entity_cutscene_actors_flutter_helm_data,
+    g_fileTables_entity_cutscene_actors_ktox_airship_data,
+    g_fileTables_entity_cutscene_actors_microphone_data,
+    g_fileTables_entity_cutscene_actors_yuna_body_4_data,
+    g_fileTables_entity_cutscene_actors_yuna_body_data,
+    g_fileTables_entity_cutscene_actors_yuna_body_faces,
+    g_fileTables_entity_effects_appo_and_dah_shot_2_data,
+    g_fileTables_entity_effects_attached_glow_states_data,
+    g_fileTables_entity_effects_blitzkrieg_missile_data,
+    g_fileTables_entity_effects_blitzkrieg_shockwave_data,
+    g_fileTables_entity_effects_bouncing_debris_data,
+    g_fileTables_entity_effects_crumble_dust_data,
+    g_fileTables_entity_effects_crusher_blast_data,
+    g_fileTables_entity_effects_cutscene_battle_effect_2_data,
+    g_fileTables_entity_effects_cutscene_battle_effect_3_data,
+    g_fileTables_entity_effects_cutscene_battle_effect_5_data,
+    g_fileTables_entity_effects_cutscene_battle_effect_6_data,
+    g_fileTables_entity_effects_cutscene_battle_effect_data,
+    g_fileTables_entity_effects_damaged_ship_smoke_3_data,
+    g_fileTables_entity_effects_damaged_ship_smoke_4_data,
+    g_fileTables_entity_effects_drill_bon_chasing_bomb_saul_kada_ruins_data,
+    g_fileTables_entity_effects_effects_data,
+    g_fileTables_entity_effects_electric_ball_data,
+    g_fileTables_entity_effects_enemy_shots_data,
+    g_fileTables_entity_effects_energy_ball_burst_2_data,
+    g_fileTables_entity_effects_energy_ball_shot_2_data,
+    g_fileTables_entity_effects_explosion_blast_data,
+    g_fileTables_entity_effects_extending_beam_data,
+    g_fileTables_entity_effects_fingerii_energy_ball_data,
+    g_fileTables_entity_effects_fingerii_energy_ring_data,
+    g_fileTables_entity_effects_flame_spray_data,
+    g_fileTables_entity_effects_flares_and_glows_3_data,
+    g_fileTables_entity_effects_flares_and_glows_data,
+    g_fileTables_entity_effects_flutter_fire_flames_data,
+    g_fileTables_entity_effects_forbidden_island_storm_2_data,
+    g_fileTables_entity_effects_forbidden_island_storm_3_data,
+    g_fileTables_entity_effects_forbidden_island_storm_data,
+    g_fileTables_entity_effects_gas_cloud_data,
+    g_fileTables_entity_effects_gemeinschaft_energy_ball_3_data,
+    g_fileTables_entity_effects_gemeinschaft_energy_ball_data,
+    g_fileTables_entity_effects_golbesh_status_spray_data,
+    g_fileTables_entity_effects_gray_particles_2_data,
+    g_fileTables_entity_effects_gray_particles_data,
+    g_fileTables_entity_effects_ground_shockwave_data,
+    g_fileTables_entity_effects_harin_shot_data,
+    g_fileTables_entity_effects_homing_energy_ball_data,
+    g_fileTables_entity_effects_homing_torpedo_data,
+    g_fileTables_entity_effects_janfoden_bomb_data,
+    g_fileTables_entity_effects_lobbed_shot_data,
+    g_fileTables_entity_effects_moth_spore_cloud_2_data,
+    g_fileTables_entity_effects_nino_defense_gun_shell_2_data,
+    g_fileTables_entity_effects_retained_part_fade_data,
+    g_fileTables_entity_effects_rimblemenji_gel_glob_data,
+    g_fileTables_entity_effects_rising_smoke_data,
+    g_fileTables_entity_effects_rising_smoke_puffs_data,
+    g_fileTables_entity_effects_rush_mammoo_beam_data,
+    g_fileTables_entity_effects_sera_laser_beam_data,
+    g_fileTables_entity_effects_sky_effects_data,
+    g_fileTables_entity_effects_snowlbit_shot_3_data,
+    g_fileTables_entity_effects_snowlbit_shot_data,
+    g_fileTables_entity_effects_special_weapon_shots_data,
+    g_fileTables_entity_effects_spinning_star_flash_data,
+    g_fileTables_entity_effects_stage_units_5_data,
+    g_fileTables_entity_effects_stage_units_6_data,
+    g_fileTables_entity_effects_stage_units_data,
+    g_fileTables_entity_effects_storm_lightning_data,
+    g_fileTables_entity_effects_sun_lens_flare_data,
+    g_fileTables_entity_effects_triangle_shards_3_data,
+    g_fileTables_entity_effects_triangle_shards_data,
+    g_fileTables_entity_effects_underwater_bubbles_3_data,
+    g_fileTables_entity_effects_weather_particles_data,
+    g_fileTables_entity_effects_wojigairon_homing_orb_data,
+    g_fileTables_entity_effects_wojigairon_shot_3_data,
+    g_fileTables_entity_entity_callback_states_data,
+    g_fileTables_entity_entity_controller_states_data,
+    g_fileTables_entity_machines_bonne_drache_saul_kada_6_data,
+    g_fileTables_entity_machines_bonne_drache_saul_kada_7_data,
+    g_fileTables_entity_machines_bonne_drache_saul_kada_data,
+    g_fileTables_entity_machines_bonne_tank_data,
+    g_fileTables_entity_machines_calinca_train_calinca_tundra_2_data,
+    g_fileTables_entity_machines_calinca_train_calinca_tundra_3_data,
+    g_fileTables_entity_machines_calinca_train_calinca_tundra_4_data,
+    g_fileTables_entity_machines_calinca_train_calinca_tundra_data,
+    g_fileTables_entity_machines_dropship_data,
+    g_fileTables_entity_machines_flutter_flying_ship_dock_data,
+    g_fileTables_entity_machines_flutter_nino_arrival_data,
+    g_fileTables_entity_machines_flying_ship_dock_elevator_data,
+    g_fileTables_entity_machines_glyde_drache_3_data,
+    g_fileTables_entity_machines_glyde_drache_6_data,
+    g_fileTables_entity_machines_glyde_drache_ace_2_data,
+    g_fileTables_entity_machines_glyde_drache_ace_4_data,
+    g_fileTables_entity_machines_glyde_drache_ace_7_data,
+    g_fileTables_entity_machines_glyde_drache_ace_data,
+    g_fileTables_entity_machines_glyde_drache_data,
+    g_fileTables_entity_machines_glyde_drache_defense_platform_data,
+    g_fileTables_entity_machines_glyde_machine_gun_3_data,
+    g_fileTables_entity_machines_glyde_missile_launcher_data,
+    g_fileTables_entity_machines_glyde_tank_2_data,
+    g_fileTables_entity_machines_glyde_tank_4_data,
+    g_fileTables_entity_machines_glyde_tank_7_data,
+    g_fileTables_entity_machines_glyde_tank_data,
+    g_fileTables_entity_machines_glyde_tochka_4_data,
+    g_fileTables_entity_machines_glyde_tochka_data,
+    g_fileTables_entity_machines_glydes_airship_2_data,
+    g_fileTables_entity_machines_glydes_airship_flying_ship_dock_data,
+    g_fileTables_entity_machines_gun_turret_data,
+    g_fileTables_entity_machines_icefield_dropship_data,
+    g_fileTables_entity_machines_leopordo_2_data,
+    g_fileTables_entity_machines_leopordo_5_data,
+    g_fileTables_entity_machines_leopordo_6_data,
+    g_fileTables_entity_machines_leopordo_data,
+    g_fileTables_entity_machines_nino_defense_gun_5_data,
+    g_fileTables_entity_machines_nino_defense_gun_data,
+    g_fileTables_entity_machines_parabola_gun_data,
+    g_fileTables_entity_machines_roll_workshop_data,
+    g_fileTables_entity_machines_servbot_mole_data,
+    g_fileTables_entity_machines_sulphur_bottom_ship_gramps_ship_scene_data,
+    g_fileTables_entity_models_actor_linked_model_data,
+    g_fileTables_entity_models_defense_area_barrier_data,
+    g_fileTables_entity_models_flame_trail_data,
+    g_fileTables_entity_models_spinning_platform_3_data,
+    g_fileTables_entity_models_spinning_platform_5_data,
+    g_fileTables_entity_models_spinning_platform_7_data,
+    g_fileTables_entity_models_spinning_platform_9_data,
+    g_fileTables_entity_models_spinning_platform_data,
+    g_fileTables_entity_objects_apple_data,
+    g_fileTables_entity_objects_blitzkrieg_thrown_goods_data,
+    g_fileTables_entity_objects_breakable_floor_2_data,
+    g_fileTables_entity_objects_breakable_floor_data,
+    g_fileTables_entity_objects_calinca_ruins_barrier_data,
+    g_fileTables_entity_objects_crate_6_data,
+    g_fileTables_entity_objects_crate_data,
+    g_fileTables_entity_objects_damaging_particles_data,
+    g_fileTables_entity_objects_debris_chunk_2_data,
+    g_fileTables_entity_objects_debris_chunk_data,
+    g_fileTables_entity_objects_defense_area_crumbling_floor_data,
+    g_fileTables_entity_objects_defense_area_sliding_door_data,
+    g_fileTables_entity_objects_examinable_object_data,
+    g_fileTables_entity_objects_flickering_barrier_data,
+    g_fileTables_entity_objects_flying_ship_dock_props_data,
+    g_fileTables_entity_objects_glyde_bomb_2_data,
+    g_fileTables_entity_objects_glyde_bomb_5_data,
+    g_fileTables_entity_objects_glyde_bomb_6_data,
+    g_fileTables_entity_objects_glyde_missile_calinca_tundra_data,
+    g_fileTables_entity_objects_hunter_seeker_shot_3_data,
+    g_fileTables_entity_objects_icefield_capsule_data,
+    g_fileTables_entity_objects_kimotoma_founder_statue_2_data,
+    g_fileTables_entity_objects_kimotoma_founder_statue_data,
+    g_fileTables_entity_objects_lobbed_bomb_calinca_tundra_data,
+    g_fileTables_entity_objects_mimic_4_data,
+    g_fileTables_entity_objects_mimic_data,
+    g_fileTables_entity_objects_missile_calinca_tundra_data,
+    g_fileTables_entity_objects_rotating_ice_blades_2_data,
+    g_fileTables_entity_objects_rotating_ice_blades_data,
+    g_fileTables_entity_objects_ruins_boulder_2_data,
+    g_fileTables_entity_objects_ruins_boulder_3_data,
+    g_fileTables_entity_objects_sera_sweeping_beam_2_data,
+    g_fileTables_entity_objects_sera_sweeping_beam_data,
+    g_fileTables_entity_objects_spinning_blade_trap_data,
+    g_fileTables_entity_objects_stage_props_data,
+    g_fileTables_entity_objects_stalactite_3_data,
+    g_fileTables_entity_objects_stalactite_data,
+    g_fileTables_entity_objects_treasure_chest_data,
+    g_fileTables_entity_pickups_floating_treasure_data,
+    g_fileTables_entity_pickups_glydes_base_gate_key_2_data,
+    g_fileTables_entity_pickups_glydes_base_gate_key_data,
+    g_fileTables_entity_pickups_item_pickup_2_data,
+    g_fileTables_entity_pickups_item_pickup_data,
+    g_fileTables_entity_pickups_race_hourglass_2_data,
+    g_fileTables_entity_pickups_race_hourglass_data,
+    g_fileTables_entity_pickups_saul_kada_ruins_door_key_2_data,
+    g_fileTables_entity_pickups_saul_kada_ruins_door_key_data,
+    g_fileTables_entity_pickups_saul_kada_ruins_key_data,
+    g_fileTables_entity_reaverbots_amistal_2_data,
+    g_fileTables_entity_reaverbots_amistal_data,
+    g_fileTables_entity_reaverbots_bal_kacche_2_data,
+    g_fileTables_entity_reaverbots_bal_kacche_defense_area_data,
+    g_fileTables_entity_reaverbots_bal_kacche_license_test_data,
+    g_fileTables_entity_reaverbots_bal_kacche_saul_kada_2_data,
+    g_fileTables_entity_reaverbots_bal_kacche_saul_kada_data,
+    g_fileTables_entity_reaverbots_balfura_data,
+    g_fileTables_entity_reaverbots_engurbot_data,
+    g_fileTables_entity_reaverbots_fingerii_data,
+    g_fileTables_entity_reaverbots_frongel_manda_ruins_2_data,
+    g_fileTables_entity_reaverbots_frongel_manda_ruins_data,
+    g_fileTables_entity_reaverbots_ganburi_data,
+    g_fileTables_entity_reaverbots_ganburi_limb_3_data,
+    g_fileTables_entity_reaverbots_ganburi_limb_4_data,
+    g_fileTables_entity_reaverbots_ganburi_limb_data,
+    g_fileTables_entity_reaverbots_giwan_2_data,
+    g_fileTables_entity_reaverbots_giwan_data,
+    g_fileTables_entity_reaverbots_golbesh_2_data,
+    g_fileTables_entity_reaverbots_golbesh_3_data,
+    g_fileTables_entity_reaverbots_golbesh_data,
+    g_fileTables_entity_reaverbots_harin_4_data,
+    g_fileTables_entity_reaverbots_harin_data,
+    g_fileTables_entity_reaverbots_horokko_2_data,
+    g_fileTables_entity_reaverbots_horokko_3_data,
+    g_fileTables_entity_reaverbots_jakko_4_data,
+    g_fileTables_entity_reaverbots_jakko_5_data,
+    g_fileTables_entity_reaverbots_jakko_data,
+    g_fileTables_entity_reaverbots_jumping_horokko_2_data,
+    g_fileTables_entity_reaverbots_jumping_horokko_3_data,
+    g_fileTables_entity_reaverbots_juraid_data,
+    g_fileTables_entity_reaverbots_juunid_2_data,
+    g_fileTables_entity_reaverbots_juunid_data,
+    g_fileTables_entity_reaverbots_koni_2_data,
+    g_fileTables_entity_reaverbots_koni_3_data,
+    g_fileTables_entity_reaverbots_koni_data,
+    g_fileTables_entity_reaverbots_kuruguru_data,
+    g_fileTables_entity_reaverbots_mammoo_2_data,
+    g_fileTables_entity_reaverbots_mammoo_data,
+    g_fileTables_entity_reaverbots_midosu_data,
+    g_fileTables_entity_reaverbots_miitan_data,
+    g_fileTables_entity_reaverbots_miroc_2_data,
+    g_fileTables_entity_reaverbots_miroc_data,
+    g_fileTables_entity_reaverbots_mirumijee_2_data,
+    g_fileTables_entity_reaverbots_mirumijee_data,
+    g_fileTables_entity_reaverbots_nakel_data,
+    g_fileTables_entity_reaverbots_norieibi_2_data,
+    g_fileTables_entity_reaverbots_norieibi_data,
+    g_fileTables_entity_reaverbots_otomarn_3_data,
+    g_fileTables_entity_reaverbots_otomarn_data,
+    g_fileTables_entity_reaverbots_poh_2_data,
+    g_fileTables_entity_reaverbots_poh_4_data,
+    g_fileTables_entity_reaverbots_poh_data,
+    g_fileTables_entity_reaverbots_rush_mammoo_6_data,
+    g_fileTables_entity_reaverbots_rush_mammoo_8_data,
+    g_fileTables_entity_reaverbots_sharukurusu_data,
+    g_fileTables_entity_reaverbots_shoebafun_data,
+    g_fileTables_entity_reaverbots_small_amistal_data,
+    g_fileTables_entity_reaverbots_snowlbit_data,
+    g_fileTables_entity_reaverbots_sukaritt_data,
+    g_fileTables_entity_reaverbots_tarble_2_data,
+    g_fileTables_entity_reaverbots_tarble_data,
+    g_fileTables_entity_reaverbots_wolfon_data,
+    g_fileTables_entity_sight_check_data,
+    g_fileTables_menu_equipment_page_2_data,
+    g_fileTables_menu_shop_2_data,
+    g_fileTables_menu_shop_4_data,
+    g_fileTables_menu_shop_data,
+    g_fileTables_menu_shop_menu_data,
+    g_fileTables_menu_title_screen_data,
+    g_fileTables_menu_weapon_development_defense_platform_6_data,
+    g_fileTables_menu_weapon_development_defense_platform_data,
+    g_fileTables_menu_weapon_development_defense_platform_timelines,
+    g_fileTables_menu_weapon_development_flutter_data,
+    g_fileTables_player_gameplay_core_2_data,
+    g_fileTables_render_texture_animation_data,
+    g_fileTables_scene_door_scenes_2_data,
+    g_fileTables_scene_door_scenes_3_data,
+    g_fileTables_scene_door_scenes_3_timelines,
+    g_fileTables_scene_door_scenes_4_data,
+    g_fileTables_scene_door_scenes_5_data,
+    g_fileTables_scene_door_scenes_6_data,
+    g_fileTables_scene_door_scenes_6_timelines,
+    g_fileTables_scene_door_scenes_9_data,
+    g_fileTables_scene_door_scenes_data,
+    g_fileTables_scene_events_calbania_event_1d_2_data,
+    g_fileTables_scene_events_calbania_event_1d_data,
+    g_fileTables_scene_events_calbania_event_1d_faces,
+    g_fileTables_scene_events_calbania_event_1d_scripts,
+    g_fileTables_scene_events_calbania_event_1e_2_data,
+    g_fileTables_scene_events_calbania_event_1e_data,
+    g_fileTables_scene_events_calbania_event_1e_faces,
+    g_fileTables_scene_events_calbania_event_1f_2_data,
+    g_fileTables_scene_events_calbania_event_20_2_data,
+    g_fileTables_scene_events_calbania_event_20_data,
+    g_fileTables_scene_events_calbania_event_21_2_data,
+    g_fileTables_scene_events_calbania_event_21_data,
+    g_fileTables_scene_events_calbania_event_21_faces,
+    g_fileTables_scene_events_calbania_event_21_scripts,
+    g_fileTables_scene_events_calbania_event_22_3_data,
+    g_fileTables_scene_events_calbania_event_22_data,
+    g_fileTables_scene_events_calbania_event_25_2_data,
+    g_fileTables_scene_events_calbania_event_25_3_data,
+    g_fileTables_scene_events_calbania_event_25_faces,
+    g_fileTables_scene_events_calbania_event_25_scripts,
+    g_fileTables_scene_events_calbania_event_25_timelines,
+    g_fileTables_scene_events_calbania_event_26_2_scripts,
+    g_fileTables_scene_events_calbania_event_26_data,
+    g_fileTables_scene_events_calbania_event_69_3_data,
+    g_fileTables_scene_events_calbania_event_69_data,
+    g_fileTables_scene_events_calinca_event_71_2_data,
+    g_fileTables_scene_events_flutter_event_4c_faces,
+    g_fileTables_scene_events_forbidden_island_event_28_data,
+    g_fileTables_scene_events_forbidden_island_event_28_scripts,
+    g_fileTables_scene_events_forbidden_island_event_28_timelines,
+    g_fileTables_scene_events_forbidden_island_event_29_2_data,
+    g_fileTables_scene_events_forbidden_island_event_29_data,
+    g_fileTables_scene_events_forbidden_island_event_2a_data,
+    g_fileTables_scene_events_forbidden_island_event_2a_scripts,
+    g_fileTables_scene_events_manda_event_1b_3_data,
+    g_fileTables_scene_events_manda_event_1b_faces,
+    g_fileTables_scene_events_manda_event_1b_scripts,
+    g_fileTables_scene_events_manda_event_1b_timelines,
+    g_fileTables_scene_events_manda_event_1c_2_data,
+    g_fileTables_scene_events_manda_event_1c_2_faces,
+    g_fileTables_scene_events_manda_event_1c_2_scripts,
+    g_fileTables_scene_events_manda_event_1c_2_timelines,
+    g_fileTables_scene_events_manda_event_1c_4_data,
+    g_fileTables_scene_events_manda_event_1c_data,
+    g_fileTables_scene_events_nino_event_32_3_data,
+    g_fileTables_scene_events_nino_event_36_data,
+    g_fileTables_scene_events_nino_event_36_faces,
+    g_fileTables_scene_events_nino_event_36_scripts,
+    g_fileTables_scene_events_nino_event_37_data,
+    g_fileTables_scene_events_nino_event_38_data,
+    g_fileTables_scene_events_nino_event_38_scripts,
+    g_fileTables_scene_events_nino_event_39_3_data,
+    g_fileTables_scene_events_nino_event_39_faces,
+    g_fileTables_scene_events_nino_event_39_scripts,
+    g_fileTables_scene_events_nino_event_39_timelines,
+    g_fileTables_scene_events_nino_event_3a_3_data,
+    g_fileTables_scene_events_nino_event_3a_data,
+    g_fileTables_scene_events_nino_event_3a_faces,
+    g_fileTables_scene_events_nino_event_3a_scripts,
+    g_fileTables_scene_events_nino_event_3a_timelines,
+    g_fileTables_scene_events_nino_event_3b_3_data,
+    g_fileTables_scene_events_nino_event_3b_data,
+    g_fileTables_scene_events_nino_event_3b_faces,
+    g_fileTables_scene_events_nino_event_3b_scripts,
+    g_fileTables_scene_events_nino_event_3d_data,
+    g_fileTables_scene_events_nino_event_3e_2_data,
+    g_fileTables_scene_events_nino_event_3e_scripts,
+    g_fileTables_scene_events_nino_ruins_event_15_2_data,
+    g_fileTables_scene_events_nino_ruins_event_15_faces,
+    g_fileTables_scene_events_nino_ruins_event_15_scripts,
+    g_fileTables_scene_events_nino_ruins_event_16_2_data,
+    g_fileTables_scene_events_nino_ruins_event_16_faces,
+    g_fileTables_scene_events_nino_ruins_event_16_scripts,
+    g_fileTables_scene_events_nino_ruins_event_16_timelines,
+    g_fileTables_scene_events_nino_ruins_event_17_3_data,
+    g_fileTables_scene_events_nino_ruins_event_17_faces,
+    g_fileTables_scene_events_nino_ruins_event_17_scripts,
+    g_fileTables_scene_events_nino_ruins_event_19_3_data,
+    g_fileTables_scene_events_nino_ruins_event_19_faces,
+    g_fileTables_scene_events_nino_ruins_event_19_scripts,
+    g_fileTables_scene_events_nino_ruins_event_19_timelines,
+    g_fileTables_scene_events_saul_kada_event_5d_3_data,
+    g_fileTables_scene_events_saul_kada_event_5d_data,
+    g_fileTables_scene_events_saul_kada_event_5e_2_data,
+    g_fileTables_scene_events_saul_kada_event_5e_scripts,
+    g_fileTables_scene_events_saul_kada_ruins_event_2d_2_data,
+    g_fileTables_scene_events_saul_kada_ruins_event_2d_data,
+    g_fileTables_scene_events_saul_kada_ruins_event_2d_scripts,
+    g_fileTables_scene_events_saul_kada_ruins_event_2f_3_data,
+    g_fileTables_scene_events_saul_kada_ruins_event_2f_data,
+    g_fileTables_scene_events_stage_39_event_05_data,
+    g_fileTables_scene_events_stage_39_event_05_faces,
+    g_fileTables_scene_events_stage_39_event_05_scripts,
+    g_fileTables_scene_events_stage_39_event_68_data,
+    g_fileTables_scene_events_stage_39_event_68_scripts,
+    g_fileTables_scene_events_stage_53_event_60_3_data,
+    g_fileTables_scene_events_stage_53_event_60_scripts,
+    g_fileTables_scene_events_stage_53_event_61_3_data,
+    g_fileTables_scene_events_stage_53_event_61_scripts,
+    g_fileTables_scene_events_stage_53_event_62_3_data,
+    g_fileTables_scene_events_stage_53_event_62_data,
+    g_fileTables_scene_events_stage_53_event_62_scripts,
+    g_fileTables_scene_events_stage_54_event_76_data,
+    g_fileTables_scene_events_sulphur_bottom_deck_event_59_data,
+    g_fileTables_scene_line_crossing_triggers_data,
+    g_fileTables_scene_message_triggers_data,
+    g_fileTables_scene_scene_resource_initializers_data,
+    g_fileTables_scene_scene_transition_data,
+    g_fileTables_scene_shared_event_scenes_2_data,
+    g_fileTables_scene_shared_event_scenes_3_data,
+    g_fileTables_scene_shared_event_scenes_data,
+    g_fileTables_scene_shared_event_scenes_timelines,
+    g_fileTables_scene_state_runners_2_data,
+    g_fileTables_scene_state_runners_3_data,
+    g_fileTables_scene_state_runners_data,
+    g_fileTables_stage_abandoned_mine_data,
+    g_fileTables_stage_area_controllers_10_data,
+    g_fileTables_stage_area_controllers_data,
+    g_fileTables_stage_area_spawn_scripts_data,
+    g_fileTables_stage_calbania_base_front_4_data,
+    g_fileTables_stage_calbania_base_front_data,
+    g_fileTables_stage_calbania_plains_a_data,
+    g_fileTables_stage_calbania_plains_and_calinca_ruins_areas_data,
+    g_fileTables_stage_calbania_plains_b_data,
+    g_fileTables_stage_calbania_plains_c_data,
+    g_fileTables_stage_calinca_ruins_a_data,
+    g_fileTables_stage_calinca_ruins_c_data,
+    g_fileTables_stage_calinca_tundra_a_data,
+    g_fileTables_stage_calinca_tundra_b_2_data,
+    g_fileTables_stage_calinca_tundra_b_data,
+    g_fileTables_stage_defense_area_a_data,
+    g_fileTables_stage_defense_area_b_data,
+    g_fileTables_stage_defense_platform_a_data,
+    g_fileTables_stage_defense_platform_b_data,
+    g_fileTables_stage_defense_platform_c_2_data,
+    g_fileTables_stage_defense_platform_c_data,
+    g_fileTables_stage_flutter_a_data,
+    g_fileTables_stage_flutter_b_data,
+    g_fileTables_stage_flutter_c_data,
+    g_fileTables_stage_flutter_e_data,
+    g_fileTables_stage_glydes_base_a_2_data,
+    g_fileTables_stage_glydes_base_a_data,
+    g_fileTables_stage_glydes_base_b_data,
+    g_fileTables_stage_guild_ruins_data,
+    g_fileTables_stage_icefield_a_3_data,
+    g_fileTables_stage_icefield_a_data,
+    g_fileTables_stage_icefield_b_2_data,
+    g_fileTables_stage_icefield_b_data,
+    g_fileTables_stage_icefield_c_2_data,
+    g_fileTables_stage_icefield_c_data,
+    g_fileTables_stage_kimotoma_a_data,
+    g_fileTables_stage_kimotoma_auto_nav_data,
+    g_fileTables_stage_kimotoma_b_data,
+    g_fileTables_stage_kimotoma_c_data,
+    g_fileTables_stage_kimotoma_caverns_2_data,
+    g_fileTables_stage_kimotoma_d_data,
+    g_fileTables_stage_kimotoma_e_data,
+    g_fileTables_stage_kimotoma_f_data,
+    g_fileTables_stage_kito_village_data,
+    g_fileTables_stage_manda_ruins_a_data,
+    g_fileTables_stage_manda_ruins_b_3_data,
+    g_fileTables_stage_manda_ruins_c_data,
+    g_fileTables_stage_mother_zone_b_data,
+    g_fileTables_stage_mother_zone_c_data,
+    g_fileTables_stage_mother_zone_f_data,
+    g_fileTables_stage_nino_roof_2_data,
+    g_fileTables_stage_nino_roof_data,
+    g_fileTables_stage_nino_ruins_a_data,
+    g_fileTables_stage_nino_ruins_b_data,
+    g_fileTables_stage_nino_ruins_entities_data,
+    g_fileTables_stage_nino_ship_dock_2_data,
+    g_fileTables_stage_nino_ship_dock_data,
+    g_fileTables_stage_nino_ship_dock_spawner_data,
+    g_fileTables_stage_pokte_caverns_a_data,
+    g_fileTables_stage_pokte_caverns_b_data,
+    g_fileTables_stage_pokte_plains_data,
+    g_fileTables_stage_pokte_village_data,
+    g_fileTables_stage_race_course_3_data,
+    g_fileTables_stage_race_course_checkpoints_data,
+    g_fileTables_stage_race_course_loop_data,
+    g_fileTables_stage_race_course_menu_data,
+    g_fileTables_stage_race_course_steps_data,
+    g_fileTables_stage_ruminoa_a_data,
+    g_fileTables_stage_ruminoa_b_data,
+    g_fileTables_stage_saul_kada_desert_data,
+    g_fileTables_stage_saul_kada_ruins_a_data,
+    g_fileTables_stage_saul_kada_ruins_b_data,
+    g_fileTables_stage_saul_kada_ruins_c_data,
+    g_fileTables_stage_saul_kada_ruins_d_data,
+    g_fileTables_stage_saul_kada_ruins_e_data,
+    g_fileTables_stage_saul_kada_ruins_group_triggers_2_data,
+    g_fileTables_stage_saul_kada_ruins_group_triggers_data,
+    g_fileTables_stage_screen_wave_steps_data,
+    g_fileTables_stage_stage_00_data,
+    g_fileTables_stage_stage_03_data,
+    g_fileTables_stage_stage_1c_data,
+    g_fileTables_stage_stage_39_data,
+    g_fileTables_stage_stage_3a_data,
+    g_fileTables_stage_stage_46_data,
+    g_fileTables_stage_stage_49_data,
+    g_fileTables_stage_stage_52_data,
+    g_fileTables_stage_stage_53_data,
+    g_fileTables_stage_stage_54_data,
+    g_fileTables_stage_stage_59_data,
+    g_fileTables_stage_stage_5a_data,
+    g_fileTables_stage_stage_5b_data,
+    g_fileTables_stage_sulphur_bottom_a_data,
+    g_fileTables_stage_sulphur_bottom_b_data,
+    g_fileTables_stage_sulphur_bottom_deck_data,
+    g_fileTables_stage_sulphur_bottom_dock_data,
+    g_fileTables_stage_yosyonke_a_data,
+    g_fileTables_stage_yosyonke_b_data,
+    g_fileTables_stage_yosyonke_c_data,
+    g_fileTables_stage_yosyonke_city_data,
+    g_fileTables_stage_yosyonke_d_data,
+    g_fileTables_system_save_data_2_data,
+    g_fileTables_world_map_screen_drawing_10_data,
+    g_fileTables_world_map_screen_drawing_12_data,
+    g_fileTables_world_map_screen_drawing_15_data,
+    g_fileTables_world_map_screen_drawing_16_data,
+    g_fileTables_world_map_screen_drawing_2_data,
+    g_fileTables_world_map_screen_drawing_4_data,
+    g_fileTables_world_map_screen_drawing_5_data,
+    g_fileTables_world_map_screen_drawing_8_data,
+    g_fileTables_world_minimap_drawing_12_data,
+    g_fileTables_world_minimap_drawing_2_data,
+    g_fileTables_world_minimap_drawing_3_data,
+    g_fileTables_world_minimap_drawing_4_data,
+    g_fileTables_world_minimap_drawing_5_data,
+    g_fileTables_world_minimap_drawing_6_data,
+    g_fileTables_world_minimap_drawing_7_data,
+    g_fileTables_world_minimap_drawing_8_data,
+    g_fileTables_world_minimap_drawing_data,
+    0,
+};

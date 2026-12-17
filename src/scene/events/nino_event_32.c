@@ -1,0 +1,112 @@
+#include "event_scene.h"
+#include "flag_names.h"
+#include "game_functions.h"
+#include "scalar_types.h"
+#include "entity.h"
+#include "fixed_point.h"
+#include "game_globals.h"
+#include "player.h"
+#include "player_struct.h"
+#include "scene_functions.h"
+#include "sine_cosine_table.h"
+#include "angles.h"
+#include "area_transition.h"
+#include "main_disc.h"
+#include "player_views.h"
+#include "screen_fade_state.h"
+#include "world_units.h"
+#include "game_bin_functions.h"
+#include "game_player_status.h"
+#include "main_state_words.h"
+#include "main_video_task.h"
+
+/* 0x800F40D0 */
+void NinoEvent32_FadeOut(EventScene *scene)
+{
+    if (scene->cueTime == 594) {
+        StartScreenFade(FADE_OUT_TO_BLACK, 0);
+    }
+}
+
+/* 0x800F4060 */
+void NinoEvent32_UnlockSkip(EventScene *scene)
+{
+    scene->flags &= ~EVENT_SKIP_LOCKED;
+}
+
+/* 0x800F3F5C */
+void NinoEvent32_SwapModelsAndStartVoice(EventScene *scene)
+{
+    switch (scene->cuePhase) {
+        case 0:
+            if (IsCurrentStreamStopped() != 0) {
+                QueueDiscFile(0x96);
+                scene->cuePhase++;
+                return;
+            }
+            break;
+        case 1:
+            if ((g_discRequestFlags & DISC_REQUESTS_QUEUED) == 0 && scene->cueTime > 60) {
+                g_modelBufferIndex ^= 1;
+                SelectActorRenderBuffer();
+                scene->cuePhase++;
+                return;
+            }
+            break;
+        case 2:
+            PlayVoiceClip(0x10);
+            scene->cuePhase++;
+            return;
+        case 3:
+            if (IsCurrentStreamPlaying() != 0) {
+                AdvanceEventSceneCue(1);
+            }
+    }
+}
+
+/* 0x800F3E00 */
+void NinoEvent32_ChangeAreaAndFinish(EventScene *scene)
+{
+    AreaTransition *transition = &g_areaTransition;
+    switch (scene->phase) {
+        case 0:
+            if (IsCurrentStreamPlaying() != 0) {
+                BeginCurrentStreamFade(8);
+            }
+            scene->phase++;
+        case 1:
+            if (IsCurrentStreamStopped() != 0) {
+                scene->phase++;
+                return;
+            }
+            break;
+        case 2:
+            transition->state = 2;
+            transition->placement = 0;
+            transition->doorId = 0;
+            transition->doorParam = 0;
+            transition->stage = 0x1b;
+            transition->area = 2;
+            transition->posX = -256;
+            transition->posY = -1;
+            transition->posZ = 0;
+            transition->angle = ANGLE_270;
+            transition->fadeIn = 0xff;
+            transition->fadeOut = 2;
+            scene->phase++;
+            return;
+        case 3:
+            if ((transition->state == 0) && (g_screenFadeDirection == 0)) {
+                ReleasePlayerFromEvent();
+                RestoreSceneControlLock();
+                {
+                    Player *player = &g_player;
+                    player->airborne = 0;
+                    player->flags |= ENTITY_VISIBLE;
+                    /* -1 clears the pending voice clip seek. */
+                    SetPendingVoiceClipSeek(-1);
+                    FinishEventScene();
+                }
+            }
+    }
+}

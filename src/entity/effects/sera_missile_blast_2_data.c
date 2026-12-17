@@ -1,0 +1,10 @@
+#include "collision_shape.h"
+#include "state_tables.h"
+
+/* 0x801012A8 */
+CollisionShape g_seraMissileBlastCollisionShape = { -64, 64, -64, 64, -64, 64 };
+
+/* 0x801012B4 */
+signed char g_seraMissileBlastParticleFrames[32] = {
+    1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0,
+};

@@ -1,0 +1,6 @@
+#ifndef MML2_SNOWLBIT_HOPPING_H
+#define MML2_SNOWLBIT_HOPPING_H
+
+#define SNOWLBIT_HOPPING 0x4
+
+#endif

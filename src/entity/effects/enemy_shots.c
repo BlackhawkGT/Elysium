@@ -1,0 +1,752 @@
+#include "angles.h"
+#include "callbacks.h"
+#include "callbacks_entity.h"
+#include "common_unit_work.h"
+#include "drache_ships.h"
+#include "effect_functions.h"
+#include "effects_small.h"
+#include "entity.h"
+#include "entity_helpers.h"
+#include "entity_stats.h"
+#include "entity_views.h"
+#include "event_scene.h"
+#include "event_scene_views.h"
+#include "fixed_point.h"
+#include "flag_names.h"
+#include "game_functions.h"
+#include "game_globals.h"
+#include "game_macros.h"
+#include "geetz_wingtip_trail_work.h"
+#include "hit_record.h"
+#include "main_resource_sound_dispatch.h"
+#include "map_piece.h"
+#include "packet_tags.h"
+#include "player.h"
+#include "player_record.h"
+#include "scalar_types.h"
+#include "scene_entity_functions.h"
+#include "scene_objects.h"
+#include "state_tables.h"
+#include "struct_copies.h"
+#include "weapon_functions.h"
+#include "entity_state_dispatch.h"
+#include "long_vector_views.h"
+#include "menu_data.h"
+#include "minimap_runtime_state.h"
+#include "player_position_words.h"
+#include "player_views.h"
+#include "position_math_functions.h"
+#include "scene_data.h"
+#include "sera.h"
+#include "shop_menu.h"
+#include "stage_data.h"
+#include "world_functions.h"
+#include "galgalfummi_bubble.h"
+#include "player_struct.h"
+#include "sound_names.h"
+#include "entity_allocators.h"
+
+/* 0x80104D30 */
+CollisionShape g_straightBulletCollisionShape = { -8, 8, -8, 8, -8, 8 };
+
+/* 0x800F8500 */
+void WojigaironShot_SpawnImpactTrail(SceneObject *self)
+{
+    SceneObject *object = CreateStageObject();
+    if (object) {
+        object->flags = 1;
+        object->type = 0xf;
+        object->spawnFlags |= 2;
+        object->subtype = 0;
+        object->variant = 1;
+        object->statsRow = 0;
+        self->rotation.roll = 0;
+        object->rotation.pitch = 0;
+        object->rotation.heading = self->rotation.heading;
+        object->position.components.x.value = self->position.components.x.value;
+        object->position.components.y.value = self->position.components.y.value;
+        object->position.components.z.value = self->position.components.z.value;
+    }
+}
+
+/* 0x800FDBE0 */
+void UpdateGalgalfummiBubble(SceneObject *self)
+{
+    g_galgalfummiBubbleStates[self->state](self);
+    self->position.components.y.parts.units -= 256;
+    AddShadow((EntityBody *)self, 48, 256, 0);
+    self->position.components.y.parts.units += 256;
+}
+
+/* 0x800FD36C */
+int GasCloud_Init(SceneObject *self, GasCloudData *data)
+{
+    self->velocity.z = -512;
+    self->flags &= ~ENTITY_VISIBLE;
+    self->engineFlags |= ENGINE_KEEP_ON_AREA_CHANGE;
+    SCENE_OBJECT_DATA(self)->velocity.xy = 0;
+    self->velocity.z = -512;
+    *(NeighborPosition *)&self->previousPosition = *(NeighborPosition *)&self->position;
+    MovePositionByRotation(&self->previousPosition, &self->rotation, 0, 0, -self->velocity.z * 2);
+    self->collisionShape = &g_gasCloudCollisionShape;
+    self->entityCollision = 0;
+    PlaySoundAt(SOUND_GAS_CLOUD, &self->position.coordinates);
+    data->hit.flags = 0;
+    data->age = 0;
+    ++self->state;
+    return 0;
+}
+
+/* 0x800F24D0 */
+void DamagingParticles_Init(SceneObject *self)
+{
+    self->life = 1;
+    self->maxLife = 1;
+    SCENE_OBJECT_DATA(self)->velocity.xy = 0;
+    SCENE_OBJECT_DATA(self)->velocity.tail.zAndTypeWork = 0;
+    self->rotation.roll = 0;
+    self->rotation.pitch = 0;
+    self->collisionShape = &g_damagingParticlesCollisionShape;
+    self->extraCollisionShapes = 0;
+    self->extraCollisionShapeCount = 0;
+    self->airborne = 1;
+    self->onEntity = 0;
+    ZeroWordRange(&self->matrix, &self->data.words[7]);
+    ENTITY_START_STATE(self, 1);
+    UpdateDamagingParticles(self);
+}
+
+/* 0x800F1BF4 */
+void BazookaRocket_Init(SceneObject *self)
+{
+    BazookaRocketData *data = BAZOOKA_ROCKET_DATA(self);
+    self->life = 1;
+    self->maxLife = 1;
+    SCENE_OBJECT_DATA(self)->velocity.xy = 0;
+    self->velocity.y = -112;
+    SCENE_OBJECT_DATA(self)->velocity.tail.zAndTypeWork = 0;
+    self->rotation.roll = 0;
+    self->rotation.pitch = 0;
+    self->collisionShape = &g_bazookaRocketCollisionShape;
+    self->extraCollisionShapes = 0;
+    self->extraCollisionShapeCount = 0;
+    self->airborne = 1;
+    self->onEntity = 0;
+    ZeroWordRange(data, &self->data.words[7]);
+    data->lifetime = 120;
+    PlaySoundAt(SOUND_BAZOOKA_ROCKET_LAUNCH, &self->position.coordinates);
+    ENTITY_START_STATE(self, 1);
+    BazookaRocket_FlyAndHit(self);
+}
+
+/* The sprite width also supplies its texture coordinates. */
+/* 0x800FB7D0 */
+void ExplosivePod_DrawSprite(SceneObject *self)
+{
+    short width;
+    short height;
+    uint32_t *packet;
+    uint32_t z;
+    short position[3];
+    if (*(signed char *)&self->spawn.settings.spawnSetting == 0) {
+        width = 23;
+        height = 20;
+    } else {
+        width = 31;
+        height = 40;
+    }
+    position[0] = self->position.components.x.parts.units;
+    position[1] = self->position.components.y.parts.units;
+    position[2] = self->position.components.z.parts.units;
+    packet = (uint32_t *)g_nextEffectPacket;
+    packet[1] = 0x2c808080;
+    packet[2] = (uint16_t)position[0] | (uint32_t)(uint16_t)position[1] << 16;
+    if (*(signed char *)&self->spawn.settings.spawnSetting == 0) {
+        packet[3] = 0x7cd18000;
+    } else {
+        packet[3] = 0x3c388000;
+    }
+    z = (uint16_t)position[2];
+    packet[5] = width | 0xe8000;
+    packet[6] = height;
+    packet[7] = (width + 0x80) << 8;
+    packet[8] = 0;
+    packet[9] = width | ((width + 0x80) << 8);
+    packet[4] = z;
+    packet += 10;
+    g_nextEffectPacket = packet;
+}
+
+/* 0x800F64E8 */
+void ReplaceObjectWithStageUnit(SceneObject *self, unsigned type)
+{
+    Unit *unit = CreateStageUnit();
+    if (unit) {
+        unit->flags = 3;
+        unit->type = 7;
+        unit->spawnFlags |= SPAWN_LATE_UPDATE;
+        unit->variant = (uint8_t)type;
+        unit->position.x = self->position.components.x.parts.units;
+        unit->position.y = self->position.components.y.parts.units;
+        unit->position.z = self->position.components.z.parts.units;
+        unit->spawn.values.spawnValue = ((self->variant & 3) << 6) + 128;
+    }
+    RemoveObject(self);
+}
+
+/* 0x800FDF00 */
+void GalgalfummiBubble_FadeOutAndRemove(SceneObject *self)
+{
+    GalgalfummiBubbleData *data = (GalgalfummiBubbleData *)&self->data;
+    if (!data->frame)
+        PlaySoundAt(SOUND_SMALL_EXPLOSION, &self->position.coordinates);
+    ++data->frame;
+    data->spin += 32;
+    QueueFadingSpriteAtObject(self);
+    if (data->frame >= 7)
+        RemoveObject(self);
+}
+
+/* 0x800FB578 */
+void ExplosivePod_Init(SceneObject *self)
+{
+    ShotHitData *data = (ShotHitData *)&self->data;
+    data->hit.flags = 0;
+    ExplosivePod_DrawSprite(self);
+    data->timer = 100;
+    self->collisionShape = &g_explosivePodCollisionShape;
+    self->state = 1;
+}
+
+/* 0x800FB758 */
+void ExplosivePod_Burst(SceneObject *self)
+{
+    Unit *unit = CreateCommonUnit();
+    if (unit) {
+        unit->flags = 1;
+        unit->type = 0;
+        unit->variant = 0;
+        unit->spawnFlags |= 2;
+        unit->position.x = self->position.components.x.parts.units;
+        unit->position.y = self->position.components.y.parts.units;
+        unit->position.z = self->position.components.z.parts.units;
+        unit->spawn.values.spawnValue = 128;
+    }
+    RemoveObject(self);
+}
+
+/* 0x800EE334 */
+void MatrixBatteryShell_ExplodeOnImpact(SceneObject *self)
+{
+    Model *spawnedModel;
+    SceneObject *spawnedObject;
+    spawnedModel = CreateCommonModel();
+    if (spawnedModel != 0) {
+        spawnedModel->flags = 1;
+        spawnedModel->spawnFlags |= 2;
+        spawnedModel->type = 7;
+        spawnedModel->variant = 0;
+        spawnedModel->position = self->position;
+        spawnedModel->spawn.values.spawnValue = 256;
+        spawnedModel->spawn.values.spawnValue2 = 16;
+    }
+    spawnedObject = CreateStageObject();
+    if (spawnedObject != 0) {
+        spawnedObject->flags = 1;
+        spawnedObject->type = 3;
+        spawnedObject->variant = 6;
+        spawnedObject->spawn.settings.spawnSetting = 1;
+        spawnedObject->spawn.settings.spawnSetting2 = 0;
+        spawnedObject->spawnFlags |= 2;
+        spawnedObject->position = self->position;
+    }
+    spawnedObject = CreateStageObject();
+    if (spawnedObject != 0) {
+        spawnedObject->flags = 1;
+        spawnedObject->type = 3;
+        spawnedObject->spawnFlags |= 2;
+        spawnedObject->variant = 6;
+        spawnedObject->spawn.settings.spawnSetting = 1;
+        spawnedObject->spawn.settings.spawnSetting2 = 1;
+        spawnedObject->position = self->position;
+    }
+    RemoveObject(self);
+}
+
+/* 0x800EE458 */
+int MatrixBatteryShell_MoveWithCollision(SceneObject *self)
+{
+    int result = 0;
+    if (TestEntityMapCollision(self) < 0) {
+        result = MoveEntityWithMapCollision((EntityBody *)self);
+        if (result < 0)
+            self->position.coordinates = self->previousPosition;
+    }
+    self->mapCollision = result;
+    return result;
+}
+
+/* 0x800EDE6C */
+void UpdateMatrixBatteryShell(SceneObject *self)
+{
+    self->previousPosition = self->position.coordinates;
+    SCENE_OBJECT_DATA(self)->facing.previous = SCENE_OBJECT_DATA(self)->facing.current;
+    self->wasAirborne = self->airborne;
+    self->wasOnEntity = self->onEntity;
+    g_matrixBatteryShellStates[self->state](self);
+}
+
+/* 0x800F1B78 */
+void UpdateBazookaRocket(SceneObject *self)
+{
+    self->previousPosition = self->position.coordinates;
+    SCENE_OBJECT_DATA(self)->facing.previous = SCENE_OBJECT_DATA(self)->facing.current;
+    self->wasAirborne = self->airborne;
+    g_bazookaRocketStates[self->state](self);
+}
+
+/* 0x800FD5B0 */
+int MoveAndReportWallFloorHits(SceneObject *self)
+{
+    int result = 0, mapHits;
+    if (TestEntityMapCollision(self) < 0) {
+        mapHits = MoveEntityWithMapCollision((EntityBody *)self);
+        if (mapHits < 0)
+            self->position.coordinates = self->previousPosition;
+        if (mapHits & COLLISION_WALL)
+            result = 1;
+        if (mapHits & (COLLISION_FLOOR | COLLISION_CEILING))
+            result |= 2;
+    }
+    return result;
+}
+
+/* 0x800EE4C0 */
+Model *MatrixBatteryShell_SpawnAttachedSmokeTrail(void *owner)
+{
+    Model *model = CreateCommonModel();
+    if (model) {
+        model->flags = 1;
+        model->type = 6;
+        model->spawnFlags |= SPAWN_LATE_UPDATE;
+        model->variant = 3;
+        model->spawn.owner = owner;
+    }
+    return model;
+}
+
+/* 0x800F21B4 */
+void MatrixBatteryShell_DrawFlameLayers(SceneObject *self)
+{
+    MatrixBatteryShellData *data = MATRIX_BATTERY_SHELL_DATA(self);
+    uint16_t size = data->size;
+    MatrixBatteryShell_AddFlameSprite(self, 0, size - (size >> 1), 0xf0000000, 0x22007f7f);
+    size = data->size;
+    MatrixBatteryShell_AddFlameSprite(self, size - (size >> 2), size - (size >> 1), 0xf0000000, 0x22003f7f);
+    size = data->size;
+    MatrixBatteryShell_AddFlameSprite(self, size, size - (size >> 2), 0xf0000000, 0x2200007f);
+}
+
+/* 0x800F2254 */
+void MatrixBatteryShell_AddFlameSprite(SceneObject *self, uint32_t width, int height, uint32_t color, uint32_t command)
+{
+    uint32_t *packet = g_nextEffectPacket;
+    packet[1] = color;
+    packet[3] = command;
+    packet[2] =
+        *(uint16_t *)&self->position.components.x.parts.units | (uint32_t)self->position.components.y.parts.units << 16;
+    packet[4] = *(uint16_t *)&self->position.components.z.parts.units | 0x10000;
+    packet[0] = 0x4000;
+    packet[5] = width | (uint32_t)height << 16;
+    g_nextEffectPacket = packet + 6;
+}
+
+/* 0x800F8E54 */
+uint32_t StraightBullet_LaunchMissile(SceneObject *self, uint32_t *hit)
+{
+    short speed;
+    uint16_t power;
+    self->flags &= ~ENTITY_VISIBLE;
+    self->engineFlags |= ENGINE_KEEP_ON_AREA_CHANGE;
+    *hit = 0;
+    power = self->variant & 0xc;
+    speed = (short)(-1792 - power * 64);
+    self->velocity.z = speed;
+    SCENE_OBJECT_DATA(self)->velocity.xy = 0;
+    self->previousPosition = self->position.coordinates;
+    MovePositionByRotation(&self->previousPosition, &self->rotation, 0, 0, -self->velocity.z * 2);
+    { /* original stack */
+        int matrix[8] = {0x1000, 0, 0x1000, 0, 0x1000, 0, 0, 0};
+        RotMatrixYXZ((SVECTOR *)&self->rotation, (MATRIX *)matrix);
+        ORIGINAL_STACK(0x1F800348) = (uint32_t)matrix[4];
+        ORIGINAL_STACK(0x1F800350) = (uint32_t)matrix[6];
+    } /* end of original stack */
+    self->collisionShape = &g_straightBulletCollisionShape;
+    self->entityCollision = 0;
+    PlaySoundAt(SOUND_MISSILE_LAUNCH, &self->position.coordinates);
+    self->state++;
+    QueueSpriteAtObject(self);
+    return 0;
+}
+
+/* 0x800F8D40 */
+void UpdateStraightBullet(SceneObject *self)
+{
+    int result;
+    uint32_t collision;
+    result = g_straightBulletStates[self->state](self, (uint32_t *)&self->data);
+    switch (result) {
+        case 0:
+            AS_ORIGINAL_STACK_WRITER(WRITER_STRAIGHT_BULLET, collision = TestEntityMapCollision(self)); /* original stack */
+            if ((int)collision < 0) {
+                QueueMapPieceHit(collision, (uint32_t)(uint16_t)self->spawn.values.spawnValue2 << 4);
+                AS_ORIGINAL_STACK_WRITER(WRITER_STRAIGHT_BULLET, MoveEntityWithMapCollision((EntityBody *)self)); /* original stack */
+                ReplaceObjectWithStageUnit(self, 0);
+                return;
+            }
+            if ((self->variant & 0x80) == 0) {
+                QueueCollisionBody(self);
+                return;
+            }
+            break;
+        case 1:
+            ReplaceObjectWithCommonUnit(self, 0);
+            return;
+        case 2:
+            ReplaceObjectWithStageUnit(self, 1);
+            return;
+        case 3:
+            RemoveObject(self);
+    }
+}
+
+/* 0x800FB53C */
+void UpdateExplosivePod(SceneObject *self)
+{
+    ENTITY_HANDLER(self, g_explosivePodStates, state)(self);
+}
+
+/* 0x800EE200 */
+void MatrixBatteryShell_ExplodeAlongPath(SceneObject *self)
+{
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[8];
+    int framesLeft;
+    Model *explosion;
+    uint8_t spawnFlags;
+    MatrixBatteryShellData *data;
+    data = MATRIX_BATTERY_SHELL_DATA(self);
+    if (self->step == 0) {
+        data->frames = 3;
+        self->velocity.z = (uint32_t)(uint16_t)self->velocity.z << 2;
+        if ((self->mapCollision & COLLISION_WALL) != 0) {
+            self->velocity.z = 0;
+        }
+        data->size = 320;
+        self->step = 1;
+        self->flags ^= ENTITY_VISIBLE;
+    }
+    explosion = CreateCommonModel();
+    if (explosion != 0) {
+        spawnFlags = explosion->spawnFlags;
+        explosion->flags = 1;
+        explosion->type = 7;
+        explosion->variant = 0;
+        explosion->spawnFlags = spawnFlags | 2;
+        explosion->position = self->position;
+        explosion->spawn.values.spawnValue = data->size;
+        explosion->spawn.values.spawnValue2 = 64;
+    }
+    MoveEntityLocal((EntityBody *)self, 0, self->velocity.y, self->velocity.z);
+    MatrixBatteryShell_MoveWithCollision(self);
+    if (self->position.components.y.value < self->previousPosition.y.value) {
+        self->velocity.y = 0;
+        self->velocity.z = 0;
+    }
+    data->size -= 80;
+    framesLeft = data->frames - 1;
+    data->frames = framesLeft;
+    if ((signed char)framesLeft == 0) {
+        RemoveObject(self);
+    }
+}
+
+/* 0x800FB5C8 */
+void ExplosivePod_FallAndHit(SceneObject *self)
+{
+    ShotHitData *data;
+    int collision;
+    int size;
+    uint32_t hitKind;
+    uint32_t hitSphere;
+    uint32_t indexBits;
+    ShortVector position;
+    data = (ShotHitData *)&self->data;
+    self->previousPosition = self->position.coordinates;
+    SAVE_PREVIOUS_FACING(self);
+    data->timer--;
+    if (data->timer == 0) {
+        self->state = 2;
+    }
+    self->velocity.y += self->acceleration.y;
+    MoveEntityLocal((EntityBody *)self, 0, self->velocity.y, self->velocity.z);
+    ExplosivePod_DrawSprite(self);
+    if (data->timer > 95) {
+        if ((data->hit.flags & (HIT_TOUCH | HIT_FROM_PLAYER)) != 0) {
+            self->state = 2;
+        }
+    } else {
+        if ((data->hit.flags & (HIT_TOUCH | HIT_BODY | HIT_FROM_PLAYER)) != 0) {
+            self->state = 2;
+        }
+    }
+    collision = TestEntityMapCollision(self);
+    if (collision < 0) {
+        self->state = 2;
+    }
+    data->hit.flags = 0;
+    data->hit.x = self->previousPosition.x.parts.units;
+    data->hit.z = self->previousPosition.z.parts.units;
+    position.x = self->position.components.x.parts.units;
+    position.y = self->position.components.y.parts.units;
+    position.z = self->position.components.z.parts.units;
+    if ((signed char)self->spawn.settings.spawnSetting == 0) {
+        size = 16;
+        hitKind = HIT_CLASS_ENEMY;
+    } else {
+        size = 20;
+        hitKind = 0x600000;
+    }
+    indexBits = (uint32_t)self->index << 24 | hitKind;
+    hitSphere = (size >> 2) | HIT_NO_LOCK_ON;
+    AddHitSphere(&position.x, &data->hit, indexBits | hitSphere,
+                 (HIT_NO_DAMAGE_FROM_TARGETS | HIT_ATTACK | HIT_KNOCKDOWN | 8));
+}
+
+/* 0x800F1C78 */
+uint32_t StraightBullet_FlyMissile(SceneObject *self, HitRecord *hit)
+{
+    uint32_t size;
+    uint32_t sphere;
+    uint32_t indexBits;
+    uint32_t *packet;
+    EntityRotation *rotation;
+    RecoveredShortVector3 position;
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[8];
+
+    self->previousPosition = self->position.coordinates;
+    rotation = &self->rotation;
+    SAVE_PREVIOUS_FACING(self);
+    if (self->entityCollision != 0 || (hit->flags & HIT_TOUCH) != 0) {
+        return 1;
+    }
+    /* The flight timer is read and decremented as an unsigned halfword. */
+    if (--*(uint16_t *)&self->spawn.values.spawnValue != 0) {
+        MovePositionByRotation(&self->position.coordinates, rotation, 0, 0, self->velocity.z);
+        ORIGINAL_STACK_PAIR(0x1F800348, OriginalObjectAddress(self) + 0x10, ORIGINAL_OBJECT_TABLE_ADDRESS); /* original stack */
+        size = (self->variant & 3) * 8 + 32;
+        if (CheckShieldArmBlockAndSpawnFlash((EntityBody *)self, size) != 0) {
+            return 3;
+        }
+        packet = g_nextEffectPacket;
+        packet[1] = 0x2c808080;
+        packet[2] =
+            (uint16_t)self->position.components.x.parts.units | (uint32_t)self->position.components.y.parts.units << 16;
+        packet[4] = self->position.components.z.parts.units;
+        packet[0x11] = 0x7fc0;
+        packet[7] = 0x7fc0;
+        packet[3] = 0x7cd060c0;
+        packet[5] = 0x2f60df;
+        packet[0x13] = 0x7fdf;
+        packet[9] = 0x7fdf;
+        packet[6] =
+            ((*(uint16_t *)&self->spawn.values.spawnValue * 256) & 0xfff) << 16 | (self->variant & 3) * 0x10 + 0x18;
+        packet[8] = 0;
+        position.x = self->position.components.x.parts.units;
+        position.y = self->position.components.y.parts.units;
+        position.z = self->position.components.z.parts.units;
+        hit->flags = 0;
+        hit->x = self->previousPosition.x.parts.units;
+        hit->z = self->previousPosition.z.parts.units;
+        g_nextEffectPacket = packet + 10;
+        indexBits = (uint32_t)self->index << 24;
+        sphere = (size >> 2) | HIT_CLASS_ENEMY_ATTACK;
+        AddHitSphere(&position.x, hit, indexBits | sphere, *(uint16_t *)&self->spawn.values.spawnValue2 | HIT_ATTACK);
+        self->airborne = 1;
+        self->onEntity = 0;
+        self->groundEntity = 0;
+        return 0;
+    }
+    return 2;
+}
+
+/* 0x800FD268 */
+void BolaShot_Init(SceneObject *self)
+{
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[16];
+    if (!AttachEntityModelDefault(self)) {
+        RemoveObject(self);
+        return;
+    }
+    self->maxLife = 255;
+    self->life = 255;
+    self->collisionShape = &g_bolaShotCollisionShape;
+    SCENE_OBJECT_DATA(self)->velocity.xy = 0;
+    SCENE_OBJECT_DATA(self)->velocity.tail.zAndTypeWork = 0;
+    self->rotation.roll = 0;
+    self->extraCollisionShapes = 0;
+    self->extraCollisionShapeCount = 0;
+    self->airborne = 1;
+    self->onEntity = 0;
+    self->flags |= ENTITY_VISIBLE;
+    ZeroWordRange(&self->data, &self->data.words[7]);
+    COPY_FACING(BOLA_SHOT_DATA(self)->savedVelocityXData, self->rotation);
+    PlaySoundAt(SOUND_BOLA_SHOT_FIRE, &self->position.coordinates);
+    ENTITY_START_STATE(self, 1);
+}
+
+/* 0x800FDCF0 */
+void GalgalfummiBubble_HomeInOnPlayer(SceneObject *self)
+{
+    EntityPosition target;
+    PaddedShortVector point;
+    GalgalfummiBubbleData *data;
+    target.x.value = g_player.position.components.x.value;
+    target.y.value = g_player.position.components.y.value - 0x800000;
+    target.z.value = g_player.position.components.z.value;
+    self->previousPosition = self->position.coordinates;
+    SAVE_PREVIOUS_FACING(self);
+    data = GALGALFUMMI_BUBBLE_DATA(self);
+    data->distance = GetDistanceXZ(&target, &self->position.coordinates);
+    data->heading = GetHeadingTo(&target, &self->position.coordinates);
+    data->pitch = ANGLE_180 - GetPitchTo(&target, &self->position.coordinates);
+    if (data->timer < 370) {
+        data->flags |= 1;
+    } else {
+        data->flags &= ~1;
+    }
+    if ((data->flags & 1) != 0) {
+        TurnTowardStoredAngles(self, &target);
+    }
+    MoveEntityByRotation((EntityBody *)self, 0, self->velocity.y, self->velocity.z);
+    --data->timer;
+    if (data->timer == 0) {
+        self->state = 2;
+    }
+    QueueFadingSpriteAtObject(self);
+    if (CheckShieldArmBlockAndSpawnFlash((EntityBody *)self, 48) != 0) {
+        self->state = 2;
+        return;
+    }
+    if (data->timer > 370) {
+        if ((data->hit.flags & (HIT_TOUCH | HIT_FROM_PLAYER)) != 0) {
+            self->state = 2;
+        }
+    } else if ((data->hit.flags & (HIT_TOUCH | HIT_FROM_PLAYER | HIT_ARMOR)) != 0) {
+        self->state = 2;
+    }
+    if (TestEntityMapCollision((EntityBody *)self) < 0) {
+        self->state = 2;
+    }
+    data->hit.flags = 0;
+    data->hit.x = self->previousPosition.x.parts.units;
+    data->hit.z = self->previousPosition.z.parts.units;
+    point.x = self->position.components.x.parts.units;
+    point.y = self->position.components.y.parts.units;
+    point.z = self->position.components.z.parts.units;
+    AddHitSphere(&point.x, &data->hit, ((uint32_t)self->index << 24) | (HIT_NO_LOCK_ON | (HIT_CLASS_OBJECT | 0xc)),
+                 (HIT_NO_DAMAGE_FROM_TARGETS | HIT_ATTACK | 8));
+}
+
+/* 0x800FD324 */
+void BolaShot_SpinThenBounceOff(SceneObject *self)
+{
+    BolaShotData *data;
+    EntityStats *stats;
+    uint32_t wallFloorHits;
+    uint32_t attack;
+    SmallEntity *streak;
+    ShortVector point;
+    ShortVector previousPoint;
+
+    data = BOLA_SHOT_DATA(self);
+    self->airborne = 1;
+    if (self->step == 0) {
+        MovePositionByRotation(&self->position.coordinates, &data->savedVelocityXData.savedFacing.rotation, 0, 0,
+                               -1152);
+        self->rotation.heading -= ANGLE_45;
+        wallFloorHits = MoveAndReportWallFloorHits(self);
+        if ((wallFloorHits & 3) != 0 || (data->hit.flags & HIT_TOUCH) != 0) {
+            PlaySoundAt(SOUND_BOLA_SHOT_BOUNCE, &self->position.coordinates);
+            self->velocity.y = -640;
+            self->step = 1;
+            return;
+        }
+        stats = g_entityStats[0x24];
+        point.x = self->position.components.x.parts.units;
+        point.y = self->position.components.y.parts.units;
+        point.z = self->position.components.z.parts.units;
+        previousPoint.x = self->previousPosition.x.parts.units;
+        previousPoint.y = self->previousPosition.y.parts.units;
+        previousPoint.z = self->previousPosition.z.parts.units;
+        data->hit.flags = 0;
+        data->hit.x = self->previousPosition.x.parts.units;
+        data->hit.z = self->previousPosition.z.parts.units;
+        attack = (self->variant != 0) << 19;
+        AddHitCapsule(&point.x, 8, &previousPoint.x, 8, &data->hit, (uint32_t)self->index << 24 | 0x601000,
+                      (attack | HIT_ATTACK) | stats->shotDamage);
+        streak = CreateSmallEntity();
+        if (streak != 0) {
+            streak->flags = 3;
+            streak->type = 0x10;
+            streak->variant = 0;
+            streak->spawnFlags |= SPAWN_LATE_UPDATE;
+            streak->spawn.settings.spawnSetting = (self->rotation.roll & ANGLE_MASK) >> 6;
+            streak->spawn.settings.spawnSetting2 = (-self->rotation.heading & ANGLE_MASK) >> 6;
+            streak->spawn.settings.spawnSetting3 = (self->previousRotation.roll & ANGLE_MASK) >> 6;
+            streak->spawn.settings.spawnSetting4 = (-self->previousRotation.heading & ANGLE_MASK) >> 6;
+            streak->position.x = self->position.components.x.parts.units;
+            streak->position.y = self->position.components.y.parts.units;
+            streak->position.z = self->position.components.z.parts.units;
+            SMALL_EFFECT_DATA(streak)->extra.spinTrail.x = self->previousPosition.x.parts.units;
+            SMALL_EFFECT_DATA(streak)->extra.spinTrail.y = self->previousPosition.y.parts.units;
+            SMALL_EFFECT_DATA(streak)->extra.spinTrail.z = self->previousPosition.z.parts.units;
+            return;
+        }
+    } else {
+        MovePositionAtHeading(&self->position.coordinates, data->savedVelocityXData.savedFacing.rotation.heading, 0,
+                              self->velocity.y, 144);
+        self->velocity.y += 64;
+        self->rotation.heading -= ANGLE_45;
+        self->rotation.roll += ANGLE_45;
+        wallFloorHits = MoveAndReportWallFloorHits(self);
+        if ((wallFloorHits & 2) != 0) {
+            RemoveObject(self);
+        }
+    }
+}
+
+extern SceneObjectFunc g_damagingParticlesStates[];
+
+/* 0x800F2454 */
+void DamagingParticles_RunState(SceneObject *self)
+{
+    self->previousPosition = self->position.coordinates;
+    SCENE_OBJECT_DATA(self)->facing.previous = SCENE_OBJECT_DATA(self)->facing.current;
+    self->wasAirborne = self->airborne;
+    g_damagingParticlesStates[self->state](self);
+}
+
+extern SceneObjectFunc g_bolaShotStates[];
+
+/* 0x800FD1E4 */
+void UpdateBolaShot(SceneObject *self)
+{
+    self->previousPosition = self->position.coordinates;
+    SCENE_OBJECT_DATA(self)->facing.previous = SCENE_OBJECT_DATA(self)->facing.current;
+    self->wasAirborne = self->airborne;
+    self->wasOnEntity = self->onEntity;
+    g_bolaShotStates[self->state](self);
+}

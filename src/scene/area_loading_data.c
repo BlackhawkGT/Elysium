@@ -1,0 +1,130 @@
+#include "scene_map_setup.h"
+
+void EnterStage00Area(int mode);
+void EnterStage01Area(int mode);
+void EnterStage02Area(int mode);
+void EnterStage03Area(int mode);
+void EnterFlutterA_Area(int mode);
+void EnterFlutterB_Area(int mode);
+void EnterFlutterC_Area(int mode);
+void EnterFlutterD_Area(int mode);
+void EnterYosyonkeA_Area(int mode);
+void EnterYosyonkeCityArea(int mode);
+void EnterYosyonkeB_Area(int mode);
+void EnterYosyonkeGalleryArea(int mode);
+void EnterYosyonkeC_Area(int mode);
+void EnterCalincaTundraA_Area(int mode);
+void EnterCalincaTundraB_Area(int mode);
+void EnterAbandonedMineArea(int mode);
+void EnterIcefieldA_Area(int mode);
+void EnterIcefieldB_Area(int mode);
+void EnterMandaRuinsA_Area(int mode);
+void EnterMandaRuinsB_Area(int mode);
+void EnterMandaRuinsC_Area(int mode);
+void EnterDefensePlatformA_Area(int mode);
+void EnterDefensePlatformB_Area(int mode);
+void EnterNinoShipDockArea(int mode);
+void EnterNinoRoofArea(int mode);
+void EnterDefensePlatformC_Area(int mode);
+void EnterRuminoaA_Area(int mode);
+void EnterRuminoaB_Area(int mode);
+void EnterStage1CArea(int mode);
+void EnterIcefieldC_Area(int mode);
+void EnterFlutterE_Area(int mode);
+void EnterCalbaniaBaseFrontArea(int mode);
+void EnterKitoVillageArea(int mode);
+void EnterCalbaniaPlainsA_Area(int mode);
+void EnterCalbaniaPlainsB_Area(int mode);
+void EnterCalbaniaPlainsC_Area(int mode);
+void EnterPoktePlainsArea(int mode);
+void EnterPokteVillageArea(int mode);
+void EnterSaulKadaRuinsA_Area(int mode);
+void EnterSaulKadaRuinsB_Area(int mode);
+void EnterSaulKadaRuinsC_Area(int mode);
+void EnterKimotomaA_Area(int mode);
+void EnterKimotomaB_Area(int mode);
+void EnterKimotomaC_Area(int mode);
+void EnterKimotomaD_Area(int mode);
+void EnterCalincaRuinsA_Area(int mode);
+void EnterCalincaRuinsB_Area(int mode);
+void EnterCalincaRuinsC_Area(int mode);
+void EnterGlydesBaseA_Area(int mode);
+void EnterGlydesBaseB_Area(int mode);
+void EnterPokteMayorsHomeArea(int mode);
+void EnterSaulKadaRuinsD_Area(int mode);
+void EnterSaulKadaRuinsE_Area(int mode);
+void EnterNinoRuinsA_Area(int mode);
+void EnterNinoRuinsB_Area(int mode);
+void EnterNinoRuinsC_Area(int mode);
+void EnterNinoRuinsD_Area(int mode);
+void EnterStage39Area(int mode);
+void EnterStage3AArea(int mode);
+void EnterKimotomaE_Area(int mode);
+void EnterKimotomaF_Area(int mode);
+void EnterSulphurBottomA_Area(int mode);
+void EnterSulphurBottomB_Area(int mode);
+void EnterSulphurBottomDockArea(int mode);
+void EnterElysiumArea(int mode);
+void EnterDefenseAreaA_Area(int mode);
+void EnterDefenseAreaB_Area(int mode);
+void EnterMotherZoneA_Area(int mode);
+void EnterMotherZoneB_Area(int mode);
+void EnterMotherZoneC_Area(int mode);
+void EnterStage46Area(int mode);
+void EnterYosyonkeD_Area(int mode);
+void EnterSaulKadaDesertArea(int mode);
+void EnterStage49Area(int mode);
+void EnterTutorialArea(int mode);
+void EnterSulphurBottomDeckArea(int mode);
+void EnterMotherZoneD_Area(int mode);
+void EnterGuildRuinsArea(int mode);
+void EnterPokteCavernsA_Area(int mode);
+void EnterKitoCavernsArea(int mode);
+void EnterKimotomaCavernsArea(int mode);
+void EnterPokteCavernsB_Area(int mode);
+void EnterStage52Area(int mode);
+void EnterStage53Area(int mode);
+void EnterStage54Area(int mode);
+void EnterStage55Area(int mode);
+void EnterElysiumMastersRoomArea(int mode);
+void EnterStage57Area(int mode);
+void EnterMotherZoneE_Area(int mode);
+void EnterStage59Area(int mode);
+void EnterStage5AArea(int mode);
+void EnterStage5BArea(int mode);
+void EnterMotherZoneF_Area(int mode);
+
+/* 0x800DBDAC */
+SceneModeCallback g_enterAreaByStage[93] = {
+    EnterStage00Area,           EnterStage01Area,           EnterStage02Area,
+    EnterStage03Area,           EnterFlutterA_Area,         EnterFlutterB_Area,
+    EnterFlutterC_Area,         EnterFlutterD_Area,         EnterYosyonkeA_Area,
+    EnterYosyonkeCityArea,      EnterYosyonkeB_Area,        EnterYosyonkeGalleryArea,
+    EnterYosyonkeC_Area,        EnterCalincaTundraA_Area,   EnterCalincaTundraB_Area,
+    EnterAbandonedMineArea,     EnterIcefieldA_Area,        EnterIcefieldB_Area,
+    EnterMandaRuinsA_Area,      EnterMandaRuinsB_Area,      EnterMandaRuinsC_Area,
+    EnterDefensePlatformA_Area, EnterDefensePlatformB_Area, EnterNinoShipDockArea,
+    EnterNinoRoofArea,          EnterDefensePlatformC_Area, EnterRuminoaA_Area,
+    EnterRuminoaB_Area,         EnterStage1CArea,           EnterIcefieldC_Area,
+    EnterFlutterE_Area,         EnterCalbaniaBaseFrontArea, EnterKitoVillageArea,
+    EnterCalbaniaPlainsA_Area,  EnterCalbaniaPlainsB_Area,  EnterCalbaniaPlainsC_Area,
+    EnterPoktePlainsArea,       EnterPokteVillageArea,      EnterSaulKadaRuinsA_Area,
+    EnterSaulKadaRuinsB_Area,   EnterSaulKadaRuinsC_Area,   EnterKimotomaA_Area,
+    EnterKimotomaB_Area,        EnterKimotomaC_Area,        EnterKimotomaD_Area,
+    EnterCalincaRuinsA_Area,    EnterCalincaRuinsB_Area,    EnterCalincaRuinsC_Area,
+    EnterGlydesBaseA_Area,      EnterGlydesBaseB_Area,      EnterPokteMayorsHomeArea,
+    EnterSaulKadaRuinsD_Area,   EnterSaulKadaRuinsE_Area,   EnterNinoRuinsA_Area,
+    EnterNinoRuinsB_Area,       EnterNinoRuinsC_Area,       EnterNinoRuinsD_Area,
+    EnterStage39Area,           EnterStage3AArea,           EnterKimotomaE_Area,
+    EnterKimotomaF_Area,        EnterSulphurBottomA_Area,   EnterSulphurBottomB_Area,
+    EnterSulphurBottomDockArea, EnterElysiumArea,           EnterDefenseAreaA_Area,
+    EnterDefenseAreaB_Area,     EnterMotherZoneA_Area,      EnterMotherZoneB_Area,
+    EnterMotherZoneC_Area,      EnterStage46Area,           EnterYosyonkeD_Area,
+    EnterSaulKadaDesertArea,    EnterStage49Area,           EnterTutorialArea,
+    EnterSulphurBottomDeckArea, EnterMotherZoneD_Area,      EnterGuildRuinsArea,
+    EnterPokteCavernsA_Area,    EnterKitoCavernsArea,       EnterKimotomaCavernsArea,
+    EnterPokteCavernsB_Area,    EnterStage52Area,           EnterStage53Area,
+    EnterStage54Area,           EnterStage55Area,           EnterElysiumMastersRoomArea,
+    EnterStage57Area,           EnterMotherZoneE_Area,      EnterStage59Area,
+    EnterStage5AArea,           EnterStage5BArea,           EnterMotherZoneF_Area,
+};

@@ -1,0 +1,33 @@
+#ifndef MML2_SULPHUR_BOTTOM_DECK_EVENT_59_STEPS_H
+#define MML2_SULPHUR_BOTTOM_DECK_EVENT_59_STEPS_H
+#include "scene_event_steps.h"
+extern EventSceneStepFunc g_sulphurBottomDeckEvent59Steps[3];
+void SulphurBottomDeckEvent59_Part0_WalkPlayerForward(EventScene *scene);
+void SulphurBottomDeckEvent59_Part0_WalkPlayerInAndTalk(EventScene *scene);
+void SulphurBottomDeckEvent59_Part1_StartDeckEffects(EventScene *scene);
+void SulphurBottomDeckEvent59_Part2_PlacePlayerThenChangeToArea2(EventScene *scene);
+void SulphurBottomDeckEvent59_Part3_ChangeToArea0(EventScene *scene);
+void SulphurBottomDeckEvent59_Part4_PlacePlayerInFadingQuake(EventScene *scene);
+void SulphurBottomDeckEvent59_Part4_StartLightShake(EventScene *scene);
+void SulphurBottomDeckEvent59_Part4_ShakeUntilCueTime120(EventScene *scene);
+void SulphurBottomDeckEvent59_Part5_BlastDeckAndChangeStage(EventScene *scene);
+void SulphurBottomDeckEvent59_Part6_FadeInThenOutToArea2(EventScene *scene);
+void SulphurBottomDeckEvent59_Part7_PlacePlayerAndFadeIn(EventScene *scene);
+void SulphurBottomDeckEvent59_Part7_PlayerTalks(EventScene *scene);
+void SulphurBottomDeckEvent59_Part7_PlayerWalksForwardAndTalks(EventScene *scene);
+void SulphurBottomDeckEvent59_Part7_WaitForCueTime280(EventScene *scene);
+void SulphurBottomDeckEvent59_Part7_PlayerTalksThroughQuake(EventScene *scene);
+void SulphurBottomDeckEvent59_Part7_SetPlayerFaceAtCueTime510(EventScene *scene);
+void SulphurBottomDeckEvent59_Part7_WaitForCueTime807(EventScene *scene);
+void SulphurBottomDeckEvent59_Part7_PlacePlayerAndStartAnimation89(EventScene *scene);
+void SulphurBottomDeckEvent59_Part7_TalkThenFadeToVoice(EventScene *scene);
+void SulphurBottomDeckEvent59_Part8_FadeInThenChangeToArea5(EventScene *scene);
+void SulphurBottomDeckEvent59_Part9_PlayerRunsInAndStops(EventScene *scene);
+void SulphurBottomDeckEvent59_Part9_BigHitWithFlash(EventScene *scene);
+void SulphurBottomDeckEvent59_Part9_RepeatedHits(EventScene *scene);
+void SulphurBottomDeckEvent59_Part9_MoveSlot2AndRepeatedHits(EventScene *scene);
+void SulphurBottomDeckEvent59_Part9_HitsThenFadeToWhite(EventScene *scene);
+void SulphurBottomDeckEvent59_Part9_ClearFadeAndRemoveModels(EventScene *scene);
+void SulphurBottomDeckEvent59_Part9_SpawnSideSpritesAndFadeAudio(EventScene *scene);
+
+#endif

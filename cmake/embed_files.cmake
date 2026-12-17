@@ -1,0 +1,31 @@
+# Writes a group of files into a C++ source file for platform/built_in_files.h, as an array of bytes for each, with a 0
+# after its last byte so that a text file is also a C string, and the group's list of them by their path in the
+# program. The build runs it as
+#   cmake -DGROUP=fonts -DLIST=built_in_fonts.txt -DOUTPUT=built_in_fonts.cpp -P embed_files.cmake
+# where each line of the list is a path in the program and the file on disk, as "fonts/a.ttf>C:/somewhere/a.ttf".
+file(STRINGS "${LIST}" lines)
+set(text "// Made by cmake/embed_files.cmake from the program's ${GROUP} files. Don't edit.\n")
+string(APPEND text "#include \"platform/built_in_files.h\"\n\nnamespace built_in_files {\n")
+set(table "")
+set(number 0)
+foreach(line IN LISTS lines)
+    string(FIND "${line}" ">" split)
+    string(SUBSTRING "${line}" 0 ${split} path)
+    math(EXPR after "${split} + 1")
+    string(SUBSTRING "${line}" ${after} -1 file)
+    file(READ "${file}" hex HEX)
+    string(LENGTH "${hex}" digits)
+    math(EXPR size "${digits} / 2")
+    string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," bytes "${hex}")
+    string(APPEND text "\nstatic const uint8_t k_${number}[] = {${bytes}0};\n")
+    string(APPEND table "    {\"${path}\", {k_${number}, ${size}}},\n")
+    math(EXPR number "${number} + 1")
+endforeach()
+if (number)
+    string(APPEND text "\nstatic const File k_files[] = {\n${table}};\n")
+    string(APPEND text "extern const std::span<const File> k_${GROUP}(k_files);\n")
+else()
+    string(APPEND text "\nextern const std::span<const File> k_${GROUP}{};\n")
+endif()
+string(APPEND text "\n}  // namespace built_in_files\n")
+file(WRITE "${OUTPUT}" "${text}")

@@ -1,0 +1,6 @@
+#ifndef MML2_MAMMOO_PITS_FLAGS_H
+#define MML2_MAMMOO_PITS_FLAGS_H
+
+#define MAMMOO_HEADING_CHOSEN 0x80
+
+#endif

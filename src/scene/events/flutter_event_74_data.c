@@ -1,0 +1,25 @@
+#include "flutter_event_74_steps.h"
+#include "scene_event_steps.h"
+#include "scalar_types.h"
+
+void FlutterEvent74_StartDiary(EventScene *scene);
+void FlutterEvent74_RunDiaryUntilClosed(EventScene *scene);
+void FlutterEvent74_CloseDiaryAndFinish(EventScene *scene);
+
+/* JP 0x800EB6E8; US 0x800EBEFC. Roll's diary. */
+EventSceneStepFunc g_flutterEvent74Steps[3] = {
+    FlutterEvent74_StartDiary,
+    FlutterEvent74_RunDiaryUntilClosed,
+    FlutterEvent74_CloseDiaryAndFinish,
+};
+
+/* JP 0x800EB6F4; US 0x800EBF08 */
+DiaryMenuStep g_diaryMenuSteps[2] = {
+    FlutterEvent74_ChooseDiaryEntry,
+    FlutterEvent74_ReadDiaryEntry,
+};
+
+/* 0x800EB8F8 */
+uint8_t g_diaryMenuEntries[36] = {
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+};

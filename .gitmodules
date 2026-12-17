@@ -1,0 +1,3 @@
+[submodule "resources"]
+	path = resources
+	url = https://github.com/BlackhawkGT/mml2-native-resources.git

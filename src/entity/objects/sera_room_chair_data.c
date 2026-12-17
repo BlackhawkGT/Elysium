@@ -1,0 +1,28 @@
+#include "game_functions.h"
+#include "handler_tables.h"
+#include "state_tables.h"
+#include "effect_functions.h"
+#include "sera_room_chair.h"
+#include "scalar_types.h"
+
+/* 0x800F48A4 */
+Handler g_seraRoomChairScene0Steps[] = {
+    0, DoNothing, DoNothing, DoNothing, DoNothing, DoNothing,
+};
+
+/* 0x800F48BC */
+ModelFunc *g_seraRoomChairSceneSteps[1] = {
+    g_seraRoomChairScene0Steps,
+};
+
+void SeraRoomChair_Init(Model *self);
+
+/* 0x800F4898 */
+ModelFunc g_seraRoomChairStates[] = {
+    SeraRoomChair_Init,
+    SeraRoomChair_RunState,
+    RemoveModelState,
+};
+
+/* 0x800F62E0 */
+uint8_t *g_seraRoomChairData = 0;

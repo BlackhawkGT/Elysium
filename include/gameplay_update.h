@@ -1,0 +1,24 @@
+#ifndef MML2_GAMEPLAY_UPDATE_H
+#define MML2_GAMEPLAY_UPDATE_H
+#include "gameplay_render_list.h"
+#include "spawner_runtime.h"
+#include "scene_map_setup.h"
+#include "auto_nav_functions.h"
+void RunEventScene(void);
+void ApplyMapPieceHits(void);
+void UpdateSmallEntities(void);
+void UpdateActors(void);
+void UpdateObjects(void);
+void UpdateUnits(void);
+void UpdateModels(void);
+void ResolveCollisionContacts(void);
+void UpdatePlayerMotionAndCollision(void);
+void UpdateEffects(void);
+void SnapshotAndUpdateCameraState(void);
+void UpdateLateUnits(void);
+void UpdateLateModels(void);
+void UpdateLateSmallEntities(void);
+void UpdateHud(void);
+void SetUnlockFlagsFromProgress(void);
+void ProcessHitSpheres(void);
+#endif

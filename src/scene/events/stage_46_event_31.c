@@ -1,0 +1,194 @@
+#include "frame_counter.h"
+#include "area_transition.h"
+#include "angles.h"
+#include "audio_functions.h"
+#include "camera.h"
+#include "controller.h"
+#include "dialogue_event.h"
+#include "draw_env.h"
+#include "effect_sprite.h"
+#include "effects_small.h"
+#include "entity.h"
+#include "entity_spawn.h"
+#include "entity_views.h"
+#include "event_scene.h"
+#include "event_scene_views.h"
+#include "fixed_point.h"
+#include "flag_names.h"
+#include "game_functions.h"
+#include "game_globals.h"
+#include "game_macros.h"
+#include "gameplay_state.h"
+#include "item_ids.h"
+#include "items.h"
+#include "main_disc.h"
+#include "map_piece.h"
+#include "menu_functions.h"
+#include "message_data.h"
+#include "message_functions.h"
+#include "packet_tags.h"
+#include "player.h"
+#include "player_functions.h"
+#include "player_struct.h"
+#include "player_turn.h"
+#include "player_views.h"
+#include "render_functions.h"
+#include "scalar_types.h"
+#include "scene_data.h"
+#include "scene_functions.h"
+#include "stage_data.h"
+#include "stage_event_state.h"
+#include "stage_functions.h"
+#include "state_tables.h"
+#include "ps1_libc.h"
+#include "townsperson.h"
+#include "units.h"
+#include "world_functions.h"
+#include "world_units.h"
+#include "yosyonke_gallery.h"
+#include "long_vector_views.h"
+#include "menu_data.h"
+#include "minimap_runtime_state.h"
+#include "player_position_words.h"
+#include "save_state_views.h"
+#include "stage57_scene.h"
+#include "weapon_functions.h"
+#include "staff_roll.h"
+#include "staff_roll_steps.h"
+#include "scene_script.h"
+#include "sound_names.h"
+#include "entity_allocators.h"
+#include "game_player_animation.h"
+
+/* 0x800E7A14 */
+void Stage46Event31_DefenseGunsFireAndFadeOut(EventScene *scene)
+{
+    if (scene->cueTime < 60) {
+        if ((g_frameCounter & 3) == 0) {
+            Stage46Event31_FireCannonShell(g_stage46Event31NinoDefenseGunShellSpot1,
+                                           &g_stage46Event31NinoDefenseGunShellRotation1);
+        }
+        if (((g_frameCounter + 1) & 3) == 0) {
+            Stage46Event31_FireCannonShell(g_stage46Event31NinoDefenseGunShellSpot2,
+                                           &g_stage46Event31NinoDefenseGunShellRotation2);
+        }
+    } else if (scene->cueTime < 90) {
+        if ((g_frameCounter & 7) == 0) {
+            Stage46Event31_FireCannonShell(g_stage46Event31NinoDefenseGunShellSpot1,
+                                           &g_stage46Event31NinoDefenseGunShellRotation1);
+        }
+        if ((g_frameCounter & 0xf) == 0) {
+            Stage46Event31_FireCannonShell(g_stage46Event31NinoDefenseGunShellSpot2,
+                                           &g_stage46Event31NinoDefenseGunShellRotation2);
+        }
+    }
+    if (scene->cueTime == 249) {
+        StartScreenFade(FADE_OUT_TO_BLACK, 0);
+    }
+}
+
+/* 0x800E7850 */
+void Stage46Event31_StandThenChangeToArea1(EventScene *scene)
+{
+    AreaTransition *transition = &g_areaTransition;
+    if (scene->cuePhase == 0) {
+        RequestPlayerAnimation(PLAYER_ANIMATION_STAND, 0, PLAYER_ANIMATION_RESTART);
+        scene->cuePhase++;
+    }
+    if (scene->cueTime == 149) {
+        transition->state = -1;
+        transition->placement = 0;
+        transition->doorId = 0;
+        transition->doorParam = 0;
+        transition->stage = 0x46;
+        transition->area = 1;
+        transition->posX = 0;
+        transition->posY = 0;
+        transition->posZ = 0;
+        transition->angle = 3072;
+        transition->fadeIn = 0xff;
+        transition->fadeOut = 0xff;
+    }
+}
+
+/* 0x800E7AF8 */
+void Stage46Event31_FireCannonShell(short *position, const EntityFacing *rotation)
+{
+    SceneObject *object;
+    object = CreateStageObject();
+    if (object != 0) {
+        object->spawnFlags |= 2;
+        object->flags = ENTITY_ACTIVE;
+        object->type = 0x11;
+        object->variant = 0;
+        object->position.components.x.parts.units = position[0] << g_mapScaleShift;
+        object->position.components.y.parts.units = position[1] << g_mapScaleShift;
+        object->position.components.z.parts.units = position[2] << g_mapScaleShift;
+        SCENE_OBJECT_DATA(object)->facing.current = *rotation;
+        object->spawn.values.spawnValue = 0x2d;
+        object->spawn.values.spawnValue2 = 0;
+    }
+}
+
+/* 0x800E7960 */
+void Stage46Event31_LaunchMissilesThenChangeToArea1(EventScene *scene)
+{
+    AreaTransition *transition = &g_areaTransition;
+    switch (scene->cueTime) {
+        case 114:
+        case 116:
+        case 118:
+        case 120:
+        case 122:
+        case 123:
+        case 124:
+        case 126:
+        case 128:
+            PlaySound(SOUND_MISSILE_LAUNCH);
+            return;
+        case 158:
+            PlaySound(SOUND_LARGE_EXPLOSION);
+            return;
+        case 179:
+            transition->state = -1;
+            transition->placement = 0;
+            transition->doorId = 0;
+            transition->doorParam = 0;
+            transition->posX = 0;
+            transition->posY = 0;
+            transition->posZ = 0;
+            transition->stage = 0x46;
+            transition->area = 1;
+            transition->angle = 3072;
+            transition->fadeIn = 0xff;
+            transition->fadeOut = 0xff;
+    }
+}
+
+/* 0x800E7904 */
+void Stage46Event31_ChangeToArea2(EventScene *scene)
+{
+    AreaTransition *transition = &g_areaTransition;
+    if (scene->cueTime == 277) {
+        transition->state = -1;
+        transition->placement = 0;
+        transition->doorId = 0;
+        transition->doorParam = 0;
+        transition->posX = 0;
+        transition->posY = 0;
+        transition->posZ = 0;
+        transition->angle = 0;
+        transition->stage = 0x46;
+        transition->area = 2;
+        transition->fadeIn = 0xff;
+        transition->fadeOut = 0xff;
+    }
+}
+
+/* 0x800F2484 */
+/* The last value is the movement heading. */
+EntityFacing g_stage46Event31NinoDefenseGunShellRotation1 = { { 3584, 1024, 0 }, 0 };
+
+/* 0x800F248C */
+/* The last value is the movement heading. */
+EntityFacing g_stage46Event31NinoDefenseGunShellRotation2 = { { 2560, 512, 0 }, 0 };

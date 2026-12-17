@@ -1,0 +1,316 @@
+#include "ps1_libgte.h"
+#include "struct_copies.h"
+#include "position_math_functions.h"
+#include "entity.h"
+#include "game_functions.h"
+#include "game_globals.h"
+#include "angles.h"
+#include "entity_model_parts.h"
+
+typedef struct Distance2 {
+    short dx;
+    short dz;
+} Distance2;
+
+/* 0x80041BE8 */
+int GetEntityDistance(EntityBody *a, EntityBody *b)
+{
+    ShortVector difference;
+    difference.x = b->position.components.x.parts.units - a->position.components.x.parts.units;
+    difference.y = b->position.components.y.parts.units - a->position.components.y.parts.units;
+    difference.z = b->position.components.z.parts.units - a->position.components.z.parts.units;
+    return SquareRoot0(difference.x * difference.x + difference.y * difference.y + difference.z * difference.z);
+}
+
+/* 0x80041C78 */
+int GetDistance3D(const EntityPosition *from, const EntityPosition *to)
+{
+    ShortVector difference;
+    difference.x = to->x.parts.units - from->x.parts.units;
+    difference.y = to->y.parts.units - from->y.parts.units;
+    difference.z = to->z.parts.units - from->z.parts.units;
+    return SquareRoot0(difference.x * difference.x + difference.y * difference.y + difference.z * difference.z);
+}
+
+/* 0x80041D08 */
+int GetDistance3DShort(ShortVector *a, ShortVector *b)
+{
+    ShortVector difference;
+    difference.x = b->x - a->x;
+    difference.y = b->y - a->y;
+    difference.z = b->z - a->z;
+    return SquareRoot0(difference.x * difference.x + difference.y * difference.y + difference.z * difference.z);
+}
+
+/* 0x80041D98 */
+int GetDistanceXZ(const EntityPosition *from, const EntityPosition *to)
+{
+    ShortVector difference;
+    difference.x = to->x.parts.units - from->x.parts.units;
+    difference.z = to->z.parts.units - from->z.parts.units;
+    return SquareRoot0(difference.x * difference.x + difference.z * difference.z);
+}
+
+/* 0x80041E00 */
+int GetDistanceXZShort(const short *target, const short *from)
+{
+    ShortVector difference;
+    difference.x = from[0] - target[0];
+    difference.z = from[2] - target[2];
+    return SquareRoot0(difference.x * difference.x + difference.z * difference.z);
+}
+
+/* 0x80041E68 */
+int GetDistance2D(short *target, short *from)
+{
+    Distance2 difference;
+    difference.dx = from[0] - target[0];
+    difference.dz = from[1] - target[1];
+    return SquareRoot0(difference.dx * difference.dx + difference.dz * difference.dz);
+}
+
+/* 0x8004428C */
+int DecelerateToSpeedXZ(Actor *entity, int minSpeed)
+{
+    int x;
+    int z;
+    x = entity->velocity.x;
+    z = entity->velocity.z;
+    if (SquareRoot0(x * x + z * z) > minSpeed) {
+        entity->velocity.x -= entity->acceleration.x;
+        entity->velocity.z -= entity->acceleration.z;
+        if ((x ^ entity->velocity.x) < 0 || (entity->velocity.z ^ z) < 0) {
+            return 1;
+        }
+        return 0;
+    }
+    return 1;
+}
+
+/* 0x80044410 */
+int ApproachHorizontalSpeed(EntityBody *entity, int targetSpeed)
+{
+    int x, z, ox, oz;
+    x = entity->velocity.x;
+    z = entity->velocity.z;
+    if (targetSpeed >= SquareRoot0(x * x + z * z)) {
+        entity->velocity.x += entity->acceleration.x;
+        entity->velocity.z += entity->acceleration.z;
+        x = entity->velocity.x;
+        z = entity->velocity.z;
+        if (targetSpeed <= SquareRoot0(x * x + z * z)) {
+            return 1;
+        }
+    } else {
+        ox = entity->velocity.x;
+        oz = entity->velocity.z;
+        entity->velocity.x -= entity->acceleration.x;
+        entity->velocity.z -= entity->acceleration.z;
+        x = entity->velocity.x;
+        z = entity->velocity.z;
+        if (targetSpeed >= SquareRoot0(x * x + z * z) || (ox ^ x) < 0 || (oz ^ z) < 0) {
+            return -1;
+        }
+    }
+    return 0;
+}
+
+/* 0x80044204 */
+int AccelerateToSpeedXZ(EntityBody *body, int limit)
+{
+    int x = body->velocity.x;
+    int z = body->velocity.z;
+    if (SquareRoot0(x * x + z * z) >= limit) {
+        return 1;
+    }
+    body->velocity.x += body->acceleration.x;
+    body->velocity.z += body->acceleration.z;
+    return 0;
+}
+
+/* 0x800420A0 */
+int TurnEntityTowardNoSnap(EntityBody *entity, uint32_t heading, int step)
+{
+    int delta;
+    int stepSize;
+    delta = ShortestAngleDelta12(entity->rotation.heading, heading);
+    stepSize = step;
+    if (step < 0) {
+        stepSize = -step;
+    }
+    if (delta >= stepSize) {
+        entity->rotation.heading += (short)step;
+    }
+    if (delta <= -stepSize) {
+        entity->rotation.heading -= (short)step;
+    }
+    return delta;
+}
+
+/* 0x80042124 */
+int TurnEntityToward(EntityBody *entity, uint32_t heading, int step)
+{
+    int delta;
+    int stepSize;
+    delta = ShortestAngleDelta12(entity->rotation.heading, heading);
+    stepSize = step;
+    if (step < 0) {
+        stepSize = -step;
+    }
+    if ((uint32_t)(delta + stepSize) <= (uint32_t)(stepSize * 2)) {
+        if (step > 0) {
+            entity->rotation.heading += (short)delta;
+        } else {
+            entity->rotation.heading -= (short)delta;
+        }
+    } else {
+        if (delta > stepSize) {
+            entity->rotation.heading += (short)step;
+        }
+        if (delta < -stepSize) {
+            entity->rotation.heading -= (short)step;
+        }
+    }
+    return delta;
+}
+
+/* 0x80042294 */
+int CalcArcSpeedY(EntityPosition *from, EntityPosition *to, int speed, int gravity, uint32_t maxDistance)
+{
+    uint32_t distance;
+    int time;
+    distance = GetDistanceXZ(from, to);
+    if (distance > maxDistance) {
+        distance = maxDistance;
+    }
+    time = distance << 16;
+    if (speed != 0 && time != 0) {
+        time /= speed << 12;
+        if (time != 0) {
+            return -((from->y.value - to->y.value) / time + ((gravity << 12) * time >> 1) >> 12);
+        }
+    }
+    return -((speed << 12) >> 12);
+}
+
+/* 0x80042584 */
+int ComputeFixedPointProjectionTerm(int speed, int deceleration)
+{
+    if (deceleration == 0) {
+        return 0x7fffffff;
+    }
+    if (speed < deceleration) {
+        speed = -speed;
+        deceleration = -deceleration;
+    }
+    speed <<= 12;
+    deceleration <<= 12;
+    return (speed >> 1) * (-speed / deceleration);
+}
+
+typedef union OrientationMatrix {
+    int words[8];
+    EntityMatrix matrix;
+} OrientationMatrix;
+
+/* 0x800421DC */
+void *BuildOrientationFromVector(void *output, int x, int y, int z)
+{
+    OrientationMatrix rotation;
+    LongVector vector;
+    LongVector out;
+    rotation.words[0] = 4096;
+    rotation.words[1] = 0;
+    rotation.words[2] = 4096;
+    rotation.words[3] = 0;
+    rotation.words[4] = 4096;
+    rotation.matrix.translation[0] = 0;
+    rotation.matrix.translation[1] = 0;
+    rotation.matrix.translation[2] = 0;
+    RotMatrixX(g_playerRotX, &rotation.matrix);
+    vector.x = x;
+    vector.y = y;
+    vector.z = z;
+    ApplyMatrixLV(&rotation.matrix, &vector, &out);
+    *(LongVector *)output = out;
+    return output;
+}
+
+/* 0x800423A8 */
+ArcVelocity CalcArcVelocityAtAngle(EntityPosition *from, EntityPosition *to, int angle, int gravity,
+                                   uint32_t maxDistance)
+{
+    /* Callers only use y and z, so the rest of velocity is never set. */
+    ArcVelocity velocity;
+    int distance;
+    int slope;
+    int drop;
+    int speed;
+    unsigned index;
+    if ((angle & 0x7ff) == 0) {
+        velocity.z = 0;
+        velocity.y = 0;
+        return velocity;
+    }
+    {
+        distance = GetDistanceXZ(from, to);
+        if ((uint32_t)distance > maxDistance) {
+            distance = maxDistance;
+        }
+        index = (0U - (uint32_t)angle) & ANGLE_MASK;
+        slope = (*(rcossin_tbl + index * 2) * 16) / *(1 + index * 2 + rcossin_tbl);
+        drop = (from->y.parts.units - to->y.parts.units - ((int32_t)((uint32_t)distance * (uint32_t)slope) >> 4)) * 2;
+        if (drop != 0) {
+            speed =
+                (int32_t)((uint32_t)distance * (uint32_t)((int32_t)((uint32_t)distance * (uint32_t)gravity) / drop));
+            speed = SquareRoot0((int32_t)((speed < 0 ? 0U - (uint32_t)speed : (uint32_t)speed) << 4));
+            velocity.y = -((int32_t)((uint32_t)speed * (uint32_t)slope) >> 4);
+            velocity.z = speed;
+        } else {
+            velocity.z = 0;
+            velocity.y = 0;
+        }
+    }
+    return velocity;
+}
+
+#define g_sinCosPairs ((int16_t(*)[2])rcossin_tbl)
+
+/* 0x80042670 */
+ResidualVector MakeHeadingVectorXZ(int angle, short scale)
+{
+    ResidualVector vector;
+    angle += ANGLE_180;
+    vector.y = 0;
+    vector.z = (short)((g_sinCosPairs[angle & ANGLE_MASK][1] * scale) >> 12);
+    vector.x = (short)((g_sinCosPairs[angle & ANGLE_MASK][0] * scale) >> 12);
+    return vector;
+}
+
+/* 0x80044CBC */
+int GetEntityPartPosition(uint32_t handle, uint32_t part, uint16_t *position)
+{
+    Model *entityModel;
+    int index;
+    switch (GetEntityPool(handle)) {
+        case 0:
+            position[0] = g_player.partPositions[part].x;
+            position[1] = g_player.partPositions[part].y;
+            position[2] = g_player.partPositions[part].z;
+            break;
+        case 0x20:
+            index = handle - ACTOR_FIRST_INDEX;
+            GetModelPartPosition(&g_actors[index], part);
+            break;
+        case 0x60:
+            index = handle - MODEL_FIRST_INDEX;
+            entityModel = &g_models[index];
+            position[0] = entityModel->position.components.x.parts.units;
+            position[1] = entityModel->position.components.y.parts.units;
+            position[2] = entityModel->position.components.z.parts.units;
+            break;
+        default:
+            return -1;
+    }
+    return 0;
+}

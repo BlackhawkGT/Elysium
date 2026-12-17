@@ -6,6 +6,7 @@
 #include "collision_shape.h"
 #include "entity.h"
 #include "entity_stats.h"
+#include "event_timeline.h"
 #include "game_globals.h"
 #include "weapon.h"
 
@@ -33,6 +34,13 @@ WeaponStats *WeaponStatsOf(int weapon)
 EntityStats *EmptyStatsRow(void)
 {
     return &g_emptyStatsRow.entity;
+}
+
+static EventStep g_emptyTimeline[2] = {{3, 0, 0, 0}, {8, 0, 832, 0}};
+
+EventStep *EmptyTimeline(void)
+{
+    return g_emptyTimeline;
 }
 
 EntityBody g_emptyEntity = {.flags = 3, .type = 0x80, .subtype = 0x0C, .variant = 0x5A, .statsRow = 0x27, .state = 8,

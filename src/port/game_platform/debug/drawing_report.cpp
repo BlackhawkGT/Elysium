@@ -821,7 +821,7 @@ bool start(const std::string& path, int frames, bool before, const std::string& 
     } else {
         std::snprintf(first, sizeof(first), "%d frames, written %s, program built %s.\n\n", frames, when, __DATE__);
     }
-    std::string header = "Mega Man Legends 2 native port: drawing report\n";
+    std::string header = "Elysium: drawing report\n";
     header += first;
     header += settings;
     header +=

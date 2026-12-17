@@ -79,7 +79,7 @@ void UpdateStageEvents(void)
 uint32_t AdvanceEventSceneCue(int steps)
 {
     EventScene *scene = &g_eventScene;
-    EventStep *timeline = scene->timeline;
+    EventStep *timeline = scene->timeline != 0 ? scene->timeline : EmptyTimeline();
     EventStep *next;
     if ((uint8_t)timeline->part == 0xFF) {
         return 0xFFFFFFFE;

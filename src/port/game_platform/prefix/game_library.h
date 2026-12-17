@@ -25,11 +25,13 @@ struct EntityStats *EntityStatsOf(int type);
 struct EntityStats *VariantStatsOf(int type);
 struct WeaponStats *WeaponStatsOf(int weapon);
 struct EntityStats *EmptyStatsRow(void);
-/* An entity, a lock-on shape, the sound listener and a sound's position as an empty pointer finds them */
+/* An entity, a lock-on shape, the sound listener, a sound's position and a cutscene's timeline as an empty pointer
+   finds them */
 extern struct EntityBody g_emptyEntity;
 extern struct CollisionCylinder g_emptyCollisionCylinder;
 extern union AudioListenerPosition g_emptyAudioListener;
 extern const struct ShortVector g_unplacedSoundPosition;
+struct EventStep *EmptyTimeline(void);
 /* The spawn setting door scene 11 gives the north door Elysium's area 2 doesn't have */
 extern uint8_t g_missingNorthDoorSetting;
 /* With the PS1's corners, the 3D is drawn and its facing decided at the PS1's whole pixels */

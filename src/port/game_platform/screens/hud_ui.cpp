@@ -371,7 +371,9 @@ extern "C" void DrawLeavingGaugeUI(int index)
 {
     g_arrivals[size_t(index)].active = false;
     Leaving& leaving = g_leaving[size_t(index)];
-    if (!leaving.active) {
+    const Gauge& gauge = g_gauges[index];
+    if (!leaving.active || gauge.kind != leaving.state.kind || gauge.x != g_gaugeSlides[gauge.kind].min) {
+        leaving.active = false;
         return;
     }
     GaugeState& state = leaving.state;

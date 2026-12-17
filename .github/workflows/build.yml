@@ -61,7 +61,7 @@ jobs:
             libasound2-dev libpulse-dev libpipewire-0.3-dev \
             libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev \
             libxkbcommon-dev libwayland-dev wayland-protocols libdecor-0-dev libegl1-mesa-dev libdrm-dev libgbm-dev \
-            libdbus-1-dev libudev-dev libibus-1.0-dev
+            libdbus-1-dev libudev-dev libibus-1.0-dev zip
 
       - name: Install Ninja
         if: matrix.name == 'Android'
@@ -115,13 +115,12 @@ jobs:
         shell: bash
         run: |
           cmake --install build --config Release --prefix "package/${{ matrix.package }}"
-          cd package
+          cd "package/${{ matrix.package }}"
+          file="${{ matrix.package }}.zip"
           if [ "$RUNNER_OS" = "Windows" ]; then
-            file="${{ matrix.package }}.zip"
-            7z a "$file" "${{ matrix.package }}"
+            7z a -tzip "../$file" *
           else
-            file="${{ matrix.package }}.tar.gz"
-            tar czf "$file" "${{ matrix.package }}"
+            zip -r -y "../$file" *
           fi
           echo "file=package/$file" >> "$GITHUB_OUTPUT"
 
@@ -145,6 +144,7 @@ jobs:
         with:
           path: packages
           merge-multiple: true
+          skip-decompress: true
 
       - name: Publish the release
         env:
@@ -152,8 +152,8 @@ jobs:
           VERSION: ${{ inputs.release_version }}
         run: |
           packages="elysium-win32-x86_64.zip elysium-win32-arm.zip"
-          packages="$packages elysium-linux-x86_64.tar.gz elysium-linux-arm64.tar.gz"
-          packages="$packages elysium-macos-arm64.tar.gz elysium-macos-x86_64.tar.gz"
+          packages="$packages elysium-linux-x86_64.zip elysium-linux-arm64.zip"
+          packages="$packages elysium-macos-arm64.zip elysium-macos-x86_64.zip"
           for package in $packages; do
             if [ ! -f "packages/$package" ]; then
               echo "The package $package is missing (its build failed), so nothing is published."

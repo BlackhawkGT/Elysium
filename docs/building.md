@@ -7,6 +7,10 @@
 * [Ninja](https://ninja-build.org) on Linux
 * A graphics card with Vulkan 1.2 or newer. On macOS, MoltenVK gives Vulkan through Metal.
 
+### Resources
+
+The icon, the launcher's menu and the subtitles are in a submodule, so please clone with `--recursive`.
+
 ### Windows
 
 1. Configure and build:

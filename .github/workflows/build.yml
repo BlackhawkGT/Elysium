@@ -1,6 +1,14 @@
 name: Build
 
 on:
+  push:
+    paths-ignore:
+      - '*.md'
+      - 'docs/**'
+  pull_request:
+    paths-ignore:
+      - '*.md'
+      - 'docs/**'
   workflow_dispatch:
     inputs:
       release_version:

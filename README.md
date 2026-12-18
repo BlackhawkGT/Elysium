@@ -64,7 +64,7 @@ With Japanese text, the controller changes Confirm to B (Circle) and Back change
 |---|---|
 | Alt+Enter | Switch between a window and full screen |
 
-With Debug tools turned on, F2 opens the warp menu, F3 shows the frame rate and timings, F4 opens the spawn menu, F5 fast-forwards, F8 rebuilds the shaders  F11 saves a report of what was drawn for bug reporting (F10 enables a 5 second lookback for it). *Do not use this unless you know what you're doing.*
+With Debug tools turned on, F2 opens the warp menu, F3 shows the frame rate and timings, F4 opens the spawn menu, F5 fast-forwards, F8 rebuilds the shaders and F11 saves a report of what was drawn for bug reporting (F10 enables a 5 second lookback for it). *Do not use this unless you know what you're doing.*
 
 ---
 

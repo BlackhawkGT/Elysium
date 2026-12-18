@@ -168,8 +168,20 @@ jobs:
               exit 1
             fi
           done
+          # List the changes since the last release.
+          commit='.sha[0:7] as $short | .html_url as $link | .commit.message | split("\n")
+            | map(select(length > 0) | sub("^[-*] "; "")) | (if length > 1 then .[1:] else . end)[]
+            | "* \(.) ([`\($short)`](\($link)))"'
+          previous=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName 2>/dev/null || true)
+          if [ -n "$previous" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/compare/$previous...$GITHUB_SHA" --jq ".commits | reverse | .[] | $commit" > notes.md
+            printf '\n**Full Changelog**: https://github.com/%s/compare/%s...%s\n' \
+              "$GITHUB_REPOSITORY" "$previous" "$VERSION" >> notes.md
+          else
+            gh api "repos/$GITHUB_REPOSITORY/commits?sha=$GITHUB_SHA&per_page=100" --paginate --jq ".[] | $commit" > notes.md
+          fi
           gh release create "$VERSION" packages/* \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Elysium $VERSION" \
-            --notes "Windows, Linux and macOS builds of Elysium, for x86_64 and ARM. The program copies the files it needs from your own Mega Man Legends 2 PS1 disc image the first time it starts."
+            --notes-file notes.md

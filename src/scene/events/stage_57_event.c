@@ -59,6 +59,7 @@ void Stage57Event_RunStaffRoll(EventScene *scene)
         if (TrySkipEventScene() != 0 && g_drawBufferIndex != 0) {
             g_staffRollSkipped = 1;
             StartScreenFade(FADE_DIM_TO_BLACK, 0);
+            if (FixingOriginalBugs()) SetSongLevelToFull(); /* bug fix */
             FadeOutAudioChannels(0x30, 273, 0);
             EVENT_START_STEP(scene, 2);
             AdvanceEventSceneTimeline();

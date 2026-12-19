@@ -21,6 +21,8 @@ const struct EntityPosition *GameFlagBytesAsPosition(unsigned flag);
 void HookPlacesLeftBeforeWarp(void);
 /* Such a place is cleared as an entity takes it, so the entity doesn't start with another stage's leftovers */
 void ClearPlaceLeftBeforeWarp(void *entity);
+/* Bugfix for the staff roll song so that it fades properly every time */
+void SetSongLevelToFull(void);
 #endif
 
 #endif

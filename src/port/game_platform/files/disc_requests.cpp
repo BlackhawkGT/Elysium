@@ -369,6 +369,11 @@ void ReadAudioStreamSectors(DiscReadState*, AudioStreamState* state)
     }
 }
 
+void SetSongLevelToFull(void)
+{
+    g_audioState.channelLevels[4] = AUDIO_FULL_VOLUME;
+}
+
 // StopAudioStream ends the song's request with it
 void ShiftDiscRequestQueue(void)
 {

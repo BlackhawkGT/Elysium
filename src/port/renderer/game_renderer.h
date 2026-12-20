@@ -643,12 +643,17 @@ private:
     struct SharedPlane {
         float x, y, across, down, depth;
         uint32_t place;
-        bool known;
+        double area;  // of the triangle it is made from, 0 until there is one
     };
     std::vector<SharedPlane> shared_planes_;  // by number, since the 3D began
     uint32_t shared_plane_ = 0;               // the number for the triangle being drawn, 0 for none
-    // Where the triangle's shared plane lies in the tables, made from the triangle if it is the plane's first
-    uint32_t shared_plane_place(const Vertex& a, const Vertex& b, const Vertex& c);
+    // Takes each shared plane's depths from its largest triangle in the rest of the list's 3D, so a sliver's rounding
+    // doesn't tilt it
+    void make_shared_planes(renderer::List::Reader ahead);
+    // The shared plane of the triangle being drawn, null for none
+    SharedPlane* triangle_plane();
+    // Where the shared plane of the triangle being drawn lies in the tables
+    uint32_t shared_plane_place();
     uint32_t fog_levels_[4] = {};  // the area's fog table, 4 bits a step
     uint32_t fog_map_shift_ = 0;
     uint32_t fog_game_limit_ = 0, fog_far_limit_ = 0;

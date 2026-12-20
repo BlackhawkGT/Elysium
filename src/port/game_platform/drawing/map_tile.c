@@ -416,23 +416,20 @@ static int AddPieces(MapTile *tile, const PolygonCut *cut, const TilePoint point
         const uint8_t *crack = cut->cracks[i];
         TilePoint piece[4], triangle[3];
         double gap;
-        int made;
         for (k = 0; k < 4; ++k) {
             piece[k] = point[cut->pieces[i][k]];
             if (pieceTexels) {
                 piece[k].texel = pieceTexels[i * 4 + k];
             }
         }
-        made = AddPolygon(tile, piece, 4, planes, out + count);
-        count += made;
+        count += AddPolygon(tile, piece, 4, planes, out + count);
         gap = FacingBy(tile, Winding(tile->screen[crack[0]], tile->screen[crack[1]], tile->screen[crack[2]]),
                        point[crack[0]].view, point[crack[1]].view, point[crack[2]].view);
         if (gap >= 0) {
             for (k = 0; k < 3; ++k) {
                 triangle[k] = point[crack[k]];
             }
-            /* A crack is too thin to give a plane its depth, so it takes the plane only after its piece has */
-            count += AddPolygon(tile, triangle, 3, made ? planes : none, out + count);
+            count += AddPolygon(tile, triangle, 3, planes, out + count);
         }
     }
     return count;

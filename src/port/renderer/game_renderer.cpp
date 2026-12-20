@@ -2676,6 +2676,7 @@ void GameRenderer::play(const renderer::List& list)
         }
         case Call::kBegin3d:
             begin_3d(read.rect(0), read.word(4) != 0);
+            make_shared_planes(read);
             break;
         case Call::kSeeThroughPart:
             see_through_part();
@@ -3113,7 +3114,7 @@ GameRenderer::CornerSettings GameRenderer::corner_settings(const Vertex& a, cons
     settings.run_triangle =
         texture.follows ? add_run_triangle(a, b, c, semi_transparent ? mode : -1, measures, texture.layer) + 1 : 0;
     run_blends_ = run_blends_ || (texture.follows && semi_transparent);
-    settings.plane = batch_.in_plane ? shared_plane_place(a, b, c) : 0;
+    settings.plane = shared_plane_place();
     // A coordinate that is one whole number at every corner is that number at every pixel
     auto same = [](float first, float second, float third) {
         return first == second && first == third && first == std::floor(first);
@@ -3320,30 +3321,69 @@ uint32_t GameRenderer::measures_place(const TextureMeasures& measures)
     return last_measures_place_;
 }
 
-uint32_t GameRenderer::shared_plane_place(const Vertex& a, const Vertex& b, const Vertex& c)
+void GameRenderer::make_shared_planes(renderer::List::Reader ahead)
 {
-    if (shared_planes_.size() <= shared_plane_) {
-        shared_planes_.resize(shared_plane_ + 1, SharedPlane{});
-    }
-    SharedPlane& plane = shared_planes_[shared_plane_];
-    if (!plane.known) {
-        // The depth is 1 / distance as the vertex shader makes it, which runs evenly over the screen along a plane
-        auto depth = [](const Vertex& v) { return 1.0 / double(std::max(v.distance, kNearestDistance)); };
-        const double bx = double(b.x) - a.x, by = double(b.y) - a.y, cx = double(c.x) - a.x, cy = double(c.y) - a.y;
-        const double b_depth = depth(b) - depth(a), c_depth = depth(c) - depth(a);
-        const double area = bx * cy - by * cx;
-        if (area == 0) {
-            return 0;
+    using Call = renderer::List::Call;
+    // The depth is 1 / distance as the vertex shader makes it, which runs evenly over the screen along a plane
+    auto depth = [](const renderer::Corner& corner) {
+        return 1.0 / double(std::max(corner.distance, kNearestDistance));
+    };
+    for (ahead.next(); !ahead.done() && ahead.call() != Call::kBegin3d; ahead.next()) {
+        if (ahead.call() != Call::kShape) {
+            continue;
         }
-        plane = {a.x, a.y, float((b_depth * cy - c_depth * by) / area), float((c_depth * bx - b_depth * cx) / area),
-                 float(depth(a)), 0, true};
+        const auto settings = ahead.read<renderer::DepthSettings>(offsetof(renderer::Shape, depth) / 4);
+        if ((settings.shared_plane[0] | settings.shared_plane[1]) == 0) {
+            continue;
+        }
+        const renderer::Shape shape = ahead.shape();
+        if (shape.kind != renderer::ShapeKind::kPolygon) {
+            continue;
+        }
+        for (int first = 0; first < (shape.corner_count == 4 ? 2 : 1); ++first) {
+            const uint16_t number = settings.shared_plane[first];
+            if (number == 0) {
+                continue;
+            }
+            if (shared_planes_.size() <= number) {
+                shared_planes_.resize(number + 1, SharedPlane{});
+            }
+            SharedPlane& plane = shared_planes_[number];
+            const renderer::Corner &a = shape.corners[first], &b = shape.corners[first + 1],
+                                   &c = shape.corners[first + 2];
+            const double bx = double(b.x) - a.x, by = double(b.y) - a.y, cx = double(c.x) - a.x, cy = double(c.y) - a.y;
+            const double twice_area = bx * cy - by * cx;
+            if (std::abs(twice_area) / 2 > plane.area) {
+                const double b_depth = depth(b) - depth(a), c_depth = depth(c) - depth(a);
+                const float across = float((b_depth * cy - c_depth * by) / twice_area);
+                const float down = float((c_depth * bx - b_depth * cx) / twice_area);
+                plane = {a.x, a.y, across, down, float(depth(a)), 0, std::abs(twice_area) / 2};
+            }
+        }
     }
-    if (plane.place == 0) {
-        std::memcpy(tables_.mapped + tables_used_, &plane, kSharedPlaneBytes);
-        plane.place = uint32_t(tables_used_ / 4) + 1;
+}
+
+GameRenderer::SharedPlane* GameRenderer::triangle_plane()
+{
+    // A plane whose triangles have no area draws no pixel
+    if (!batch_.in_plane || shared_plane_ >= shared_planes_.size() || shared_planes_[shared_plane_].area == 0) {
+        return nullptr;
+    }
+    return &shared_planes_[shared_plane_];
+}
+
+uint32_t GameRenderer::shared_plane_place()
+{
+    SharedPlane* const plane = triangle_plane();
+    if (!plane) {
+        return 0;
+    }
+    if (plane->place == 0) {
+        std::memcpy(tables_.mapped + tables_used_, plane, kSharedPlaneBytes);
+        plane->place = uint32_t(tables_used_ / 4) + 1;
         tables_used_ += kSharedPlaneBytes;
     }
-    return plane.place - 1;
+    return plane->place - 1;
 }
 
 void GameRenderer::draw_polygon(const renderer::Shape& shape)
@@ -3455,10 +3495,7 @@ void GameRenderer::keep_for_surfaces(const Vertex& a, const Vertex& b, const Ver
     const Vertex* const corners[3] = {&a, &b, &c};
     const double distances[3] = {std::max(a.distance, kNearestDistance), std::max(b.distance, kNearestDistance),
                                  std::max(c.distance, kNearestDistance)};
-    const SharedPlane* const plane =
-        batch_.in_plane && shared_plane_ < shared_planes_.size() && shared_planes_[shared_plane_].known
-            ? &shared_planes_[shared_plane_]
-            : nullptr;
+    const SharedPlane* const plane = triangle_plane();
     for (size_t i = 0; i < surface_count_; ++i) {
         SurfaceBox& box = surface_boxes_[i];
         if (bounds.right < box.bounds.left || bounds.left > box.bounds.right || bounds.bottom < box.bounds.top ||

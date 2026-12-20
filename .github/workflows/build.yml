@@ -119,7 +119,7 @@ jobs:
 
       - name: Package
         id: package
-        if: github.event_name == 'workflow_dispatch' && matrix.package
+        if: matrix.package
         shell: bash
         run: |
           cmake --install build --config Release --prefix "package/${{ matrix.package }}"
@@ -133,7 +133,7 @@ jobs:
           echo "file=package/$file" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v7
-        if: github.event_name == 'workflow_dispatch' && matrix.package
+        if: matrix.package
         with:
           path: ${{ steps.package.outputs.file }}
           archive: false

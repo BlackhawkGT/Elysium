@@ -812,7 +812,7 @@ void GlydeTank_InitMotion(Actor *self)
     NEXT_RANDOM2();
     data->fireTimer = g_glydeTankCooldownTimes[g_randomSeed & 7];
     NEXT_RANDOM2();
-    waitTime = g_glydeTankWaitTimes[g_randomSeed & 0xf];
+    waitTime = g_calbaniaBaseFrontGlydeTankWaitTimes[g_randomSeed & 0xf];
     data->moveMode = 1;
     data->waitTimer = waitTime;
     data->turnSide = NEXT_RANDOM2() & 1;

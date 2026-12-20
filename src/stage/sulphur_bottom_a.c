@@ -170,7 +170,7 @@ void UpdateStageAreaSpawn_CalincaTundraA(StageEventState *state)
 void UpdateStageAreaSpawn_PoktePlains(StageEventState *state)
 {
     if (state->step == 0) {
-        SpawnStageEntities(g_stageAreaSpawn, 1);
+        SpawnStageEntities(g_poktePlainsStageAreaSpawn, 1);
         state->step++;
     }
 }

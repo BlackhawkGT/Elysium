@@ -47,41 +47,49 @@ void lava_glow(const MapDraw& draw, const int16_t (*corners)[3], uint32_t* color
     }
 }
 
+// Where map_tile adds the shapes of the game's polygon `source` of an item
+struct MapShapes {
+    MapPolygonDrawing drawing;
+    int item;
+    uint32_t source;
+    std::vector<Shape>* shapes;
+};
+
 // A polygon as the map's drawers write it, a POLY_GT3 or POLY_GT4 with its corners in floats
-void add_map_shape(const MapTilePolygon& polygon, uint32_t palette, uint32_t page, uint32_t blend, int place,
-                   int fog_step, int item, uint32_t source, std::vector<Shape>& shapes)
+void add_map_shape(void* to, const MapTilePolygon* polygon)
 {
-    const int count = polygon.count;
-    Shape& shape = new_shape(shapes, std::min(place, SceneDepths() - 1), item, count == 3 ? 9 : 12);
-    shape.fog_step = int8_t(fog_step);
+    const MapShapes& made = *static_cast<const MapShapes*>(to);
+    const MapPolygonDrawing& drawing = made.drawing;
+    const int count = polygon->count;
+    Shape& shape =
+        new_shape(*made.shapes, std::min(drawing.place, SceneDepths() - 1), made.item, count == 3 ? 9 : 12);
+    shape.fog_step = int8_t(drawing.fogStep);
     shape.map_fog = true;
-    shape.source = source;
-    shape.left_out = 0;  // AddPolygon has left out what the PS1 does
-    shape.shared_plane[0] = polygon.shared_plane[0];
-    shape.shared_plane[1] = polygon.shared_plane[1];
+    shape.source = made.source;
+    shape.left_out = 0;  // map_tile has left out or cut what the chip refuses
+    shape.cut_further = polygon->cut_further != 0;
+    shape.shared_plane[0] = polygon->shared_plane[0];
+    shape.shared_plane[1] = polygon->shared_plane[1];
     shape.floats = true;
     uint32_t* p = shape.packet;
     for (int k = 0; k < count; ++k) {
-        const MapTileCorner& corner = polygon.corners[k];
+        const MapTileCorner& corner = polygon->corners[k];
         p[1 + 3 * k] = corner.color;
         p[3 + 3 * k] = corner.texel;
         shape.x[k] = corner.x;
         shape.y[k] = corner.y;
         shape.distance[k] = corner.z;
     }
-    p[1] |= blend | (kPolygon | kShaded | kTextured | (count == 3 ? 0 : kFourCorners)) << 24;
-    p[3] |= (palette & 0xFFFF) << 16;
-    p[6] |= (page & 0xFFFF) << 16;
+    p[1] |= drawing.blend | (kPolygon | kShaded | kTextured | (count == 3 ? 0 : kFourCorners)) << 24;
+    p[3] |= (drawing.prim & 0xFFFF) << 16;
+    p[6] |= drawing.prim & 0xFFFF0000u;
 }
 
-// The shapes of a polygon the game draws as one piece or a chain. A chain is linked into its place at once, and the
-// shapes at a place draw last made first, so they are made from its last piece.
-void add_map_shapes(const MapTilePolygon* polygons, int count, uint32_t palette, uint32_t page, uint32_t blend,
-                    int place, int fog_step, int item, uint32_t source, std::vector<Shape>& shapes)
+// The game links a polygon's pieces into their place at once, and the shapes at a place draw last made first, so a
+// polygon's shapes are put from its last piece
+void last_piece_first(std::vector<Shape>& shapes, size_t first)
 {
-    for (int n = count; n-- > 0;) {
-        add_map_shape(polygons[n], palette, page, blend, place, fog_step, item, source, shapes);
-    }
+    std::reverse(shapes.begin() + std::ptrdiff_t(first), shapes.end());
 }
 
 // Each number comes back in a register, so nothing just written is read back
@@ -166,9 +174,12 @@ void make_tile(const MapDraw& draw, const View& view, const std::array<uint16_t,
         fog_step = map_fog_step(fog_levels, place, shift);
         palette += uint32_t(fog_step);
     }
-    MapTilePolygon polygons[MAP_TILE_MAX_POLYGONS];
-    const int count = MapTilePolygons(&tile, draw.attr, color, texels, draw.quarter_textures, corner_order, polygons);
-    add_map_shapes(polygons, count, palette, draw.page, 0, place, fog_step, item, 1, shapes);
+    MapShapes made{{place, fog_step, palette | uint32_t(draw.page) << 16, 0}, item, 1, &shapes};
+    tile.add = add_map_shape;
+    tile.shapes = &made;
+    const size_t first = shapes.size();
+    MapTilePolygons(&tile, draw.attr, color, texels, draw.quarter_textures, corner_order);
+    last_piece_first(shapes, first);
 }
 
 // A corner of a map piece's mesh, as the drawers unpack it from its strip
@@ -253,28 +264,28 @@ void make_piece(const MapDraw& draw, const View& view, const std::array<uint16_t
         };
         look.hookData = &draw;
     }
-    uint32_t source = 0;
+    MapShapes made{{}, item, 0, &shapes};
     // One for the whole piece, so a strip's polygon finds the corners of the one before in it
     MapTile polygon{};
     polygon.to_view = view_corner;
     polygon.view = &view;
+    polygon.add = add_map_shape;
+    polygon.shapes = &made;
     polygon.h = draw.h;
     polygon.center_x = draw.center_x;
     polygon.center_y = draw.center_y;
     each_piece_polygon(draw, [&](const uint32_t* vertex, const int16_t (*world)[3], const uint32_t* uv, uint32_t shade,
                                  bool continues) {
-        ++source;
+        const uint32_t source = ++made.source;
         std::memcpy(polygon.world, world, 4 * sizeof(*world));
         if (shared_planes) {
             polygon.shared_plane[0] = shared_planes[2 * (source - 1)];
             polygon.shared_plane[1] = shared_planes[2 * (source - 1) + 1];
         }
         const uint16_t texels[4] = {uint16_t(uv[0]), uint16_t(uv[0] >> 16), uint16_t(uv[1]), uint16_t(uv[1] >> 16)};
-        MapPieceDrawing drawing;
-        if (MapPiecePolygon(&polygon, &look, vertex[0], vertex[1], texels, shade, continues, &drawing)) {
-            add_map_shapes(drawing.polygons, drawing.count, drawing.prim, drawing.prim >> 16, drawing.blend,
-                           drawing.place, drawing.fogStep, item, source, shapes);
-        }
+        const size_t first = shapes.size();
+        MapPiecePolygon(&polygon, &look, vertex[0], vertex[1], texels, shade, continues, &made.drawing);
+        last_piece_first(shapes, first);
     });
 }
 

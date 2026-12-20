@@ -132,9 +132,10 @@ void game_packets(const GameFrame& frame, size_t n, std::vector<const uint32_t*>
     }
     // A layer's and the rainbow's packets take more room than their length
     const bool linked = item.kind == ItemKind::kLayer || item.kind == ItemKind::kRainbow;
-    // The remade map and models leave out the triangles the PS1 leaves out
-    const bool leaves_out =
-        item.kind == ItemKind::kTile || item.kind == ItemKind::kPiece || item.kind == ItemKind::kModel;
+    // The remade models leave out the triangles the PS1 leaves out. The remade map cuts those polygons into pieces the
+    // chip takes, which aren't compared.
+    const bool map = item.kind == ItemKind::kTile || item.kind == ItemKind::kPiece;
+    const bool leaves_out = map || item.kind == ItemKind::kModel;
     const auto* const first = reinterpret_cast<const uint32_t*>(item.first);
     const auto* const end = reinterpret_cast<const uint32_t*>(item.end);
     for (const uint32_t* packet = first; packet >= first && packet < end;
@@ -143,7 +144,7 @@ void game_packets(const GameFrame& frame, size_t n, std::vector<const uint32_t*>
         if (leaves_out && code >= kPolygon && code < kLine) {
             const PacketLayout layout = layout_of(code);
             const uint32_t left_out = TrianglesLeftOut(packet + 2, layout.corners, layout.stride);
-            if (left_out == (layout.corners == 4 ? 3u : 1u)) {
+            if (left_out == (layout.corners == 4 ? 3u : 1u) || (map && left_out)) {
                 continue;
             }
             if (left_out) {
@@ -254,14 +255,18 @@ std::string compare_with_game()
     std::vector<Shape> shapes;
     make_shapes(true, shapes);
     const GameFrame& frame = g_game_frames[g_drawn];
-    int items[kKinds] = {}, made_shapes[kKinds] = {}, game_shapes[kKinds] = {}, differing = 0;
+    int items[kKinds] = {}, made_shapes[kKinds] = {}, game_shapes[kKinds] = {}, differing = 0, cut_further = 0;
     std::string differences;
     char line[256];
     size_t at = 0;
     for (size_t n = 0; n < frame.items.size(); ++n) {
         std::vector<const Shape*> made;
         for (; at < shapes.size() && shapes[at].item == int(n); ++at) {
-            made.push_back(&shapes[at]);
+            if (shapes[at].cut_further) {
+                ++cut_further;
+            } else {
+                made.push_back(&shapes[at]);
+            }
         }
         const Item& item = frame.items[n];
         // A shadow the game skips has no packet to compare with
@@ -294,6 +299,10 @@ std::string compare_with_game()
     for (int kind = 0; kind < kKinds; ++kind) {
         std::snprintf(line, sizeof(line), "%s %d %s with %d shapes (the game wrote %d)", kind ? "," : "", items[kind],
                       kKindNames[kind].many, made_shapes[kind], game_shapes[kind]);
+        text += line;
+    }
+    if (cut_further) {
+        std::snprintf(line, sizeof(line), ", and %d pieces of map polygons the PS1's chip refuses", cut_further);
         text += line;
     }
     if (differing == 0) {

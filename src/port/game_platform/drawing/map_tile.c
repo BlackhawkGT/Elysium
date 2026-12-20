@@ -39,6 +39,7 @@ static const PolygonCut g_cuts[3] = {
      {{0, 4, 2, 5}, {4, 6, 5, 7}, {6, 8, 7, 9}, {8, 1, 9, 3}},
      {{0, 6, 4}, {1, 8, 6}, {2, 5, 7}, {3, 7, 9}}},
 };
+static const uint8_t g_corners[4] = {0, 1, 2, 3};
 /* How a tile's quarter's texture is turned (g_subtileCornerOrders) */
 static const uint8_t g_quarterTurns[4][4] = {{0, 1, 2, 3}, {1, 3, 0, 2}, {3, 2, 1, 0}, {2, 0, 3, 1}};
 
@@ -279,32 +280,33 @@ static void SetPlanes(MapTilePolygon *polygon, uint16_t first, uint16_t second)
     polygon->shared_plane[1] = polygon->count == 4 ? second : 0;
 }
 
-/* Writes a polygon (3 points, or 4 in the PS1's order) and returns how many polygons that took. Without the PS1's
-   corners the part nearer than NearCut is cut away first, which can leave 5 corners as 2 polygons. planes are the
-   shared planes of its two triangles. */
-static int AddPolygon(const MapTile *tile, const TilePoint *points, int count, const uint16_t *planes,
-                      MapTilePolygon *out)
+static void Add(const MapTile *tile, MapTilePolygon *polygons, int count)
+{
+    int k;
+    for (k = 0; k < count; ++k) {
+        polygons[k].cut_further = tile->cut_further;
+        tile->add(tile->shapes, &polygons[k]);
+    }
+}
+
+/* Adds a polygon (3 points, or 4 in the PS1's order). Without the PS1's corners the part nearer than NearCut is cut
+   away first, which can leave 5 corners as 2 polygons. planes are the shared planes of its two triangles. */
+static void AddPolygon(const MapTile *tile, const TilePoint *points, int count, const uint16_t *planes)
 {
     static const uint8_t outline[4] = {0, 1, 3, 2};
     const float cut = NearCut(tile);
-    const uint32_t leftOut = LeftOut(points, count);
+    MapTilePolygon out[2];
     TilePoint around[4], ring[5];
     int n, k, behind = 0;
     uint16_t plane;
-    if (leftOut == (count == 4 ? 3u : 1u)) {
-        return 0;
-    }
-    /* A four-cornered polygon with one half left out is drawn as the other */
-    if (leftOut) {
-        return AddPolygon(tile, points + (leftOut == 1 ? 1 : 0), 3, planes + (leftOut == 1 ? 1 : 0), out);
-    }
     if (g_chipCorners) {
         out->count = count;
         for (k = 0; k < count; ++k) {
             out->corners[k] = GteCorner(tile, &points[k]);
         }
         SetPlanes(out, planes[0], planes[1]);
-        return 1;
+        Add(tile, out, 1);
+        return;
     }
     for (k = 0; k < count; ++k) {
         behind |= points[k].view[2] < cut;
@@ -315,14 +317,15 @@ static int AddPolygon(const MapTile *tile, const TilePoint *points, int count, c
             out->corners[k] = Corner(tile, points[k].view, points[k].color, points[k].texel);
         }
         SetPlanes(out, planes[0], planes[1]);
-        return 1;
+        Add(tile, out, 1);
+        return;
     }
     for (k = 0; k < count; ++k) {
         around[k] = points[count == 4 ? outline[k] : k];
     }
     n = CutAtNear(around, count, cut, ring);
     if (n < 3) {
-        return 0;
+        return;
     }
     /* What is left of a cut polygon lies in its plane when the whole polygon does */
     plane = count == 3 || planes[0] == planes[1] ? planes[0] : 0;
@@ -332,7 +335,8 @@ static int AddPolygon(const MapTile *tile, const TilePoint *points, int count, c
             out->corners[k] = Corner(tile, ring[k].view, ring[k].color, ring[k].texel);
         }
         SetPlanes(out, plane, plane);
-        return 1;
+        Add(tile, out, 1);
+        return;
     }
     out->count = 4;
     for (k = 0; k < 4; ++k) {
@@ -340,14 +344,15 @@ static int AddPolygon(const MapTile *tile, const TilePoint *points, int count, c
     }
     SetPlanes(out, plane, plane);
     if (n == 4) {
-        return 1;
+        Add(tile, out, 1);
+        return;
     }
     out[1].count = 3;
     SetPlanes(&out[1], plane, plane);
     out[1].corners[0] = out->corners[0];
     out[1].corners[1] = Corner(tile, ring[3].view, ring[3].color, ring[3].texel);
     out[1].corners[2] = Corner(tile, ring[4].view, ring[4].color, ring[4].texel);
-    return 2;
+    Add(tile, out, 2);
 }
 
 /* The points of a split polygon between its corners, each with the color and texture place between its two */
@@ -404,17 +409,48 @@ static int MiddlesInPlane(const MapTile *tile, const PolygonCut *cut)
     return 1;
 }
 
-/* The 4 pieces of a split polygon, each followed by its thin crack-closing triangle when that faces the camera */
-static int AddPieces(MapTile *tile, const PolygonCut *cut, const TilePoint point[10], const uint16_t *pieceTexels,
-                     MapTilePolygon *out)
+/* Whether nothing of a polygon can show, with every corner past the same side of the screen, or with precise corners
+   past the same side of the view or nearer than NearCut */
+static int OutOfSight(const MapTile *tile, const TilePoint point[4])
+{
+    const int left = -g_screenExtraWidth, right = PS1_FRAME_WIDTH + g_screenExtraWidth;
+    const double h = tile->h, cut = NearCut(tile);
+    int k, pastLeft = 1, pastRight = 1, above = 1, below = 1, nearer = !g_chipCorners;
+    for (k = 0; k < 4; ++k) {
+        if (g_chipCorners) {
+            const int x = ScreenX(point[k].screen), y = ScreenY(point[k].screen);
+            pastLeft &= x < left;
+            pastRight &= x >= right;
+            above &= y < 0;
+            below &= y >= PS1_FRAME_HEIGHT;
+        } else {
+            /* The corner's place on the screen times its distance, which still tells the side for a corner behind the
+               camera */
+            const double z = point[k].view[2];
+            const double x = point[k].view[0] * h + tile->center_x * z, y = point[k].view[1] * h + tile->center_y * z;
+            pastLeft &= x < left * z;
+            pastRight &= x > right * z;
+            above &= y < 0;
+            below &= y > PS1_FRAME_HEIGHT * z;
+            nearer &= z < cut;
+        }
+    }
+    return pastLeft || pastRight || above || below || nearer;
+}
+
+static void AddFitting(const MapTile *tile, const uint8_t corner[4], TilePoint point[10], const uint16_t *planes);
+
+/* The 4 pieces of a split polygon, each followed by its thin crack-closing triangle when that faces the camera and the
+   chip takes it */
+static void AddPieces(const MapTile *tile, const PolygonCut *cut, const TilePoint point[10],
+                      const uint16_t *pieceTexels, const uint16_t *planes)
 {
     static const uint16_t none[2] = {0, 0};
-    const uint16_t *shared = tile->shared_plane;
-    const uint16_t *planes = shared[0] != 0 && shared[0] == shared[1] && MiddlesInPlane(tile, cut) ? shared : none;
-    int i, k, count = 0;
+    const uint16_t *kept = planes[0] != 0 && planes[0] == planes[1] && MiddlesInPlane(tile, cut) ? planes : none;
+    int i, k;
     for (i = 0; i < 4; ++i) {
         const uint8_t *crack = cut->cracks[i];
-        TilePoint piece[4], triangle[3];
+        TilePoint piece[10], triangle[3];
         double gap;
         for (k = 0; k < 4; ++k) {
             piece[k] = point[cut->pieces[i][k]];
@@ -422,17 +458,41 @@ static int AddPieces(MapTile *tile, const PolygonCut *cut, const TilePoint point
                 piece[k].texel = pieceTexels[i * 4 + k];
             }
         }
-        count += AddPolygon(tile, piece, 4, planes, out + count);
+        AddFitting(tile, cut->pieces[i], piece, kept);
         gap = FacingBy(tile, Winding(tile->screen[crack[0]], tile->screen[crack[1]], tile->screen[crack[2]]),
                        point[crack[0]].view, point[crack[1]].view, point[crack[2]].view);
-        if (gap >= 0) {
-            for (k = 0; k < 3; ++k) {
-                triangle[k] = point[crack[k]];
-            }
-            count += AddPolygon(tile, triangle, 3, planes, out + count);
+        for (k = 0; k < 3; ++k) {
+            triangle[k] = point[crack[k]];
+        }
+        if (gap >= 0 && !LeftOut(triangle, 3)) {
+            AddPolygon(tile, triangle, 3, kept);
         }
     }
-    return count;
+}
+
+/* A four-cornered polygon, cut into quarters the way the drawers split until the chip takes every piece that can
+   show, so near floors and walls don't leave holes where the PS1 leaves out a polygon too large for its chip. corner
+   says where its corners are among the tile's points. */
+static void AddFitting(const MapTile *tile, const uint8_t corner[4], TilePoint point[10], const uint16_t *planes)
+{
+    MapTile piece;
+    int k;
+    if (!LeftOut(point, 4)) {
+        AddPolygon(tile, point, 4, planes);
+        return;
+    }
+    if (OutOfSight(tile, point)) {
+        return;
+    }
+    piece = *tile;
+    piece.cut_further = 1;
+    for (k = 0; k < 4; ++k) {
+        memcpy(piece.world[k], tile->world[corner[k]], sizeof(piece.world[k]));
+        memcpy(piece.in_view[k], tile->in_view[corner[k]], sizeof(piece.in_view[k]));
+        piece.screen[k] = tile->screen[corner[k]];
+    }
+    FindMiddles(&piece, &g_cuts[0], point);
+    AddPieces(&piece, &g_cuts[0], point, 0, planes);
 }
 
 int NearTileTest(MapTile *tile, int nearDistance)
@@ -479,8 +539,8 @@ int FarTileTest(MapTile *tile, int twoSided)
     return 1;
 }
 
-int MapTilePolygons(MapTile *tile, int attr, const uint32_t colors[4], const uint16_t texels[4],
-                    uint32_t quarterTextures, const uint8_t cornerOrder[4], MapTilePolygon out[MAP_TILE_MAX_POLYGONS])
+void MapTilePolygons(MapTile *tile, int attr, const uint32_t colors[4], const uint16_t texels[4],
+                     uint32_t quarterTextures, const uint8_t cornerOrder[4])
 {
     TilePoint point[10];
     uint16_t quarters[16], pieceTexels[16];
@@ -505,9 +565,9 @@ int MapTilePolygons(MapTile *tile, int attr, const uint32_t colors[4], const uin
             point[to] = point[from];
         }
     }
-    /* Ground detail splits a tile the PS1 draws whole, so the whole tile is held to the PS1's size limit */
-    if (tile->area <= 2048 && (!g_groundDetail || tile->area <= 0 || LeftOut(point, 4))) {
-        return AddPolygon(tile, point, 4, tile->shared_plane, out);
+    if (tile->area <= 2048 && (!g_groundDetail || tile->area <= 0)) {
+        AddFitting(tile, g_corners, point, tile->shared_plane);
+        return;
     }
     FindMiddles(tile, &g_cuts[0], point);
     /* Each quarter has a texture of its own, turned as its word says */
@@ -525,7 +585,7 @@ int MapTilePolygons(MapTile *tile, int attr, const uint32_t colors[4], const uin
             pieceTexels[i * 4 + k] = quarters[cornerOrder[i] * 4 + cornerOrder[k]];
         }
     }
-    return AddPieces(tile, &g_cuts[0], point, pieceTexels, out);
+    AddPieces(tile, &g_cuts[0], point, pieceTexels, tile->shared_plane);
 }
 
 /* The light that ripples over the map near the camera, added to a corner's shade */
@@ -590,8 +650,8 @@ static int HidesPlayer(const MapPieceLook *look, const uint32_t screen[4])
              look->playerTopY > maxY);
 }
 
-int MapPiecePolygon(MapTile *polygon, const MapPieceLook *look, uint32_t first, uint32_t second,
-                    const uint16_t texels[4], uint32_t shades, int continues, MapPieceDrawing *out)
+void MapPiecePolygon(MapTile *polygon, const MapPieceLook *look, uint32_t first, uint32_t second,
+                     const uint16_t texels[4], uint32_t shades, int continues, MapPolygonDrawing *out)
 {
     const uint32_t flags = first & 0xFF000000u;
     uint32_t chip[4] = {0, 0, 0, 0}, colors[4];
@@ -609,23 +669,23 @@ int MapPiecePolygon(MapTile *polygon, const MapPieceLook *look, uint32_t first, 
     /* A polygon list leaves out a polygon with a value in front of the camera past the chip's 16 bits, looking only at
        the corners it projects, which on a strip are the last two. */
     if (look->list && ((continues ? chip[2] : chip[0] | chip[1] | chip[2]) | chip[3]) & 0x7FC00000u) {
-        return 0;
+        return;
     }
     FindWindings(polygon);
     if (!(flags & 0x20000000u) && polygon->facing[0] <= 0 && polygon->facing[1] >= 0) {
         if (!look->fogged || !(flags & 0x4000000u)) {
-            return 0;
+            return;
         }
         back = 1; /* drawn nearly black */
     }
     polygon->area = (int32_t)((uint32_t)polygon->first_winding - (uint32_t)polygon->second_winding) >> 1;
     if (OffScreenVertically(polygon) || OffScreenSideways(polygon)) {
-        return 0;
+        return;
     }
     FindPlace(polygon);
     depth = polygon->place;
     if (look->list && depth < look->nearDistance) {
-        return 0;
+        return;
     }
     if (back) {
         int nearest = polygon->depth[0];
@@ -633,7 +693,7 @@ int MapPiecePolygon(MapTile *polygon, const MapPieceLook *look, uint32_t first, 
             nearest = polygon->depth[i] < nearest ? polygon->depth[i] : nearest;
         }
         if ((nearest >> 2) < look->playerDepth) {
-            return 0;
+            return;
         }
     }
     /* The place by the strip's way, taken from the farthest corner and the average */
@@ -662,7 +722,7 @@ int MapPiecePolygon(MapTile *polygon, const MapPieceLook *look, uint32_t first, 
         out->prim |= ((flags & 0x3000000u) - 0x1000000u) >> 3;
     } else if (look->list && depth < look->playerDepth && HidesPlayer(look, polygon->screen)) {
         if (back) {
-            return 0;
+            return;
         }
         out->blend = kSeeThrough << 24;
     }
@@ -696,10 +756,9 @@ int MapPiecePolygon(MapTile *polygon, const MapPieceLook *look, uint32_t first, 
     TakeCorners(polygon, colors, texels, point);
     /* The drawers have 3 ways to split */
     if (way < 0 || way > 2) {
-        out->count = AddPolygon(polygon, point, 4, polygon->shared_plane, out->polygons);
+        AddFitting(polygon, g_corners, point, polygon->shared_plane);
     } else {
         FindMiddles(polygon, &g_cuts[way], point);
-        out->count = AddPieces(polygon, &g_cuts[way], point, 0, out->polygons);
+        AddPieces(polygon, &g_cuts[way], point, 0, polygon->shared_plane);
     }
-    return out->count > 0;
 }

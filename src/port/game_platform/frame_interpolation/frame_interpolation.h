@@ -79,6 +79,7 @@ struct Shape {
     // With float corners, the triangles the PS1 leaves out by the chip's whole pixels (TrianglesLeftOut), or -1 to
     // take them from the float corners
     int8_t left_out = -1;
+    bool cut_further = false;  // a piece of a map polygon the PS1's chip refuses, cut further than the game cuts
     uint32_t length = 0;         // the packet's words after the first
     uint32_t packet[13] = {};  // the first word gives the length (its link is unused), then the shape's words
     float x[4] = {}, y[4] = {}, distance[4] = {};

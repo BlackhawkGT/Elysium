@@ -30,6 +30,8 @@ struct FrameStart {
     int16_t turn[3] = {};
     bool cut = false;  // no frames between the game frame before and this one
     bool carried = false;  // a walk-through exit moved everything, the frame before too
+    bool again = false;  // the game frame drawn again, at a higher frame rate
+    float progress = 1;  // how far its motion is from the game frame before (0) to this one (1)
     // The game's camera up to its talk partner pointer, and the view the frame was drawn with
     uint8_t camera[0xE0] = {};
     uint8_t view[0x34] = {};
@@ -77,9 +79,9 @@ struct FrameNotes {
     uint64_t time = 0;                 // when it was drawn, in the clock's ticks
 };
 
-// Starts a game frame's first frame and gives its notes, which last until end_frame
+// Starts a frame and gives its notes, which last until end_frame
 FrameNotes& begin_frame(FrameStart&& start);
-// True when the frame was the last one a report takes
+// True when the frame ended a report, as the first frame of the game frame after its last
 bool end_frame(const Counts& counts);
 // A frame the game built but didn't draw, and what the screen shows meanwhile; true as for end_frame
 bool frame_not_drawn(uint32_t frame, const char* why, PixelRect shown, bool display_on);
@@ -91,8 +93,9 @@ bool noting();
 
 // How the report names a screen drawn at every frame from the game's state, by its mark (game_display::kUIMark)
 void describe_screens_with(std::string (*describe)(const uint32_t* mark, uint32_t length));
-// Writes a report to `path`, with the frames kept from before when `before` is set and then the next `frames`
-// frames. `name_functions` names the update functions at its end. False while a report still takes frames.
+// Writes a report to `path`, with the frames kept from before when `before` is set and then the next `frames` game
+// frames, each with every frame drawn for it. `name_functions` names the update functions at its end. False while a
+// report still takes frames.
 bool start(const std::string& path, int frames, bool before, const std::string& settings,
            std::string (*name_functions)(const std::vector<uintptr_t>& addresses));
 // Whether a report still takes frames

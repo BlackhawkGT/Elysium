@@ -372,32 +372,37 @@ void write_frame(std::FILE* file, const FrameNotes& frame)
         write_shown(file, start);
         return;
     }
-    std::fprintf(file, "\n=== Frame %u ===\n", start.frame);
-    std::fprintf(file, "Where: %s\n", start.where.c_str());
-    std::fprintf(file, "MegaMan: at %d %d %d, turned %d %d %d\n", start.place[0], start.place[1], start.place[2],
-                 start.turn[0], start.turn[1], start.turn[2]);
-    std::fprintf(file, "Between frames: %s\n",
-                 start.cut       ? "a cut, no frames between"
-                 : start.carried ? "going on from the frame before, moved along across a walk-through exit"
-                                 : "going on from the frame before");
-    std::fputs("Camera: ", file);
-    write_bytes(file, start.camera, sizeof(start.camera));
-    std::fputs("\nView: ", file);
-    write_bytes(file, start.view, sizeof(start.view));
-    std::fputs("\n", file);
-    write_shown(file, start);
-    std::fprintf(file, "Drawing area: from x %g, %g wide\n", start.frame_left, start.frame_width);
-    if (!start.fog_on) {
-        std::fputs("Fog: the game's palettes, since the area has no fog\n", file);
-    } else if (start.fog_palettes == 0) {
-        std::fputs("Fog: none measured yet\n", file);
-    } else {
-        std::fprintf(file, "Fog: color %.0f %.0f %.0f, measured from %zu palettes; steps 1 to 7 go", start.fog_color[0],
-                     start.fog_color[1], start.fog_color[2], start.fog_palettes);
-        for (int step = 1; step < 8; ++step) {
-            std::fprintf(file, " %.0f%%", start.fog_strengths[step] * 100);
+    char name[64];
+    std::snprintf(name, sizeof(name), "Frame %u%s at %.0f%%", start.frame, start.again ? " again" : "",
+                  start.progress * 100);
+    std::fprintf(file, "\n=== %s ===\n", name);
+    if (!start.again) {
+        std::fprintf(file, "Where: %s\n", start.where.c_str());
+        std::fprintf(file, "MegaMan: at %d %d %d, turned %d %d %d\n", start.place[0], start.place[1],
+                     start.place[2], start.turn[0], start.turn[1], start.turn[2]);
+        std::fprintf(file, "Between frames: %s\n",
+                     start.cut       ? "a cut, no frames between"
+                     : start.carried ? "going on from the frame before, moved along across a walk-through exit"
+                                     : "going on from the frame before");
+        std::fputs("Camera: ", file);
+        write_bytes(file, start.camera, sizeof(start.camera));
+        std::fputs("\nView: ", file);
+        write_bytes(file, start.view, sizeof(start.view));
+        std::fputs("\n", file);
+        write_shown(file, start);
+        std::fprintf(file, "Drawing area: from x %g, %g wide\n", start.frame_left, start.frame_width);
+        if (!start.fog_on) {
+            std::fputs("Fog: the game's palettes, since the area has no fog\n", file);
+        } else if (start.fog_palettes == 0) {
+            std::fputs("Fog: none measured yet\n", file);
+        } else {
+            std::fprintf(file, "Fog: color %.0f %.0f %.0f, measured from %zu palettes; steps 1 to 7 go",
+                         start.fog_color[0], start.fog_color[1], start.fog_color[2], start.fog_palettes);
+            for (int step = 1; step < 8; ++step) {
+                std::fprintf(file, " %.0f%%", start.fog_strengths[step] * 100);
+            }
+            std::fputs(" of the way\n", file);
         }
-        std::fputs(" of the way\n", file);
     }
     std::fputs(start.comparison.c_str(), file);
     if (card_sent(start.card)) {
@@ -463,9 +468,9 @@ void write_frame(std::FILE* file, const FrameNotes& frame)
 
     const Counts& c = frame.counts;
     std::fprintf(file,
-                 "\nFrame %u in short: %d packets; %d solid 3D shapes, %d see-through 3D shapes (%d of them shadows), "
+                 "\n%s in short: %d packets; %d solid 3D shapes, %d see-through 3D shapes (%d of them shadows), "
                  "%d flat shapes",
-                 start.frame, c.packets, c.solid_3d, c.see_through_3d, c.shadows, c.flat);
+                 name, c.packets, c.solid_3d, c.see_through_3d, c.shadows, c.flat);
     if (c.screen_shapes) {
         std::fprintf(file, " (%d of them drawn by the screens at their marks)", c.screen_shapes);
     }
@@ -582,7 +587,9 @@ size_t g_room = 1 << 12;  // the words a frame's notes are given room for at fir
 
 // The report taking frames
 struct Report {
-    int left = 0;  // frames still to take
+    bool open = false;
+    bool begun = false;  // a game frame's first frame has come, so the frames drawn again belong to the report
+    int left = 0;        // game frames still to take
     std::set<uintptr_t> described;
     GameRenderer::CardTimes card;  // summed over the frames taken that were timed
     int timed = 0;
@@ -597,7 +604,24 @@ size_t bytes_of(const FrameNotes& frame)
            frame.described.capacity() * sizeof(uintptr_t);
 }
 
-// Keeps a frame's notes for later reports and gives them to the report taking frames. True when that was its last.
+// Ends the report taking frames, with its summary
+void close_report()
+{
+    std::string summary = "\n=== Summary ===\n";
+    summary += g_report.timed > 0 ? times_text("On average the graphics card took", g_report.card, g_report.timed)
+                                  : "This graphics card can't time its work.\n";
+    const std::string names =
+        g_report.described.empty() || !g_report.name_functions
+            ? std::string()
+            : g_report.name_functions({g_report.described.begin(), g_report.described.end()});
+    if (!names.empty()) {
+        summary += "The update functions named above by their addresses:\n" + names;
+    }
+    g_writer.add({Writer::Task::kClose, std::move(summary), {}, {}});
+    g_report = {};
+}
+
+// Keeps a frame's notes for later reports and gives them to the report taking frames. True when it ended the report.
 bool keep(const std::shared_ptr<FrameNotes>& frame)
 {
     if (g_keep_recent) {
@@ -613,27 +637,22 @@ bool keep(const std::shared_ptr<FrameNotes>& frame)
             g_kept.pop_front();
         }
     }
-    if (g_report.left <= 0) {
+    if (!g_report.open) {
         return false;
     }
-    g_report.described.insert(frame->described.begin(), frame->described.end());
-    g_writer.add({Writer::Task::kFrame, {}, {}, frame});
-    if (--g_report.left > 0) {
-        return false;
+    if (!frame->start.again) {
+        g_report.begun = true;
+        if (g_report.left == 0) {
+            close_report();
+            return true;
+        }
+        --g_report.left;
     }
-    std::string summary = "\n=== Summary ===\n";
-    summary += g_report.timed > 0 ? times_text("On average the graphics card took", g_report.card, g_report.timed)
-                                  : "This graphics card can't time its work.\n";
-    const std::string names =
-        g_report.described.empty() || !g_report.name_functions
-            ? std::string()
-            : g_report.name_functions({g_report.described.begin(), g_report.described.end()});
-    if (!names.empty()) {
-        summary += "The update functions named above by their addresses:\n" + names;
+    if (g_report.begun) {
+        g_report.described.insert(frame->described.begin(), frame->described.end());
+        g_writer.add({Writer::Task::kFrame, {}, {}, frame});
     }
-    g_writer.add({Writer::Task::kClose, std::move(summary), {}, {}});
-    g_report = {};
-    return true;
+    return false;
 }
 
 // Room for a note of `count` words after its first, which says its kind
@@ -764,7 +783,7 @@ FrameNotes& begin_frame(FrameStart&& start)
         g_frame->notes.reserve(g_room);
     }
     g_frame->time = SDL_GetPerformanceCounter();
-    if (g_report.left > 0 && card_sent(start.card)) {
+    if (g_report.open && card_sent(start.card)) {
         for (int kind = 0; kind < GameRenderer::kTimedKinds; ++kind) {
             g_report.card.milliseconds[kind] += start.card.milliseconds[kind];
             g_report.card.count[kind] += start.card.count[kind];
@@ -804,7 +823,7 @@ bool frame_not_drawn(uint32_t frame, const char* why, PixelRect shown, bool disp
 bool start(const std::string& path, int frames, bool before, const std::string& settings,
            std::string (*name_functions)(const std::vector<uintptr_t>& addresses))
 {
-    if (g_report.left > 0 || frames <= 0) {
+    if (g_report.open || frames <= 0) {
         return false;
     }
     char when[64] = "";
@@ -814,12 +833,15 @@ bool start(const std::string& path, int frames, bool before, const std::string& 
     }
     char first[300];
     if (before) {
+        const auto kept =
+            std::count_if(g_kept.begin(), g_kept.end(), [](const auto& frame) { return !frame->start.again; });
         std::snprintf(first, sizeof(first),
-                      "The %zu frames kept from before F11 was pressed and the %d after it, written %s, program "
+                      "The %d game frames kept from before F11 was pressed and the %d after it, written %s, program "
                       "built %s.\n\n",
-                      g_kept.size(), frames, when, __DATE__);
+                      int(kept), frames, when, __DATE__);
     } else {
-        std::snprintf(first, sizeof(first), "%d frames, written %s, program built %s.\n\n", frames, when, __DATE__);
+        std::snprintf(first, sizeof(first), "%d game frames, written %s, program built %s.\n\n", frames, when,
+                      __DATE__);
     }
     std::string header = "Elysium: drawing report\n";
     header += first;
@@ -835,7 +857,9 @@ bool start(const std::string& path, int frames, bool before, const std::string& 
         "  drawing list: the game puts a shape there by a quarter of its distance and draws larger\n"
         "  places first, so farther things go first. A 3D corner carries its distance (\"at 2992\").\n"
         "  See-through 3D shapes are held back and drawn after all the solid 3D, at layer 3.\n"
-        "  Each game frame is described as its first frame is drawn, not the frames between game frames.\n"
+        "  At a higher frame rate each game frame is drawn more than once, its motion part of the way\n"
+        "  from the game frame before, and \"at 40%\" says how far. The first comes with where it is; the\n"
+        "  ones drawn again follow with only what they draw.\n"
         "  The graphics card's times are measured at the speed it runs at the moment. A card with little\n"
         "  to do slows down to save power, and writing this report leaves it little to do, so these\n"
         "  times can come out several times longer than at full speed. Compare them with each other.\n";
@@ -847,6 +871,8 @@ bool start(const std::string& path, int frames, bool before, const std::string& 
         }
         g_writer.add({Writer::Task::kText, "\n=== F11 was pressed here. The frames after it follow. ===\n", {}, {}});
     }
+    g_report.open = true;
+    g_report.begun = before;
     g_report.left = frames;
     g_report.name_functions = name_functions;
     SDL_Log("Writing the drawing report to %s", path.c_str());
@@ -855,7 +881,7 @@ bool start(const std::string& path, int frames, bool before, const std::string& 
 
 bool writing()
 {
-    return g_report.left > 0;
+    return g_report.open;
 }
 
 void keep_recent(bool keep)

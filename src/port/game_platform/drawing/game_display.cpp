@@ -1940,6 +1940,9 @@ void send_frame()
         g_calls_path.clear();
     }
     if (g_drawing_again && g_calls == *g_last_frame) {
+        if (g_notes) {
+            g_notes->line("\nNot sent, since it draws the same as the frame before.\n");
+        }
         return;
     }
     if (g_restore_pending) {
@@ -2484,9 +2487,8 @@ void DrawFrame(const DrawBuffer* buffer, int again, float progress)
     }
     clear_frame_drawing();
     g_card_times = g_renderer->take_times();
-    // The drawing report covers the game's frames, each as first drawn
-    if (!g_drawing_again && drawing_report::noting()) {
-        report_frame_start();
+    if (drawing_report::noting()) {
+        report_frame_start(g_drawing_again, progress);
     }
     make_frame_shapes(first_packet(*buffer), progress);
     PacketWalk walk(*buffer);
@@ -2506,9 +2508,7 @@ void DrawFrame(const DrawBuffer* buffer, int again, float progress)
         g_fog_palettes_changed = false;
         measure_fog_color();
     }
-    if (!g_drawing_again) {
-        report_frame_end();
-    }
+    report_frame_end();
 }
 
 int FrameDrawsNothing(const DrawBuffer* buffer)

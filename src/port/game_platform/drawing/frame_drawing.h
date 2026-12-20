@@ -166,7 +166,7 @@ void set_map_view_width(float wider);
 
 // A frame the game built but didn't draw, and what the screen shows meanwhile
 void report_not_drawn(const char* why);
-void report_frame_start();
+void report_frame_start(bool again, float progress);
 void report_frame_end();
 // The frame's numbers for the debug window, with the processor's time since `started`
 void note_frame_stats(uint64_t started);

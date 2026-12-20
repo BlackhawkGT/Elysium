@@ -89,7 +89,7 @@ void report_not_drawn(const char* why)
     }
 }
 
-void report_frame_start()
+void report_frame_start(bool again, float progress)
 {
     drawing_report::FrameStart start;
     char where[256];
@@ -102,6 +102,8 @@ void report_frame_start()
     start.turn[0] = g_player.rotation.pitch;
     start.turn[1] = g_player.rotation.heading;
     start.turn[2] = g_player.rotation.roll;
+    start.again = again;
+    start.progress = progress;
     start.cut = frame_interpolation::frame_cut();
     start.carried = frame_interpolation::frame_carried();
     static_assert(sizeof(start.camera) == offsetof(Camera, talkPartner));
@@ -120,7 +122,7 @@ void report_frame_start()
     start.fog_on = g_area_fog;
     std::copy(std::begin(g_fog_strengths), std::end(g_fog_strengths), start.fog_strengths);
     start.card = g_card_times;
-    if (drawing_report::writing()) {
+    if (drawing_report::writing() && !again) {
         start.comparison = frame_interpolation::compare_with_game();
     }
     g_notes = &drawing_report::begin_frame(std::move(start));

@@ -34,8 +34,9 @@ layout(location = 5) flat in uint table_place;  // the shape's place in the 3D o
 // outlines do, or the parts a sprite is narrowed to across (low 16 bits) of so many
 layout(location = 7) flat in uint texture_measures;
 // A sprite's texture coordinate at the render target's corner, in steps of 1 / pixels of a texel (target_scale's
-// pixels), or the whole texture coordinates a shape has at every corner
+// pixels)
 layout(location = 8) flat in ivec2 texture_at_corner;
+layout(location = 9) flat in vec4 texture_range;
 
 layout(location = 0) out vec4 out_color;
 
@@ -856,6 +857,8 @@ void main()
                              place.x * vec2(run_float(run_triangle + 16u), run_float(run_triangle + 17u)) +
                              place.y * vec2(run_float(run_triangle + 18u), run_float(run_triangle + 19u)));
 #else
+    // Within the corners' texture coordinates, so shapes that meet leave no line between them
+    vec2 coordinates = clamp(texcoord, texture_range.xy, texture_range.zw);
     TexelPlace at;
     if ((flags & kSprite) != 0u) {
         at = sprite_texel();
@@ -863,20 +866,10 @@ void main()
     } else if ((flags & kTextureMeasures) != 0u) {
         ivec2 pixels = target_pixels();
         at = measured_texel(texture_measures & 0x7FFFFFFFu, (texture_measures >> 31) != 0u,
-                            ivec2(gl_FragCoord.xy) * target_per() + target_corner() * pixels, pixels, texcoord);
+                            ivec2(gl_FragCoord.xy) * target_per() + target_corner() * pixels, pixels, coordinates);
 #endif
     } else {
-        at = texel_at(texcoord);
-    }
-    // A coordinate that is one whole number at every corner is that number at every pixel
-    if ((flags & kSameAcross) != 0u) {
-        at.texel.x = texture_at_corner.x;
-        at.within.x = 0;
-    }
-    if ((flags & kSameDown) != 0u) {
-        at.texel.y = texture_at_corner.y;
-        at.within.y = 0;
-        at.row_part = 0.0;
+        at = texel_at(coordinates);
     }
 #endif
     uvec4 texel = uvec4(0u);

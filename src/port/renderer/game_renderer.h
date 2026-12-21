@@ -172,6 +172,7 @@ private:
         // in the tables, or a narrowed sprite's parts (low byte) of so many (next byte) and the place it narrows
         // toward in half PS1 pixels (high 16 bits)
         uint32_t run_triangle = 0;
+        float least_u = 0, least_v = 0, most_u = 0, most_v = 0;
     };
     // Each texture coordinate as (measure[0] + measure[1] * x + measure[2] * y) / measure[3] at a PS1 pixel,
     // wrapped to 32 bits, so a texel border on a pixel's corner takes the right texel
@@ -182,8 +183,7 @@ private:
         uint32_t first = 0, last = 0xFFFFFFFF;
     };
     // A triangle's measures, for coordinates spread evenly between corners on whole PS1 pixels or their halvings
-    static TextureMeasures measure_texture(const Vertex& a, const Vertex& b, const Vertex& c, bool rectangle,
-                                           int narrowing_of);
+    static TextureMeasures measure_texture(const Vertex& a, const Vertex& b, const Vertex& c, int narrowing_of);
     // Where the measures are in the tables, written once for shapes that follow each other with the same ones
     uint32_t measures_place(const TextureMeasures& measures);
     // How a batch of shapes is drawn, with its blend (kOpaque and the others) and which of its texels it draws
@@ -347,8 +347,9 @@ private:
     };
     // What a triangle's corners get besides what the game gave them
     struct CornerSettings {
-        bool narrowed_in_run = false, same_across = false, same_down = false, with_measures = false;
+        bool narrowed_in_run = false, with_measures = false;
         uint32_t run_triangle = 0, plane = 0, texture_place = 0;
+        float least_u = 0, least_v = 0, most_u = 0, most_v = 0;
     };
     static Bounds bounds_of(const Vertex& a, const Vertex& b, const Vertex& c);
     bool skips_triangle(const Vertex& a, const Vertex& b, const Vertex& c, const Bounds& bounds) const;

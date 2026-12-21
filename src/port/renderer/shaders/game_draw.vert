@@ -18,6 +18,7 @@ layout(location = 9) in uint texture_measures;  // where its texture measures or
 // A triangle's number + 1 in a followed run, where a surface shape's measures start, or the parts a sprite is
 // narrowed to (low byte) of so many (next byte) toward a place in half PS1 pixels (high 16 bits)
 layout(location = 8) in uint run_triangle;
+layout(location = 10) in vec4 texture_range;
 
 layout(location = 0) out vec4 out_color;
 layout(location = 1) out vec2 out_texcoord;
@@ -28,9 +29,9 @@ layout(location = 5) flat out uint out_table_place;
 // For a sprite, the parts it is narrowed to across (low 16 bits) of so many
 layout(location = 7) flat out uint out_texture_measures;
 // A sprite's texture coordinate at the render target's corner, in steps of 1 / pixels of a texel (target_scale's
-// pixels), so each of the render target's pixels is a whole number of steps, or the whole texture coordinates a
-// shape has at every corner
+// pixels), so each of the render target's pixels is a whole number of steps
 layout(location = 8) flat out ivec2 out_texture_at_corner;
+layout(location = 9) flat out vec4 out_texture_range;
 
 #ifdef FOLLOWS_RUN
 layout(location = 6) flat out uint out_run_triangle;
@@ -119,8 +120,8 @@ void main()
     uvec2 scale = uvec2(settings.target_scale_x, settings.target_scale_y);
     ivec2 pixels = ivec2(scale & 0xFFFFu), per = ivec2(scale >> 16);
     vec2 grid_place = on_grid(position, pixels, per);
-    out_texture_at_corner = ivec2(texcoord);
     out_texture_measures = texture_measures;
+    out_texture_range = texture_range;
     if ((flags & kSprite) != 0u) {
         // A sprite goes on the whole pixels of the render target whose corners lie inside it, so its texels can be
         // counted in them

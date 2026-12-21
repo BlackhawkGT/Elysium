@@ -14,9 +14,6 @@ constexpr uint32_t kFog = 4;
 constexpr uint32_t kLetter = 8;
 constexpr uint32_t kSprite = 16;
 constexpr uint32_t kTextureMeasures = 32;
-// The same whole texture coordinate at every corner, across and down
-constexpr uint32_t kSameAcross = 64;
-constexpr uint32_t kSameDown = 128;
 // A sprite narrowed across
 constexpr uint32_t kNarrowed = 256;
 // A 15-bit shape that reads the loaded textures alone
@@ -100,8 +97,6 @@ constexpr Named kAll[] = {
     {"kLetter", kLetter},
     {"kSprite", kSprite},
     {"kTextureMeasures", kTextureMeasures},
-    {"kSameAcross", kSameAcross},
-    {"kSameDown", kSameDown},
     {"kNarrowed", kNarrowed},
     {"kLoadedTexels", kLoadedTexels},
     {"kBand", kBand},

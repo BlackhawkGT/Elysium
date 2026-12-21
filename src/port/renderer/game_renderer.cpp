@@ -201,7 +201,18 @@ struct DrawSettings {
 };
 static_assert(sizeof(DrawSettings) <= 128, "the smallest room for push constants a graphics card may have");
 
-// The last texel of a rectangle whose texture coordinates end at `end`
+float least_of(float first, float second, float third)
+{
+    return std::min(first, std::min(second, third));
+}
+float most_of(float first, float second, float third)
+{
+    return std::max(first, std::max(second, third));
+}
+uint32_t first_texel(float start)
+{
+    return uint32_t(std::clamp(int(std::floor(start)), 0, 0xFFFE));
+}
 uint32_t last_texel(float end)
 {
     return uint32_t(std::clamp(int(std::ceil(end)) - 1, 0, 0xFFFE));
@@ -642,6 +653,7 @@ bool GameRenderer::make_pipelines(std::string& error)
         {7, 0, VK_FORMAT_R32_UINT, offsetof(Vertex, table_place)},
         {9, 0, VK_FORMAT_R32_UINT, offsetof(Vertex, texture_measures)},
         {8, 0, VK_FORMAT_R32_UINT, offsetof(Vertex, run_triangle)},
+        {10, 0, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(Vertex, least_u)},
     };
     VkPipelineVertexInputStateCreateInfo corners{VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO};
     corners.vertexBindingDescriptionCount = 1;
@@ -2482,8 +2494,8 @@ void GameRenderer::make_layer(uint32_t index, bool from_drawn)
 GameRenderer::Rect GameRenderer::texels_read(uint32_t texture, const Vertex& a, const Vertex& b, const Vertex& c,
                                              bool and_next)
 {
-    const auto [least_u, most_u] = std::minmax({a.u, b.u, c.u});
-    const auto [least_v, most_v] = std::minmax({a.v, b.v, c.v});
+    const float least_u = least_of(a.u, b.u, c.u), most_u = most_of(a.u, b.u, c.u);
+    const float least_v = least_of(a.v, b.v, c.v), most_v = most_of(a.v, b.v, c.v);
     // A shape's coordinates end where the texel after its last begins. They wrap at 256, so a shape reaching past
     // either end reads across the whole page that way.
     const int next = and_next ? 0 : 1;
@@ -2523,16 +2535,14 @@ void GameRenderer::read_frame_drawn(uint32_t texture, const Vertex* corners, boo
             texels[2 * i] = float(page.x) + corners[i].u;
             texels[2 * i + 1] = float(page.y) + corners[i].v;
         }
-        const float left = std::min({texels[0], texels[2], texels[4]});
-        const float right = std::max({texels[0], texels[2], texels[4]});
-        const float top = std::min({texels[1], texels[3], texels[5]});
-        const float bottom = std::max({texels[1], texels[3], texels[5]});
+        const float left = least_of(texels[0], texels[2], texels[4]);
+        const float right = most_of(texels[0], texels[2], texels[4]);
+        const float top = least_of(texels[1], texels[3], texels[5]);
+        const float bottom = most_of(texels[1], texels[3], texels[5]);
         bool overlaps = false;
         for (const auto& drawn : run_triangles_) {
-            if (std::max({drawn[0], drawn[2], drawn[4]}) < left ||
-                std::min({drawn[0], drawn[2], drawn[4]}) > right ||
-                std::max({drawn[1], drawn[3], drawn[5]}) < top ||
-                std::min({drawn[1], drawn[3], drawn[5]}) > bottom) {
+            if (most_of(drawn[0], drawn[2], drawn[4]) < left || least_of(drawn[0], drawn[2], drawn[4]) > right ||
+                most_of(drawn[1], drawn[3], drawn[5]) < top || least_of(drawn[1], drawn[3], drawn[5]) > bottom) {
                 continue;
             }
             if (triangles_overlap(texels, drawn.data())) {
@@ -2581,13 +2591,13 @@ void GameRenderer::copy_frame_to_read(int frame)
 bool GameRenderer::draws_over_run(const Vertex* corners) const
 {
     const float triangle[6] = {corners[0].x, corners[0].y, corners[1].x, corners[1].y, corners[2].x, corners[2].y};
-    const float left = std::min({triangle[0], triangle[2], triangle[4]});
-    const float right = std::max({triangle[0], triangle[2], triangle[4]});
-    const float top = std::min({triangle[1], triangle[3], triangle[5]});
-    const float bottom = std::max({triangle[1], triangle[3], triangle[5]});
+    const float left = least_of(triangle[0], triangle[2], triangle[4]);
+    const float right = most_of(triangle[0], triangle[2], triangle[4]);
+    const float top = least_of(triangle[1], triangle[3], triangle[5]);
+    const float bottom = most_of(triangle[1], triangle[3], triangle[5]);
     for (const auto& drawn : run_triangles_) {
-        if (std::max({drawn[0], drawn[2], drawn[4]}) <= left || std::min({drawn[0], drawn[2], drawn[4]}) >= right ||
-            std::max({drawn[1], drawn[3], drawn[5]}) <= top || std::min({drawn[1], drawn[3], drawn[5]}) >= bottom) {
+        if (most_of(drawn[0], drawn[2], drawn[4]) <= left || least_of(drawn[0], drawn[2], drawn[4]) >= right ||
+            most_of(drawn[1], drawn[3], drawn[5]) <= top || least_of(drawn[1], drawn[3], drawn[5]) >= bottom) {
             continue;
         }
         if (triangles_overlap(triangle, drawn.data())) {
@@ -2856,8 +2866,8 @@ uint32_t GameRenderer::add_run_triangle(const Vertex& a, const Vertex& b, const 
     // nothing.
     triangle.cells[2] = triangle.cells[3] = -1;
     if (area != 0) {
-        const float left = std::min({a.x, b.x, c.x}), right = std::max({a.x, b.x, c.x});
-        const float top = std::min({a.y, b.y, c.y}), bottom = std::max({a.y, b.y, c.y});
+        const float left = least_of(a.x, b.x, c.x), right = most_of(a.x, b.x, c.x);
+        const float top = least_of(a.y, b.y, c.y), bottom = most_of(a.y, b.y, c.y);
         const int first_x = std::max(int(std::floor(left)), run_clip_.x);
         const int last_x = std::min(int(std::floor(right)), run_clip_.x + run_clip_.width - 1);
         const int first_y = std::max(int(std::floor(top)), run_clip_.y);
@@ -3109,21 +3119,23 @@ GameRenderer::CornerSettings GameRenderer::corner_settings(const Vertex& a, cons
     const bool rectangle = rectangle_ || settings.narrowed_in_run;
     // A sprite's own drawing counts its texels in the render target's pixels, so only a followed run measures it
     const bool measured = textured && !on_surface_ && (texture.follows || !sprite);
-    const TextureMeasures measures =
-        measured ? measure_texture(a, b, c, rectangle || sprite, narrowing_of_) : TextureMeasures{};
+    settings.least_u = least_of(a.u, b.u, c.u);
+    settings.least_v = least_of(a.v, b.v, c.v);
+    settings.most_u = most_of(a.u, b.u, c.u);
+    settings.most_v = most_of(a.v, b.v, c.v);
+    TextureMeasures measures = measured ? measure_texture(a, b, c, narrowing_of_) : TextureMeasures{};
+    if (measured && (rectangle || sprite)) {
+        measures.first = first_texel(settings.least_u) | first_texel(settings.least_v) << 16;
+        measures.last = last_texel(settings.most_u) | last_texel(settings.most_v) << 16;
+    }
     settings.run_triangle =
         texture.follows ? add_run_triangle(a, b, c, semi_transparent ? mode : -1, measures, texture.layer) + 1 : 0;
     run_blends_ = run_blends_ || (texture.follows && semi_transparent);
     settings.plane = shared_plane_place();
-    // A coordinate that is one whole number at every corner is that number at every pixel
-    auto same = [](float first, float second, float third) {
-        return first == second && first == third && first == std::floor(first);
-    };
-    settings.same_across = measured && !sprite && same(a.u, b.u, c.u);
-    settings.same_down = measured && !sprite && same(a.v, b.v, c.v);
+    // The shader's clamp already holds a coordinate that is the same at every corner
     settings.with_measures = measured && !sprite &&
-                             (rectangle || (measures.across[3] != 0 && !settings.same_across) ||
-                              (measures.down[3] != 0 && !settings.same_down));
+                             (rectangle || (measures.across[3] != 0 && settings.least_u != settings.most_u) ||
+                              (measures.down[3] != 0 && settings.least_v != settings.most_v));
     settings.texture_place =
         settings.with_measures ? measures_place(measures) | (rectangle ? kMeasuresWithLimits : 0) : 0;
     if (settings.with_measures || texture.reads_strips || (textured && !texture.with_palette)) {
@@ -3151,8 +3163,11 @@ void GameRenderer::write_corners(const Vertex& a, const Vertex& b, const Vertex&
                 on_surface_ ? surface_measures_ : batch_.in_plane ? settings.plane : settings.run_triangle;
         }
         corner.flags = (settings.narrowed_in_run ? given[i]->flags & ~(kSprite | kNarrowed) : given[i]->flags) |
-                       (settings.same_across ? kSameAcross : 0) | (settings.same_down ? kSameDown : 0) |
                        (settings.with_measures ? kTextureMeasures : 0) | (texture.loaded_alone ? kLoadedTexels : 0);
+        corner.least_u = settings.least_u;
+        corner.least_v = settings.least_v;
+        corner.most_u = settings.most_u;
+        corner.most_v = settings.most_v;
         if (settings.with_measures) {
             corner.texture_measures = settings.texture_place;
         }
@@ -3192,16 +3207,9 @@ void GameRenderer::add_triangle(const Vertex& a, const Vertex& b, const Vertex& 
 }
 
 GameRenderer::TextureMeasures GameRenderer::measure_texture(const Vertex& a, const Vertex& b, const Vertex& c,
-                                                            bool rectangle, int narrowing_of)
+                                                            int narrowing_of)
 {
     TextureMeasures measures;
-    if (rectangle) {
-        const auto [least_u, most_u] = std::minmax({a.u, b.u, c.u});
-        const auto [least_v, most_v] = std::minmax({a.v, b.v, c.v});
-        auto first_texel = [](float start) { return uint32_t(std::clamp(int(std::floor(start)), 0, 0xFFFE)); };
-        measures.first = first_texel(least_u) | first_texel(least_v) << 16;
-        measures.last = last_texel(most_u) | last_texel(most_v) << 16;
-    }
     // Only a texture that runs evenly over the triangle can be told this way
     if (a.depth != b.depth || a.depth != c.depth) {
         return measures;

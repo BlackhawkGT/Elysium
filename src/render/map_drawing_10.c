@@ -146,13 +146,13 @@ void DrawFarFoggedMapTile(int cellX, int cellZ, short tile)
         if (g_polygonFirstHalfFacing >= 0) {
             if (g_polygonSecondHalfFacing > 0) {
                 polygon->v[3] = polygon->v[1];
-                polygon->pt[3] = polygon->pt[1];
+                CopyScreenPoint(&polygon->pt[3], &polygon->pt[1]); /* frame interpolation */
                 polygon->col[3] = polygon->col[1];
                 g_tilePolygonUvs[3] = g_tilePolygonUvs[1];
             }
         } else if (g_polygonSecondHalfFacing <= 0) {
             polygon->v[0] = polygon->v[2];
-            polygon->pt[0] = polygon->pt[2];
+            CopyScreenPoint(&polygon->pt[0], &polygon->pt[2]); /* frame interpolation */
             polygon->col[0] = polygon->col[2];
             g_tilePolygonUvs[0] = g_tilePolygonUvs[2];
         }

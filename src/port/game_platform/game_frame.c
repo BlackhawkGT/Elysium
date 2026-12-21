@@ -38,7 +38,6 @@
 #include "game_platform/sound/game_music.h"
 #include "game_platform/debug/tour.h"
 #include "game_platform/debug/warps.h"
-#include "game_platform/generated/stage_areas.h"
 #include "audio_sequence_engine.h"
 #include "main_thread_scheduler.h"
 #include "controller.h"

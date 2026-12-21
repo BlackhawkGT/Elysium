@@ -78,9 +78,9 @@ int IsTargetInLockOnArc(Player *seeker, EntityBody *target, short angle, int ran
     short angleError;
     int distance;
 
-    aimPoint.x.value = target->position.components.x.value + target->extraCollisionShapes->x * 65536;
-    aimPoint.y.value = target->position.components.y.value + target->extraCollisionShapes->y * 65536;
-    aimPoint.z.value = target->position.components.z.value + target->extraCollisionShapes->z * 65536;
+    aimPoint.x.value = target->position.components.x.value + (target->extraCollisionShapes != 0 ? target->extraCollisionShapes : &g_emptyCollisionCylinder)->x * 65536;
+    aimPoint.y.value = target->position.components.y.value + (target->extraCollisionShapes != 0 ? target->extraCollisionShapes : &g_emptyCollisionCylinder)->y * 65536;
+    aimPoint.z.value = target->position.components.z.value + (target->extraCollisionShapes != 0 ? target->extraCollisionShapes : &g_emptyCollisionCylinder)->z * 65536;
     heading = GetHeadingTo(&aimPoint, &seeker->position.coordinates);
     if (target->extraCollisionShapeCount & 0x80) {
         turn = (uint32_t)(target->rotation.heading - heading + ANGLE_180) << 4;
@@ -95,7 +95,7 @@ int IsTargetInLockOnArc(Player *seeker, EntityBody *target, short angle, int ran
     }
     distance = GetDistance3D(&aimPoint, &seeker->position.coordinates);
     heightDifference = aimPoint.y.parts.units - seeker->position.components.y.parts.units;
-    targetBox = target->extraCollisionShapes != 0 ? target->extraCollisionShapes : &g_emptyCollisionCylinder;
+    targetBox = (target->extraCollisionShapes != 0 ? target->extraCollisionShapes : &g_emptyCollisionCylinder);
     if (distance < range + targetBox->radius && heightDifference > targetBox->minY &&
         heightDifference < targetBox->maxY) {
         return distance + (angleError >> 2);

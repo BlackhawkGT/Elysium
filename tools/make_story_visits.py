@@ -152,7 +152,7 @@ def parse():
                     header = re.sub(r"^\s*#[^\n]*$", "", text[last:start], flags=re.M).strip()
                     body = text[start:i + 1]
                     if "=" in header:
-                        m = re.search(r"\b([A-Za-z_]\w*)\s*(?:\[[^\]]*\]\s*)*=\s*$", header)
+                        m = re.search(r"\b([A-Za-z_]\w*)\s*(?:\[[^\]]*\]\s*)*(?:\)\s*\([^)]*\)\s*)?=\s*$", header)
                         if m:
                             data[m.group(1)] = body
                     else:

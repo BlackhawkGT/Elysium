@@ -43,16 +43,3 @@ FaceAnimation g_klaymoorOpeningEyeAnimations[] = {
     /* 0 */ g_klaymoorOpeningEyeAnimation0,
     /* 1 */ g_klaymoorOpeningEyeAnimation1,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_bosses_klaymoor_opening_scenes_faces[] = {
-    {"DAT/ST02T.BIN", (void *)&g_klaymoorOpeningEyeAnimation0, sizeof(g_klaymoorOpeningEyeAnimation0)},
-    {"DAT/ST02T.BIN", (void *)&g_klaymoorOpeningEyeAnimation1, sizeof(g_klaymoorOpeningEyeAnimation1)},
-    {"DAT/ST02T.BIN", (void *)&g_klaymoorOpeningEyeAnimations, sizeof(g_klaymoorOpeningEyeAnimations)},
-    {"DAT/ST1CT.BIN", (void *)&g_klaymoorAfterForbiddenIslandEyeAnimation0, sizeof(g_klaymoorAfterForbiddenIslandEyeAnimation0)},
-    {"DAT/ST1CT.BIN", (void *)&g_klaymoorAfterForbiddenIslandEyeAnimations, sizeof(g_klaymoorAfterForbiddenIslandEyeAnimations)},
-    {"DAT/ST1CT.BIN", (void *)&g_klaymoorAfterForbiddenIslandMouthAnimation0, sizeof(g_klaymoorAfterForbiddenIslandMouthAnimation0)},
-    {"DAT/ST1CT.BIN", (void *)&g_klaymoorAfterForbiddenIslandMouthAnimation1, sizeof(g_klaymoorAfterForbiddenIslandMouthAnimation1)},
-    {"DAT/ST1CT.BIN", (void *)&g_klaymoorAfterForbiddenIslandMouthAnimations, sizeof(g_klaymoorAfterForbiddenIslandMouthAnimations)},
-    {0},
-};

@@ -14,12 +14,9 @@ BlitzkriegMissileData *g_blitzkriegMissileLinkedData = 0;
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_effects_blitzkrieg_missile_data[] = {
-    {"DAT/ST36T.BIN", (void *)&g_golbeshSprayShotCollisionShape, sizeof(g_golbeshSprayShotCollisionShape)},
-    {"DAT/ST38T.BIN", (void *)&g_golbeshSprayShotCollisionShape, sizeof(g_golbeshSprayShotCollisionShape)},
-    {"DAT/ST3C01T.BIN", (void *)&g_blitzkriegMissileData, sizeof(g_blitzkriegMissileData)},
-    {"DAT/ST3C01T.BIN", (void *)&g_blitzkriegMissileLinkedData, sizeof(g_blitzkriegMissileLinkedData)},
-    {"DAT/ST3CT.BIN", (void *)&g_blitzkriegMissileData, sizeof(g_blitzkriegMissileData)},
-    {"DAT/ST3CT.BIN", (void *)&g_blitzkriegMissileLinkedData, sizeof(g_blitzkriegMissileLinkedData)},
-    {"DAT/ST50T.BIN", (void *)&g_golbeshSprayShotCollisionShape, sizeof(g_golbeshSprayShotCollisionShape)},
+    {"DAT/ST3C01T.BIN", &g_blitzkriegMissileData, sizeof(g_blitzkriegMissileData)},
+    {"DAT/ST3C01T.BIN", &g_blitzkriegMissileLinkedData, sizeof(g_blitzkriegMissileLinkedData)},
+    {"DAT/ST3CT.BIN", &g_blitzkriegMissileData, sizeof(g_blitzkriegMissileData)},
+    {"DAT/ST3CT.BIN", &g_blitzkriegMissileLinkedData, sizeof(g_blitzkriegMissileLinkedData)},
     {0},
 };

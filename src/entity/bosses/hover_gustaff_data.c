@@ -44,12 +44,3 @@ Handler g_hoverGustaffSaulKadaRuinsBVariant2States[] = {
 HoverGustaffPlacementData g_hoverGustaffPlacementData = {
     { { WORLD_UNITS(512) }, { WORLD_UNITS(-320) }, { WORLD_UNITS(512) } }, { { 256, -256 }, { 256, 256 } }
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_bosses_hover_gustaff_data[] = {
-    {"DAT/ST27T.BIN", (void *)&g_hoverGustaffSaulKadaRuinsBVariant1States, sizeof(g_hoverGustaffSaulKadaRuinsBVariant1States)},
-    {"DAT/ST27T.BIN", (void *)&g_hoverGustaffSaulKadaRuinsBVariant2States, sizeof(g_hoverGustaffSaulKadaRuinsBVariant2States)},
-    {"DAT/ST28T.BIN", (void *)&g_hoverGustaffPlacementData, sizeof(g_hoverGustaffPlacementData)},
-    {"DAT/ST28T.BIN", (void *)&g_hoverGustaffSteps, sizeof(g_hoverGustaffSteps)},
-    {0},
-};

@@ -19,12 +19,3 @@ MapScreenRoom g_kitoCavernsMapRooms[14] = {
 uint16_t g_pokteCavernsRoomVisitStarts[14] = {
     568, 571, 578, 583, 587, 592, 597, 602, 612, 616, 618, 621, 626, 0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_world_minimap_drawing_3_data[] = {
-    {"DAT/ST4ET.BIN", (void *)&g_pokteCavernsRoomVisitStarts, sizeof(g_pokteCavernsRoomVisitStarts)},
-    {"DAT/ST4FT.BIN", (void *)&g_kitoCavernsMapRooms, sizeof(g_kitoCavernsMapRooms)},
-    {"DAT/ST4FT.BIN", (void *)&g_kitoCavernsRoomCells, sizeof(g_kitoCavernsRoomCells)},
-    {"DAT/ST51T.BIN", (void *)&g_pokteCavernsRoomVisitStarts, sizeof(g_pokteCavernsRoomVisitStarts)},
-    {0},
-};

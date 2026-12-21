@@ -11,10 +11,3 @@ EventSceneStepFunc g_mandaEvent1BSteps[] = {
     MandaEvent1B_RunTimelineAndAnimatePlayerFace,
     MandaEvent1B_ChangeAreaAndSetMapPieces,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_manda_event_1b_3_data[] = {
-    {"DAT/ST2502T.BIN", (void *)&g_mandaEvent1BSteps, sizeof(g_mandaEvent1BSteps)},
-    {"DAT/ST25T.BIN", (void *)&g_mandaEvent1BSteps, sizeof(g_mandaEvent1BSteps)},
-    {0},
-};

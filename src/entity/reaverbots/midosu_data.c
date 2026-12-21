@@ -74,30 +74,3 @@ ActorFunc g_midosuVariant1States[] = {
 int16_t g_unusedMidosuVariant1ThrowData[16] = {
     40, -90, 0, 0, -60, -64, 60, 0, 90, -100, 0, 0, -100, -20, 60, 0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_midosu_data[] = {
-    {"DAT/ST37T.BIN", (void *)&g_midosuCutscenes, sizeof(g_midosuCutscenes)},
-    {"DAT/ST37T.BIN", (void *)&g_midosuFloorSteps, sizeof(g_midosuFloorSteps)},
-    {"DAT/ST37T.BIN", (void *)&g_midosuLastSurvivorSteps, sizeof(g_midosuLastSurvivorSteps)},
-    {"DAT/ST37T.BIN", (void *)&g_midosuStates, sizeof(g_midosuStates)},
-    {"DAT/ST37T.BIN", (void *)&g_midosuSwimSteps, sizeof(g_midosuSwimSteps)},
-    {"DAT/ST37T.BIN", (void *)&g_midosuVariant1States, sizeof(g_midosuVariant1States)},
-    {"DAT/ST37T.BIN", (void *)&g_unusedMidosuThrowData, sizeof(g_unusedMidosuThrowData)},
-    {"DAT/ST37T.BIN", (void *)&g_unusedMidosuVariant1ThrowData, sizeof(g_unusedMidosuVariant1ThrowData)},
-    {"DAT/ST44T.BIN", (void *)&g_midosuFloorSteps, sizeof(g_midosuFloorSteps)},
-    {"DAT/ST44T.BIN", (void *)&g_midosuLastSurvivorSteps, sizeof(g_midosuLastSurvivorSteps)},
-    {"DAT/ST44T.BIN", (void *)&g_midosuStates, sizeof(g_midosuStates)},
-    {"DAT/ST44T.BIN", (void *)&g_midosuSwimSteps, sizeof(g_midosuSwimSteps)},
-    {"DAT/ST44T.BIN", (void *)&g_midosuVariant1States, sizeof(g_midosuVariant1States)},
-    {"DAT/ST44T.BIN", (void *)&g_unusedMidosuThrowData, sizeof(g_unusedMidosuThrowData)},
-    {"DAT/ST44T.BIN", (void *)&g_unusedMidosuVariant1ThrowData, sizeof(g_unusedMidosuVariant1ThrowData)},
-    {"DAT/ST50T.BIN", (void *)&g_midosuFloorSteps, sizeof(g_midosuFloorSteps)},
-    {"DAT/ST50T.BIN", (void *)&g_midosuLastSurvivorSteps, sizeof(g_midosuLastSurvivorSteps)},
-    {"DAT/ST50T.BIN", (void *)&g_midosuStates, sizeof(g_midosuStates)},
-    {"DAT/ST50T.BIN", (void *)&g_midosuSwimSteps, sizeof(g_midosuSwimSteps)},
-    {"DAT/ST50T.BIN", (void *)&g_midosuVariant1States, sizeof(g_midosuVariant1States)},
-    {"DAT/ST50T.BIN", (void *)&g_unusedMidosuThrowData, sizeof(g_unusedMidosuThrowData)},
-    {"DAT/ST50T.BIN", (void *)&g_unusedMidosuVariant1ThrowData, sizeof(g_unusedMidosuVariant1ThrowData)},
-    {0},
-};

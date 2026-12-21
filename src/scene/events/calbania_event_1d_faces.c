@@ -51,32 +51,3 @@ FaceAnimation g_calbaniaEvent1DPlayerMouthAnimations[] = {
     /* 1 */ g_calbaniaEvent1DPlayerMouthAnimation1,
     /* 2 */ g_calbaniaEvent1DPlayerMouthAnimation2,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_calbania_event_1d_faces[] = {
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent1DPlayerEyeAnimation0, sizeof(g_calbaniaEvent1DPlayerEyeAnimation0)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent1DPlayerEyeAnimation1, sizeof(g_calbaniaEvent1DPlayerEyeAnimation1)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent1DPlayerEyeAnimation2, sizeof(g_calbaniaEvent1DPlayerEyeAnimation2)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent1DPlayerEyeAnimations, sizeof(g_calbaniaEvent1DPlayerEyeAnimations)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent1DPlayerMouthAnimation0, sizeof(g_calbaniaEvent1DPlayerMouthAnimation0)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent1DPlayerMouthAnimation1, sizeof(g_calbaniaEvent1DPlayerMouthAnimation1)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent1DPlayerMouthAnimation2, sizeof(g_calbaniaEvent1DPlayerMouthAnimation2)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent1DPlayerMouthAnimations, sizeof(g_calbaniaEvent1DPlayerMouthAnimations)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent1DPlayerEyeAnimation0, sizeof(g_calbaniaEvent1DPlayerEyeAnimation0)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent1DPlayerEyeAnimation1, sizeof(g_calbaniaEvent1DPlayerEyeAnimation1)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent1DPlayerEyeAnimation2, sizeof(g_calbaniaEvent1DPlayerEyeAnimation2)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent1DPlayerEyeAnimations, sizeof(g_calbaniaEvent1DPlayerEyeAnimations)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent1DPlayerMouthAnimation0, sizeof(g_calbaniaEvent1DPlayerMouthAnimation0)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent1DPlayerMouthAnimation1, sizeof(g_calbaniaEvent1DPlayerMouthAnimation1)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent1DPlayerMouthAnimation2, sizeof(g_calbaniaEvent1DPlayerMouthAnimation2)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent1DPlayerMouthAnimations, sizeof(g_calbaniaEvent1DPlayerMouthAnimations)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent1DPlayerEyeAnimation0, sizeof(g_calbaniaEvent1DPlayerEyeAnimation0)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent1DPlayerEyeAnimation1, sizeof(g_calbaniaEvent1DPlayerEyeAnimation1)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent1DPlayerEyeAnimation2, sizeof(g_calbaniaEvent1DPlayerEyeAnimation2)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent1DPlayerEyeAnimations, sizeof(g_calbaniaEvent1DPlayerEyeAnimations)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent1DPlayerMouthAnimation0, sizeof(g_calbaniaEvent1DPlayerMouthAnimation0)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent1DPlayerMouthAnimation1, sizeof(g_calbaniaEvent1DPlayerMouthAnimation1)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent1DPlayerMouthAnimation2, sizeof(g_calbaniaEvent1DPlayerMouthAnimation2)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent1DPlayerMouthAnimations, sizeof(g_calbaniaEvent1DPlayerMouthAnimations)},
-    {0},
-};

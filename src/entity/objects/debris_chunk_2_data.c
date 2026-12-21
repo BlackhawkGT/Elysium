@@ -6,8 +6,8 @@ CollisionShape g_debrisChunkCollisionBounds = { -64, 64, -64, 64, -64, 64 };
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_objects_debris_chunk_2_data[] = {
-    {"DAT/ST1D01T.BIN", (void *)&g_debrisChunkCollisionBounds, sizeof(g_debrisChunkCollisionBounds)},
-    {"DAT/ST1DT.BIN", (void *)&g_debrisChunkCollisionBounds, sizeof(g_debrisChunkCollisionBounds)},
-    {"DAT/ST2DT.BIN", (void *)&g_debrisChunkCollisionBounds, sizeof(g_debrisChunkCollisionBounds)},
+    {"DAT/ST1D01T.BIN", &g_debrisChunkCollisionBounds, sizeof(g_debrisChunkCollisionBounds)},
+    {"DAT/ST1DT.BIN", &g_debrisChunkCollisionBounds, sizeof(g_debrisChunkCollisionBounds)},
+    {"DAT/ST2DT.BIN", &g_debrisChunkCollisionBounds, sizeof(g_debrisChunkCollisionBounds)},
     {0},
 };

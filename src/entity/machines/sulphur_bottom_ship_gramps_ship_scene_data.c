@@ -94,15 +94,6 @@ uint8_t *g_sulphurBottomShipData = 0;
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_machines_sulphur_bottom_ship_gramps_ship_scene_data[] = {
-    {"DAT/ST02T.BIN", (void *)&g_sulphurBottomShipOpeningPart1CollisionShape, sizeof(g_sulphurBottomShipOpeningPart1CollisionShape)},
-    {"DAT/ST02T.BIN", (void *)&g_sulphurBottomShipOpeningPart1Scenes, sizeof(g_sulphurBottomShipOpeningPart1Scenes)},
-    {"DAT/ST1CT.BIN", (void *)&g_gatzAfterForbiddenIslandVariant0SceneSteps, sizeof(g_gatzAfterForbiddenIslandVariant0SceneSteps)},
-    {"DAT/ST1CT.BIN", (void *)&g_sulphurBottomShipAfterForbiddenIslandSceneSteps, sizeof(g_sulphurBottomShipAfterForbiddenIslandSceneSteps)},
-    {"DAT/ST1CT.BIN", (void *)&g_sulphurBottomShipAfterForbiddenIslandStates, sizeof(g_sulphurBottomShipAfterForbiddenIslandStates)},
-    {"DAT/ST1CT.BIN", (void *)&g_sulphurBottomShipAfterForbiddenIslandVariant0SceneSteps, sizeof(g_sulphurBottomShipAfterForbiddenIslandVariant0SceneSteps)},
-    {"DAT/ST1CT.BIN", (void *)&g_sulphurBottomShipAfterForbiddenIslandVariant1SceneSteps, sizeof(g_sulphurBottomShipAfterForbiddenIslandVariant1SceneSteps)},
-    {"DAT/ST1CT.BIN", (void *)&g_sulphurBottomShipData, sizeof(g_sulphurBottomShipData)},
-    {"DAT/ST3AT.BIN", (void *)&g_sulphurBottomShipGrampsShipSceneVariants, sizeof(g_sulphurBottomShipGrampsShipSceneVariants)},
-    {"DAT/ST4BT.BIN", (void *)&g_sulphurBottomShipDeckSceneStates, sizeof(g_sulphurBottomShipDeckSceneStates)},
+    {"DAT/ST1CT.BIN", &g_sulphurBottomShipData, sizeof(g_sulphurBottomShipData)},
     {0},
 };

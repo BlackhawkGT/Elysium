@@ -14,16 +14,3 @@ SceneObjectFunc g_homingEnergyBallStates[] = {
 
 /* 0x800FC710 in DAT/ST37T.BIN */
 CollisionShape g_homingEnergyBallCollisionShape = { -8, 8, -8, 8, -8, 8 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_effects_homing_energy_ball_data[] = {
-    {"DAT/ST37T.BIN", (void *)&g_homingEnergyBallCollisionShape, sizeof(g_homingEnergyBallCollisionShape)},
-    {"DAT/ST37T.BIN", (void *)&g_homingEnergyBallStates, sizeof(g_homingEnergyBallStates)},
-    {"DAT/ST38T.BIN", (void *)&g_homingEnergyBallCollisionShape, sizeof(g_homingEnergyBallCollisionShape)},
-    {"DAT/ST38T.BIN", (void *)&g_homingEnergyBallStates, sizeof(g_homingEnergyBallStates)},
-    {"DAT/ST44T.BIN", (void *)&g_homingEnergyBallCollisionShape, sizeof(g_homingEnergyBallCollisionShape)},
-    {"DAT/ST44T.BIN", (void *)&g_homingEnergyBallStates, sizeof(g_homingEnergyBallStates)},
-    {"DAT/ST50T.BIN", (void *)&g_homingEnergyBallCollisionShape, sizeof(g_homingEnergyBallCollisionShape)},
-    {"DAT/ST50T.BIN", (void *)&g_homingEnergyBallStates, sizeof(g_homingEnergyBallStates)},
-    {0},
-};

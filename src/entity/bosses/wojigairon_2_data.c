@@ -43,21 +43,3 @@ int16_t g_wojigaironRetreatWaypoints[22] = {
 
 /* 0x800F67F4 in DAT/ST3302T.BIN */
 CellArea g_wojigaironStandingFireReturnArea = { -5, -6, 10, 10 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_bosses_wojigairon_2_data[] = {
-    {"DAT/ST26T.BIN", (void *)&g_wojigaironWindowsSteps, sizeof(g_wojigaironWindowsSteps)},
-    {"DAT/ST3302T.BIN", (void *)&g_wojigaironFightStatsRows, sizeof(g_wojigaironFightStatsRows)},
-    {"DAT/ST3302T.BIN", (void *)&g_wojigaironRetreatWaypoints, sizeof(g_wojigaironRetreatWaypoints)},
-    {"DAT/ST3302T.BIN", (void *)&g_wojigaironStandingFireReturnArea, sizeof(g_wojigaironStandingFireReturnArea)},
-    {"DAT/ST3302T.BIN", (void *)&g_wojigaironSteps, sizeof(g_wojigaironSteps)},
-    {"DAT/ST33T.BIN", (void *)&g_wojigaironFightStatsRows, sizeof(g_wojigaironFightStatsRows)},
-    {"DAT/ST33T.BIN", (void *)&g_wojigaironRetreatWaypoints, sizeof(g_wojigaironRetreatWaypoints)},
-    {"DAT/ST33T.BIN", (void *)&g_wojigaironStandingFireReturnArea, sizeof(g_wojigaironStandingFireReturnArea)},
-    {"DAT/ST33T.BIN", (void *)&g_wojigaironSteps, sizeof(g_wojigaironSteps)},
-    {"DAT/ST45T.BIN", (void *)&g_wojigaironFightStatsRows, sizeof(g_wojigaironFightStatsRows)},
-    {"DAT/ST45T.BIN", (void *)&g_wojigaironRetreatWaypoints, sizeof(g_wojigaironRetreatWaypoints)},
-    {"DAT/ST45T.BIN", (void *)&g_wojigaironStandingFireReturnArea, sizeof(g_wojigaironStandingFireReturnArea)},
-    {"DAT/ST45T.BIN", (void *)&g_wojigaironSteps, sizeof(g_wojigaironSteps)},
-    {0},
-};

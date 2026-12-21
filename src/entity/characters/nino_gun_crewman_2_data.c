@@ -10,10 +10,3 @@ ActorFunc g_ninoGunCrewmanStates[] = {
     NinoGunCrewman_RunStep,
     NinoGunCrewman_Carried,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_nino_gun_crewman_2_data[] = {
-    {"DAT/ST15T.BIN", (void *)&g_ninoGunCrewmanStates, sizeof(g_ninoGunCrewmanStates)},
-    {"DAT/ST16T.BIN", (void *)&g_ninoGunCrewmanStates, sizeof(g_ninoGunCrewmanStates)},
-    {0},
-};

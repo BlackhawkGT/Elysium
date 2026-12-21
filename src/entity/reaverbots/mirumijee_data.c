@@ -61,33 +61,3 @@ signed char g_mirumijeeTurnSpeeds[16] = {
 uint8_t g_mirumijeeRandomSteps[16] = {
     1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_mirumijee_data[] = {
-    {"DAT/ST12T.BIN", (void *)&g_mirumijeeLiftedSteps, sizeof(g_mirumijeeLiftedSteps)},
-    {"DAT/ST12T.BIN", (void *)&g_mirumijeeRandomSteps, sizeof(g_mirumijeeRandomSteps)},
-    {"DAT/ST12T.BIN", (void *)&g_mirumijeeStates, sizeof(g_mirumijeeStates)},
-    {"DAT/ST12T.BIN", (void *)&g_mirumijeeSteps, sizeof(g_mirumijeeSteps)},
-    {"DAT/ST12T.BIN", (void *)&g_mirumijeeTurnSpeeds, sizeof(g_mirumijeeTurnSpeeds)},
-    {"DAT/ST36T.BIN", (void *)&g_mirumijeeLiftedSteps, sizeof(g_mirumijeeLiftedSteps)},
-    {"DAT/ST36T.BIN", (void *)&g_mirumijeeRandomSteps, sizeof(g_mirumijeeRandomSteps)},
-    {"DAT/ST36T.BIN", (void *)&g_mirumijeeStates, sizeof(g_mirumijeeStates)},
-    {"DAT/ST36T.BIN", (void *)&g_mirumijeeSteps, sizeof(g_mirumijeeSteps)},
-    {"DAT/ST36T.BIN", (void *)&g_mirumijeeTurnSpeeds, sizeof(g_mirumijeeTurnSpeeds)},
-    {"DAT/ST4DT.BIN", (void *)&g_mirumijeeLiftedSteps, sizeof(g_mirumijeeLiftedSteps)},
-    {"DAT/ST4DT.BIN", (void *)&g_mirumijeeRandomSteps, sizeof(g_mirumijeeRandomSteps)},
-    {"DAT/ST4DT.BIN", (void *)&g_mirumijeeStates, sizeof(g_mirumijeeStates)},
-    {"DAT/ST4DT.BIN", (void *)&g_mirumijeeSteps, sizeof(g_mirumijeeSteps)},
-    {"DAT/ST4DT.BIN", (void *)&g_mirumijeeTurnSpeeds, sizeof(g_mirumijeeTurnSpeeds)},
-    {"DAT/ST4ET.BIN", (void *)&g_mirumijeeLiftedSteps, sizeof(g_mirumijeeLiftedSteps)},
-    {"DAT/ST4ET.BIN", (void *)&g_mirumijeeRandomSteps, sizeof(g_mirumijeeRandomSteps)},
-    {"DAT/ST4ET.BIN", (void *)&g_mirumijeeStates, sizeof(g_mirumijeeStates)},
-    {"DAT/ST4ET.BIN", (void *)&g_mirumijeeSteps, sizeof(g_mirumijeeSteps)},
-    {"DAT/ST4ET.BIN", (void *)&g_mirumijeeTurnSpeeds, sizeof(g_mirumijeeTurnSpeeds)},
-    {"DAT/ST55T.BIN", (void *)&g_mirumijeeLiftedSteps, sizeof(g_mirumijeeLiftedSteps)},
-    {"DAT/ST55T.BIN", (void *)&g_mirumijeeRandomSteps, sizeof(g_mirumijeeRandomSteps)},
-    {"DAT/ST55T.BIN", (void *)&g_mirumijeeStates, sizeof(g_mirumijeeStates)},
-    {"DAT/ST55T.BIN", (void *)&g_mirumijeeSteps, sizeof(g_mirumijeeSteps)},
-    {"DAT/ST55T.BIN", (void *)&g_mirumijeeTurnSpeeds, sizeof(g_mirumijeeTurnSpeeds)},
-    {0},
-};

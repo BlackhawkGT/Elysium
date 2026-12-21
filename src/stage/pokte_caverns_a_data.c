@@ -931,6 +931,6 @@ MapScreenRoom g_pokteCavernsMapRooms[14] = {
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_pokte_caverns_a_data[] = {
-    {"DAT/ST4ET.BIN", (void *)&g_pokteCavernsMapRooms, sizeof(g_pokteCavernsMapRooms)},
+    {"DAT/ST4ET.BIN", &g_pokteCavernsAAreaSignals, sizeof(g_pokteCavernsAAreaSignals)},
     {0},
 };

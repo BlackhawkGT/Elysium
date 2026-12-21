@@ -23,17 +23,9 @@ int16_t g_smallAmistalCountPadding = 0;
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_reaverbots_amistal_data[] = {
-    {"DAT/ST2DT.BIN", (void *)&g_amistalStates, sizeof(g_amistalStates)},
-    {"DAT/ST2DT.BIN", (void *)&g_smallAmistalCount, sizeof(g_smallAmistalCount)},
-    {"DAT/ST2DT.BIN", (void *)&g_smallAmistalCountPadding, sizeof(g_smallAmistalCountPadding)},
-    {"DAT/ST2ET.BIN", (void *)&g_amistalStates, sizeof(g_amistalStates)},
-    {"DAT/ST2ET.BIN", (void *)&g_smallAmistalCount, sizeof(g_smallAmistalCount)},
-    {"DAT/ST2ET.BIN", (void *)&g_smallAmistalCountPadding, sizeof(g_smallAmistalCountPadding)},
-    {"DAT/ST4FT.BIN", (void *)&g_amistalStates, sizeof(g_amistalStates)},
-    {"DAT/ST4FT.BIN", (void *)&g_smallAmistalCount, sizeof(g_smallAmistalCount)},
-    {"DAT/ST4FT.BIN", (void *)&g_smallAmistalCountPadding, sizeof(g_smallAmistalCountPadding)},
-    {"DAT/ST55T.BIN", (void *)&g_amistalStates, sizeof(g_amistalStates)},
-    {"DAT/ST55T.BIN", (void *)&g_smallAmistalCount, sizeof(g_smallAmistalCount)},
-    {"DAT/ST55T.BIN", (void *)&g_smallAmistalCountPadding, sizeof(g_smallAmistalCountPadding)},
+    {"DAT/ST2DT.BIN", &g_smallAmistalCount, sizeof(g_smallAmistalCount)},
+    {"DAT/ST2ET.BIN", &g_smallAmistalCount, sizeof(g_smallAmistalCount)},
+    {"DAT/ST4FT.BIN", &g_smallAmistalCount, sizeof(g_smallAmistalCount)},
+    {"DAT/ST55T.BIN", &g_smallAmistalCount, sizeof(g_smallAmistalCount)},
     {0},
 };

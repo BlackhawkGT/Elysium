@@ -9,11 +9,3 @@ GasCloudStateFunc g_gasCloudStates[] = {
     GasCloud_Init,
     GasCloud_DriftAndSpread,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_effects_gas_cloud_data[] = {
-    {"DAT/ST14T.BIN", (void *)&g_gasCloudStates, sizeof(g_gasCloudStates)},
-    {"DAT/ST43T.BIN", (void *)&g_gasCloudStates, sizeof(g_gasCloudStates)},
-    {"DAT/ST48T.BIN", (void *)&g_gasCloudStates, sizeof(g_gasCloudStates)},
-    {0},
-};

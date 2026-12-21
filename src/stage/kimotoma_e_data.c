@@ -750,13 +750,3 @@ uint8_t g_servbotTwoWayTurnChoices[8] = {
 uint8_t g_servbotThreeWayTurnChoices[8] = {
     1, 2, 3, 2, 1, 2, 3, 2,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_kimotoma_e_data[] = {
-    {"DAT/ST24T.BIN", (void *)&g_servbotThreeWayTurnChoices, sizeof(g_servbotThreeWayTurnChoices)},
-    {"DAT/ST24T.BIN", (void *)&g_servbotTwoWayTurnChoices, sizeof(g_servbotTwoWayTurnChoices)},
-    {"DAT/ST3BT.BIN", (void *)&g_kimotomaEStageAreaEvents, sizeof(g_kimotomaEStageAreaEvents)},
-    {"DAT/ST3BT.BIN", (void *)&g_servbotThreeWayTurnChoices, sizeof(g_servbotThreeWayTurnChoices)},
-    {"DAT/ST3BT.BIN", (void *)&g_servbotTwoWayTurnChoices, sizeof(g_servbotTwoWayTurnChoices)},
-    {0},
-};

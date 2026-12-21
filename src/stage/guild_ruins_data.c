@@ -1160,13 +1160,6 @@ uint16_t g_commonMapRoomCells2[12] = {
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_guild_ruins_data[] = {
-    {"DAT/ST4AT.BIN", (void *)&g_commonMapRoomCells0, sizeof(g_commonMapRoomCells0)},
-    {"DAT/ST4AT.BIN", (void *)&g_commonMapRoomCells2, sizeof(g_commonMapRoomCells2)},
-    {"DAT/ST4DT.BIN", (void *)&g_commonMapRoomCells0, sizeof(g_commonMapRoomCells0)},
-    {"DAT/ST4DT.BIN", (void *)&g_commonMapRoomCells2, sizeof(g_commonMapRoomCells2)},
-    {"DAT/ST50T.BIN", (void *)&g_commonMapRoomCells0, sizeof(g_commonMapRoomCells0)},
-    {"DAT/ST50T.BIN", (void *)&g_commonMapRoomCells2, sizeof(g_commonMapRoomCells2)},
-    {"DAT/ST55T.BIN", (void *)&g_commonMapRoomCells0, sizeof(g_commonMapRoomCells0)},
-    {"DAT/ST55T.BIN", (void *)&g_commonMapRoomCells2, sizeof(g_commonMapRoomCells2)},
+    {"DAT/ST4DT.BIN", &g_guildRuinsAreaSignals, sizeof(g_guildRuinsAreaSignals)},
     {0},
 };

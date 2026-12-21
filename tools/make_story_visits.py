@@ -165,6 +165,14 @@ def parse():
 
 
 FUNCTIONS, DATA = parse()
+LOOKED_FOR = DISPATCH | set(POINTERS) | {
+    "g_commonModelTypes", "g_commonUnitTypes", "SetGameFlag", "SetGameFlagAndAppendToLog", "ClearGameFlag",
+    "IsGameFlagSet", "StartEventScene", "SetupEventScene", "PlayStageEventScene", "IncrementSceneCommandCounter",
+    "storyProgress"} | {function for _, function in ADVANCES}
+GONE = LOOKED_FOR - set(DATA) - set(FUNCTIONS) - {
+    word for _, body in FUNCTIONS.values() for word in re.findall(r"[A-Za-z_]\w*", body)}
+if GONE:
+    sys.exit("The game code no longer has " + ", ".join(sorted(GONE)))
 
 
 def entries(name):
@@ -392,7 +400,9 @@ def visits():
     for stage, (chooser, setup, enter, updater) in enumerate(zip(*stage_tables.values())):
         tables = setup_tables(setup)
         spawns = re.search(r"(g_\w+AreaEntities)\[", FUNCTIONS[enter][1])
-        lists = table(spawns.group(1)) if spawns else []
+        if not spawns:
+            sys.exit(f"No spawn lists found for stage {stage:02X} ({enter})")
+        lists = table(spawns.group(1))
         stage_wide = callees(chooser, 2) | callees(setup, 2) | callees(enter, 2)
         by_story = [t for t in re.findall(r"\b(g_\w+)\b", FUNCTIONS[updater][1]) if len(table(t)) >= 10 and
                     all(r is None or r in DATA for r in table(t))]

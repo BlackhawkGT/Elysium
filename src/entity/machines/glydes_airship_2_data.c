@@ -24,17 +24,3 @@ int16_t g_glydesAirshipNinoRoofThirdImpactSpot[4] = {
     -84,
     0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_machines_glydes_airship_2_data[] = {
-    {"DAT/ST1802T.BIN", (void *)&g_glydesAirshipNinoRoofImpactSpots, sizeof(g_glydesAirshipNinoRoofImpactSpots)},
-    {"DAT/ST1802T.BIN", (void *)&g_glydesAirshipNinoRoofSecondImpactSpot, sizeof(g_glydesAirshipNinoRoofSecondImpactSpot)},
-    {"DAT/ST1802T.BIN", (void *)&g_glydesAirshipNinoRoofThirdImpactSpot, sizeof(g_glydesAirshipNinoRoofThirdImpactSpot)},
-    {"DAT/ST1804T.BIN", (void *)&g_glydesAirshipNinoRoofImpactSpots, sizeof(g_glydesAirshipNinoRoofImpactSpots)},
-    {"DAT/ST1804T.BIN", (void *)&g_glydesAirshipNinoRoofSecondImpactSpot, sizeof(g_glydesAirshipNinoRoofSecondImpactSpot)},
-    {"DAT/ST1804T.BIN", (void *)&g_glydesAirshipNinoRoofThirdImpactSpot, sizeof(g_glydesAirshipNinoRoofThirdImpactSpot)},
-    {"DAT/ST18T.BIN", (void *)&g_glydesAirshipNinoRoofImpactSpots, sizeof(g_glydesAirshipNinoRoofImpactSpots)},
-    {"DAT/ST18T.BIN", (void *)&g_glydesAirshipNinoRoofSecondImpactSpot, sizeof(g_glydesAirshipNinoRoofSecondImpactSpot)},
-    {"DAT/ST18T.BIN", (void *)&g_glydesAirshipNinoRoofThirdImpactSpot, sizeof(g_glydesAirshipNinoRoofThirdImpactSpot)},
-    {0},
-};

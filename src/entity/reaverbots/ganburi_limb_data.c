@@ -22,16 +22,3 @@ uint8_t g_ganburiLimbHitPatternStarts[16] = {
 uint16_t g_ganburiLimbStrikeFrames[16] = {
     12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_ganburi_limb_data[] = {
-    {"DAT/ST41T.BIN", (void *)&g_ganburiLimbCollisionShape, sizeof(g_ganburiLimbCollisionShape)},
-    {"DAT/ST41T.BIN", (void *)&g_ganburiLimbHitPatternStarts, sizeof(g_ganburiLimbHitPatternStarts)},
-    {"DAT/ST41T.BIN", (void *)&g_ganburiLimbHitPatterns, sizeof(g_ganburiLimbHitPatterns)},
-    {"DAT/ST41T.BIN", (void *)&g_ganburiLimbStrikeFrames, sizeof(g_ganburiLimbStrikeFrames)},
-    {"DAT/ST42T.BIN", (void *)&g_ganburiLimbCollisionShape, sizeof(g_ganburiLimbCollisionShape)},
-    {"DAT/ST42T.BIN", (void *)&g_ganburiLimbHitPatternStarts, sizeof(g_ganburiLimbHitPatternStarts)},
-    {"DAT/ST42T.BIN", (void *)&g_ganburiLimbHitPatterns, sizeof(g_ganburiLimbHitPatterns)},
-    {"DAT/ST42T.BIN", (void *)&g_ganburiLimbStrikeFrames, sizeof(g_ganburiLimbStrikeFrames)},
-    {0},
-};

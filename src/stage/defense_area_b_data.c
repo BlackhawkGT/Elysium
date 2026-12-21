@@ -1395,6 +1395,6 @@ int16_t g_defenseAreaBDefenseAreaCountingGroups[16] = { -1, -1, 2, -1, -1, -1, 3
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_defense_area_b_data[] = {
-    {"DAT/ST42T.BIN", (void *)&g_defenseAreaBDefenseAreaCountingGroups, sizeof(g_defenseAreaBDefenseAreaCountingGroups)},
+    {"DAT/ST42T.BIN", &g_defenseAreaBAreaSignals, sizeof(g_defenseAreaBAreaSignals)},
     {0},
 };

@@ -18,3 +18,10 @@ SpawnTrack g_spawnTracks[64] = {
     { 0, 0, { 0 } }, { 0, 0, { 0 } }, { 0, 0, { 0 } }, { 0, 0, { 0 } }, { 0, 0, { 0 } }, { 0, 0, { 0 } },
     { 0, 0, { 0 } }, { 0, 0, { 0 } }, { 0, 0, { 0 } }, { 0, 0, { 0 } },
 };
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_world_enemy_spawners_2_data[] = {
+    {"COMMON/GAME.BIN", &g_spawnTracks, sizeof(g_spawnTracks)},
+    {"COMMON/GAME.BIN", &g_usedSpawnTracks, sizeof(g_usedSpawnTracks)},
+    {0},
+};

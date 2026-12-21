@@ -26,20 +26,3 @@ ActorFunc g_parabolaGunVariant1SceneVariants[] = {
 uint8_t g_parabolaGunVariant1Animations[8] = {
     1, 0, 0, 1, 0, 0, 0, 0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_machines_parabola_gun_data[] = {
-    {"DAT/ST1802T.BIN", (void *)&g_parabolaGunBlastX, sizeof(g_parabolaGunBlastX)},
-    {"DAT/ST1802T.BIN", (void *)&g_parabolaGunVariant1Animations, sizeof(g_parabolaGunVariant1Animations)},
-    {"DAT/ST1802T.BIN", (void *)&g_parabolaGunVariant1SceneVariants, sizeof(g_parabolaGunVariant1SceneVariants)},
-    {"DAT/ST1802T.BIN", (void *)&g_parabolaGunVariant1States, sizeof(g_parabolaGunVariant1States)},
-    {"DAT/ST1804T.BIN", (void *)&g_parabolaGunBlastX, sizeof(g_parabolaGunBlastX)},
-    {"DAT/ST1804T.BIN", (void *)&g_parabolaGunVariant1Animations, sizeof(g_parabolaGunVariant1Animations)},
-    {"DAT/ST1804T.BIN", (void *)&g_parabolaGunVariant1SceneVariants, sizeof(g_parabolaGunVariant1SceneVariants)},
-    {"DAT/ST1804T.BIN", (void *)&g_parabolaGunVariant1States, sizeof(g_parabolaGunVariant1States)},
-    {"DAT/ST18T.BIN", (void *)&g_parabolaGunBlastX, sizeof(g_parabolaGunBlastX)},
-    {"DAT/ST18T.BIN", (void *)&g_parabolaGunVariant1Animations, sizeof(g_parabolaGunVariant1Animations)},
-    {"DAT/ST18T.BIN", (void *)&g_parabolaGunVariant1SceneVariants, sizeof(g_parabolaGunVariant1SceneVariants)},
-    {"DAT/ST18T.BIN", (void *)&g_parabolaGunVariant1States, sizeof(g_parabolaGunVariant1States)},
-    {0},
-};

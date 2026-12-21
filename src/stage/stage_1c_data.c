@@ -892,17 +892,3 @@ EntitySpawn g_stage1CEventPart9SulphurBottomSailor[1] = {
 EntitySpawn g_stage1CEventPart9Cue2Bluecher[1] = {
     { ENTITY_ACTIVE, 4, SPAWN_ACTOR, 0x08, 0x16, 0, 2, 0, { 0, 0, 0, 0 }, 40, 0, -8, 1408 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_stage_1c_data[] = {
-    {"DAT/ST1CT.BIN", (void *)&g_cutsceneLightEffectFadingScreenOverlayStates, sizeof(g_cutsceneLightEffectFadingScreenOverlayStates)},
-    {"DAT/ST1CT.BIN", (void *)&g_cutsceneLightEffectGrowingPulseGlowStates, sizeof(g_cutsceneLightEffectGrowingPulseGlowStates)},
-    {"DAT/ST1CT.BIN", (void *)&g_cutsceneLightEffectStates, sizeof(g_cutsceneLightEffectStates)},
-    {"DAT/ST1CT.BIN", (void *)&g_stage1CEmptyEventScenes, sizeof(g_stage1CEmptyEventScenes)},
-    {"DAT/ST1CT.BIN", (void *)&g_stage1CEmptyVoiceClipsHigh, sizeof(g_stage1CEmptyVoiceClipsHigh)},
-    {"DAT/ST1CT.BIN", (void *)&g_stage1CStageVoiceClipList, sizeof(g_stage1CStageVoiceClipList)},
-    {"DAT/ST54T.BIN", (void *)&g_cutsceneLightEffectFadingScreenOverlayStates, sizeof(g_cutsceneLightEffectFadingScreenOverlayStates)},
-    {"DAT/ST54T.BIN", (void *)&g_cutsceneLightEffectGrowingPulseGlowStates, sizeof(g_cutsceneLightEffectGrowingPulseGlowStates)},
-    {"DAT/ST54T.BIN", (void *)&g_cutsceneLightEffectStates, sizeof(g_cutsceneLightEffectStates)},
-    {0},
-};

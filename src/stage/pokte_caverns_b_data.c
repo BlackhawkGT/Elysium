@@ -303,9 +303,3 @@ MapScreenRoom g_pokteCavernsBPokteCavernsMapRooms[13] = {
     { 60, 59, 3, 4, -8, -152 },   { 60, 57, 3, 6, -8, -136 },   { 58, 56, 5, 7, -8, -48 },
     { 60, 59, 3, 4, -8, 24 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_pokte_caverns_b_data[] = {
-    {"DAT/ST51T.BIN", (void *)&g_pokteCavernsBPokteCavernsMapRooms, sizeof(g_pokteCavernsBPokteCavernsMapRooms)},
-    {0},
-};

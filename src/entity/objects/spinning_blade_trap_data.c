@@ -19,14 +19,3 @@ CollisionShape g_spinningBladeTrapCollisionShape = { -128, 128, -32, 32, -128, 1
 int16_t g_spinningBladeTrapSpeeds[1][2] = {
     { 512, 48 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_objects_spinning_blade_trap_data[] = {
-    {"DAT/ST13T.BIN", (void *)&g_spinningBladeTrapCollisionShape, sizeof(g_spinningBladeTrapCollisionShape)},
-    {"DAT/ST13T.BIN", (void *)&g_spinningBladeTrapSpeeds, sizeof(g_spinningBladeTrapSpeeds)},
-    {"DAT/ST13T.BIN", (void *)&g_spinningBladeTrapStates, sizeof(g_spinningBladeTrapStates)},
-    {"DAT/ST14T.BIN", (void *)&g_spinningBladeTrapCollisionShape, sizeof(g_spinningBladeTrapCollisionShape)},
-    {"DAT/ST14T.BIN", (void *)&g_spinningBladeTrapSpeeds, sizeof(g_spinningBladeTrapSpeeds)},
-    {"DAT/ST14T.BIN", (void *)&g_spinningBladeTrapStates, sizeof(g_spinningBladeTrapStates)},
-    {0},
-};

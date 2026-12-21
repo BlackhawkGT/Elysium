@@ -64,25 +64,3 @@ CollisionShape g_gemeinschaftTrainScenesCollisionShape = { -32, 32, -192, 0, -32
 uint32_t g_servbotMoleVoices[8] = {
     0, 1, 2, 0, 1, 2, 0, 1,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_bosses_gemeinschaft_calinca_tundra_data[] = {
-    {"DAT/ST0E01T.BIN", (void *)&g_gemeinschaftCalincaTundraStates, sizeof(g_gemeinschaftCalincaTundraStates)},
-    {"DAT/ST0E01T.BIN", (void *)&g_gemeinschaftCalincaTundraSteps, sizeof(g_gemeinschaftCalincaTundraSteps)},
-    {"DAT/ST0E02T.BIN", (void *)&g_gemeinschaftCalincaTundraStates, sizeof(g_gemeinschaftCalincaTundraStates)},
-    {"DAT/ST0E02T.BIN", (void *)&g_gemeinschaftCalincaTundraSteps, sizeof(g_gemeinschaftCalincaTundraSteps)},
-    {"DAT/ST0ET.BIN", (void *)&g_gemeinschaftCalincaTundraStates, sizeof(g_gemeinschaftCalincaTundraStates)},
-    {"DAT/ST0ET.BIN", (void *)&g_gemeinschaftCalincaTundraSteps, sizeof(g_gemeinschaftCalincaTundraSteps)},
-    {"DAT/ST3C01T.BIN", (void *)&g_servbotMoleVoices, sizeof(g_servbotMoleVoices)},
-    {"DAT/ST3CT.BIN", (void *)&g_servbotMoleVoices, sizeof(g_servbotMoleVoices)},
-    {"DAT/ST5301T.BIN", (void *)&g_gemeinschaftTrainScenesActions, sizeof(g_gemeinschaftTrainScenesActions)},
-    {"DAT/ST5301T.BIN", (void *)&g_gemeinschaftTrainScenesCollisionShape, sizeof(g_gemeinschaftTrainScenesCollisionShape)},
-    {"DAT/ST5301T.BIN", (void *)&g_gemeinschaftTrainScenesStates, sizeof(g_gemeinschaftTrainScenesStates)},
-    {"DAT/ST5302T.BIN", (void *)&g_gemeinschaftTrainScenesActions, sizeof(g_gemeinschaftTrainScenesActions)},
-    {"DAT/ST5302T.BIN", (void *)&g_gemeinschaftTrainScenesCollisionShape, sizeof(g_gemeinschaftTrainScenesCollisionShape)},
-    {"DAT/ST5302T.BIN", (void *)&g_gemeinschaftTrainScenesStates, sizeof(g_gemeinschaftTrainScenesStates)},
-    {"DAT/ST53T.BIN", (void *)&g_gemeinschaftTrainScenesActions, sizeof(g_gemeinschaftTrainScenesActions)},
-    {"DAT/ST53T.BIN", (void *)&g_gemeinschaftTrainScenesCollisionShape, sizeof(g_gemeinschaftTrainScenesCollisionShape)},
-    {"DAT/ST53T.BIN", (void *)&g_gemeinschaftTrainScenesStates, sizeof(g_gemeinschaftTrainScenesStates)},
-    {0},
-};

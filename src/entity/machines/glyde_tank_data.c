@@ -59,22 +59,3 @@ uint8_t g_glydeTankQuadrantCells[][2] = {
     { 26, 38 },
     { 40, 2 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_machines_glyde_tank_data[] = {
-    {"DAT/ST1F01T.BIN", (void *)&g_glydeTankQuadrantCells, sizeof(g_glydeTankQuadrantCells)},
-    {"DAT/ST1F01T.BIN", (void *)&g_glydeTankStates, sizeof(g_glydeTankStates)},
-    {"DAT/ST1F02T.BIN", (void *)&g_glydeTankQuadrantCells, sizeof(g_glydeTankQuadrantCells)},
-    {"DAT/ST1F02T.BIN", (void *)&g_glydeTankStates, sizeof(g_glydeTankStates)},
-    {"DAT/ST1FT.BIN", (void *)&g_glydeTankQuadrantCells, sizeof(g_glydeTankQuadrantCells)},
-    {"DAT/ST1FT.BIN", (void *)&g_glydeTankStates, sizeof(g_glydeTankStates)},
-    {"DAT/ST3001T.BIN", (void *)&g_glydeTankGlydesBaseStates, sizeof(g_glydeTankGlydesBaseStates)},
-    {"DAT/ST3001T.BIN", (void *)&g_glydeTankQuadrantCells, sizeof(g_glydeTankQuadrantCells)},
-    {"DAT/ST3001T.BIN", (void *)&g_glydeTankWaitTimes, sizeof(g_glydeTankWaitTimes)},
-    {"DAT/ST3001T.BIN", (void *)&g_glydesBaseTankSteps, sizeof(g_glydesBaseTankSteps)},
-    {"DAT/ST30T.BIN", (void *)&g_glydeTankGlydesBaseStates, sizeof(g_glydeTankGlydesBaseStates)},
-    {"DAT/ST30T.BIN", (void *)&g_glydeTankQuadrantCells, sizeof(g_glydeTankQuadrantCells)},
-    {"DAT/ST30T.BIN", (void *)&g_glydeTankWaitTimes, sizeof(g_glydeTankWaitTimes)},
-    {"DAT/ST30T.BIN", (void *)&g_glydesBaseTankSteps, sizeof(g_glydesBaseTankSteps)},
-    {0},
-};

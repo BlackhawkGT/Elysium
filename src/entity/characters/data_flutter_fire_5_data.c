@@ -49,11 +49,3 @@ ActorDataFunc g_dataEndingStates[3] = {
     Data_Ending_RunStep,
     RemoveActorState,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_data_flutter_fire_5_data[] = {
-    {"DAT/ST1ET.BIN", (void *)&g_dataFlutterFireSteps, sizeof(g_dataFlutterFireSteps)},
-    {"DAT/ST54T.BIN", (void *)&g_dataEndingStates, sizeof(g_dataEndingStates)},
-    {"DAT/ST54T.BIN", (void *)&g_dataEndingSteps, sizeof(g_dataEndingSteps)},
-    {0},
-};

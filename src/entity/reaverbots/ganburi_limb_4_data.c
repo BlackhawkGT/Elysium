@@ -14,10 +14,3 @@ ModelFunc g_ganburiLimbSteps[] = {
     GanburiLimb_StrikeAtPlayer,
     GanburiLimb_ReturnToBody,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_ganburi_limb_4_data[] = {
-    {"DAT/ST41T.BIN", (void *)&g_ganburiLimbSteps, sizeof(g_ganburiLimbSteps)},
-    {"DAT/ST42T.BIN", (void *)&g_ganburiLimbSteps, sizeof(g_ganburiLimbSteps)},
-    {0},
-};

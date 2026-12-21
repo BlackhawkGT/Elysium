@@ -26,3 +26,9 @@ ModelFunc g_seraRoomChairStates[] = {
 
 /* 0x800F62E0 */
 uint8_t *g_seraRoomChairData = 0;
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_entity_objects_sera_room_chair_data[] = {
+    {"DAT/ST1CT.BIN", &g_seraRoomChairData, sizeof(g_seraRoomChairData)},
+    {0},
+};

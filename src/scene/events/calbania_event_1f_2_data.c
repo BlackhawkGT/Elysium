@@ -11,11 +11,3 @@ EventSceneStepFunc g_calbaniaEvent1FSteps[] = {
     RunEventTimelineAndAnimatePlayerFace,
     CalbaniaEvent1F_RemovePairAndFinish,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_calbania_event_1f_2_data[] = {
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent1FSteps, sizeof(g_calbaniaEvent1FSteps)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent1FSteps, sizeof(g_calbaniaEvent1FSteps)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent1FSteps, sizeof(g_calbaniaEvent1FSteps)},
-    {0},
-};

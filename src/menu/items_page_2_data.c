@@ -24,3 +24,12 @@ uint8_t g_savedScreenX = 0;
 
 /* 0x801E38BC */
 uint8_t g_savedScreenY = 0;
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_menu_items_page_2_data[] = {
+    {"COMMON/SUBSCN.BIN", &g_chosenScreenX, sizeof(g_chosenScreenX)},
+    {"COMMON/SUBSCN.BIN", &g_chosenScreenY, sizeof(g_chosenScreenY)},
+    {"COMMON/SUBSCN.BIN", &g_savedScreenX, sizeof(g_savedScreenX)},
+    {"COMMON/SUBSCN.BIN", &g_savedScreenY, sizeof(g_savedScreenY)},
+    {0},
+};

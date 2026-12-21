@@ -87,26 +87,3 @@ CollisionShape g_glydeDracheNinoRoofCollisionShape[2] = {
     { -128, 128, -240, 240, -250, 250 },
     { -64, 64, -64, 64, -64, 64 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_machines_glyde_drache_data[] = {
-    {"DAT/ST15T.BIN", (void *)&g_glydeDracheDefensePlatformStates, sizeof(g_glydeDracheDefensePlatformStates)},
-    {"DAT/ST15T.BIN", (void *)&g_glydeDracheDefensePlatformSteps, sizeof(g_glydeDracheDefensePlatformSteps)},
-    {"DAT/ST15T.BIN", (void *)&g_glydeDracheTurnLimits, sizeof(g_glydeDracheTurnLimits)},
-    {"DAT/ST1802T.BIN", (void *)&g_glydeDracheAceStates, sizeof(g_glydeDracheAceStates)},
-    {"DAT/ST1802T.BIN", (void *)&g_glydeDracheNinoRoofCollisionShape, sizeof(g_glydeDracheNinoRoofCollisionShape)},
-    {"DAT/ST1802T.BIN", (void *)&g_glydeDracheNinoRoofVariant2Steps, sizeof(g_glydeDracheNinoRoofVariant2Steps)},
-    {"DAT/ST1804T.BIN", (void *)&g_glydeDracheAceStates, sizeof(g_glydeDracheAceStates)},
-    {"DAT/ST1804T.BIN", (void *)&g_glydeDracheNinoRoofCollisionShape, sizeof(g_glydeDracheNinoRoofCollisionShape)},
-    {"DAT/ST1804T.BIN", (void *)&g_glydeDracheNinoRoofVariant2Steps, sizeof(g_glydeDracheNinoRoofVariant2Steps)},
-    {"DAT/ST18T.BIN", (void *)&g_glydeDracheAceStates, sizeof(g_glydeDracheAceStates)},
-    {"DAT/ST18T.BIN", (void *)&g_glydeDracheNinoRoofCollisionShape, sizeof(g_glydeDracheNinoRoofCollisionShape)},
-    {"DAT/ST18T.BIN", (void *)&g_glydeDracheNinoRoofVariant2Steps, sizeof(g_glydeDracheNinoRoofVariant2Steps)},
-    {"DAT/ST3001T.BIN", (void *)&g_glydeDracheAceStates, sizeof(g_glydeDracheAceStates)},
-    {"DAT/ST3001T.BIN", (void *)&g_glydeDracheAceVariant2Steps, sizeof(g_glydeDracheAceVariant2Steps)},
-    {"DAT/ST3001T.BIN", (void *)&g_glydeDracheAceVariant3Steps, sizeof(g_glydeDracheAceVariant3Steps)},
-    {"DAT/ST30T.BIN", (void *)&g_glydeDracheAceStates, sizeof(g_glydeDracheAceStates)},
-    {"DAT/ST30T.BIN", (void *)&g_glydeDracheAceVariant2Steps, sizeof(g_glydeDracheAceVariant2Steps)},
-    {"DAT/ST30T.BIN", (void *)&g_glydeDracheAceVariant3Steps, sizeof(g_glydeDracheAceVariant3Steps)},
-    {0},
-};

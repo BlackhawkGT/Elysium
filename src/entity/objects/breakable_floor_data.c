@@ -33,16 +33,3 @@ int16_t g_breakableFloorDefenseAreaPieceSpots[3][2] = {
     { 2112, 0 },
     { 0, -2624 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_objects_breakable_floor_data[] = {
-    {"DAT/ST2DT.BIN", (void *)&g_breakableFloorStates, sizeof(g_breakableFloorStates)},
-    {"DAT/ST2ET.BIN", (void *)&g_breakableFloorStates, sizeof(g_breakableFloorStates)},
-    {"DAT/ST2FT.BIN", (void *)&g_breakableFloorStates, sizeof(g_breakableFloorStates)},
-    {"DAT/ST41T.BIN", (void *)&g_breakableFloorDefenseAreaPieceSpots, sizeof(g_breakableFloorDefenseAreaPieceSpots)},
-    {"DAT/ST41T.BIN", (void *)&g_defenseAreaCrumblingFloorStates, sizeof(g_defenseAreaCrumblingFloorStates)},
-    {"DAT/ST42T.BIN", (void *)&g_breakableFloorDefenseAreaPieceSpots, sizeof(g_breakableFloorDefenseAreaPieceSpots)},
-    {"DAT/ST42T.BIN", (void *)&g_defenseAreaCrumblingFloorStates, sizeof(g_defenseAreaCrumblingFloorStates)},
-    {"DAT/ST58T.BIN", (void *)&g_breakableFloorStates, sizeof(g_breakableFloorStates)},
-    {0},
-};

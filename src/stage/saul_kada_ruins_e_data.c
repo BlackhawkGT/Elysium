@@ -955,8 +955,6 @@ extern MapItemMarker g_saulKadaRuinsRoom26MapMarkers[3];
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_saul_kada_ruins_e_data[] = {
-    {"DAT/ST34T.BIN", (void *)&g_saulKadaRuinsESaulKadaRuinsArea0FogLevels, sizeof(g_saulKadaRuinsESaulKadaRuinsArea0FogLevels)},
-    {"DAT/ST34T.BIN", (void *)&g_saulKadaRuinsESaulKadaRuinsMessageTrigger, sizeof(g_saulKadaRuinsESaulKadaRuinsMessageTrigger)},
-    {"DAT/ST34T.BIN", (void *)&g_saulKadaRuinsEStageAreaUpdates, sizeof(g_saulKadaRuinsEStageAreaUpdates)},
+    {"DAT/ST34T.BIN", &g_saulKadaRuinsEAreaSignals, sizeof(g_saulKadaRuinsEAreaSignals)},
     {0},
 };

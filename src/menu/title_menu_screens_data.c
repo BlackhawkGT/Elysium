@@ -14,3 +14,10 @@ uint16_t g_menuSavedDrawClearBackgroundPadding2 = 0;
 #else
 uint16_t g_menuSavedDrawClearBackgroundPadding2 = 0xA202;
 #endif
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_menu_title_menu_screens_data[] = {
+    {"COMMON/DEMO.BIN", &g_menuSavedDrawClearBackground, sizeof(g_menuSavedDrawClearBackground)},
+    {"COMMON/DEMO.BIN", &g_savedActorTypes, sizeof(g_savedActorTypes)},
+    {0},
+};

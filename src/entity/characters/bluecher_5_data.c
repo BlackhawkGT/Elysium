@@ -15,3 +15,9 @@ ActorFunc g_bluecherAfterForbiddenIslandStates[] = {
 
 /* 0x800F629C */
 SceneActorData *g_bluecherMotion = 0;
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_entity_characters_bluecher_5_data[] = {
+    {"DAT/ST1CT.BIN", &g_bluecherMotion, sizeof(g_bluecherMotion)},
+    {0},
+};

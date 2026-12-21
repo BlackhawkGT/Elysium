@@ -166,31 +166,3 @@ FaceAnimation g_rollEndingMouthAnimations[] = {
     /* 5 */ g_rollEndingMouthAnimation5,
     /* 6 */ g_rollEndingMouthAnimation6,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_roll_faces[] = {
-    {"DAT/ST3AT.BIN", (void *)&g_rollGrampsShipSceneEyeAnimation3, sizeof(g_rollGrampsShipSceneEyeAnimation3)},
-    {"DAT/ST3AT.BIN", (void *)&g_rollGrampsShipSceneEyeAnimations, sizeof(g_rollGrampsShipSceneEyeAnimations)},
-    {"DAT/ST3AT.BIN", (void *)&g_rollGrampsShipSceneMouthAnimation2, sizeof(g_rollGrampsShipSceneMouthAnimation2)},
-    {"DAT/ST3AT.BIN", (void *)&g_rollGrampsShipSceneMouthAnimations, sizeof(g_rollGrampsShipSceneMouthAnimations)},
-    {"DAT/ST54T.BIN", (void *)&g_rollEndingEyeAnimation0, sizeof(g_rollEndingEyeAnimation0)},
-    {"DAT/ST54T.BIN", (void *)&g_rollEndingEyeAnimation1, sizeof(g_rollEndingEyeAnimation1)},
-    {"DAT/ST54T.BIN", (void *)&g_rollEndingEyeAnimation2, sizeof(g_rollEndingEyeAnimation2)},
-    {"DAT/ST54T.BIN", (void *)&g_rollEndingEyeAnimation3, sizeof(g_rollEndingEyeAnimation3)},
-    {"DAT/ST54T.BIN", (void *)&g_rollEndingEyeAnimation4, sizeof(g_rollEndingEyeAnimation4)},
-    {"DAT/ST54T.BIN", (void *)&g_rollEndingEyeAnimation5, sizeof(g_rollEndingEyeAnimation5)},
-    {"DAT/ST54T.BIN", (void *)&g_rollEndingEyeAnimation6, sizeof(g_rollEndingEyeAnimation6)},
-    {"DAT/ST54T.BIN", (void *)&g_rollEndingEyeAnimation7, sizeof(g_rollEndingEyeAnimation7)},
-    {"DAT/ST54T.BIN", (void *)&g_rollEndingEyeAnimation8, sizeof(g_rollEndingEyeAnimation8)},
-    {"DAT/ST54T.BIN", (void *)&g_rollEndingEyeAnimation9, sizeof(g_rollEndingEyeAnimation9)},
-    {"DAT/ST54T.BIN", (void *)&g_rollEndingEyeAnimations, sizeof(g_rollEndingEyeAnimations)},
-    {"DAT/ST54T.BIN", (void *)&g_rollEndingMouthAnimation0, sizeof(g_rollEndingMouthAnimation0)},
-    {"DAT/ST54T.BIN", (void *)&g_rollEndingMouthAnimation1, sizeof(g_rollEndingMouthAnimation1)},
-    {"DAT/ST54T.BIN", (void *)&g_rollEndingMouthAnimation2, sizeof(g_rollEndingMouthAnimation2)},
-    {"DAT/ST54T.BIN", (void *)&g_rollEndingMouthAnimation3, sizeof(g_rollEndingMouthAnimation3)},
-    {"DAT/ST54T.BIN", (void *)&g_rollEndingMouthAnimation4, sizeof(g_rollEndingMouthAnimation4)},
-    {"DAT/ST54T.BIN", (void *)&g_rollEndingMouthAnimation5, sizeof(g_rollEndingMouthAnimation5)},
-    {"DAT/ST54T.BIN", (void *)&g_rollEndingMouthAnimation6, sizeof(g_rollEndingMouthAnimation6)},
-    {"DAT/ST54T.BIN", (void *)&g_rollEndingMouthAnimations, sizeof(g_rollEndingMouthAnimations)},
-    {0},
-};

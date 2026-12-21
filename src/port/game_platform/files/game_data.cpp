@@ -525,14 +525,21 @@ void copy_to_address(uint32_t address, const disc_container::Chunk& chunk)
     copy_to(reinterpret_cast<uint8_t*>(FILE_MEMORY(address)), chunk);
 }
 
+// Whether a chunk is a piece of the game's code, which the C source has, and not one of MegaMan's models
+bool is_code(const disc_container::Chunk& chunk)
+{
+    constexpr uint32_t kModels = 0x80110000, kSubScreen = 0x801D6800;
+    return chunk.type == disc_container::kProgramCode &&
+           (chunk.destination < kModels || chunk.destination == kSubScreen);
+}
+
 void place(const disc_container::Chunk& chunk)
 {
     const uint8_t* header = chunk.header.data();
     const uint32_t destination = chunk.destination;
     switch (chunk.type) {
     case disc_container::kProgramCode:
-        // The PS1's code below 0x80110000 is skipped, since it is in the C source. After it come MegaMan's models.
-        if (destination >= 0x80110000) {
+        if (!is_code(chunk)) {
             copy_to_address(destination, chunk);
         }
         break;
@@ -1147,7 +1154,7 @@ void load(unsigned number, const Part& part)
     }
     for (const disc_container::Chunk& chunk : *chunks) {
         // The code of the program's parts, the stages and the special weapons comes with its tables, fresh
-        if (chunk.type == disc_container::kProgramCode && chunk.destination < 0x80110000) {
+        if (is_code(chunk)) {
             PutBackFileTables(file->path.c_str());
         }
         place(chunk);

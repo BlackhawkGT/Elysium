@@ -129,33 +129,3 @@ SceneWord g_calbaniaEvent20CameraScript[56] = {
     SCENE_CAMERA_ANGLE(128, 784, 0),
     TIMELINE_STEP_WORD(0, 0, EVENT_UNTIL_TOLD), /* g_calbaniaEvent20Timeline follows on the PS1 */
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_manda_event_1c_2_data[] = {
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent1FCameraScript, sizeof(g_calbaniaEvent1FCameraScript)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent1FFirstPair, sizeof(g_calbaniaEvent1FFirstPair)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent1FSecondPair, sizeof(g_calbaniaEvent1FSecondPair)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent1FTimeline, sizeof(g_calbaniaEvent1FTimeline)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent20CameraScript, sizeof(g_calbaniaEvent20CameraScript)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent20FirstPair, sizeof(g_calbaniaEvent20FirstPair)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent20SecondPair, sizeof(g_calbaniaEvent20SecondPair)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent20Timeline, sizeof(g_calbaniaEvent20Timeline)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent1FCameraScript, sizeof(g_calbaniaEvent1FCameraScript)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent1FFirstPair, sizeof(g_calbaniaEvent1FFirstPair)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent1FSecondPair, sizeof(g_calbaniaEvent1FSecondPair)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent1FTimeline, sizeof(g_calbaniaEvent1FTimeline)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent20CameraScript, sizeof(g_calbaniaEvent20CameraScript)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent20FirstPair, sizeof(g_calbaniaEvent20FirstPair)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent20SecondPair, sizeof(g_calbaniaEvent20SecondPair)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent20Timeline, sizeof(g_calbaniaEvent20Timeline)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent1FCameraScript, sizeof(g_calbaniaEvent1FCameraScript)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent1FFirstPair, sizeof(g_calbaniaEvent1FFirstPair)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent1FSecondPair, sizeof(g_calbaniaEvent1FSecondPair)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent1FTimeline, sizeof(g_calbaniaEvent1FTimeline)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent20CameraScript, sizeof(g_calbaniaEvent20CameraScript)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent20FirstPair, sizeof(g_calbaniaEvent20FirstPair)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent20SecondPair, sizeof(g_calbaniaEvent20SecondPair)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent20Timeline, sizeof(g_calbaniaEvent20Timeline)},
-    {"DAT/ST46T.BIN", (void *)&g_stage46Event3CTimeline, sizeof(g_stage46Event3CTimeline)},
-    {0},
-};

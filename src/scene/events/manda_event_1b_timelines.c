@@ -19,10 +19,3 @@ EventStep g_mandaEvent1BTimeline[] = { EVENT_STEP(0, 0, EVENT_UNTIL_TOLD, MandaE
                                        EVENT_STEP(0, 13, EVENT_UNTIL_TOLD, MandaEvent1B_PlayerAnswersAndSwitchArea),
                                        EVENT_STEP(0, 14, EVENT_UNTIL_TOLD, MandaEvent1B_HidePlayerAndDim),
                                        EVENT_END };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_manda_event_1b_timelines[] = {
-    {"DAT/ST2502T.BIN", (void *)&g_mandaEvent1BTimeline, sizeof(g_mandaEvent1BTimeline)},
-    {"DAT/ST25T.BIN", (void *)&g_mandaEvent1BTimeline, sizeof(g_mandaEvent1BTimeline)},
-    {0},
-};

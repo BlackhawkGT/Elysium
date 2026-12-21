@@ -50,13 +50,3 @@ MenuChoice g_specialWeaponAimChoices[3] = {
 
 /* 0x801E36A0 */
 signed char g_weaponAimChoiceValues[4] = { 3, 4, 0, 0 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_menu_equipment_page_2_data[] = {
-    {"COMMON/SUBSCN.BIN", (void *)&g_armorStrengthLevels, sizeof(g_armorStrengthLevels)},
-    {"COMMON/SUBSCN.BIN", (void *)&g_busterPartsMenuSteps, sizeof(g_busterPartsMenuSteps)},
-    {"COMMON/SUBSCN.BIN", (void *)&g_mainWeaponAimChoices, sizeof(g_mainWeaponAimChoices)},
-    {"COMMON/SUBSCN.BIN", (void *)&g_specialWeaponAimChoices, sizeof(g_specialWeaponAimChoices)},
-    {"COMMON/SUBSCN.BIN", (void *)&g_weaponAimChoiceValues, sizeof(g_weaponAimChoiceValues)},
-    {0},
-};

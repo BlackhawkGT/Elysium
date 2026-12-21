@@ -17,3 +17,9 @@ StageAreaUpdate g_flutterEAreaScripts[] = {
 
 /* 0x800F0E5C */
 FlutterFireState *g_flutterFireCounters = 0;
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_stage_flutter_e_2_data[] = {
+    {"DAT/ST1ET.BIN", &g_flutterFireCounters, sizeof(g_flutterFireCounters)},
+    {0},
+};

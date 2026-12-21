@@ -40,22 +40,3 @@ SmallEntityFunc g_kimotomaCavernsCrumbleDustVariants[] = {
     CrumbleDust_DoNothing4, CrumbleDust_DoNothing5, CrumbleDust_DoNothing6,
     CrumbleDust_DoNothing7, CrumbleDust_DoNothing8, CrumbleDust_DoNothing9,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_effects_crumble_dust_data[] = {
-    {"DAT/ST2502T.BIN", (void *)&g_crumbleDustExplosionClusterSpawners, sizeof(g_crumbleDustExplosionClusterSpawners)},
-    {"DAT/ST25T.BIN", (void *)&g_crumbleDustExplosionClusterSpawners, sizeof(g_crumbleDustExplosionClusterSpawners)},
-    {"DAT/ST2AT.BIN", (void *)&g_crumbleDustExplosionClusterSpawners, sizeof(g_crumbleDustExplosionClusterSpawners)},
-    {"DAT/ST2BT.BIN", (void *)&g_crumbleDustExplosionClusterSpawners, sizeof(g_crumbleDustExplosionClusterSpawners)},
-    {"DAT/ST3001T.BIN", (void *)&g_crumbleDustExplosionClusterSpawners, sizeof(g_crumbleDustExplosionClusterSpawners)},
-    {"DAT/ST30T.BIN", (void *)&g_crumbleDustExplosionClusterSpawners, sizeof(g_crumbleDustExplosionClusterSpawners)},
-    {"DAT/ST31T.BIN", (void *)&g_crumbleDustExplosionClusterSpawners, sizeof(g_crumbleDustExplosionClusterSpawners)},
-    {"DAT/ST36T.BIN", (void *)&g_crumbleDustExplosionClusterSpawners, sizeof(g_crumbleDustExplosionClusterSpawners)},
-    {"DAT/ST37T.BIN", (void *)&g_crumbleDustExplosionClusterSpawners, sizeof(g_crumbleDustExplosionClusterSpawners)},
-    {"DAT/ST38T.BIN", (void *)&g_crumbleDustExplosionClusterSpawners, sizeof(g_crumbleDustExplosionClusterSpawners)},
-    {"DAT/ST45T.BIN", (void *)&g_motherZoneCSpawnerVariants, sizeof(g_motherZoneCSpawnerVariants)},
-    {"DAT/ST4DT.BIN", (void *)&g_crumbleDustExplosionClusterSpawners, sizeof(g_crumbleDustExplosionClusterSpawners)},
-    {"DAT/ST4ET.BIN", (void *)&g_crumbleDustExplosionClusterSpawners, sizeof(g_crumbleDustExplosionClusterSpawners)},
-    {"DAT/ST50T.BIN", (void *)&g_kimotomaCavernsCrumbleDustVariants, sizeof(g_kimotomaCavernsCrumbleDustVariants)},
-    {0},
-};

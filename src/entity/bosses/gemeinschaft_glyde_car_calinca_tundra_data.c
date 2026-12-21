@@ -11,11 +11,3 @@ ActorFunc g_glydeCarStates[] = {
     GemeinschaftGlydeCar_CalincaTundra_RunStep,
     RemoveActorState,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_bosses_gemeinschaft_glyde_car_calinca_tundra_data[] = {
-    {"DAT/ST0E01T.BIN", (void *)&g_glydeCarStates, sizeof(g_glydeCarStates)},
-    {"DAT/ST0E02T.BIN", (void *)&g_glydeCarStates, sizeof(g_glydeCarStates)},
-    {"DAT/ST0ET.BIN", (void *)&g_glydeCarStates, sizeof(g_glydeCarStates)},
-    {0},
-};

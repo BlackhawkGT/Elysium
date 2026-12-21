@@ -252,17 +252,3 @@ uint8_t g_stageAreaCounts[96] = {
     2,  1,  1,  1, 3, 7, 7, 9, 6, 2, 5, 4, 1, 10, 12, 9,  5,  2, 1, 1,  6, 6, 14, 16, 13, 2, 4, 2, 5, 4, 7, 2,
     14, 15, 16, 5, 5, 6, 4, 3, 2, 4, 7, 6, 5, 9,  10, 14, 11, 3, 5, 3,  3, 7, 1,  1,  5,  1, 1, 1, 1, 0, 0, 0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_scene_transition_data[] = {
-    {"COMMON/GAME.BIN", (void *)&g_bodyModelFiles, sizeof(g_bodyModelFiles)},
-    {"COMMON/GAME.BIN", (void *)&g_equipmentModelFiles, sizeof(g_equipmentModelFiles)},
-    {"COMMON/GAME.BIN", (void *)&g_psxPlayerShellOverlayFiles, sizeof(g_psxPlayerShellOverlayFiles)},
-    {"COMMON/GAME.BIN", (void *)&g_psxPlayerShellOverlayPaths, sizeof(g_psxPlayerShellOverlayPaths)},
-    {"COMMON/GAME.BIN", (void *)&g_psxStageOverlayFiles, sizeof(g_psxStageOverlayFiles)},
-    {"COMMON/GAME.BIN", (void *)&g_psxStageOverlayPaths, sizeof(g_psxStageOverlayPaths)},
-    {"COMMON/GAME.BIN", (void *)&g_specialWeaponFiles, sizeof(g_specialWeaponFiles)},
-    {"COMMON/GAME.BIN", (void *)&g_stageRegions, sizeof(g_stageRegions)},
-    {"COMMON/GAME.BIN", (void *)&g_stageSetups, sizeof(g_stageSetups)},
-    {0},
-};

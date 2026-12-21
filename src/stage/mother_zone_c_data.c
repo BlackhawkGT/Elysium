@@ -655,13 +655,3 @@ extern SceneWord g_eventScene14CameraScript2[10];
 
 /* 0x800F27A0 */
 extern SceneWord g_eventScene14CameraScript3[10];
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_mother_zone_c_data[] = {
-    {"DAT/ST45T.BIN", (void *)&g_motherZoneCMotherZoneObjectTypes, sizeof(g_motherZoneCMotherZoneObjectTypes)},
-    {"DAT/ST45T.BIN", (void *)&g_motherZoneCMotherZoneSmallTypes, sizeof(g_motherZoneCMotherZoneSmallTypes)},
-    {"DAT/ST45T.BIN", (void *)&g_motherZoneCMotherZoneUnitTypes, sizeof(g_motherZoneCMotherZoneUnitTypes)},
-    {"DAT/ST45T.BIN", (void *)&g_motherZoneCMotherZoneVoiceClips, sizeof(g_motherZoneCMotherZoneVoiceClips)},
-    {"DAT/ST45T.BIN", (void *)&g_motherZoneCMotherZoneVoiceClipsHigh, sizeof(g_motherZoneCMotherZoneVoiceClipsHigh)},
-    {0},
-};

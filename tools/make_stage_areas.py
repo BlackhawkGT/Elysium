@@ -113,8 +113,10 @@ def main():
 
     def type_list(table, two_levels):
         """A table's types, written once: each type, or each subtype for an actor or a model"""
-        if not table or table not in defined:
+        if not table:
             return "{0, 0}"
+        if table not in defined:
+            sys.exit(table + " isn't in the game code")
         if table not in written:
             items = defined[table][1]
             prefix = re.sub(r"(Actor|Model|Object|Unit|Small)Types$", "", table)
@@ -156,6 +158,9 @@ def main():
         door_scenes += door_scene
         stages.append(f"    {{{spawns.group(1)}, {defined[spawns.group(1)][0]}, {doors or '0'}, "
                       f"{defined[doors][0] if doors else 0}, {{{', '.join(types)}}}, {door_scene}}},")
+    for pointer in TYPE_POINTERS + ["g_stageEventScenes"]:
+        if not any(re.search(r"\b" + pointer + SET_TO, body) for body in setup_bodies.values()):
+            sys.exit("No stage's setup sets " + pointer)
     common = [type_list(table, False) for table in ("g_effectTypes", "g_commonModelTypes", "g_commonUnitTypes")]
     lines += [f"extern uint8_t *{name}[];" for name in sorted(externs)]
     lines += [""] + type_lists + ["", f"const StageAreas g_stageAreas[{len(stages)}] = {{"] + stages + ["};", ""]

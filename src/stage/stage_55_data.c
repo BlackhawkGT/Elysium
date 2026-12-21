@@ -730,3 +730,9 @@ extern uint16_t g_commonMapRoomCells0[8];
 
 /* 0x800F8FDC */
 extern uint16_t g_commonMapRoomCells2[12];
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_stage_stage_55_data[] = {
+    {"DAT/ST55T.BIN", &g_stage55AreaSignals, sizeof(g_stage55AreaSignals)},
+    {0},
+};

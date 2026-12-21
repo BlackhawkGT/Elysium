@@ -51,28 +51,3 @@ MapScreenRoom *g_commonMapRooms[3] = {
     g_commonMapRooms1,
     g_commonMapRooms2,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_world_map_screen_drawing_10_data[] = {
-    {"DAT/ST4AT.BIN", (void *)&g_commonMapRoomCells1, sizeof(g_commonMapRoomCells1)},
-    {"DAT/ST4AT.BIN", (void *)&g_commonMapRooms, sizeof(g_commonMapRooms)},
-    {"DAT/ST4AT.BIN", (void *)&g_commonMapRooms0, sizeof(g_commonMapRooms0)},
-    {"DAT/ST4AT.BIN", (void *)&g_commonMapRooms1, sizeof(g_commonMapRooms1)},
-    {"DAT/ST4AT.BIN", (void *)&g_commonMapRooms2, sizeof(g_commonMapRooms2)},
-    {"DAT/ST4DT.BIN", (void *)&g_commonMapRoomCells1, sizeof(g_commonMapRoomCells1)},
-    {"DAT/ST4DT.BIN", (void *)&g_commonMapRooms, sizeof(g_commonMapRooms)},
-    {"DAT/ST4DT.BIN", (void *)&g_commonMapRooms0, sizeof(g_commonMapRooms0)},
-    {"DAT/ST4DT.BIN", (void *)&g_commonMapRooms1, sizeof(g_commonMapRooms1)},
-    {"DAT/ST4DT.BIN", (void *)&g_commonMapRooms2, sizeof(g_commonMapRooms2)},
-    {"DAT/ST50T.BIN", (void *)&g_commonMapRoomCells1, sizeof(g_commonMapRoomCells1)},
-    {"DAT/ST50T.BIN", (void *)&g_commonMapRooms, sizeof(g_commonMapRooms)},
-    {"DAT/ST50T.BIN", (void *)&g_commonMapRooms0, sizeof(g_commonMapRooms0)},
-    {"DAT/ST50T.BIN", (void *)&g_commonMapRooms1, sizeof(g_commonMapRooms1)},
-    {"DAT/ST50T.BIN", (void *)&g_commonMapRooms2, sizeof(g_commonMapRooms2)},
-    {"DAT/ST55T.BIN", (void *)&g_commonMapRoomCells1, sizeof(g_commonMapRoomCells1)},
-    {"DAT/ST55T.BIN", (void *)&g_commonMapRooms, sizeof(g_commonMapRooms)},
-    {"DAT/ST55T.BIN", (void *)&g_commonMapRooms0, sizeof(g_commonMapRooms0)},
-    {"DAT/ST55T.BIN", (void *)&g_commonMapRooms1, sizeof(g_commonMapRooms1)},
-    {"DAT/ST55T.BIN", (void *)&g_commonMapRooms2, sizeof(g_commonMapRooms2)},
-    {0},
-};

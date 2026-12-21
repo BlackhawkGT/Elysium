@@ -11,10 +11,3 @@ EventStep g_calbaniaEvent25Timeline[] = {
     EVENT_STEP(0, 4, 495, CalbaniaEvent25_PlayerTalksWithShu),
     EVENT_END,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_calbania_event_25_timelines[] = {
-    {"DAT/ST3001T.BIN", (void *)&g_calbaniaEvent25Timeline, sizeof(g_calbaniaEvent25Timeline)},
-    {"DAT/ST30T.BIN", (void *)&g_calbaniaEvent25Timeline, sizeof(g_calbaniaEvent25Timeline)},
-    {0},
-};

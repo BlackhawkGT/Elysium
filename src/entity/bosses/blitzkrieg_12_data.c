@@ -14,12 +14,3 @@ uint32_t g_blitzkriegSpotDistances[2] = {
     40544,
     30765,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_bosses_blitzkrieg_12_data[] = {
-    {"DAT/ST3C01T.BIN", (void *)&g_blitzkriegLandingCollisionShape, sizeof(g_blitzkriegLandingCollisionShape)},
-    {"DAT/ST3C01T.BIN", (void *)&g_blitzkriegSpotDistances, sizeof(g_blitzkriegSpotDistances)},
-    {"DAT/ST3CT.BIN", (void *)&g_blitzkriegLandingCollisionShape, sizeof(g_blitzkriegLandingCollisionShape)},
-    {"DAT/ST3CT.BIN", (void *)&g_blitzkriegSpotDistances, sizeof(g_blitzkriegSpotDistances)},
-    {0},
-};

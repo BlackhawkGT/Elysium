@@ -540,8 +540,7 @@ uint8_t g_unusedFlutterWeaponDevelopmentMenuBytes[8] = { 0, 0, 0, 0, 0, 0, 0, 0 
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_flutter_a_data[] = {
-    {"DAT/ST04T.BIN", (void *)&g_flutterALoopingAnimatedModelCollisionShape, sizeof(g_flutterALoopingAnimatedModelCollisionShape)},
-    {"DAT/ST04T.BIN", (void *)&g_flutterASaveGameMenuSteps, sizeof(g_flutterASaveGameMenuSteps)},
-    {"DAT/ST08T.BIN", (void *)&g_flutterASaveGameMenuSteps, sizeof(g_flutterASaveGameMenuSteps)},
+    {"DAT/ST04T.BIN", &g_flutterAArea1Doors, sizeof(g_flutterAArea1Doors)},
+    {"DAT/ST04T.BIN", &g_flutterWeaponDevelopmentMenu, sizeof(g_flutterWeaponDevelopmentMenu)},
     {0},
 };

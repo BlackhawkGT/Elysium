@@ -35,20 +35,3 @@ FaceAnimation g_ninoRuinsEvent15PlayerMouthAnimations[] = {
     /* 0 */ g_ninoRuinsEvent15PlayerMouthAnimation0,
     /* 1 */ g_ninoRuinsEvent15PlayerMouthAnimation1,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_nino_ruins_event_15_faces[] = {
-    {"DAT/ST3501T.BIN", (void *)&g_ninoRuinsEvent15PlayerEyeAnimation0, sizeof(g_ninoRuinsEvent15PlayerEyeAnimation0)},
-    {"DAT/ST3501T.BIN", (void *)&g_ninoRuinsEvent15PlayerEyeAnimation1, sizeof(g_ninoRuinsEvent15PlayerEyeAnimation1)},
-    {"DAT/ST3501T.BIN", (void *)&g_ninoRuinsEvent15PlayerEyeAnimations, sizeof(g_ninoRuinsEvent15PlayerEyeAnimations)},
-    {"DAT/ST3501T.BIN", (void *)&g_ninoRuinsEvent15PlayerMouthAnimation0, sizeof(g_ninoRuinsEvent15PlayerMouthAnimation0)},
-    {"DAT/ST3501T.BIN", (void *)&g_ninoRuinsEvent15PlayerMouthAnimation1, sizeof(g_ninoRuinsEvent15PlayerMouthAnimation1)},
-    {"DAT/ST3501T.BIN", (void *)&g_ninoRuinsEvent15PlayerMouthAnimations, sizeof(g_ninoRuinsEvent15PlayerMouthAnimations)},
-    {"DAT/ST35T.BIN", (void *)&g_ninoRuinsEvent15PlayerEyeAnimation0, sizeof(g_ninoRuinsEvent15PlayerEyeAnimation0)},
-    {"DAT/ST35T.BIN", (void *)&g_ninoRuinsEvent15PlayerEyeAnimation1, sizeof(g_ninoRuinsEvent15PlayerEyeAnimation1)},
-    {"DAT/ST35T.BIN", (void *)&g_ninoRuinsEvent15PlayerEyeAnimations, sizeof(g_ninoRuinsEvent15PlayerEyeAnimations)},
-    {"DAT/ST35T.BIN", (void *)&g_ninoRuinsEvent15PlayerMouthAnimation0, sizeof(g_ninoRuinsEvent15PlayerMouthAnimation0)},
-    {"DAT/ST35T.BIN", (void *)&g_ninoRuinsEvent15PlayerMouthAnimation1, sizeof(g_ninoRuinsEvent15PlayerMouthAnimation1)},
-    {"DAT/ST35T.BIN", (void *)&g_ninoRuinsEvent15PlayerMouthAnimations, sizeof(g_ninoRuinsEvent15PlayerMouthAnimations)},
-    {0},
-};

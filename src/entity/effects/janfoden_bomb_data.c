@@ -20,12 +20,3 @@ SceneObjectFunc g_janfodenBombStates[] = {
     JanfodenBomb_Defeat,
     HomingSparkBall_Remove,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_effects_janfoden_bomb_data[] = {
-    {"DAT/ST28T.BIN", (void *)&g_janfodenBombFlightSteps, sizeof(g_janfodenBombFlightSteps)},
-    {"DAT/ST28T.BIN", (void *)&g_janfodenBombStates, sizeof(g_janfodenBombStates)},
-    {"DAT/ST2FT.BIN", (void *)&g_janfodenBombFlightSteps, sizeof(g_janfodenBombFlightSteps)},
-    {"DAT/ST2FT.BIN", (void *)&g_janfodenBombStates, sizeof(g_janfodenBombStates)},
-    {0},
-};

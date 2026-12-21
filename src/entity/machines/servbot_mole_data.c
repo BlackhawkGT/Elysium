@@ -32,9 +32,7 @@ ServbotMoleData *g_servbotMoleData = 0;
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_machines_servbot_mole_data[] = {
-    {"DAT/ST3C01T.BIN", (void *)&g_servbotMoleData, sizeof(g_servbotMoleData)},
-    {"DAT/ST3C01T.BIN", (void *)&g_servbotMoleSteps, sizeof(g_servbotMoleSteps)},
-    {"DAT/ST3CT.BIN", (void *)&g_servbotMoleData, sizeof(g_servbotMoleData)},
-    {"DAT/ST3CT.BIN", (void *)&g_servbotMoleSteps, sizeof(g_servbotMoleSteps)},
+    {"DAT/ST3C01T.BIN", &g_servbotMoleData, sizeof(g_servbotMoleData)},
+    {"DAT/ST3CT.BIN", &g_servbotMoleData, sizeof(g_servbotMoleData)},
     {0},
 };

@@ -54,14 +54,3 @@ CollisionShape g_rushMammooCollisionShape[1] = {
 RushMammooDebrisTable g_rushMammooDebrisSpots = {
     { { 63, 67 }, { 66, 67 }, { 70, 71 }, { 69, 75 }, { 64, 79 }, { 60, 75 }, { 59, 71 }, { 58, 68 } },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_rush_mammoo_8_data[] = {
-    {"DAT/ST1D01T.BIN", (void *)&g_rushMammooCollisionShape, sizeof(g_rushMammooCollisionShape)},
-    {"DAT/ST1D01T.BIN", (void *)&g_rushMammooDebrisSpots, sizeof(g_rushMammooDebrisSpots)},
-    {"DAT/ST1D01T.BIN", (void *)&g_rushMammooFightSteps, sizeof(g_rushMammooFightSteps)},
-    {"DAT/ST1DT.BIN", (void *)&g_rushMammooCollisionShape, sizeof(g_rushMammooCollisionShape)},
-    {"DAT/ST1DT.BIN", (void *)&g_rushMammooDebrisSpots, sizeof(g_rushMammooDebrisSpots)},
-    {"DAT/ST1DT.BIN", (void *)&g_rushMammooFightSteps, sizeof(g_rushMammooFightSteps)},
-    {0},
-};

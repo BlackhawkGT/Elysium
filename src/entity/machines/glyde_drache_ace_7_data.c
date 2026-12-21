@@ -16,18 +16,3 @@ ModelFunc g_glydeDracheAceFightSteps[] = {
 uint8_t g_unusedGlydeDracheAceWanderTimes[16] = {
     60, 30, 60, 30, 60, 30, 60, 75, 60, 30, 60, 30, 60, 30, 60, 75,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_machines_glyde_drache_ace_7_data[] = {
-    {"DAT/ST1802T.BIN", (void *)&g_glydeDracheAceFightSteps, sizeof(g_glydeDracheAceFightSteps)},
-    {"DAT/ST1802T.BIN", (void *)&g_unusedGlydeDracheAceWanderTimes, sizeof(g_unusedGlydeDracheAceWanderTimes)},
-    {"DAT/ST1804T.BIN", (void *)&g_glydeDracheAceFightSteps, sizeof(g_glydeDracheAceFightSteps)},
-    {"DAT/ST1804T.BIN", (void *)&g_unusedGlydeDracheAceWanderTimes, sizeof(g_unusedGlydeDracheAceWanderTimes)},
-    {"DAT/ST18T.BIN", (void *)&g_glydeDracheAceFightSteps, sizeof(g_glydeDracheAceFightSteps)},
-    {"DAT/ST18T.BIN", (void *)&g_unusedGlydeDracheAceWanderTimes, sizeof(g_unusedGlydeDracheAceWanderTimes)},
-    {"DAT/ST3001T.BIN", (void *)&g_glydeDracheAceFightSteps, sizeof(g_glydeDracheAceFightSteps)},
-    {"DAT/ST3001T.BIN", (void *)&g_unusedGlydeDracheAceWanderTimes, sizeof(g_unusedGlydeDracheAceWanderTimes)},
-    {"DAT/ST30T.BIN", (void *)&g_glydeDracheAceFightSteps, sizeof(g_glydeDracheAceFightSteps)},
-    {"DAT/ST30T.BIN", (void *)&g_unusedGlydeDracheAceWanderTimes, sizeof(g_unusedGlydeDracheAceWanderTimes)},
-    {0},
-};

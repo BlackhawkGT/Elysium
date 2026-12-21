@@ -148,32 +148,3 @@ FaceAnimation g_tronRunSceneFromAnimation1MouthAnimations[] = {
     /* 0 */ g_tronRunSceneFromAnimation1MouthAnimation0,
     /* 1 */ g_tronRunSceneFromAnimation1MouthAnimation1,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_tron_opening_scenes_faces[] = {
-    {"DAT/ST02T.BIN", (void *)&g_tronOpeningPart1EyeAnimation0, sizeof(g_tronOpeningPart1EyeAnimation0)},
-    {"DAT/ST02T.BIN", (void *)&g_tronOpeningPart1EyeAnimation1, sizeof(g_tronOpeningPart1EyeAnimation1)},
-    {"DAT/ST02T.BIN", (void *)&g_tronOpeningPart1EyeAnimation2, sizeof(g_tronOpeningPart1EyeAnimation2)},
-    {"DAT/ST02T.BIN", (void *)&g_tronOpeningPart1EyeAnimation3, sizeof(g_tronOpeningPart1EyeAnimation3)},
-    {"DAT/ST02T.BIN", (void *)&g_tronOpeningPart1EyeAnimation4, sizeof(g_tronOpeningPart1EyeAnimation4)},
-    {"DAT/ST02T.BIN", (void *)&g_tronOpeningPart1EyeAnimation5, sizeof(g_tronOpeningPart1EyeAnimation5)},
-    {"DAT/ST02T.BIN", (void *)&g_tronOpeningPart1EyeAnimations, sizeof(g_tronOpeningPart1EyeAnimations)},
-    {"DAT/ST02T.BIN", (void *)&g_tronOpeningPart1MouthAnimation0, sizeof(g_tronOpeningPart1MouthAnimation0)},
-    {"DAT/ST02T.BIN", (void *)&g_tronOpeningPart1MouthAnimation1, sizeof(g_tronOpeningPart1MouthAnimation1)},
-    {"DAT/ST02T.BIN", (void *)&g_tronOpeningPart1MouthAnimation2, sizeof(g_tronOpeningPart1MouthAnimation2)},
-    {"DAT/ST02T.BIN", (void *)&g_tronOpeningPart1MouthAnimations, sizeof(g_tronOpeningPart1MouthAnimations)},
-    {"DAT/ST03T.BIN", (void *)&g_tronRunSceneFromAnimation1EyeAnimation0, sizeof(g_tronRunSceneFromAnimation1EyeAnimation0)},
-    {"DAT/ST03T.BIN", (void *)&g_tronRunSceneFromAnimation1EyeAnimation1, sizeof(g_tronRunSceneFromAnimation1EyeAnimation1)},
-    {"DAT/ST03T.BIN", (void *)&g_tronRunSceneFromAnimation1EyeAnimations, sizeof(g_tronRunSceneFromAnimation1EyeAnimations)},
-    {"DAT/ST03T.BIN", (void *)&g_tronRunSceneFromAnimation1MouthAnimation0, sizeof(g_tronRunSceneFromAnimation1MouthAnimation0)},
-    {"DAT/ST03T.BIN", (void *)&g_tronRunSceneFromAnimation1MouthAnimation1, sizeof(g_tronRunSceneFromAnimation1MouthAnimation1)},
-    {"DAT/ST03T.BIN", (void *)&g_tronRunSceneFromAnimation1MouthAnimations, sizeof(g_tronRunSceneFromAnimation1MouthAnimations)},
-    {"DAT/ST3AT.BIN", (void *)&g_tronRunTalkingSceneFromAnimation0EyeAnimation0, sizeof(g_tronRunTalkingSceneFromAnimation0EyeAnimation0)},
-    {"DAT/ST3AT.BIN", (void *)&g_tronRunTalkingSceneFromAnimation0EyeAnimation1, sizeof(g_tronRunTalkingSceneFromAnimation0EyeAnimation1)},
-    {"DAT/ST3AT.BIN", (void *)&g_tronRunTalkingSceneFromAnimation0EyeAnimation2, sizeof(g_tronRunTalkingSceneFromAnimation0EyeAnimation2)},
-    {"DAT/ST3AT.BIN", (void *)&g_tronRunTalkingSceneFromAnimation0EyeAnimation3, sizeof(g_tronRunTalkingSceneFromAnimation0EyeAnimation3)},
-    {"DAT/ST3AT.BIN", (void *)&g_tronRunTalkingSceneFromAnimation0EyeAnimations, sizeof(g_tronRunTalkingSceneFromAnimation0EyeAnimations)},
-    {"DAT/ST3AT.BIN", (void *)&g_tronRunTalkingSceneFromAnimation0MouthAnimation0, sizeof(g_tronRunTalkingSceneFromAnimation0MouthAnimation0)},
-    {"DAT/ST3AT.BIN", (void *)&g_tronRunTalkingSceneFromAnimation0MouthAnimations, sizeof(g_tronRunTalkingSceneFromAnimation0MouthAnimations)},
-    {0},
-};

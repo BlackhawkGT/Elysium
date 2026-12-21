@@ -29,23 +29,3 @@ uint16_t g_koniFleeAngles[8] = {
 uint16_t g_koniWanderAngles[16] = {
     512, 256, 128, 384, 65024, 65280, 65408, 65152, 512, 256, 128, 384, 65024, 65280, 65408, 65152,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_koni_data[] = {
-    {"DAT/ST26T.BIN", (void *)&g_koniCollisionShape, sizeof(g_koniCollisionShape)},
-    {"DAT/ST26T.BIN", (void *)&g_koniExtraCollisionShapes, sizeof(g_koniExtraCollisionShapes)},
-    {"DAT/ST26T.BIN", (void *)&g_koniFleeAngles, sizeof(g_koniFleeAngles)},
-    {"DAT/ST26T.BIN", (void *)&g_koniLiftedPhases, sizeof(g_koniLiftedPhases)},
-    {"DAT/ST26T.BIN", (void *)&g_koniWanderAngles, sizeof(g_koniWanderAngles)},
-    {"DAT/ST27T.BIN", (void *)&g_koniCollisionShape, sizeof(g_koniCollisionShape)},
-    {"DAT/ST27T.BIN", (void *)&g_koniExtraCollisionShapes, sizeof(g_koniExtraCollisionShapes)},
-    {"DAT/ST27T.BIN", (void *)&g_koniFleeAngles, sizeof(g_koniFleeAngles)},
-    {"DAT/ST27T.BIN", (void *)&g_koniLiftedPhases, sizeof(g_koniLiftedPhases)},
-    {"DAT/ST27T.BIN", (void *)&g_koniWanderAngles, sizeof(g_koniWanderAngles)},
-    {"DAT/ST34T.BIN", (void *)&g_koniCollisionShape, sizeof(g_koniCollisionShape)},
-    {"DAT/ST34T.BIN", (void *)&g_koniExtraCollisionShapes, sizeof(g_koniExtraCollisionShapes)},
-    {"DAT/ST34T.BIN", (void *)&g_koniFleeAngles, sizeof(g_koniFleeAngles)},
-    {"DAT/ST34T.BIN", (void *)&g_koniLiftedPhases, sizeof(g_koniLiftedPhases)},
-    {"DAT/ST34T.BIN", (void *)&g_koniWanderAngles, sizeof(g_koniWanderAngles)},
-    {0},
-};

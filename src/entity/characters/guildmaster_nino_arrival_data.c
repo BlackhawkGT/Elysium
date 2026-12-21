@@ -25,17 +25,3 @@ ActorFunc g_guildmasterFlyingShipDockSceneSteps[] = {
 
 /* 0x80107190 */
 CollisionShape g_guildmasterFlyingShipDockSceneCollisionShape = { -32, 32, -180, 0, -32, 32 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_guildmaster_nino_arrival_data[] = {
-    {"DAT/ST1703T.BIN", (void *)&g_guildmasterFlyingShipDockSceneCollisionShape, sizeof(g_guildmasterFlyingShipDockSceneCollisionShape)},
-    {"DAT/ST1703T.BIN", (void *)&g_guildmasterFlyingShipDockSceneSteps, sizeof(g_guildmasterFlyingShipDockSceneSteps)},
-    {"DAT/ST1704T.BIN", (void *)&g_guildmasterFlyingShipDockSceneCollisionShape, sizeof(g_guildmasterFlyingShipDockSceneCollisionShape)},
-    {"DAT/ST1704T.BIN", (void *)&g_guildmasterFlyingShipDockSceneSteps, sizeof(g_guildmasterFlyingShipDockSceneSteps)},
-    {"DAT/ST1706T.BIN", (void *)&g_guildmasterFlyingShipDockSceneCollisionShape, sizeof(g_guildmasterFlyingShipDockSceneCollisionShape)},
-    {"DAT/ST1706T.BIN", (void *)&g_guildmasterFlyingShipDockSceneSteps, sizeof(g_guildmasterFlyingShipDockSceneSteps)},
-    {"DAT/ST17T.BIN", (void *)&g_guildmasterFlyingShipDockSceneCollisionShape, sizeof(g_guildmasterFlyingShipDockSceneCollisionShape)},
-    {"DAT/ST17T.BIN", (void *)&g_guildmasterFlyingShipDockSceneSteps, sizeof(g_guildmasterFlyingShipDockSceneSteps)},
-    {"DAT/ST46T.BIN", (void *)&g_guildmasterNinoArrivalSteps, sizeof(g_guildmasterNinoArrivalSteps)},
-    {0},
-};

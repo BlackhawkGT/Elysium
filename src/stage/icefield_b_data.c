@@ -97,32 +97,3 @@ uint32_t g_icefieldBEarlyAutoNavAreas[7] = {
 uint32_t g_icefieldBLateAutoNavAreas[7] = {
     0x1000104, 0x2011010, 0x2031110, 0x2051011, 0x207101D, 0x109121D, 0x7A0FFFF,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_icefield_b_data[] = {
-    {"DAT/ST1101T.BIN", (void *)&g_icefieldBArea0Story1MessageTrigger, sizeof(g_icefieldBArea0Story1MessageTrigger)},
-    {"DAT/ST1101T.BIN", (void *)&g_icefieldBAreaUpdates, sizeof(g_icefieldBAreaUpdates)},
-    {"DAT/ST1101T.BIN", (void *)&g_icefieldBAreaUpdatesStory0, sizeof(g_icefieldBAreaUpdatesStory0)},
-    {"DAT/ST1101T.BIN", (void *)&g_icefieldBAreaUpdatesStory1, sizeof(g_icefieldBAreaUpdatesStory1)},
-    {"DAT/ST1101T.BIN", (void *)&g_icefieldBAreaUpdatesStory2To20, sizeof(g_icefieldBAreaUpdatesStory2To20)},
-    {"DAT/ST1101T.BIN", (void *)&g_icefieldBEarlyAutoNavAreas, sizeof(g_icefieldBEarlyAutoNavAreas)},
-    {"DAT/ST1101T.BIN", (void *)&g_icefieldBEarlyAutoNavExits, sizeof(g_icefieldBEarlyAutoNavExits)},
-    {"DAT/ST1101T.BIN", (void *)&g_icefieldBLateAutoNavAreas, sizeof(g_icefieldBLateAutoNavAreas)},
-    {"DAT/ST1101T.BIN", (void *)&g_icefieldBLateAutoNavExits, sizeof(g_icefieldBLateAutoNavExits)},
-    {"DAT/ST1101T.BIN", (void *)&g_icefieldBPohLines, sizeof(g_icefieldBPohLines)},
-    {"DAT/ST1101T.BIN", (void *)&g_icefieldBPohs, sizeof(g_icefieldBPohs)},
-    {"DAT/ST1101T.BIN", (void *)&g_icefieldBUnusedSnowlbits, sizeof(g_icefieldBUnusedSnowlbits)},
-    {"DAT/ST11T.BIN", (void *)&g_icefieldBArea0Story1MessageTrigger, sizeof(g_icefieldBArea0Story1MessageTrigger)},
-    {"DAT/ST11T.BIN", (void *)&g_icefieldBAreaUpdates, sizeof(g_icefieldBAreaUpdates)},
-    {"DAT/ST11T.BIN", (void *)&g_icefieldBAreaUpdatesStory0, sizeof(g_icefieldBAreaUpdatesStory0)},
-    {"DAT/ST11T.BIN", (void *)&g_icefieldBAreaUpdatesStory1, sizeof(g_icefieldBAreaUpdatesStory1)},
-    {"DAT/ST11T.BIN", (void *)&g_icefieldBAreaUpdatesStory2To20, sizeof(g_icefieldBAreaUpdatesStory2To20)},
-    {"DAT/ST11T.BIN", (void *)&g_icefieldBEarlyAutoNavAreas, sizeof(g_icefieldBEarlyAutoNavAreas)},
-    {"DAT/ST11T.BIN", (void *)&g_icefieldBEarlyAutoNavExits, sizeof(g_icefieldBEarlyAutoNavExits)},
-    {"DAT/ST11T.BIN", (void *)&g_icefieldBLateAutoNavAreas, sizeof(g_icefieldBLateAutoNavAreas)},
-    {"DAT/ST11T.BIN", (void *)&g_icefieldBLateAutoNavExits, sizeof(g_icefieldBLateAutoNavExits)},
-    {"DAT/ST11T.BIN", (void *)&g_icefieldBPohLines, sizeof(g_icefieldBPohLines)},
-    {"DAT/ST11T.BIN", (void *)&g_icefieldBPohs, sizeof(g_icefieldBPohs)},
-    {"DAT/ST11T.BIN", (void *)&g_icefieldBUnusedSnowlbits, sizeof(g_icefieldBUnusedSnowlbits)},
-    {0},
-};

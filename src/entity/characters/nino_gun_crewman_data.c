@@ -32,16 +32,3 @@ CollisionCylinder g_ninoGunCrewmanExtraCollisionShapes[5] = {
     { 0, 0, 0, 64, -160, 64 },   { 1696, -2176, 1664, 0, 1696, 2176 }, { 0, 2048, 0, -2112, 0, -2560 },
     { 0, 2048, 0, -2112, 0, 0 }, { 0, 2048, 0, -2112, 0, 2560 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_nino_gun_crewman_data[] = {
-    {"DAT/ST15T.BIN", (void *)&g_ninoGunCrewmanCollisionShape, sizeof(g_ninoGunCrewmanCollisionShape)},
-    {"DAT/ST15T.BIN", (void *)&g_ninoGunCrewmanExtraCollisionShapes, sizeof(g_ninoGunCrewmanExtraCollisionShapes)},
-    {"DAT/ST15T.BIN", (void *)&g_ninoGunCrewmanSteps, sizeof(g_ninoGunCrewmanSteps)},
-    {"DAT/ST15T.BIN", (void *)&g_unusedNinoGunCrewmanWanderTimes, sizeof(g_unusedNinoGunCrewmanWanderTimes)},
-    {"DAT/ST16T.BIN", (void *)&g_ninoGunCrewmanCollisionShape, sizeof(g_ninoGunCrewmanCollisionShape)},
-    {"DAT/ST16T.BIN", (void *)&g_ninoGunCrewmanExtraCollisionShapes, sizeof(g_ninoGunCrewmanExtraCollisionShapes)},
-    {"DAT/ST16T.BIN", (void *)&g_ninoGunCrewmanSteps, sizeof(g_ninoGunCrewmanSteps)},
-    {"DAT/ST16T.BIN", (void *)&g_unusedNinoGunCrewmanWanderTimes, sizeof(g_unusedNinoGunCrewmanWanderTimes)},
-    {0},
-};

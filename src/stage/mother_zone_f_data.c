@@ -3307,19 +3307,3 @@ EntitySpawn g_motherZoneEvent6DSpawn1[1] = {
 EntitySpawn g_motherZoneEvent6DSpawn2[1] = {
     { ENTITY_ACTIVE | ENTITY_VISIBLE, 2, SPAWN_ACTOR, 0x02, 0x68, 0, 0, 0, { 0, 0, 0, 0 }, 40, 0, 277, 0 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_mother_zone_f_data[] = {
-    {"DAT/ST5CT.BIN", (void *)&g_motherZoneFEmptyEventScenes, sizeof(g_motherZoneFEmptyEventScenes)},
-    {"DAT/ST5CT.BIN", (void *)&g_motherZoneFEmptyVoiceClipsHigh, sizeof(g_motherZoneFEmptyVoiceClipsHigh)},
-    {"DAT/ST5CT.BIN", (void *)&g_motherZoneFStageAreaCameras, sizeof(g_motherZoneFStageAreaCameras)},
-    {"DAT/ST5CT.BIN", (void *)&g_motherZoneFStageAreaDoors, sizeof(g_motherZoneFStageAreaDoors)},
-    {"DAT/ST5CT.BIN", (void *)&g_motherZoneFStageAreaDrawSettings, sizeof(g_motherZoneFStageAreaDrawSettings)},
-    {"DAT/ST5CT.BIN", (void *)&g_motherZoneFStageAreaEntities, sizeof(g_motherZoneFStageAreaEntities)},
-    {"DAT/ST5CT.BIN", (void *)&g_motherZoneFStageBackdrops, sizeof(g_motherZoneFStageBackdrops)},
-    {"DAT/ST5CT.BIN", (void *)&g_motherZoneFStageBackgroundLayers, sizeof(g_motherZoneFStageBackgroundLayers)},
-    {"DAT/ST5CT.BIN", (void *)&g_motherZoneFStageLayerList, sizeof(g_motherZoneFStageLayerList)},
-    {"DAT/ST5CT.BIN", (void *)&g_motherZoneFStageMapTileTextures, sizeof(g_motherZoneFStageMapTileTextures)},
-    {"DAT/ST5CT.BIN", (void *)&g_motherZoneFStageVoiceClipList, sizeof(g_motherZoneFStageVoiceClipList)},
-    {0},
-};

@@ -93,28 +93,3 @@ ActorFunc g_frongelMandaRuinsSteps[] = {
     Frongel_MandaRuins_FallToFloor, Frongel_MandaRuins_WaitWhileSignaled, Frongel_MandaRuins_LeapUp,
     Frongel_MandaRuins_KnockedBack, Frongel_MandaRuins_KnockedOutOfAir,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_frongel_manda_ruins_data[] = {
-    {"DAT/ST12T.BIN", (void *)&g_frongelVariant1CarriedSteps, sizeof(g_frongelVariant1CarriedSteps)},
-    {"DAT/ST12T.BIN", (void *)&g_frongelVariant1States, sizeof(g_frongelVariant1States)},
-    {"DAT/ST12T.BIN", (void *)&g_frongelVariant1Steps, sizeof(g_frongelVariant1Steps)},
-    {"DAT/ST12T.BIN", (void *)&g_unusedFrongelVariant1ThrowData, sizeof(g_unusedFrongelVariant1ThrowData)},
-    {"DAT/ST13T.BIN", (void *)&g_frongelMandaRuinsCarriedSteps, sizeof(g_frongelMandaRuinsCarriedSteps)},
-    {"DAT/ST13T.BIN", (void *)&g_frongelMandaRuinsStates, sizeof(g_frongelMandaRuinsStates)},
-    {"DAT/ST13T.BIN", (void *)&g_frongelMandaRuinsSteps, sizeof(g_frongelMandaRuinsSteps)},
-    {"DAT/ST13T.BIN", (void *)&g_frongelVariant1CarriedSteps, sizeof(g_frongelVariant1CarriedSteps)},
-    {"DAT/ST13T.BIN", (void *)&g_frongelVariant1States, sizeof(g_frongelVariant1States)},
-    {"DAT/ST13T.BIN", (void *)&g_frongelVariant1Steps, sizeof(g_frongelVariant1Steps)},
-    {"DAT/ST13T.BIN", (void *)&g_unusedFrongelMandaRuinsThrowData, sizeof(g_unusedFrongelMandaRuinsThrowData)},
-    {"DAT/ST13T.BIN", (void *)&g_unusedFrongelVariant1ThrowData, sizeof(g_unusedFrongelVariant1ThrowData)},
-    {"DAT/ST14T.BIN", (void *)&g_frongelVariant1CarriedSteps, sizeof(g_frongelVariant1CarriedSteps)},
-    {"DAT/ST14T.BIN", (void *)&g_frongelVariant1States, sizeof(g_frongelVariant1States)},
-    {"DAT/ST14T.BIN", (void *)&g_frongelVariant1Steps, sizeof(g_frongelVariant1Steps)},
-    {"DAT/ST14T.BIN", (void *)&g_unusedFrongelVariant1ThrowData, sizeof(g_unusedFrongelVariant1ThrowData)},
-    {"DAT/ST4ET.BIN", (void *)&g_frongelVariant1CarriedSteps, sizeof(g_frongelVariant1CarriedSteps)},
-    {"DAT/ST4ET.BIN", (void *)&g_frongelVariant1States, sizeof(g_frongelVariant1States)},
-    {"DAT/ST4ET.BIN", (void *)&g_frongelVariant1Steps, sizeof(g_frongelVariant1Steps)},
-    {"DAT/ST4ET.BIN", (void *)&g_unusedFrongelVariant1ThrowData, sizeof(g_unusedFrongelVariant1ThrowData)},
-    {0},
-};

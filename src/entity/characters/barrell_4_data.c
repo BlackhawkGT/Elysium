@@ -9,9 +9,3 @@ ActorSceneFunc g_barrellVariants[] = {
     DoNothing,
     Barrell_SaulKadaRuinsB_UpdateEntrance,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_barrell_4_data[] = {
-    {"DAT/ST27T.BIN", (void *)&g_barrellVariants, sizeof(g_barrellVariants)},
-    {0},
-};

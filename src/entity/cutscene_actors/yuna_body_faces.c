@@ -135,29 +135,3 @@ FaceAnimation g_yunaBodyMotherZoneFMouthAnimations[] = {
     /* 0 */ g_yunaBodyMotherZoneFMouthAnimation0,
     /* 1 */ g_yunaBodyMotherZoneFMouthAnimation1,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_cutscene_actors_yuna_body_faces[] = {
-    {"DAT/ST4BT.BIN", (void *)&g_yunaBodySulphurBottomDeckEyeAnimation0, sizeof(g_yunaBodySulphurBottomDeckEyeAnimation0)},
-    {"DAT/ST4BT.BIN", (void *)&g_yunaBodySulphurBottomDeckEyeAnimations, sizeof(g_yunaBodySulphurBottomDeckEyeAnimations)},
-    {"DAT/ST4BT.BIN", (void *)&g_yunaBodySulphurBottomDeckMouthAnimation0, sizeof(g_yunaBodySulphurBottomDeckMouthAnimation0)},
-    {"DAT/ST4BT.BIN", (void *)&g_yunaBodySulphurBottomDeckMouthAnimations, sizeof(g_yunaBodySulphurBottomDeckMouthAnimations)},
-    {"DAT/ST52T.BIN", (void *)&g_yunaBodyStage52EyeAnimation0, sizeof(g_yunaBodyStage52EyeAnimation0)},
-    {"DAT/ST52T.BIN", (void *)&g_yunaBodyStage52EyeAnimation1, sizeof(g_yunaBodyStage52EyeAnimation1)},
-    {"DAT/ST52T.BIN", (void *)&g_yunaBodyStage52EyeAnimation2, sizeof(g_yunaBodyStage52EyeAnimation2)},
-    {"DAT/ST52T.BIN", (void *)&g_yunaBodyStage52EyeAnimation3, sizeof(g_yunaBodyStage52EyeAnimation3)},
-    {"DAT/ST52T.BIN", (void *)&g_yunaBodyStage52EyeAnimation4, sizeof(g_yunaBodyStage52EyeAnimation4)},
-    {"DAT/ST52T.BIN", (void *)&g_yunaBodyStage52EyeAnimations, sizeof(g_yunaBodyStage52EyeAnimations)},
-    {"DAT/ST52T.BIN", (void *)&g_yunaBodyStage52MouthAnimation0, sizeof(g_yunaBodyStage52MouthAnimation0)},
-    {"DAT/ST52T.BIN", (void *)&g_yunaBodyStage52MouthAnimation1, sizeof(g_yunaBodyStage52MouthAnimation1)},
-    {"DAT/ST52T.BIN", (void *)&g_yunaBodyStage52MouthAnimation2, sizeof(g_yunaBodyStage52MouthAnimation2)},
-    {"DAT/ST52T.BIN", (void *)&g_yunaBodyStage52MouthAnimations, sizeof(g_yunaBodyStage52MouthAnimations)},
-    {"DAT/ST5CT.BIN", (void *)&g_yunaBodyMotherZoneFEyeAnimation0, sizeof(g_yunaBodyMotherZoneFEyeAnimation0)},
-    {"DAT/ST5CT.BIN", (void *)&g_yunaBodyMotherZoneFEyeAnimation1, sizeof(g_yunaBodyMotherZoneFEyeAnimation1)},
-    {"DAT/ST5CT.BIN", (void *)&g_yunaBodyMotherZoneFEyeAnimation2, sizeof(g_yunaBodyMotherZoneFEyeAnimation2)},
-    {"DAT/ST5CT.BIN", (void *)&g_yunaBodyMotherZoneFEyeAnimations, sizeof(g_yunaBodyMotherZoneFEyeAnimations)},
-    {"DAT/ST5CT.BIN", (void *)&g_yunaBodyMotherZoneFMouthAnimation0, sizeof(g_yunaBodyMotherZoneFMouthAnimation0)},
-    {"DAT/ST5CT.BIN", (void *)&g_yunaBodyMotherZoneFMouthAnimation1, sizeof(g_yunaBodyMotherZoneFMouthAnimation1)},
-    {"DAT/ST5CT.BIN", (void *)&g_yunaBodyMotherZoneFMouthAnimations, sizeof(g_yunaBodyMotherZoneFMouthAnimations)},
-    {0},
-};

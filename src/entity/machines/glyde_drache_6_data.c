@@ -61,20 +61,3 @@ ModelFunc g_glydeDracheDefensePlatformVariant1States[] = {
     GlydeDrache_Destroy,
     RemoveModelState,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_machines_glyde_drache_6_data[] = {
-    {"DAT/ST15T.BIN", (void *)&g_glydeDracheDefensePlatformVariant1States, sizeof(g_glydeDracheDefensePlatformVariant1States)},
-    {"DAT/ST15T.BIN", (void *)&g_glydeDracheDefensePlatformVariant1Steps, sizeof(g_glydeDracheDefensePlatformVariant1Steps)},
-    {"DAT/ST1802T.BIN", (void *)&g_glydeDracheNinoRoofVariant2CollisionShape, sizeof(g_glydeDracheNinoRoofVariant2CollisionShape)},
-    {"DAT/ST1802T.BIN", (void *)&g_glydeDracheNinoRoofVariant2States, sizeof(g_glydeDracheNinoRoofVariant2States)},
-    {"DAT/ST1804T.BIN", (void *)&g_glydeDracheNinoRoofVariant2CollisionShape, sizeof(g_glydeDracheNinoRoofVariant2CollisionShape)},
-    {"DAT/ST1804T.BIN", (void *)&g_glydeDracheNinoRoofVariant2States, sizeof(g_glydeDracheNinoRoofVariant2States)},
-    {"DAT/ST18T.BIN", (void *)&g_glydeDracheNinoRoofVariant2CollisionShape, sizeof(g_glydeDracheNinoRoofVariant2CollisionShape)},
-    {"DAT/ST18T.BIN", (void *)&g_glydeDracheNinoRoofVariant2States, sizeof(g_glydeDracheNinoRoofVariant2States)},
-    {"DAT/ST1902T.BIN", (void *)&g_glydeDracheAceRuminoaCityStates, sizeof(g_glydeDracheAceRuminoaCityStates)},
-    {"DAT/ST1902T.BIN", (void *)&g_glydeDracheAceRuminoaCitySteps, sizeof(g_glydeDracheAceRuminoaCitySteps)},
-    {"DAT/ST19T.BIN", (void *)&g_glydeDracheAceRuminoaCityStates, sizeof(g_glydeDracheAceRuminoaCityStates)},
-    {"DAT/ST19T.BIN", (void *)&g_glydeDracheAceRuminoaCitySteps, sizeof(g_glydeDracheAceRuminoaCitySteps)},
-    {0},
-};

@@ -44,20 +44,3 @@ SceneWord g_calbaniaEvent1ECameraScript[37] = {
     SCENE_CAMERA_ANGLE(228, 4021, 0),
     TIMELINE_STEP_WORD(0, 0, EVENT_UNTIL_TOLD), /* g_calbaniaEvent1ETimeline follows on the PS1 */
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_calbania_event_1e_data[] = {
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent1ECameraScript, sizeof(g_calbaniaEvent1ECameraScript)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent1EFirstTwin, sizeof(g_calbaniaEvent1EFirstTwin)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent1ESecondTwin, sizeof(g_calbaniaEvent1ESecondTwin)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent1ETimeline, sizeof(g_calbaniaEvent1ETimeline)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent1ECameraScript, sizeof(g_calbaniaEvent1ECameraScript)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent1EFirstTwin, sizeof(g_calbaniaEvent1EFirstTwin)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent1ESecondTwin, sizeof(g_calbaniaEvent1ESecondTwin)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent1ETimeline, sizeof(g_calbaniaEvent1ETimeline)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent1ECameraScript, sizeof(g_calbaniaEvent1ECameraScript)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent1EFirstTwin, sizeof(g_calbaniaEvent1EFirstTwin)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent1ESecondTwin, sizeof(g_calbaniaEvent1ESecondTwin)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent1ETimeline, sizeof(g_calbaniaEvent1ETimeline)},
-    {0},
-};

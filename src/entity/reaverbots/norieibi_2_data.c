@@ -44,20 +44,3 @@ int16_t g_unusedNorieibiVariant1ThrowDataCopy[16] = {
     40, -90, 0, 0, -60, -64, 60, 0, 90, -100, 0, 0, -100, -20, 60, 0,
 };
 #endif
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_norieibi_2_data[] = {
-    {"DAT/ST37T.BIN", (void *)&g_norieibiOutOfWaterSteps, sizeof(g_norieibiOutOfWaterSteps)},
-    {"DAT/ST37T.BIN", (void *)&g_norieibiVariant1OutOfWaterSteps, sizeof(g_norieibiVariant1OutOfWaterSteps)},
-    {"DAT/ST37T.BIN", (void *)&g_norieibiVariant1SwimSteps, sizeof(g_norieibiVariant1SwimSteps)},
-    {"DAT/ST37T.BIN", (void *)&g_unusedNorieibiThrowData, sizeof(g_unusedNorieibiThrowData)},
-    {"DAT/ST37T.BIN", (void *)&g_unusedNorieibiVariant1ThrowData, sizeof(g_unusedNorieibiVariant1ThrowData)},
-    {"DAT/ST38T.BIN", (void *)&g_norieibiOutOfWaterSteps, sizeof(g_norieibiOutOfWaterSteps)},
-    {"DAT/ST38T.BIN", (void *)&g_norieibiVariant1OutOfWaterSteps, sizeof(g_norieibiVariant1OutOfWaterSteps)},
-    {"DAT/ST38T.BIN", (void *)&g_norieibiVariant1SwimSteps, sizeof(g_norieibiVariant1SwimSteps)},
-    {"DAT/ST38T.BIN", (void *)&g_unusedNorieibiThrowData, sizeof(g_unusedNorieibiThrowData)},
-    {"DAT/ST38T.BIN", (void *)&g_unusedNorieibiVariant1ThrowDataCopy, sizeof(g_unusedNorieibiVariant1ThrowDataCopy)},
-    {"DAT/ST50T.BIN", (void *)&g_norieibiOutOfWaterSteps, sizeof(g_norieibiOutOfWaterSteps)},
-    {"DAT/ST50T.BIN", (void *)&g_unusedNorieibiThrowData, sizeof(g_unusedNorieibiThrowData)},
-    {0},
-};

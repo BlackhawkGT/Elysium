@@ -45,20 +45,11 @@ GlydeDracheTurnLimit g_wanderingDracheTurnLimits[8] = {
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_machines_glyde_drache_ace_2_data[] = {
-    {"DAT/ST1802T.BIN", (void *)&g_glydeDracheNinoRoofSteps, sizeof(g_glydeDracheNinoRoofSteps)},
-    {"DAT/ST1804T.BIN", (void *)&g_glydeDracheNinoRoofSteps, sizeof(g_glydeDracheNinoRoofSteps)},
-    {"DAT/ST18T.BIN", (void *)&g_glydeDracheNinoRoofSteps, sizeof(g_glydeDracheNinoRoofSteps)},
-    {"DAT/ST3001T.BIN", (void *)&g_dracheAceTakenSpotCount, sizeof(g_dracheAceTakenSpotCount)},
-    {"DAT/ST3001T.BIN", (void *)&g_dracheAceTakenSpots, sizeof(g_dracheAceTakenSpots)},
-    {"DAT/ST3001T.BIN", (void *)&g_glydeDracheAceVariant3States, sizeof(g_glydeDracheAceVariant3States)},
-    {"DAT/ST3001T.BIN", (void *)&g_glydesBaseDracheAceCount, sizeof(g_glydesBaseDracheAceCount)},
-    {"DAT/ST3001T.BIN", (void *)&g_glydesBaseDracheAceCountPadding, sizeof(g_glydesBaseDracheAceCountPadding)},
-    {"DAT/ST3001T.BIN", (void *)&g_wanderingDracheTurnLimits, sizeof(g_wanderingDracheTurnLimits)},
-    {"DAT/ST30T.BIN", (void *)&g_dracheAceTakenSpotCount, sizeof(g_dracheAceTakenSpotCount)},
-    {"DAT/ST30T.BIN", (void *)&g_dracheAceTakenSpots, sizeof(g_dracheAceTakenSpots)},
-    {"DAT/ST30T.BIN", (void *)&g_glydeDracheAceVariant3States, sizeof(g_glydeDracheAceVariant3States)},
-    {"DAT/ST30T.BIN", (void *)&g_glydesBaseDracheAceCount, sizeof(g_glydesBaseDracheAceCount)},
-    {"DAT/ST30T.BIN", (void *)&g_glydesBaseDracheAceCountPadding, sizeof(g_glydesBaseDracheAceCountPadding)},
-    {"DAT/ST30T.BIN", (void *)&g_wanderingDracheTurnLimits, sizeof(g_wanderingDracheTurnLimits)},
+    {"DAT/ST3001T.BIN", &g_dracheAceTakenSpotCount, sizeof(g_dracheAceTakenSpotCount)},
+    {"DAT/ST3001T.BIN", &g_dracheAceTakenSpots, sizeof(g_dracheAceTakenSpots)},
+    {"DAT/ST3001T.BIN", &g_glydesBaseDracheAceCount, sizeof(g_glydesBaseDracheAceCount)},
+    {"DAT/ST30T.BIN", &g_dracheAceTakenSpotCount, sizeof(g_dracheAceTakenSpotCount)},
+    {"DAT/ST30T.BIN", &g_dracheAceTakenSpots, sizeof(g_dracheAceTakenSpots)},
+    {"DAT/ST30T.BIN", &g_glydesBaseDracheAceCount, sizeof(g_glydesBaseDracheAceCount)},
     {0},
 };

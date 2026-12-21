@@ -102,18 +102,3 @@ UnitFunc g_saulKadaRuinsBAnimatedSpriteUnitStates[] = {
     DrawRisingPuffSprites,
     DespawnUnit,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_common_animated_sprite_and_color_burst_data[] = {
-    {"COMMON/GAME.BIN", (void *)&g_dustPuffStates, sizeof(g_dustPuffStates)},
-    {"COMMON/GAME.BIN", (void *)&g_paletteFadeStates, sizeof(g_paletteFadeStates)},
-    {"COMMON/GAME.BIN", (void *)&g_spriteUnitStates, sizeof(g_spriteUnitStates)},
-    {"COMMON/PL00R0B.BIN", (void *)&g_bladeArmWallFlashStates, sizeof(g_bladeArmWallFlashStates)},
-    {"COMMON/PL00R0C.BIN", (void *)&g_machineGunArmBulletGlowStates, sizeof(g_machineGunArmBulletGlowStates)},
-    {"DAT/ST1001T.BIN", (void *)&g_icefieldAuroraStates, sizeof(g_icefieldAuroraStates)},
-    {"DAT/ST10T.BIN", (void *)&g_icefieldAuroraStates, sizeof(g_icefieldAuroraStates)},
-    {"DAT/ST1101T.BIN", (void *)&g_icefieldAuroraStates, sizeof(g_icefieldAuroraStates)},
-    {"DAT/ST11T.BIN", (void *)&g_icefieldAuroraStates, sizeof(g_icefieldAuroraStates)},
-    {"DAT/ST27T.BIN", (void *)&g_saulKadaRuinsBAnimatedSpriteUnitStates, sizeof(g_saulKadaRuinsBAnimatedSpriteUnitStates)},
-    {0},
-};

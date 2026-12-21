@@ -32,23 +32,3 @@ uint32_t g_calbaniaBaseFrontLateAutoNavAreas[10] = {
 uint16_t g_calbaniaBaseFrontStory9Cells[14] = {
     0x4F3F, 0x4D3E, 0x4B3E, 0x4A3E, 0x483E, 0x463E, 0x473D, 0x473B, 0x463A, 0x4738, 0x4637, 0x4735, 0x4633, 0x4632,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_calbania_base_front_4_data[] = {
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaBaseFrontAutoNavAreas, sizeof(g_calbaniaBaseFrontAutoNavAreas)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaBaseFrontAutoNavExits, sizeof(g_calbaniaBaseFrontAutoNavExits)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaBaseFrontLateAutoNavAreas, sizeof(g_calbaniaBaseFrontLateAutoNavAreas)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaBaseFrontLateAutoNavExits, sizeof(g_calbaniaBaseFrontLateAutoNavExits)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaBaseFrontStory9Cells, sizeof(g_calbaniaBaseFrontStory9Cells)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaBaseFrontAutoNavAreas, sizeof(g_calbaniaBaseFrontAutoNavAreas)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaBaseFrontAutoNavExits, sizeof(g_calbaniaBaseFrontAutoNavExits)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaBaseFrontLateAutoNavAreas, sizeof(g_calbaniaBaseFrontLateAutoNavAreas)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaBaseFrontLateAutoNavExits, sizeof(g_calbaniaBaseFrontLateAutoNavExits)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaBaseFrontStory9Cells, sizeof(g_calbaniaBaseFrontStory9Cells)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaBaseFrontAutoNavAreas, sizeof(g_calbaniaBaseFrontAutoNavAreas)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaBaseFrontAutoNavExits, sizeof(g_calbaniaBaseFrontAutoNavExits)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaBaseFrontLateAutoNavAreas, sizeof(g_calbaniaBaseFrontLateAutoNavAreas)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaBaseFrontLateAutoNavExits, sizeof(g_calbaniaBaseFrontLateAutoNavExits)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaBaseFrontStory9Cells, sizeof(g_calbaniaBaseFrontStory9Cells)},
-    {0},
-};

@@ -5,10 +5,3 @@
 CollisionCylinder g_johnnyDefensePlatformExtraCollisionShapes[1] = {
     { 0, 0, 0, 64, -160, 64 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_johnny_defense_platform_2_data[] = {
-    {"DAT/ST15T.BIN", (void *)&g_johnnyDefensePlatformExtraCollisionShapes, sizeof(g_johnnyDefensePlatformExtraCollisionShapes)},
-    {"DAT/ST16T.BIN", (void *)&g_johnnyDefensePlatformExtraCollisionShapes, sizeof(g_johnnyDefensePlatformExtraCollisionShapes)},
-    {0},
-};

@@ -31,18 +31,3 @@ JohnnyDefensePlatformPath g_johnnyDefensePlatformPaths[2] = {
     { 3, g_johnnyDefensePlatformPathTargets0, g_johnnyDefensePlatformPathPoints0 },
     { 2, g_johnnyDefensePlatformPathTargets1, g_johnnyDefensePlatformPathPoints1 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_johnny_5_data[] = {
-    {"DAT/ST15T.BIN", (void *)&g_johnnyDefensePlatformPathPoints0, sizeof(g_johnnyDefensePlatformPathPoints0)},
-    {"DAT/ST15T.BIN", (void *)&g_johnnyDefensePlatformPathPoints1, sizeof(g_johnnyDefensePlatformPathPoints1)},
-    {"DAT/ST15T.BIN", (void *)&g_johnnyDefensePlatformPathTargets0, sizeof(g_johnnyDefensePlatformPathTargets0)},
-    {"DAT/ST15T.BIN", (void *)&g_johnnyDefensePlatformPathTargets1, sizeof(g_johnnyDefensePlatformPathTargets1)},
-    {"DAT/ST15T.BIN", (void *)&g_johnnyDefensePlatformPaths, sizeof(g_johnnyDefensePlatformPaths)},
-    {"DAT/ST16T.BIN", (void *)&g_johnnyDefensePlatformPathPoints0, sizeof(g_johnnyDefensePlatformPathPoints0)},
-    {"DAT/ST16T.BIN", (void *)&g_johnnyDefensePlatformPathPoints1, sizeof(g_johnnyDefensePlatformPathPoints1)},
-    {"DAT/ST16T.BIN", (void *)&g_johnnyDefensePlatformPathTargets0, sizeof(g_johnnyDefensePlatformPathTargets0)},
-    {"DAT/ST16T.BIN", (void *)&g_johnnyDefensePlatformPathTargets1, sizeof(g_johnnyDefensePlatformPathTargets1)},
-    {"DAT/ST16T.BIN", (void *)&g_johnnyDefensePlatformPaths, sizeof(g_johnnyDefensePlatformPaths)},
-    {0},
-};

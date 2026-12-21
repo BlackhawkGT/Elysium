@@ -47,13 +47,8 @@ SceneWord g_defensePlatformCWeaponDevelopmentCameraScript[11] = {
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_menu_weapon_development_defense_platform_data[] = {
-    {"DAT/ST04T.BIN", (void *)&g_itemCombinations, sizeof(g_itemCombinations)},
-    {"DAT/ST04T.BIN", (void *)&g_weaponDevelopmentItems, sizeof(g_weaponDevelopmentItems)},
-    {"DAT/ST1902T.BIN", (void *)&g_defensePlatformCWeaponDevelopmentCameraScript, sizeof(g_defensePlatformCWeaponDevelopmentCameraScript)},
-    {"DAT/ST1902T.BIN", (void *)&g_itemCombinations, sizeof(g_itemCombinations)},
-    {"DAT/ST1902T.BIN", (void *)&g_weaponDevelopmentItems, sizeof(g_weaponDevelopmentItems)},
-    {"DAT/ST19T.BIN", (void *)&g_defensePlatformCWeaponDevelopmentCameraScript, sizeof(g_defensePlatformCWeaponDevelopmentCameraScript)},
-    {"DAT/ST19T.BIN", (void *)&g_itemCombinations, sizeof(g_itemCombinations)},
-    {"DAT/ST19T.BIN", (void *)&g_weaponDevelopmentItems, sizeof(g_weaponDevelopmentItems)},
+    {"DAT/ST04T.BIN", &g_weaponDevelopmentItems, sizeof(g_weaponDevelopmentItems)},
+    {"DAT/ST1902T.BIN", &g_weaponDevelopmentItems, sizeof(g_weaponDevelopmentItems)},
+    {"DAT/ST19T.BIN", &g_weaponDevelopmentItems, sizeof(g_weaponDevelopmentItems)},
     {0},
 };

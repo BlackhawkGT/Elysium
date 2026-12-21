@@ -20,16 +20,3 @@ uint8_t g_muttiBirdbotDropDelays[4] = {
     30,
     0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_bosses_mutti_3_data[] = {
-    {"DAT/ST1703T.BIN", (void *)&g_muttiActions, sizeof(g_muttiActions)},
-    {"DAT/ST1703T.BIN", (void *)&g_muttiBirdbotDropDelays, sizeof(g_muttiBirdbotDropDelays)},
-    {"DAT/ST1704T.BIN", (void *)&g_muttiActions, sizeof(g_muttiActions)},
-    {"DAT/ST1704T.BIN", (void *)&g_muttiBirdbotDropDelays, sizeof(g_muttiBirdbotDropDelays)},
-    {"DAT/ST1706T.BIN", (void *)&g_muttiActions, sizeof(g_muttiActions)},
-    {"DAT/ST1706T.BIN", (void *)&g_muttiBirdbotDropDelays, sizeof(g_muttiBirdbotDropDelays)},
-    {"DAT/ST17T.BIN", (void *)&g_muttiActions, sizeof(g_muttiActions)},
-    {"DAT/ST17T.BIN", (void *)&g_muttiBirdbotDropDelays, sizeof(g_muttiBirdbotDropDelays)},
-    {0},
-};

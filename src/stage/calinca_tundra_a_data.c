@@ -578,7 +578,7 @@ extern const TreasureChestContents g_treasureChestContents0[76];
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_calinca_tundra_a_data[] = {
-    {"DAT/ST0DT.BIN", (void *)&g_calincaTundraAStageAreaEvents, sizeof(g_calincaTundraAStageAreaEvents)},
-    {"DAT/ST0DT.BIN", (void *)&g_calincaTundraAStageAreaSpawn, sizeof(g_calincaTundraAStageAreaSpawn)},
+    {"DAT/ST0DT.BIN", &g_calincaTundraAAreaSignals, sizeof(g_calincaTundraAAreaSignals)},
+    {"DAT/ST0DT.BIN", &g_calincaTundraAEncounters, sizeof(g_calincaTundraAEncounters)},
     {0},
 };

@@ -36,3 +36,12 @@ uint16_t g_mapPieceGroupDamage[64] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 };
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_world_map_pieces_data[] = {
+    {"COMMON/GAME.BIN", &g_mapPieceDamage, sizeof(g_mapPieceDamage)},
+    {"COMMON/GAME.BIN", &g_mapPieceGroupDamage, sizeof(g_mapPieceGroupDamage)},
+    {"COMMON/GAME.BIN", &g_mapPieceHitCount, sizeof(g_mapPieceHitCount)},
+    {"COMMON/GAME.BIN", &g_mapPieceHitQueue, sizeof(g_mapPieceHitQueue)},
+    {0},
+};

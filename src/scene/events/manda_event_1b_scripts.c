@@ -116,16 +116,3 @@ SceneWord g_mandaEvent1BCameraScript[] = {
     SCENE_CAMERA_ANGLE(178, 4015, 243),
     SCENE_END,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_manda_event_1b_scripts[] = {
-    {"DAT/ST2502T.BIN", (void *)&g_mandaEvent1BCameraScript, sizeof(g_mandaEvent1BCameraScript)},
-    {"DAT/ST2502T.BIN", (void *)&g_mandaEvent1BCue2JagdKrabbe, sizeof(g_mandaEvent1BCue2JagdKrabbe)},
-    {"DAT/ST2502T.BIN", (void *)&g_mandaEvent1BCue7JagdKrabbe, sizeof(g_mandaEvent1BCue7JagdKrabbe)},
-    {"DAT/ST2502T.BIN", (void *)&g_mandaEvent1BTron, sizeof(g_mandaEvent1BTron)},
-    {"DAT/ST25T.BIN", (void *)&g_mandaEvent1BCameraScript, sizeof(g_mandaEvent1BCameraScript)},
-    {"DAT/ST25T.BIN", (void *)&g_mandaEvent1BCue2JagdKrabbe, sizeof(g_mandaEvent1BCue2JagdKrabbe)},
-    {"DAT/ST25T.BIN", (void *)&g_mandaEvent1BCue7JagdKrabbe, sizeof(g_mandaEvent1BCue7JagdKrabbe)},
-    {"DAT/ST25T.BIN", (void *)&g_mandaEvent1BTron, sizeof(g_mandaEvent1BTron)},
-    {0},
-};

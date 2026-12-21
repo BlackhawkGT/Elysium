@@ -8,10 +8,3 @@ MapScreenRoom g_elysiumMapCells[15] = {
     { 0, 0, 0, 0, 166, 185 }, { 0, 0, 0, 0, 118, 185 }, { 0, 0, 0, 0, 118, 233 }, { 0, 0, 0, 0, 22, 137 },
     { 0, 0, 0, 0, 118, 41 },  { 0, 0, 0, 0, 214, 137 }, { 0, 0, 1, 0, 127, 128 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_world_map_screen_drawing_2_data[] = {
-    {"DAT/ST40T.BIN", (void *)&g_elysiumMapCells, sizeof(g_elysiumMapCells)},
-    {"DAT/ST56T.BIN", (void *)&g_elysiumMapCells, sizeof(g_elysiumMapCells)},
-    {0},
-};

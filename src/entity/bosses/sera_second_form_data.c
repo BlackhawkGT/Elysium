@@ -59,16 +59,3 @@ SeraSecondFormStateFunc g_seraSecondFormFightSteps[] = {
 int16_t g_seraSecondFormScenePartFadeDelays[18] = {
     48, 32, 24, 16, 40, 32, 24, 128, 160, 256, 112, 104, 104, 96, 32, 32, 0, 0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_bosses_sera_second_form_data[] = {
-    {"DAT/ST1F01T.BIN", (void *)&g_elysiumShuttleKinds, sizeof(g_elysiumShuttleKinds)},
-    {"DAT/ST1F02T.BIN", (void *)&g_elysiumShuttleKinds, sizeof(g_elysiumShuttleKinds)},
-    {"DAT/ST1FT.BIN", (void *)&g_elysiumShuttleKinds, sizeof(g_elysiumShuttleKinds)},
-    {"DAT/ST52T.BIN", (void *)&g_elysiumShuttleKinds, sizeof(g_elysiumShuttleKinds)},
-    {"DAT/ST5CT.BIN", (void *)&g_seraSecondFormFightSteps, sizeof(g_seraSecondFormFightSteps)},
-    {"DAT/ST5CT.BIN", (void *)&g_seraSecondFormScenePartFadeDelays, sizeof(g_seraSecondFormScenePartFadeDelays)},
-    {"DAT/ST5CT.BIN", (void *)&g_seraSecondFormStates, sizeof(g_seraSecondFormStates)},
-    {"DAT/ST5CT.BIN", (void *)&g_seraSecondFormVariant3States, sizeof(g_seraSecondFormVariant3States)},
-    {0},
-};

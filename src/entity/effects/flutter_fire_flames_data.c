@@ -22,12 +22,3 @@ ModelFunc g_ruinsItemPickupStates[] = {
     RuinsItemPickup_WaitToBeTaken,
     RemoveModelState,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_effects_flutter_fire_flames_data[] = {
-    {"DAT/ST14T.BIN", (void *)&g_ruinsItemPickupStates, sizeof(g_ruinsItemPickupStates)},
-    {"DAT/ST1ET.BIN", (void *)&g_flutterFireFlamesStates, sizeof(g_flutterFireFlamesStates)},
-    {"DAT/ST28T.BIN", (void *)&g_ruinsItemPickupStates, sizeof(g_ruinsItemPickupStates)},
-    {"DAT/ST2FT.BIN", (void *)&g_ruinsItemPickupStates, sizeof(g_ruinsItemPickupStates)},
-    {0},
-};

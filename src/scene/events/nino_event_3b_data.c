@@ -25,11 +25,3 @@ EventStep g_ninoEvent3BTimeline[10] = {
     EVENT_STEP(0, 8, 350, NinoEvent3B_ShowPlayerTalkingAndFadeOut),
     EVENT_END,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_nino_event_3b_data[] = {
-    {"DAT/ST1802T.BIN", (void *)&g_ninoEvent3BTimeline, sizeof(g_ninoEvent3BTimeline)},
-    {"DAT/ST1804T.BIN", (void *)&g_ninoEvent3BTimeline, sizeof(g_ninoEvent3BTimeline)},
-    {"DAT/ST18T.BIN", (void *)&g_ninoEvent3BTimeline, sizeof(g_ninoEvent3BTimeline)},
-    {0},
-};

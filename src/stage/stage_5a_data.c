@@ -270,10 +270,3 @@ MapRenderSettings g_stage5AAreaDrawSettings[1] = {
     { { 0x40, 0x40, 0x40 }, 0, 13107, 8, 0, { 3072, 1536, 768 }, 1, { 3584, 1792, 896 }, 0, 1, 0, 0, 2560, 2816, 5632, 384 },
 };
 /* clang-format on */
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_stage_5a_data[] = {
-    {"DAT/ST5AT.BIN", (void *)&g_stage5AStageModelTypes, sizeof(g_stage5AStageModelTypes)},
-    {"DAT/ST5AT.BIN", (void *)&g_stage5AStagePaletteFadeList, sizeof(g_stage5AStagePaletteFadeList)},
-    {0},
-};

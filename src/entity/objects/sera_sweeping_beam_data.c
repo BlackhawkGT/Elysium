@@ -49,21 +49,3 @@ uint8_t g_seraSweepingBeamWidths[4] = {
     48,
 };
 #endif
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_objects_sera_sweeping_beam_data[] = {
-    {"DAT/ST0E01T.BIN", (void *)&g_seraSweepingBeamCalincaTundraStates, sizeof(g_seraSweepingBeamCalincaTundraStates)},
-    {"DAT/ST0E01T.BIN", (void *)&g_seraSweepingBeamStripColors, sizeof(g_seraSweepingBeamStripColors)},
-    {"DAT/ST0E01T.BIN", (void *)&g_seraSweepingBeamWidths, sizeof(g_seraSweepingBeamWidths)},
-    {"DAT/ST0E01T.BIN", (void *)&g_unusedSeraSweepingBeamWords, sizeof(g_unusedSeraSweepingBeamWords)},
-    {"DAT/ST0E02T.BIN", (void *)&g_seraSweepingBeamCalincaTundraStates, sizeof(g_seraSweepingBeamCalincaTundraStates)},
-    {"DAT/ST0E02T.BIN", (void *)&g_seraSweepingBeamStripColors, sizeof(g_seraSweepingBeamStripColors)},
-    {"DAT/ST0E02T.BIN", (void *)&g_seraSweepingBeamWidths, sizeof(g_seraSweepingBeamWidths)},
-    {"DAT/ST0E02T.BIN", (void *)&g_unusedSeraSweepingBeamWords, sizeof(g_unusedSeraSweepingBeamWords)},
-    {"DAT/ST0ET.BIN", (void *)&g_seraSweepingBeamCalincaTundraStates, sizeof(g_seraSweepingBeamCalincaTundraStates)},
-    {"DAT/ST0ET.BIN", (void *)&g_seraSweepingBeamStripColors, sizeof(g_seraSweepingBeamStripColors)},
-    {"DAT/ST0ET.BIN", (void *)&g_seraSweepingBeamWidths, sizeof(g_seraSweepingBeamWidths)},
-    {"DAT/ST0ET.BIN", (void *)&g_unusedSeraSweepingBeamWords, sizeof(g_unusedSeraSweepingBeamWords)},
-    {"DAT/ST5CT.BIN", (void *)&g_seraSweepingBeamStates, sizeof(g_seraSweepingBeamStates)},
-    {0},
-};

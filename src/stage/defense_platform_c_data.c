@@ -199,34 +199,3 @@ PositionSpot g_defensePlatformCAttachedGlowSpot2 = { 1888, -2320, 400, 0 };
 
 /* 0x800F618C */
 PositionSpot g_defensePlatformCAttachedGlowSpot3 = { -624, -2320, -1888, 0 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_defense_platform_c_data[] = {
-    {"DAT/ST1902T.BIN", (void *)&g_defensePlatformCArea0Actors, sizeof(g_defensePlatformCArea0Actors)},
-    {"DAT/ST1902T.BIN", (void *)&g_defensePlatformCAreaCameras, sizeof(g_defensePlatformCAreaCameras)},
-    {"DAT/ST1902T.BIN", (void *)&g_defensePlatformCAreaDrawSettings, sizeof(g_defensePlatformCAreaDrawSettings)},
-    {"DAT/ST1902T.BIN", (void *)&g_defensePlatformCAreaFogLevels, sizeof(g_defensePlatformCAreaFogLevels)},
-    {"DAT/ST1902T.BIN", (void *)&g_defensePlatformCAreaScripts, sizeof(g_defensePlatformCAreaScripts)},
-    {"DAT/ST1902T.BIN", (void *)&g_defensePlatformCAreaScriptsStory10To20, sizeof(g_defensePlatformCAreaScriptsStory10To20)},
-    {"DAT/ST1902T.BIN", (void *)&g_defensePlatformCAreaScriptsStory6, sizeof(g_defensePlatformCAreaScriptsStory6)},
-    {"DAT/ST1902T.BIN", (void *)&g_defensePlatformCAreaScriptsStory7To8, sizeof(g_defensePlatformCAreaScriptsStory7To8)},
-    {"DAT/ST1902T.BIN", (void *)&g_defensePlatformCAreaScriptsStory9, sizeof(g_defensePlatformCAreaScriptsStory9)},
-    {"DAT/ST1902T.BIN", (void *)&g_defensePlatformCAttachedGlowSpot1, sizeof(g_defensePlatformCAttachedGlowSpot1)},
-    {"DAT/ST1902T.BIN", (void *)&g_defensePlatformCAttachedGlowSpot2, sizeof(g_defensePlatformCAttachedGlowSpot2)},
-    {"DAT/ST1902T.BIN", (void *)&g_defensePlatformCAttachedGlowSpot3, sizeof(g_defensePlatformCAttachedGlowSpot3)},
-    {"DAT/ST1902T.BIN", (void *)&g_defensePlatformCMapTileTextures, sizeof(g_defensePlatformCMapTileTextures)},
-    {"DAT/ST19T.BIN", (void *)&g_defensePlatformCArea0Actors, sizeof(g_defensePlatformCArea0Actors)},
-    {"DAT/ST19T.BIN", (void *)&g_defensePlatformCAreaCameras, sizeof(g_defensePlatformCAreaCameras)},
-    {"DAT/ST19T.BIN", (void *)&g_defensePlatformCAreaDrawSettings, sizeof(g_defensePlatformCAreaDrawSettings)},
-    {"DAT/ST19T.BIN", (void *)&g_defensePlatformCAreaFogLevels, sizeof(g_defensePlatformCAreaFogLevels)},
-    {"DAT/ST19T.BIN", (void *)&g_defensePlatformCAreaScripts, sizeof(g_defensePlatformCAreaScripts)},
-    {"DAT/ST19T.BIN", (void *)&g_defensePlatformCAreaScriptsStory10To20, sizeof(g_defensePlatformCAreaScriptsStory10To20)},
-    {"DAT/ST19T.BIN", (void *)&g_defensePlatformCAreaScriptsStory6, sizeof(g_defensePlatformCAreaScriptsStory6)},
-    {"DAT/ST19T.BIN", (void *)&g_defensePlatformCAreaScriptsStory7To8, sizeof(g_defensePlatformCAreaScriptsStory7To8)},
-    {"DAT/ST19T.BIN", (void *)&g_defensePlatformCAreaScriptsStory9, sizeof(g_defensePlatformCAreaScriptsStory9)},
-    {"DAT/ST19T.BIN", (void *)&g_defensePlatformCAttachedGlowSpot1, sizeof(g_defensePlatformCAttachedGlowSpot1)},
-    {"DAT/ST19T.BIN", (void *)&g_defensePlatformCAttachedGlowSpot2, sizeof(g_defensePlatformCAttachedGlowSpot2)},
-    {"DAT/ST19T.BIN", (void *)&g_defensePlatformCAttachedGlowSpot3, sizeof(g_defensePlatformCAttachedGlowSpot3)},
-    {"DAT/ST19T.BIN", (void *)&g_defensePlatformCMapTileTextures, sizeof(g_defensePlatformCMapTileTextures)},
-    {0},
-};

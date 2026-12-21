@@ -44,38 +44,3 @@ CollisionCylinder g_homingTorpedoExtraCollisionShapes[1] = {
 int16_t g_homingTorpedoGlowLevels[8] = {
     0, 1, 2, 3, 3, 3, 2, 1,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_effects_homing_torpedo_data[] = {
-    {"DAT/ST28T.BIN", (void *)&g_drillBonBombSteps, sizeof(g_drillBonBombSteps)},
-    {"DAT/ST28T.BIN", (void *)&g_homingTorpedoCollisionShapes, sizeof(g_homingTorpedoCollisionShapes)},
-    {"DAT/ST28T.BIN", (void *)&g_homingTorpedoExtraCollisionShapes, sizeof(g_homingTorpedoExtraCollisionShapes)},
-    {"DAT/ST28T.BIN", (void *)&g_homingTorpedoGlowLevels, sizeof(g_homingTorpedoGlowLevels)},
-    {"DAT/ST28T.BIN", (void *)&g_homingTorpedoHoverSteps, sizeof(g_homingTorpedoHoverSteps)},
-    {"DAT/ST28T.BIN", (void *)&g_homingTorpedoStates, sizeof(g_homingTorpedoStates)},
-    {"DAT/ST2FT.BIN", (void *)&g_drillBonBombSteps, sizeof(g_drillBonBombSteps)},
-    {"DAT/ST2FT.BIN", (void *)&g_homingTorpedoCollisionShapes, sizeof(g_homingTorpedoCollisionShapes)},
-    {"DAT/ST2FT.BIN", (void *)&g_homingTorpedoExtraCollisionShapes, sizeof(g_homingTorpedoExtraCollisionShapes)},
-    {"DAT/ST2FT.BIN", (void *)&g_homingTorpedoGlowLevels, sizeof(g_homingTorpedoGlowLevels)},
-    {"DAT/ST2FT.BIN", (void *)&g_homingTorpedoHoverSteps, sizeof(g_homingTorpedoHoverSteps)},
-    {"DAT/ST2FT.BIN", (void *)&g_homingTorpedoStates, sizeof(g_homingTorpedoStates)},
-    {"DAT/ST37T.BIN", (void *)&g_drillBonBombSteps, sizeof(g_drillBonBombSteps)},
-    {"DAT/ST37T.BIN", (void *)&g_homingTorpedoCollisionShapes, sizeof(g_homingTorpedoCollisionShapes)},
-    {"DAT/ST37T.BIN", (void *)&g_homingTorpedoExtraCollisionShapes, sizeof(g_homingTorpedoExtraCollisionShapes)},
-    {"DAT/ST37T.BIN", (void *)&g_homingTorpedoGlowLevels, sizeof(g_homingTorpedoGlowLevels)},
-    {"DAT/ST37T.BIN", (void *)&g_homingTorpedoHoverSteps, sizeof(g_homingTorpedoHoverSteps)},
-    {"DAT/ST37T.BIN", (void *)&g_homingTorpedoStates, sizeof(g_homingTorpedoStates)},
-    {"DAT/ST38T.BIN", (void *)&g_drillBonBombSteps, sizeof(g_drillBonBombSteps)},
-    {"DAT/ST38T.BIN", (void *)&g_homingTorpedoCollisionShapes, sizeof(g_homingTorpedoCollisionShapes)},
-    {"DAT/ST38T.BIN", (void *)&g_homingTorpedoExtraCollisionShapes, sizeof(g_homingTorpedoExtraCollisionShapes)},
-    {"DAT/ST38T.BIN", (void *)&g_homingTorpedoGlowLevels, sizeof(g_homingTorpedoGlowLevels)},
-    {"DAT/ST38T.BIN", (void *)&g_homingTorpedoHoverSteps, sizeof(g_homingTorpedoHoverSteps)},
-    {"DAT/ST38T.BIN", (void *)&g_homingTorpedoStates, sizeof(g_homingTorpedoStates)},
-    {"DAT/ST50T.BIN", (void *)&g_drillBonBombSteps, sizeof(g_drillBonBombSteps)},
-    {"DAT/ST50T.BIN", (void *)&g_homingTorpedoCollisionShapes, sizeof(g_homingTorpedoCollisionShapes)},
-    {"DAT/ST50T.BIN", (void *)&g_homingTorpedoExtraCollisionShapes, sizeof(g_homingTorpedoExtraCollisionShapes)},
-    {"DAT/ST50T.BIN", (void *)&g_homingTorpedoGlowLevels, sizeof(g_homingTorpedoGlowLevels)},
-    {"DAT/ST50T.BIN", (void *)&g_homingTorpedoHoverSteps, sizeof(g_homingTorpedoHoverSteps)},
-    {"DAT/ST50T.BIN", (void *)&g_homingTorpedoStates, sizeof(g_homingTorpedoStates)},
-    {0},
-};

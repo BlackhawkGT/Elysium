@@ -29,28 +29,3 @@ FaceAnimation g_johnnyEyeAnimations[] = {
     /* 2 */ g_johnnyEyeAnimation2,
     /* 3 */ g_johnnyEyeAnimation3,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_johnny_faces[] = {
-    {"DAT/ST1703T.BIN", (void *)&g_johnnyEyeAnimation0, sizeof(g_johnnyEyeAnimation0)},
-    {"DAT/ST1703T.BIN", (void *)&g_johnnyEyeAnimation1, sizeof(g_johnnyEyeAnimation1)},
-    {"DAT/ST1703T.BIN", (void *)&g_johnnyEyeAnimation2, sizeof(g_johnnyEyeAnimation2)},
-    {"DAT/ST1703T.BIN", (void *)&g_johnnyEyeAnimation3, sizeof(g_johnnyEyeAnimation3)},
-    {"DAT/ST1703T.BIN", (void *)&g_johnnyEyeAnimations, sizeof(g_johnnyEyeAnimations)},
-    {"DAT/ST1704T.BIN", (void *)&g_johnnyEyeAnimation0, sizeof(g_johnnyEyeAnimation0)},
-    {"DAT/ST1704T.BIN", (void *)&g_johnnyEyeAnimation1, sizeof(g_johnnyEyeAnimation1)},
-    {"DAT/ST1704T.BIN", (void *)&g_johnnyEyeAnimation2, sizeof(g_johnnyEyeAnimation2)},
-    {"DAT/ST1704T.BIN", (void *)&g_johnnyEyeAnimation3, sizeof(g_johnnyEyeAnimation3)},
-    {"DAT/ST1704T.BIN", (void *)&g_johnnyEyeAnimations, sizeof(g_johnnyEyeAnimations)},
-    {"DAT/ST1706T.BIN", (void *)&g_johnnyEyeAnimation0, sizeof(g_johnnyEyeAnimation0)},
-    {"DAT/ST1706T.BIN", (void *)&g_johnnyEyeAnimation1, sizeof(g_johnnyEyeAnimation1)},
-    {"DAT/ST1706T.BIN", (void *)&g_johnnyEyeAnimation2, sizeof(g_johnnyEyeAnimation2)},
-    {"DAT/ST1706T.BIN", (void *)&g_johnnyEyeAnimation3, sizeof(g_johnnyEyeAnimation3)},
-    {"DAT/ST1706T.BIN", (void *)&g_johnnyEyeAnimations, sizeof(g_johnnyEyeAnimations)},
-    {"DAT/ST17T.BIN", (void *)&g_johnnyEyeAnimation0, sizeof(g_johnnyEyeAnimation0)},
-    {"DAT/ST17T.BIN", (void *)&g_johnnyEyeAnimation1, sizeof(g_johnnyEyeAnimation1)},
-    {"DAT/ST17T.BIN", (void *)&g_johnnyEyeAnimation2, sizeof(g_johnnyEyeAnimation2)},
-    {"DAT/ST17T.BIN", (void *)&g_johnnyEyeAnimation3, sizeof(g_johnnyEyeAnimation3)},
-    {"DAT/ST17T.BIN", (void *)&g_johnnyEyeAnimations, sizeof(g_johnnyEyeAnimations)},
-    {0},
-};

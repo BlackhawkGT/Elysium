@@ -489,11 +489,3 @@ EntitySpawn g_stage3AEventPart1ForbiddenIslandStorm[1] = {
 EntitySpawn g_stage3AEventPart1Bluecher[1] = {
     { ENTITY_ACTIVE | ENTITY_VISIBLE, 6, SPAWN_ACTOR, 0x00, 0x16, 0, 2, 0, { 0, 0, 0, 0 }, 0, -256, 1696, 2048 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_stage_3a_data[] = {
-    {"DAT/ST3AT.BIN", (void *)&g_stage3AEmptyEventScenes, sizeof(g_stage3AEmptyEventScenes)},
-    {"DAT/ST3AT.BIN", (void *)&g_stage3AEmptyVoiceClipsHigh, sizeof(g_stage3AEmptyVoiceClipsHigh)},
-    {"DAT/ST3AT.BIN", (void *)&g_stage3AStageVoiceClipList, sizeof(g_stage3AStageVoiceClipList)},
-    {0},
-};

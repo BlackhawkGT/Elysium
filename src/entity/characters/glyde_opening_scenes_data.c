@@ -31,9 +31,6 @@ SceneActorData *g_glydeMotionTrack = 0;
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_characters_glyde_opening_scenes_data[] = {
-    {"DAT/ST02T.BIN", (void *)&g_glydeOpeningPart1Scenes, sizeof(g_glydeOpeningPart1Scenes)},
-    {"DAT/ST03T.BIN", (void *)&g_glydeOpeningPart2Variants, sizeof(g_glydeOpeningPart2Variants)},
-    {"DAT/ST1CT.BIN", (void *)&g_glydeAfterForbiddenIslandStates, sizeof(g_glydeAfterForbiddenIslandStates)},
-    {"DAT/ST1CT.BIN", (void *)&g_glydeMotionTrack, sizeof(g_glydeMotionTrack)},
+    {"DAT/ST1CT.BIN", &g_glydeMotionTrack, sizeof(g_glydeMotionTrack)},
     {0},
 };

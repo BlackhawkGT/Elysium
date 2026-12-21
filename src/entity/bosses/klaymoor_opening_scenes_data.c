@@ -47,12 +47,6 @@ FaceCue g_klaymoorAfterForbiddenIslandVariant1Cue1MouthCues[1] = {
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_bosses_klaymoor_opening_scenes_data[] = {
-    {"DAT/ST02T.BIN", (void *)&g_klaymoorOpeningPart1Scenes, sizeof(g_klaymoorOpeningPart1Scenes)},
-    {"DAT/ST03T.BIN", (void *)&g_klaymoorOpeningPart2CollisionShape, sizeof(g_klaymoorOpeningPart2CollisionShape)},
-    {"DAT/ST03T.BIN", (void *)&g_klaymoorOpeningPart2Variants, sizeof(g_klaymoorOpeningPart2Variants)},
-    {"DAT/ST1CT.BIN", (void *)&g_klaymoorAfterForbiddenIslandStates, sizeof(g_klaymoorAfterForbiddenIslandStates)},
-    {"DAT/ST1CT.BIN", (void *)&g_klaymoorAfterForbiddenIslandVariant1Cue1EyeCues, sizeof(g_klaymoorAfterForbiddenIslandVariant1Cue1EyeCues)},
-    {"DAT/ST1CT.BIN", (void *)&g_klaymoorAfterForbiddenIslandVariant1Cue1MouthCues, sizeof(g_klaymoorAfterForbiddenIslandVariant1Cue1MouthCues)},
-    {"DAT/ST1CT.BIN", (void *)&g_klaymoorMotionTrack, sizeof(g_klaymoorMotionTrack)},
+    {"DAT/ST1CT.BIN", &g_klaymoorMotionTrack, sizeof(g_klaymoorMotionTrack)},
     {0},
 };

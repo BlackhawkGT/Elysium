@@ -60,32 +60,3 @@ int16_t g_sukarittLookSpots[16] = {
 int16_t g_unusedSukarittThrowData[16] = {
     40, -90, 0, 0, -60, -64, 60, 0, 90, -100, 0, 0, -100, -20, 60, 0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_sukaritt_data[] = {
-    {"DAT/ST2DT.BIN", (void *)&g_sukarittCarriedSteps, sizeof(g_sukarittCarriedSteps)},
-    {"DAT/ST2DT.BIN", (void *)&g_sukarittCollisionShape, sizeof(g_sukarittCollisionShape)},
-    {"DAT/ST2DT.BIN", (void *)&g_sukarittEscapeTurns, sizeof(g_sukarittEscapeTurns)},
-    {"DAT/ST2DT.BIN", (void *)&g_sukarittExtraCollisionShapes, sizeof(g_sukarittExtraCollisionShapes)},
-    {"DAT/ST2DT.BIN", (void *)&g_sukarittLookSpots, sizeof(g_sukarittLookSpots)},
-    {"DAT/ST2DT.BIN", (void *)&g_sukarittRoamSteps, sizeof(g_sukarittRoamSteps)},
-    {"DAT/ST2DT.BIN", (void *)&g_sukarittStates, sizeof(g_sukarittStates)},
-    {"DAT/ST2DT.BIN", (void *)&g_unusedSukarittThrowData, sizeof(g_unusedSukarittThrowData)},
-    {"DAT/ST2ET.BIN", (void *)&g_sukarittCarriedSteps, sizeof(g_sukarittCarriedSteps)},
-    {"DAT/ST2ET.BIN", (void *)&g_sukarittCollisionShape, sizeof(g_sukarittCollisionShape)},
-    {"DAT/ST2ET.BIN", (void *)&g_sukarittEscapeTurns, sizeof(g_sukarittEscapeTurns)},
-    {"DAT/ST2ET.BIN", (void *)&g_sukarittExtraCollisionShapes, sizeof(g_sukarittExtraCollisionShapes)},
-    {"DAT/ST2ET.BIN", (void *)&g_sukarittLookSpots, sizeof(g_sukarittLookSpots)},
-    {"DAT/ST2ET.BIN", (void *)&g_sukarittRoamSteps, sizeof(g_sukarittRoamSteps)},
-    {"DAT/ST2ET.BIN", (void *)&g_sukarittStates, sizeof(g_sukarittStates)},
-    {"DAT/ST2ET.BIN", (void *)&g_unusedSukarittThrowData, sizeof(g_unusedSukarittThrowData)},
-    {"DAT/ST4FT.BIN", (void *)&g_sukarittCarriedSteps, sizeof(g_sukarittCarriedSteps)},
-    {"DAT/ST4FT.BIN", (void *)&g_sukarittCollisionShape, sizeof(g_sukarittCollisionShape)},
-    {"DAT/ST4FT.BIN", (void *)&g_sukarittEscapeTurns, sizeof(g_sukarittEscapeTurns)},
-    {"DAT/ST4FT.BIN", (void *)&g_sukarittExtraCollisionShapes, sizeof(g_sukarittExtraCollisionShapes)},
-    {"DAT/ST4FT.BIN", (void *)&g_sukarittLookSpots, sizeof(g_sukarittLookSpots)},
-    {"DAT/ST4FT.BIN", (void *)&g_sukarittRoamSteps, sizeof(g_sukarittRoamSteps)},
-    {"DAT/ST4FT.BIN", (void *)&g_sukarittStates, sizeof(g_sukarittStates)},
-    {"DAT/ST4FT.BIN", (void *)&g_unusedSukarittThrowData, sizeof(g_unusedSukarittThrowData)},
-    {0},
-};

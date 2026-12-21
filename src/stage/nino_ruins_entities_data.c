@@ -84,13 +84,3 @@ EntitySpawn g_ninoRuinsDArea7Crates[2] = {
     { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_MODEL, SPAWN_STAGE_TYPE, 0x25, 0, 4, 0, { 0, 0, 0, 0 }, -304, 0, 512, 0 },
 };
 /* clang-format on */
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_nino_ruins_entities_data[] = {
-    {"DAT/ST36T.BIN", (void *)&g_ninoRuinsBArea3Entity, sizeof(g_ninoRuinsBArea3Entity)},
-    {"DAT/ST36T.BIN", (void *)&g_ninoRuinsBArea4Crates, sizeof(g_ninoRuinsBArea4Crates)},
-    {"DAT/ST36T.BIN", (void *)&g_ninoRuinsBArea5Models, sizeof(g_ninoRuinsBArea5Models)},
-    {"DAT/ST38T.BIN", (void *)&g_ninoRuinsDArea2Entity, sizeof(g_ninoRuinsDArea2Entity)},
-    {"DAT/ST38T.BIN", (void *)&g_ninoRuinsDArea7Crates, sizeof(g_ninoRuinsDArea7Crates)},
-    {0},
-};

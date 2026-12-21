@@ -14,11 +14,3 @@ SceneWord g_calbaniaEvent26CardKeyCameraScript[] = {
     SCENE_AT_CUE(1, 0),
     SCENE_END,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_calbania_event_26_2_scripts[] = {
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent26CardKeyCameraScript, sizeof(g_calbaniaEvent26CardKeyCameraScript)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent26CardKeyCameraScript, sizeof(g_calbaniaEvent26CardKeyCameraScript)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent26CardKeyCameraScript, sizeof(g_calbaniaEvent26CardKeyCameraScript)},
-    {0},
-};

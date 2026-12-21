@@ -61,20 +61,3 @@ SceneWord g_forbiddenIslandEvent28CameraScript[] = {
     SCENE_GLIDE_FOCUS(GLIDE_SLOW_DOWN, 30, 0, -224, 0),
     SCENE_END,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_forbidden_island_event_28_scripts[] = {
-    {"DAT/ST1D01T.BIN", (void *)&g_forbiddenIslandEvent28CameraScript, sizeof(g_forbiddenIslandEvent28CameraScript)},
-    {"DAT/ST1D01T.BIN", (void *)&g_forbiddenIslandEvent28ChangeAreaSpawns, sizeof(g_forbiddenIslandEvent28ChangeAreaSpawns)},
-    {"DAT/ST1D01T.BIN", (void *)&g_forbiddenIslandEvent28Part0Slot0Spawn, sizeof(g_forbiddenIslandEvent28Part0Slot0Spawn)},
-    {"DAT/ST1D01T.BIN", (void *)&g_forbiddenIslandEvent28Part0Slot1Spawn, sizeof(g_forbiddenIslandEvent28Part0Slot1Spawn)},
-    {"DAT/ST1D01T.BIN", (void *)&g_forbiddenIslandEvent28Part1Slot2Spawn, sizeof(g_forbiddenIslandEvent28Part1Slot2Spawn)},
-    {"DAT/ST1D01T.BIN", (void *)&g_forbiddenIslandEvent28Part1Slot5Spawn, sizeof(g_forbiddenIslandEvent28Part1Slot5Spawn)},
-    {"DAT/ST1DT.BIN", (void *)&g_forbiddenIslandEvent28CameraScript, sizeof(g_forbiddenIslandEvent28CameraScript)},
-    {"DAT/ST1DT.BIN", (void *)&g_forbiddenIslandEvent28ChangeAreaSpawns, sizeof(g_forbiddenIslandEvent28ChangeAreaSpawns)},
-    {"DAT/ST1DT.BIN", (void *)&g_forbiddenIslandEvent28Part0Slot0Spawn, sizeof(g_forbiddenIslandEvent28Part0Slot0Spawn)},
-    {"DAT/ST1DT.BIN", (void *)&g_forbiddenIslandEvent28Part0Slot1Spawn, sizeof(g_forbiddenIslandEvent28Part0Slot1Spawn)},
-    {"DAT/ST1DT.BIN", (void *)&g_forbiddenIslandEvent28Part1Slot2Spawn, sizeof(g_forbiddenIslandEvent28Part1Slot2Spawn)},
-    {"DAT/ST1DT.BIN", (void *)&g_forbiddenIslandEvent28Part1Slot5Spawn, sizeof(g_forbiddenIslandEvent28Part1Slot5Spawn)},
-    {0},
-};

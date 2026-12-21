@@ -65,23 +65,3 @@ ActorFunc g_tarbleLiftedSteps[2] = {
 int16_t g_unusedTarbleThrowData[16] = {
     40, -90, 0, 0, -60, -64, 60, 0, 90, -100, 0, 0, -100, -20, 60, 0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_tarble_data[] = {
-    {"DAT/ST12T.BIN", (void *)&g_tarbleLiftedSteps, sizeof(g_tarbleLiftedSteps)},
-    {"DAT/ST12T.BIN", (void *)&g_tarbleLungerSteps, sizeof(g_tarbleLungerSteps)},
-    {"DAT/ST12T.BIN", (void *)&g_tarbleShooterSteps, sizeof(g_tarbleShooterSteps)},
-    {"DAT/ST12T.BIN", (void *)&g_tarbleStates, sizeof(g_tarbleStates)},
-    {"DAT/ST12T.BIN", (void *)&g_unusedTarbleThrowData, sizeof(g_unusedTarbleThrowData)},
-    {"DAT/ST13T.BIN", (void *)&g_tarbleLiftedSteps, sizeof(g_tarbleLiftedSteps)},
-    {"DAT/ST13T.BIN", (void *)&g_tarbleLungerSteps, sizeof(g_tarbleLungerSteps)},
-    {"DAT/ST13T.BIN", (void *)&g_tarbleShooterSteps, sizeof(g_tarbleShooterSteps)},
-    {"DAT/ST13T.BIN", (void *)&g_tarbleStates, sizeof(g_tarbleStates)},
-    {"DAT/ST13T.BIN", (void *)&g_unusedTarbleThrowData, sizeof(g_unusedTarbleThrowData)},
-    {"DAT/ST14T.BIN", (void *)&g_tarbleLiftedSteps, sizeof(g_tarbleLiftedSteps)},
-    {"DAT/ST14T.BIN", (void *)&g_tarbleLungerSteps, sizeof(g_tarbleLungerSteps)},
-    {"DAT/ST14T.BIN", (void *)&g_tarbleShooterSteps, sizeof(g_tarbleShooterSteps)},
-    {"DAT/ST14T.BIN", (void *)&g_tarbleStates, sizeof(g_tarbleStates)},
-    {"DAT/ST14T.BIN", (void *)&g_unusedTarbleThrowData, sizeof(g_unusedTarbleThrowData)},
-    {0},
-};

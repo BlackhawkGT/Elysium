@@ -12,10 +12,3 @@ ModelFunc g_rotatingIceBladesStates[] = {
     RotatingIceBlades_StartRemoval,
     RemoveModelState,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_objects_rotating_ice_blades_2_data[] = {
-    {"DAT/ST2DT.BIN", (void *)&g_rotatingIceBladesStates, sizeof(g_rotatingIceBladesStates)},
-    {"DAT/ST2ET.BIN", (void *)&g_rotatingIceBladesStates, sizeof(g_rotatingIceBladesStates)},
-    {0},
-};

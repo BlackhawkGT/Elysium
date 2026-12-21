@@ -13,14 +13,3 @@ CalbaniaEvent69Entities g_calbaniaEvent69Entities = {
 EntitySpawn g_calbaniaEvent69ShuttleFlyingAway[1] = {
     { ENTITY_ACTIVE | ENTITY_VISIBLE, 2, SPAWN_ACTOR, 0x00, 0x80, 0, 0, 0, { 2, 0, 0, 0 }, 0, 0, -1024, 0 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_calbania_event_69_data[] = {
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent69Entities, sizeof(g_calbaniaEvent69Entities)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent69ShuttleFlyingAway, sizeof(g_calbaniaEvent69ShuttleFlyingAway)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent69Entities, sizeof(g_calbaniaEvent69Entities)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent69ShuttleFlyingAway, sizeof(g_calbaniaEvent69ShuttleFlyingAway)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent69Entities, sizeof(g_calbaniaEvent69Entities)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent69ShuttleFlyingAway, sizeof(g_calbaniaEvent69ShuttleFlyingAway)},
-    {0},
-};

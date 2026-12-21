@@ -699,6 +699,6 @@ extern MapSpriteEntry g_ninoIslandRoom7To14MapSprites[5];
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_defense_platform_b_data[] = {
-    {"DAT/ST16T.BIN", (void *)&g_defensePlatformBStageBackgroundLayers, sizeof(g_defensePlatformBStageBackgroundLayers)},
+    {"DAT/ST16T.BIN", &g_defensePlatformBAreaSignals, sizeof(g_defensePlatformBAreaSignals)},
     {0},
 };

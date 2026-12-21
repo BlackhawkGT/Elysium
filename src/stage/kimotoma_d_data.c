@@ -262,9 +262,3 @@ EntitySpawn g_kimotomaDArea0Townspeople[2] = {
     { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_ACTOR, 0x00, 0x00, 0, 45, 0, { 1, 128, 1, MESSAGE_KIMOTOMA_D_TRUCK_DRIVER_LOCKED_UP }, 128, 8, -256, 1232 },
 };
 /* clang-format on */
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_kimotoma_d_data[] = {
-    {"DAT/ST2CT.BIN", (void *)&g_kimotomaDStageAreaEvents, sizeof(g_kimotomaDStageAreaEvents)},
-    {0},
-};

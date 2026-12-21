@@ -114,32 +114,3 @@ SceneWord g_stage53Event60CameraScript[] = {
     SCENE_CAMERA_ANGLE(3377, 10, 0),
     SCENE_END,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_stage_53_event_60_scripts[] = {
-    {"DAT/ST5301T.BIN", (void *)&g_stage53Event60CameraScript, sizeof(g_stage53Event60CameraScript)},
-    {"DAT/ST5301T.BIN", (void *)&g_stage53Event60Slot0Spawn, sizeof(g_stage53Event60Slot0Spawn)},
-    {"DAT/ST5301T.BIN", (void *)&g_stage53Event60Slot1Spawn, sizeof(g_stage53Event60Slot1Spawn)},
-    {"DAT/ST5301T.BIN", (void *)&g_stage53Event60Slot2Spawn, sizeof(g_stage53Event60Slot2Spawn)},
-    {"DAT/ST5301T.BIN", (void *)&g_stage53Event60Slot3Spawn, sizeof(g_stage53Event60Slot3Spawn)},
-    {"DAT/ST5301T.BIN", (void *)&g_stage53Event60Slot4Spawn, sizeof(g_stage53Event60Slot4Spawn)},
-    {"DAT/ST5301T.BIN", (void *)&g_stage53Event60Slot5Spawn, sizeof(g_stage53Event60Slot5Spawn)},
-    {"DAT/ST5301T.BIN", (void *)&g_stage53Event60Slot6Spawn, sizeof(g_stage53Event60Slot6Spawn)},
-    {"DAT/ST5302T.BIN", (void *)&g_stage53Event60CameraScript, sizeof(g_stage53Event60CameraScript)},
-    {"DAT/ST5302T.BIN", (void *)&g_stage53Event60Slot0Spawn, sizeof(g_stage53Event60Slot0Spawn)},
-    {"DAT/ST5302T.BIN", (void *)&g_stage53Event60Slot1Spawn, sizeof(g_stage53Event60Slot1Spawn)},
-    {"DAT/ST5302T.BIN", (void *)&g_stage53Event60Slot2Spawn, sizeof(g_stage53Event60Slot2Spawn)},
-    {"DAT/ST5302T.BIN", (void *)&g_stage53Event60Slot3Spawn, sizeof(g_stage53Event60Slot3Spawn)},
-    {"DAT/ST5302T.BIN", (void *)&g_stage53Event60Slot4Spawn, sizeof(g_stage53Event60Slot4Spawn)},
-    {"DAT/ST5302T.BIN", (void *)&g_stage53Event60Slot5Spawn, sizeof(g_stage53Event60Slot5Spawn)},
-    {"DAT/ST5302T.BIN", (void *)&g_stage53Event60Slot6Spawn, sizeof(g_stage53Event60Slot6Spawn)},
-    {"DAT/ST53T.BIN", (void *)&g_stage53Event60CameraScript, sizeof(g_stage53Event60CameraScript)},
-    {"DAT/ST53T.BIN", (void *)&g_stage53Event60Slot0Spawn, sizeof(g_stage53Event60Slot0Spawn)},
-    {"DAT/ST53T.BIN", (void *)&g_stage53Event60Slot1Spawn, sizeof(g_stage53Event60Slot1Spawn)},
-    {"DAT/ST53T.BIN", (void *)&g_stage53Event60Slot2Spawn, sizeof(g_stage53Event60Slot2Spawn)},
-    {"DAT/ST53T.BIN", (void *)&g_stage53Event60Slot3Spawn, sizeof(g_stage53Event60Slot3Spawn)},
-    {"DAT/ST53T.BIN", (void *)&g_stage53Event60Slot4Spawn, sizeof(g_stage53Event60Slot4Spawn)},
-    {"DAT/ST53T.BIN", (void *)&g_stage53Event60Slot5Spawn, sizeof(g_stage53Event60Slot5Spawn)},
-    {"DAT/ST53T.BIN", (void *)&g_stage53Event60Slot6Spawn, sizeof(g_stage53Event60Slot6Spawn)},
-    {0},
-};

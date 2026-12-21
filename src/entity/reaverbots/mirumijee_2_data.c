@@ -24,28 +24,3 @@ int16_t g_mirumijeeThrowTurns[4] = {
 int16_t g_unusedMirumijeeThrowData[16] = {
     40, -90, 0, 0, -60, -64, 60, 0, 90, -100, 0, 0, -100, -20, 60, 0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_mirumijee_2_data[] = {
-    {"DAT/ST12T.BIN", (void *)&g_mirumijeeCollisionShape, sizeof(g_mirumijeeCollisionShape)},
-    {"DAT/ST12T.BIN", (void *)&g_mirumijeeExtraCollisionShapes, sizeof(g_mirumijeeExtraCollisionShapes)},
-    {"DAT/ST12T.BIN", (void *)&g_mirumijeeThrowTurns, sizeof(g_mirumijeeThrowTurns)},
-    {"DAT/ST12T.BIN", (void *)&g_unusedMirumijeeThrowData, sizeof(g_unusedMirumijeeThrowData)},
-    {"DAT/ST36T.BIN", (void *)&g_mirumijeeCollisionShape, sizeof(g_mirumijeeCollisionShape)},
-    {"DAT/ST36T.BIN", (void *)&g_mirumijeeExtraCollisionShapes, sizeof(g_mirumijeeExtraCollisionShapes)},
-    {"DAT/ST36T.BIN", (void *)&g_mirumijeeThrowTurns, sizeof(g_mirumijeeThrowTurns)},
-    {"DAT/ST36T.BIN", (void *)&g_unusedMirumijeeThrowData, sizeof(g_unusedMirumijeeThrowData)},
-    {"DAT/ST4DT.BIN", (void *)&g_mirumijeeCollisionShape, sizeof(g_mirumijeeCollisionShape)},
-    {"DAT/ST4DT.BIN", (void *)&g_mirumijeeExtraCollisionShapes, sizeof(g_mirumijeeExtraCollisionShapes)},
-    {"DAT/ST4DT.BIN", (void *)&g_mirumijeeThrowTurns, sizeof(g_mirumijeeThrowTurns)},
-    {"DAT/ST4DT.BIN", (void *)&g_unusedMirumijeeThrowData, sizeof(g_unusedMirumijeeThrowData)},
-    {"DAT/ST4ET.BIN", (void *)&g_mirumijeeCollisionShape, sizeof(g_mirumijeeCollisionShape)},
-    {"DAT/ST4ET.BIN", (void *)&g_mirumijeeExtraCollisionShapes, sizeof(g_mirumijeeExtraCollisionShapes)},
-    {"DAT/ST4ET.BIN", (void *)&g_mirumijeeThrowTurns, sizeof(g_mirumijeeThrowTurns)},
-    {"DAT/ST4ET.BIN", (void *)&g_unusedMirumijeeThrowData, sizeof(g_unusedMirumijeeThrowData)},
-    {"DAT/ST55T.BIN", (void *)&g_mirumijeeCollisionShape, sizeof(g_mirumijeeCollisionShape)},
-    {"DAT/ST55T.BIN", (void *)&g_mirumijeeExtraCollisionShapes, sizeof(g_mirumijeeExtraCollisionShapes)},
-    {"DAT/ST55T.BIN", (void *)&g_mirumijeeThrowTurns, sizeof(g_mirumijeeThrowTurns)},
-    {"DAT/ST55T.BIN", (void *)&g_unusedMirumijeeThrowData, sizeof(g_unusedMirumijeeThrowData)},
-    {0},
-};

@@ -883,3 +883,9 @@ extern SceneWord g_eventScene14CameraScript2[10];
 
 /* 0x801055CC */
 extern SceneWord g_eventScene14CameraScript3[10];
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_stage_manda_ruins_b_data[] = {
+    {"DAT/ST13T.BIN", &g_mandaRuinsBAreaSignals, sizeof(g_mandaRuinsBAreaSignals)},
+    {0},
+};

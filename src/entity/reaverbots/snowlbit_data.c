@@ -52,28 +52,3 @@ ActorFunc g_snowlbitCarriedPhases[3] = {
 CollisionCylinder g_snowlbitExtraCollisionShapes[1] = {
     { 0, 0, 0, 64, -64, 64 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_snowlbit_data[] = {
-    {"DAT/ST1001T.BIN", (void *)&g_snowlbitCarriedPhases, sizeof(g_snowlbitCarriedPhases)},
-    {"DAT/ST1001T.BIN", (void *)&g_snowlbitExtraCollisionShapes, sizeof(g_snowlbitExtraCollisionShapes)},
-    {"DAT/ST1001T.BIN", (void *)&g_snowlbitFightSteps, sizeof(g_snowlbitFightSteps)},
-    {"DAT/ST1001T.BIN", (void *)&g_snowlbitStates, sizeof(g_snowlbitStates)},
-    {"DAT/ST10T.BIN", (void *)&g_snowlbitCarriedPhases, sizeof(g_snowlbitCarriedPhases)},
-    {"DAT/ST10T.BIN", (void *)&g_snowlbitExtraCollisionShapes, sizeof(g_snowlbitExtraCollisionShapes)},
-    {"DAT/ST10T.BIN", (void *)&g_snowlbitFightSteps, sizeof(g_snowlbitFightSteps)},
-    {"DAT/ST10T.BIN", (void *)&g_snowlbitStates, sizeof(g_snowlbitStates)},
-    {"DAT/ST1101T.BIN", (void *)&g_snowlbitCarriedPhases, sizeof(g_snowlbitCarriedPhases)},
-    {"DAT/ST1101T.BIN", (void *)&g_snowlbitExtraCollisionShapes, sizeof(g_snowlbitExtraCollisionShapes)},
-    {"DAT/ST1101T.BIN", (void *)&g_snowlbitFightSteps, sizeof(g_snowlbitFightSteps)},
-    {"DAT/ST1101T.BIN", (void *)&g_snowlbitStates, sizeof(g_snowlbitStates)},
-    {"DAT/ST11T.BIN", (void *)&g_snowlbitCarriedPhases, sizeof(g_snowlbitCarriedPhases)},
-    {"DAT/ST11T.BIN", (void *)&g_snowlbitExtraCollisionShapes, sizeof(g_snowlbitExtraCollisionShapes)},
-    {"DAT/ST11T.BIN", (void *)&g_snowlbitFightSteps, sizeof(g_snowlbitFightSteps)},
-    {"DAT/ST11T.BIN", (void *)&g_snowlbitStates, sizeof(g_snowlbitStates)},
-    {"DAT/ST2FT.BIN", (void *)&g_snowlbitCarriedPhases, sizeof(g_snowlbitCarriedPhases)},
-    {"DAT/ST2FT.BIN", (void *)&g_snowlbitExtraCollisionShapes, sizeof(g_snowlbitExtraCollisionShapes)},
-    {"DAT/ST2FT.BIN", (void *)&g_snowlbitFightSteps, sizeof(g_snowlbitFightSteps)},
-    {"DAT/ST2FT.BIN", (void *)&g_snowlbitStates, sizeof(g_snowlbitStates)},
-    {0},
-};

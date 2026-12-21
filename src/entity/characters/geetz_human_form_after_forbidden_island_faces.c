@@ -114,27 +114,3 @@ FaceStep g_geetzHumanFormAfterGeetzBattleMouthAnimation0[] = {
 FaceAnimation g_geetzHumanFormAfterGeetzBattleMouthAnimations[] = {
     /* 0 */ g_geetzHumanFormAfterGeetzBattleMouthAnimation0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_geetz_human_form_after_forbidden_island_faces[] = {
-    {"DAT/ST1CT.BIN", (void *)&g_geetzHumanFormAfterForbiddenIslandEyeAnimation0, sizeof(g_geetzHumanFormAfterForbiddenIslandEyeAnimation0)},
-    {"DAT/ST1CT.BIN", (void *)&g_geetzHumanFormAfterForbiddenIslandEyeAnimation1, sizeof(g_geetzHumanFormAfterForbiddenIslandEyeAnimation1)},
-    {"DAT/ST1CT.BIN", (void *)&g_geetzHumanFormAfterForbiddenIslandEyeAnimation2, sizeof(g_geetzHumanFormAfterForbiddenIslandEyeAnimation2)},
-    {"DAT/ST1CT.BIN", (void *)&g_geetzHumanFormAfterForbiddenIslandEyeAnimation3, sizeof(g_geetzHumanFormAfterForbiddenIslandEyeAnimation3)},
-    {"DAT/ST1CT.BIN", (void *)&g_geetzHumanFormAfterForbiddenIslandEyeAnimation4, sizeof(g_geetzHumanFormAfterForbiddenIslandEyeAnimation4)},
-    {"DAT/ST1CT.BIN", (void *)&g_geetzHumanFormAfterForbiddenIslandEyeAnimation5, sizeof(g_geetzHumanFormAfterForbiddenIslandEyeAnimation5)},
-    {"DAT/ST1CT.BIN", (void *)&g_geetzHumanFormAfterForbiddenIslandEyeAnimations, sizeof(g_geetzHumanFormAfterForbiddenIslandEyeAnimations)},
-    {"DAT/ST1CT.BIN", (void *)&g_geetzHumanFormAfterForbiddenIslandMouthAnimation0, sizeof(g_geetzHumanFormAfterForbiddenIslandMouthAnimation0)},
-    {"DAT/ST1CT.BIN", (void *)&g_geetzHumanFormAfterForbiddenIslandMouthAnimation1, sizeof(g_geetzHumanFormAfterForbiddenIslandMouthAnimation1)},
-    {"DAT/ST1CT.BIN", (void *)&g_geetzHumanFormAfterForbiddenIslandMouthAnimation2, sizeof(g_geetzHumanFormAfterForbiddenIslandMouthAnimation2)},
-    {"DAT/ST1CT.BIN", (void *)&g_geetzHumanFormAfterForbiddenIslandMouthAnimation3, sizeof(g_geetzHumanFormAfterForbiddenIslandMouthAnimation3)},
-    {"DAT/ST1CT.BIN", (void *)&g_geetzHumanFormAfterForbiddenIslandMouthAnimation4, sizeof(g_geetzHumanFormAfterForbiddenIslandMouthAnimation4)},
-    {"DAT/ST1CT.BIN", (void *)&g_geetzHumanFormAfterForbiddenIslandMouthAnimation5, sizeof(g_geetzHumanFormAfterForbiddenIslandMouthAnimation5)},
-    {"DAT/ST1CT.BIN", (void *)&g_geetzHumanFormAfterForbiddenIslandMouthAnimation6, sizeof(g_geetzHumanFormAfterForbiddenIslandMouthAnimation6)},
-    {"DAT/ST1CT.BIN", (void *)&g_geetzHumanFormAfterForbiddenIslandMouthAnimations, sizeof(g_geetzHumanFormAfterForbiddenIslandMouthAnimations)},
-    {"DAT/ST52T.BIN", (void *)&g_geetzHumanFormAfterGeetzBattleEyeAnimation0, sizeof(g_geetzHumanFormAfterGeetzBattleEyeAnimation0)},
-    {"DAT/ST52T.BIN", (void *)&g_geetzHumanFormAfterGeetzBattleEyeAnimations, sizeof(g_geetzHumanFormAfterGeetzBattleEyeAnimations)},
-    {"DAT/ST52T.BIN", (void *)&g_geetzHumanFormAfterGeetzBattleMouthAnimation0, sizeof(g_geetzHumanFormAfterGeetzBattleMouthAnimation0)},
-    {"DAT/ST52T.BIN", (void *)&g_geetzHumanFormAfterGeetzBattleMouthAnimations, sizeof(g_geetzHumanFormAfterGeetzBattleMouthAnimations)},
-    {0},
-};

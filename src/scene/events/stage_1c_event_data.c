@@ -676,3 +676,9 @@ FaceCue g_stage1CEventPart3Cue2MouthCues[3] = {
 
 /* 0x800F6300 */
 Stage1CEventData *g_stage1CEventProgress = 0;
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_scene_events_stage_1c_event_data[] = {
+    {"DAT/ST1CT.BIN", &g_stage1CEventProgress, sizeof(g_stage1CEventProgress)},
+    {0},
+};

@@ -74,30 +74,3 @@ FaceAnimation g_mandaEvent1BPlayerMouthAnimations[] = {
     /* 2 */ g_mandaEvent1BPlayerMouthAnimation2,
     /* 3 */ g_mandaEvent1BPlayerMouthAnimation3,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_manda_event_1b_faces[] = {
-    {"DAT/ST2502T.BIN", (void *)&g_mandaEvent1BPlayerEyeAnimation0, sizeof(g_mandaEvent1BPlayerEyeAnimation0)},
-    {"DAT/ST2502T.BIN", (void *)&g_mandaEvent1BPlayerEyeAnimation1, sizeof(g_mandaEvent1BPlayerEyeAnimation1)},
-    {"DAT/ST2502T.BIN", (void *)&g_mandaEvent1BPlayerEyeAnimation2, sizeof(g_mandaEvent1BPlayerEyeAnimation2)},
-    {"DAT/ST2502T.BIN", (void *)&g_mandaEvent1BPlayerEyeAnimation3, sizeof(g_mandaEvent1BPlayerEyeAnimation3)},
-    {"DAT/ST2502T.BIN", (void *)&g_mandaEvent1BPlayerEyeAnimation4, sizeof(g_mandaEvent1BPlayerEyeAnimation4)},
-    {"DAT/ST2502T.BIN", (void *)&g_mandaEvent1BPlayerEyeAnimations, sizeof(g_mandaEvent1BPlayerEyeAnimations)},
-    {"DAT/ST2502T.BIN", (void *)&g_mandaEvent1BPlayerMouthAnimation0, sizeof(g_mandaEvent1BPlayerMouthAnimation0)},
-    {"DAT/ST2502T.BIN", (void *)&g_mandaEvent1BPlayerMouthAnimation1, sizeof(g_mandaEvent1BPlayerMouthAnimation1)},
-    {"DAT/ST2502T.BIN", (void *)&g_mandaEvent1BPlayerMouthAnimation2, sizeof(g_mandaEvent1BPlayerMouthAnimation2)},
-    {"DAT/ST2502T.BIN", (void *)&g_mandaEvent1BPlayerMouthAnimation3, sizeof(g_mandaEvent1BPlayerMouthAnimation3)},
-    {"DAT/ST2502T.BIN", (void *)&g_mandaEvent1BPlayerMouthAnimations, sizeof(g_mandaEvent1BPlayerMouthAnimations)},
-    {"DAT/ST25T.BIN", (void *)&g_mandaEvent1BPlayerEyeAnimation0, sizeof(g_mandaEvent1BPlayerEyeAnimation0)},
-    {"DAT/ST25T.BIN", (void *)&g_mandaEvent1BPlayerEyeAnimation1, sizeof(g_mandaEvent1BPlayerEyeAnimation1)},
-    {"DAT/ST25T.BIN", (void *)&g_mandaEvent1BPlayerEyeAnimation2, sizeof(g_mandaEvent1BPlayerEyeAnimation2)},
-    {"DAT/ST25T.BIN", (void *)&g_mandaEvent1BPlayerEyeAnimation3, sizeof(g_mandaEvent1BPlayerEyeAnimation3)},
-    {"DAT/ST25T.BIN", (void *)&g_mandaEvent1BPlayerEyeAnimation4, sizeof(g_mandaEvent1BPlayerEyeAnimation4)},
-    {"DAT/ST25T.BIN", (void *)&g_mandaEvent1BPlayerEyeAnimations, sizeof(g_mandaEvent1BPlayerEyeAnimations)},
-    {"DAT/ST25T.BIN", (void *)&g_mandaEvent1BPlayerMouthAnimation0, sizeof(g_mandaEvent1BPlayerMouthAnimation0)},
-    {"DAT/ST25T.BIN", (void *)&g_mandaEvent1BPlayerMouthAnimation1, sizeof(g_mandaEvent1BPlayerMouthAnimation1)},
-    {"DAT/ST25T.BIN", (void *)&g_mandaEvent1BPlayerMouthAnimation2, sizeof(g_mandaEvent1BPlayerMouthAnimation2)},
-    {"DAT/ST25T.BIN", (void *)&g_mandaEvent1BPlayerMouthAnimation3, sizeof(g_mandaEvent1BPlayerMouthAnimation3)},
-    {"DAT/ST25T.BIN", (void *)&g_mandaEvent1BPlayerMouthAnimations, sizeof(g_mandaEvent1BPlayerMouthAnimations)},
-    {0},
-};

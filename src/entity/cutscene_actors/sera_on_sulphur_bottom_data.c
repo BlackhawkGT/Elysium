@@ -14,3 +14,9 @@ ActorFunc g_seraOnSulphurBottomStates[] = {
 
 /* 0x800F62D4 */
 SceneActorData *g_seraOnSulphurBottomMotionTrack = 0;
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_entity_cutscene_actors_sera_on_sulphur_bottom_data[] = {
+    {"DAT/ST1CT.BIN", &g_seraOnSulphurBottomMotionTrack, sizeof(g_seraOnSulphurBottomMotionTrack)},
+    {0},
+};

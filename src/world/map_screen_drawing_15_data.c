@@ -79,19 +79,3 @@ uint8_t g_abandonedMineAreaFloors[36] = {
     3, 0, 32, 2, 96, 1, 0, 0, 0, 0, 0, 50, 175, 18, 255, 255, 80, 0, 144, 2,
 };
 /* clang-format on */
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_world_map_screen_drawing_15_data[] = {
-    {"DAT/ST0FT.BIN", (void *)&g_abandonedMineAreaFloors, sizeof(g_abandonedMineAreaFloors)},
-    {"DAT/ST3501T.BIN", (void *)&g_ninoRuinsMapRooms, sizeof(g_ninoRuinsMapRooms)},
-    {"DAT/ST3501T.BIN", (void *)&g_ninoRuinsRoomCells, sizeof(g_ninoRuinsRoomCells)},
-    {"DAT/ST35T.BIN", (void *)&g_ninoRuinsMapRooms, sizeof(g_ninoRuinsMapRooms)},
-    {"DAT/ST35T.BIN", (void *)&g_ninoRuinsRoomCells, sizeof(g_ninoRuinsRoomCells)},
-    {"DAT/ST36T.BIN", (void *)&g_ninoRuinsMapRooms, sizeof(g_ninoRuinsMapRooms)},
-    {"DAT/ST36T.BIN", (void *)&g_ninoRuinsRoomCells, sizeof(g_ninoRuinsRoomCells)},
-    {"DAT/ST37T.BIN", (void *)&g_ninoRuinsMapRooms, sizeof(g_ninoRuinsMapRooms)},
-    {"DAT/ST37T.BIN", (void *)&g_ninoRuinsRoomCells, sizeof(g_ninoRuinsRoomCells)},
-    {"DAT/ST38T.BIN", (void *)&g_ninoRuinsMapRooms, sizeof(g_ninoRuinsMapRooms)},
-    {"DAT/ST38T.BIN", (void *)&g_ninoRuinsRoomCells, sizeof(g_ninoRuinsRoomCells)},
-    {0},
-};

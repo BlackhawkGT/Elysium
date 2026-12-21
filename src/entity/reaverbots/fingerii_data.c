@@ -64,33 +64,3 @@ uint8_t g_fingeriiModelVariants[8] = {
 uint8_t g_fingeriiCalbaniaPlainsModelVariants[8] = {
     255, 255, 0, 255, 255, 0, 0, 0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_fingerii_data[] = {
-    {"DAT/ST0FT.BIN", (void *)&g_fingeriiModelVariants, sizeof(g_fingeriiModelVariants)},
-    {"DAT/ST0FT.BIN", (void *)&g_fingeriiStates, sizeof(g_fingeriiStates)},
-    {"DAT/ST0FT.BIN", (void *)&g_fingeriiVariants, sizeof(g_fingeriiVariants)},
-    {"DAT/ST22T.BIN", (void *)&g_fingeriiCalbaniaPlainsCollisionShape, sizeof(g_fingeriiCalbaniaPlainsCollisionShape)},
-    {"DAT/ST22T.BIN", (void *)&g_fingeriiCalbaniaPlainsExitSteps, sizeof(g_fingeriiCalbaniaPlainsExitSteps)},
-    {"DAT/ST22T.BIN", (void *)&g_fingeriiCalbaniaPlainsModelVariants, sizeof(g_fingeriiCalbaniaPlainsModelVariants)},
-    {"DAT/ST22T.BIN", (void *)&g_fingeriiCalbaniaPlainsSteps, sizeof(g_fingeriiCalbaniaPlainsSteps)},
-    {"DAT/ST2ET.BIN", (void *)&g_fingeriiModelVariants, sizeof(g_fingeriiModelVariants)},
-    {"DAT/ST2ET.BIN", (void *)&g_fingeriiStates, sizeof(g_fingeriiStates)},
-    {"DAT/ST2ET.BIN", (void *)&g_fingeriiVariants, sizeof(g_fingeriiVariants)},
-    {"DAT/ST41T.BIN", (void *)&g_fingeriiModelVariants, sizeof(g_fingeriiModelVariants)},
-    {"DAT/ST41T.BIN", (void *)&g_fingeriiStates, sizeof(g_fingeriiStates)},
-    {"DAT/ST41T.BIN", (void *)&g_fingeriiVariants, sizeof(g_fingeriiVariants)},
-    {"DAT/ST42T.BIN", (void *)&g_fingeriiModelVariants, sizeof(g_fingeriiModelVariants)},
-    {"DAT/ST42T.BIN", (void *)&g_fingeriiStates, sizeof(g_fingeriiStates)},
-    {"DAT/ST42T.BIN", (void *)&g_fingeriiVariants, sizeof(g_fingeriiVariants)},
-    {"DAT/ST4DT.BIN", (void *)&g_fingeriiModelVariants, sizeof(g_fingeriiModelVariants)},
-    {"DAT/ST4DT.BIN", (void *)&g_fingeriiStates, sizeof(g_fingeriiStates)},
-    {"DAT/ST4DT.BIN", (void *)&g_fingeriiVariants, sizeof(g_fingeriiVariants)},
-    {"DAT/ST4ET.BIN", (void *)&g_fingeriiModelVariants, sizeof(g_fingeriiModelVariants)},
-    {"DAT/ST4ET.BIN", (void *)&g_fingeriiStates, sizeof(g_fingeriiStates)},
-    {"DAT/ST4ET.BIN", (void *)&g_fingeriiVariants, sizeof(g_fingeriiVariants)},
-    {"DAT/ST4FT.BIN", (void *)&g_fingeriiModelVariants, sizeof(g_fingeriiModelVariants)},
-    {"DAT/ST4FT.BIN", (void *)&g_fingeriiStates, sizeof(g_fingeriiStates)},
-    {"DAT/ST4FT.BIN", (void *)&g_fingeriiVariants, sizeof(g_fingeriiVariants)},
-    {0},
-};

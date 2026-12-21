@@ -47,6 +47,6 @@ LoadGameMenu g_saveMenu = { { { 0, 0, 0, 0 } }, { 0 }, 0, 0, 0, { 0 }, 0 };
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_menu_title_screen_data[] = {
-    {"COMMON/DEMO.BIN", (void *)&g_saveMenu, sizeof(g_saveMenu)},
+    {"COMMON/DEMO.BIN", &g_saveMenu, sizeof(g_saveMenu)},
     {0},
 };

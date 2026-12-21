@@ -168,3 +168,18 @@ int16_t g_menuList[130] = { 0 };
 
 /* 0x801E38B4 - unused bytes; nothing reads them in either version */
 uint8_t g_unusedSubScreenBytes[5] = { 0 };
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_menu_sub_screen_data[] = {
+    {"COMMON/SUBSCN.BIN", &g_bodyPartsMenuNodes, sizeof(g_bodyPartsMenuNodes)},
+    {"COMMON/SUBSCN.BIN", &g_busterPartsMenuNodes, sizeof(g_busterPartsMenuNodes)},
+    {"COMMON/SUBSCN.BIN", &g_controlsMenuNodes, sizeof(g_controlsMenuNodes)},
+    {"COMMON/SUBSCN.BIN", &g_displayMenuNodes, sizeof(g_displayMenuNodes)},
+    {"COMMON/SUBSCN.BIN", &g_equipmentPageMenuNodes, sizeof(g_equipmentPageMenuNodes)},
+    {"COMMON/SUBSCN.BIN", &g_itemPageMenuNodes, sizeof(g_itemPageMenuNodes)},
+    {"COMMON/SUBSCN.BIN", &g_mapPageMenuNodes, sizeof(g_mapPageMenuNodes)},
+    {"COMMON/SUBSCN.BIN", &g_menuList, sizeof(g_menuList)},
+    {"COMMON/SUBSCN.BIN", &g_optionsPageMenuNodes, sizeof(g_optionsPageMenuNodes)},
+    {"COMMON/SUBSCN.BIN", &g_specialWeaponMenuNodes, sizeof(g_specialWeaponMenuNodes)},
+    {0},
+};

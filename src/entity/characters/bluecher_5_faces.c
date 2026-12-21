@@ -126,28 +126,3 @@ FaceAnimation g_bluecherOpeningPart2MouthAnimations[3] = {
     /* 1 */ g_bluecherOpeningPart2MouthAnimation1,
     /* 2 */ g_bluecherOpeningPart2MouthAnimation2,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_bluecher_5_faces[] = {
-    {"DAT/ST03T.BIN", (void *)&g_bluecherOpeningPart2EyeAnimation0, sizeof(g_bluecherOpeningPart2EyeAnimation0)},
-    {"DAT/ST03T.BIN", (void *)&g_bluecherOpeningPart2EyeAnimation1, sizeof(g_bluecherOpeningPart2EyeAnimation1)},
-    {"DAT/ST03T.BIN", (void *)&g_bluecherOpeningPart2EyeAnimation2, sizeof(g_bluecherOpeningPart2EyeAnimation2)},
-    {"DAT/ST03T.BIN", (void *)&g_bluecherOpeningPart2EyeAnimation3, sizeof(g_bluecherOpeningPart2EyeAnimation3)},
-    {"DAT/ST03T.BIN", (void *)&g_bluecherOpeningPart2EyeAnimation4, sizeof(g_bluecherOpeningPart2EyeAnimation4)},
-    {"DAT/ST03T.BIN", (void *)&g_bluecherOpeningPart2EyeAnimation5, sizeof(g_bluecherOpeningPart2EyeAnimation5)},
-    {"DAT/ST03T.BIN", (void *)&g_bluecherOpeningPart2EyeAnimation6, sizeof(g_bluecherOpeningPart2EyeAnimation6)},
-    {"DAT/ST03T.BIN", (void *)&g_bluecherOpeningPart2EyeAnimation7, sizeof(g_bluecherOpeningPart2EyeAnimation7)},
-    {"DAT/ST03T.BIN", (void *)&g_bluecherOpeningPart2EyeAnimation8, sizeof(g_bluecherOpeningPart2EyeAnimation8)},
-    {"DAT/ST03T.BIN", (void *)&g_bluecherOpeningPart2EyeAnimations, sizeof(g_bluecherOpeningPart2EyeAnimations)},
-    {"DAT/ST03T.BIN", (void *)&g_bluecherOpeningPart2MouthAnimation0, sizeof(g_bluecherOpeningPart2MouthAnimation0)},
-    {"DAT/ST03T.BIN", (void *)&g_bluecherOpeningPart2MouthAnimation1, sizeof(g_bluecherOpeningPart2MouthAnimation1)},
-    {"DAT/ST03T.BIN", (void *)&g_bluecherOpeningPart2MouthAnimation2, sizeof(g_bluecherOpeningPart2MouthAnimation2)},
-    {"DAT/ST03T.BIN", (void *)&g_bluecherOpeningPart2MouthAnimations, sizeof(g_bluecherOpeningPart2MouthAnimations)},
-    {"DAT/ST3AT.BIN", (void *)&g_bluecherGrampsShipSceneEyeAnimation0, sizeof(g_bluecherGrampsShipSceneEyeAnimation0)},
-    {"DAT/ST3AT.BIN", (void *)&g_bluecherGrampsShipSceneEyeAnimation1, sizeof(g_bluecherGrampsShipSceneEyeAnimation1)},
-    {"DAT/ST3AT.BIN", (void *)&g_bluecherGrampsShipSceneEyeAnimation2, sizeof(g_bluecherGrampsShipSceneEyeAnimation2)},
-    {"DAT/ST3AT.BIN", (void *)&g_bluecherGrampsShipSceneEyeAnimations, sizeof(g_bluecherGrampsShipSceneEyeAnimations)},
-    {"DAT/ST3AT.BIN", (void *)&g_bluecherGrampsShipSceneMouthAnimation0, sizeof(g_bluecherGrampsShipSceneMouthAnimation0)},
-    {"DAT/ST3AT.BIN", (void *)&g_bluecherGrampsShipSceneMouthAnimations, sizeof(g_bluecherGrampsShipSceneMouthAnimations)},
-    {0},
-};

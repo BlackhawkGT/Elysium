@@ -20,11 +20,3 @@ uint8_t g_unusedSeraLaserBeamBytes[16] = { 10, 10, 15, 12, 20, 5, 20, 10, 10, 20
 
 /* 0x80101280 */
 CollisionShape g_seraLaserBeamCollisionShape = { -32, 32, -32, 32, -32, 32 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_effects_sera_laser_beam_data[] = {
-    {"DAT/ST4CT.BIN", (void *)&g_seraSparkRingStates, sizeof(g_seraSparkRingStates)},
-    {"DAT/ST4CT.BIN", (void *)&g_unusedSeraLaserBeamBytes, sizeof(g_unusedSeraLaserBeamBytes)},
-    {"DAT/ST5CT.BIN", (void *)&g_seraLaserBeamCollisionShape, sizeof(g_seraLaserBeamCollisionShape)},
-    {0},
-};

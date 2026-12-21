@@ -71,14 +71,3 @@ SceneWord g_calbaniaEvent1DCameraScript[78] = {
     SCENE_GLIDE_ANGLE(GLIDE_SMOOTH, 30, 3500, 0, 0),
     TIMELINE_STEP_WORD(0, 0, EVENT_UNTIL_TOLD), /* g_calbaniaEvent1DTimeline follows on the PS1 */
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_calbania_event_1d_scripts[] = {
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent1DCameraScript, sizeof(g_calbaniaEvent1DCameraScript)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent1DEntities, sizeof(g_calbaniaEvent1DEntities)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent1DCameraScript, sizeof(g_calbaniaEvent1DCameraScript)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent1DEntities, sizeof(g_calbaniaEvent1DEntities)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent1DCameraScript, sizeof(g_calbaniaEvent1DCameraScript)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent1DEntities, sizeof(g_calbaniaEvent1DEntities)},
-    {0},
-};

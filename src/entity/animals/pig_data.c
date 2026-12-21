@@ -56,35 +56,3 @@ CollisionCylinder g_pigExtraCollisionShapes[1] = {
 
 /* 0x800F2454 */
 CollisionShape g_pigVariant1CollisionShape = { -24, 24, -48, 0, -32, 32 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_animals_pig_data[] = {
-    {"DAT/ST1B01T.BIN", (void *)&g_pigCarriedSteps, sizeof(g_pigCarriedSteps)},
-    {"DAT/ST1B01T.BIN", (void *)&g_pigCollisionShape, sizeof(g_pigCollisionShape)},
-    {"DAT/ST1B01T.BIN", (void *)&g_pigExtraCollisionShapes, sizeof(g_pigExtraCollisionShapes)},
-    {"DAT/ST1B01T.BIN", (void *)&g_pigRoamSteps, sizeof(g_pigRoamSteps)},
-    {"DAT/ST1B01T.BIN", (void *)&g_pigStates, sizeof(g_pigStates)},
-    {"DAT/ST1BT.BIN", (void *)&g_pigCarriedSteps, sizeof(g_pigCarriedSteps)},
-    {"DAT/ST1BT.BIN", (void *)&g_pigCollisionShape, sizeof(g_pigCollisionShape)},
-    {"DAT/ST1BT.BIN", (void *)&g_pigExtraCollisionShapes, sizeof(g_pigExtraCollisionShapes)},
-    {"DAT/ST1BT.BIN", (void *)&g_pigRoamSteps, sizeof(g_pigRoamSteps)},
-    {"DAT/ST1BT.BIN", (void *)&g_pigStates, sizeof(g_pigStates)},
-    {"DAT/ST20T.BIN", (void *)&g_pigCarriedSteps, sizeof(g_pigCarriedSteps)},
-    {"DAT/ST20T.BIN", (void *)&g_pigCollisionShape, sizeof(g_pigCollisionShape)},
-    {"DAT/ST20T.BIN", (void *)&g_pigExtraCollisionShapes, sizeof(g_pigExtraCollisionShapes)},
-    {"DAT/ST20T.BIN", (void *)&g_pigRoamSteps, sizeof(g_pigRoamSteps)},
-    {"DAT/ST20T.BIN", (void *)&g_pigStates, sizeof(g_pigStates)},
-    {"DAT/ST20T.BIN", (void *)&g_pigVariant1Actors, sizeof(g_pigVariant1Actors)},
-    {"DAT/ST20T.BIN", (void *)&g_pigVariant1CollisionShape, sizeof(g_pigVariant1CollisionShape)},
-    {"DAT/ST21T.BIN", (void *)&g_pigCarriedSteps, sizeof(g_pigCarriedSteps)},
-    {"DAT/ST21T.BIN", (void *)&g_pigCollisionShape, sizeof(g_pigCollisionShape)},
-    {"DAT/ST21T.BIN", (void *)&g_pigExtraCollisionShapes, sizeof(g_pigExtraCollisionShapes)},
-    {"DAT/ST21T.BIN", (void *)&g_pigRoamSteps, sizeof(g_pigRoamSteps)},
-    {"DAT/ST21T.BIN", (void *)&g_pigStates, sizeof(g_pigStates)},
-    {"DAT/ST22T.BIN", (void *)&g_pigCarriedSteps, sizeof(g_pigCarriedSteps)},
-    {"DAT/ST22T.BIN", (void *)&g_pigCollisionShape, sizeof(g_pigCollisionShape)},
-    {"DAT/ST22T.BIN", (void *)&g_pigExtraCollisionShapes, sizeof(g_pigExtraCollisionShapes)},
-    {"DAT/ST22T.BIN", (void *)&g_pigRoamSteps, sizeof(g_pigRoamSteps)},
-    {"DAT/ST22T.BIN", (void *)&g_pigStates, sizeof(g_pigStates)},
-    {0},
-};

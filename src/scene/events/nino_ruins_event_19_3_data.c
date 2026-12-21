@@ -11,10 +11,3 @@ EventSceneStepFunc g_ninoRuinsEvent19Steps[] = {
     RunEventTimelineAndAnimatePlayerFace,
     NinoRuinsEvent19_PlacePlayerAndFinish,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_nino_ruins_event_19_3_data[] = {
-    {"DAT/ST3501T.BIN", (void *)&g_ninoRuinsEvent19Steps, sizeof(g_ninoRuinsEvent19Steps)},
-    {"DAT/ST35T.BIN", (void *)&g_ninoRuinsEvent19Steps, sizeof(g_ninoRuinsEvent19Steps)},
-    {0},
-};

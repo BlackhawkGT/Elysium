@@ -11,10 +11,3 @@ EventSceneStepFunc g_ninoEvent32Steps[] = {
     RunEventTimelineDimOnSkip,
     NinoEvent32_ChangeAreaAndFinish,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_nino_event_32_3_data[] = {
-    {"DAT/ST1902T.BIN", (void *)&g_ninoEvent32Steps, sizeof(g_ninoEvent32Steps)},
-    {"DAT/ST19T.BIN", (void *)&g_ninoEvent32Steps, sizeof(g_ninoEvent32Steps)},
-    {0},
-};

@@ -18,14 +18,3 @@ int16_t g_galgalfummiTongueScales[16] = {
 int16_t g_galgalfummiTongueSmallScales[16] = {
     32, 48, 48, 36, 30, 27, 25, 24, 24, 24, 24, 24, 24, 24, 24, 26,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_bosses_galgalfummi_tongue_data[] = {
-    {"DAT/ST14T.BIN", (void *)&g_galgalfummiTongueColors, sizeof(g_galgalfummiTongueColors)},
-    {"DAT/ST14T.BIN", (void *)&g_galgalfummiTongueScales, sizeof(g_galgalfummiTongueScales)},
-    {"DAT/ST14T.BIN", (void *)&g_galgalfummiTongueSmallScales, sizeof(g_galgalfummiTongueSmallScales)},
-    {"DAT/ST43T.BIN", (void *)&g_galgalfummiTongueColors, sizeof(g_galgalfummiTongueColors)},
-    {"DAT/ST43T.BIN", (void *)&g_galgalfummiTongueScales, sizeof(g_galgalfummiTongueScales)},
-    {"DAT/ST43T.BIN", (void *)&g_galgalfummiTongueSmallScales, sizeof(g_galgalfummiTongueSmallScales)},
-    {0},
-};

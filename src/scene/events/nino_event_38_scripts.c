@@ -23,14 +23,3 @@ SceneWord g_ninoEvent38CameraScript[21] = {
     SCENE_AT_CUE(1, 0),
     SCENE_END,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_nino_event_38_scripts[] = {
-    {"DAT/ST1802T.BIN", (void *)&g_ninoEvent38CameraScript, sizeof(g_ninoEvent38CameraScript)},
-    {"DAT/ST1802T.BIN", (void *)&g_ninoEvent38Slot1Spawn, sizeof(g_ninoEvent38Slot1Spawn)},
-    {"DAT/ST1804T.BIN", (void *)&g_ninoEvent38CameraScript, sizeof(g_ninoEvent38CameraScript)},
-    {"DAT/ST1804T.BIN", (void *)&g_ninoEvent38Slot1Spawn, sizeof(g_ninoEvent38Slot1Spawn)},
-    {"DAT/ST18T.BIN", (void *)&g_ninoEvent38CameraScript, sizeof(g_ninoEvent38CameraScript)},
-    {"DAT/ST18T.BIN", (void *)&g_ninoEvent38Slot1Spawn, sizeof(g_ninoEvent38Slot1Spawn)},
-    {0},
-};

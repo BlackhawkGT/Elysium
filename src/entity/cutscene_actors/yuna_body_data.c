@@ -68,13 +68,6 @@ CollisionShape g_yunaBodyMotherZoneFCollisionShape = { -32, 32, -160, 0, -32, 32
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_cutscene_actors_yuna_body_data[] = {
-    {"DAT/ST1CT.BIN", (void *)&g_yunaBodyMotionTrack, sizeof(g_yunaBodyMotionTrack)},
-    {"DAT/ST1CT.BIN", (void *)&g_yunaBodyStage1CSceneSteps, sizeof(g_yunaBodyStage1CSceneSteps)},
-    {"DAT/ST1CT.BIN", (void *)&g_yunaBodyStage1CStates, sizeof(g_yunaBodyStage1CStates)},
-    {"DAT/ST1CT.BIN", (void *)&g_yunaBodyStage1CVariant0SceneSteps, sizeof(g_yunaBodyStage1CVariant0SceneSteps)},
-    {"DAT/ST52T.BIN", (void *)&g_yunaBodyCollisionShape, sizeof(g_yunaBodyCollisionShape)},
-    {"DAT/ST52T.BIN", (void *)&g_yunaBodyStage52Variants, sizeof(g_yunaBodyStage52Variants)},
-    {"DAT/ST5CT.BIN", (void *)&g_yunaBodyMotherZoneFCollisionShape, sizeof(g_yunaBodyMotherZoneFCollisionShape)},
-    {"DAT/ST5CT.BIN", (void *)&g_yunaBodyMotherZoneFStates, sizeof(g_yunaBodyMotherZoneFStates)},
+    {"DAT/ST1CT.BIN", &g_yunaBodyMotionTrack, sizeof(g_yunaBodyMotionTrack)},
     {0},
 };

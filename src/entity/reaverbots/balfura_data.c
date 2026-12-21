@@ -9,10 +9,3 @@ ActorFunc g_balfuraFlightSteps[] = {
     Balfura_FlyAround,
     Balfura_FlyToFixedPoint,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_balfura_data[] = {
-    {"DAT/ST14T.BIN", (void *)&g_balfuraFlightSteps, sizeof(g_balfuraFlightSteps)},
-    {"DAT/ST43T.BIN", (void *)&g_balfuraFlightSteps, sizeof(g_balfuraFlightSteps)},
-    {0},
-};

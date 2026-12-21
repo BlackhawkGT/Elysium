@@ -21,17 +21,3 @@ uint8_t g_wojigaironStompTowardPlayerReleasingOrbsStatsRows[4] = {
     1,
     0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_bosses_wojigairon_5_data[] = {
-    {"DAT/ST3302T.BIN", (void *)&g_wojigaironStompTowardPlayerReleasingOrbsAlertCells, sizeof(g_wojigaironStompTowardPlayerReleasingOrbsAlertCells)},
-    {"DAT/ST3302T.BIN", (void *)&g_wojigaironStompTowardPlayerReleasingOrbsArenaCells, sizeof(g_wojigaironStompTowardPlayerReleasingOrbsArenaCells)},
-    {"DAT/ST3302T.BIN", (void *)&g_wojigaironStompTowardPlayerReleasingOrbsStatsRows, sizeof(g_wojigaironStompTowardPlayerReleasingOrbsStatsRows)},
-    {"DAT/ST33T.BIN", (void *)&g_wojigaironStompTowardPlayerReleasingOrbsAlertCells, sizeof(g_wojigaironStompTowardPlayerReleasingOrbsAlertCells)},
-    {"DAT/ST33T.BIN", (void *)&g_wojigaironStompTowardPlayerReleasingOrbsArenaCells, sizeof(g_wojigaironStompTowardPlayerReleasingOrbsArenaCells)},
-    {"DAT/ST33T.BIN", (void *)&g_wojigaironStompTowardPlayerReleasingOrbsStatsRows, sizeof(g_wojigaironStompTowardPlayerReleasingOrbsStatsRows)},
-    {"DAT/ST45T.BIN", (void *)&g_wojigaironStompTowardPlayerReleasingOrbsAlertCells, sizeof(g_wojigaironStompTowardPlayerReleasingOrbsAlertCells)},
-    {"DAT/ST45T.BIN", (void *)&g_wojigaironStompTowardPlayerReleasingOrbsArenaCells, sizeof(g_wojigaironStompTowardPlayerReleasingOrbsArenaCells)},
-    {"DAT/ST45T.BIN", (void *)&g_wojigaironStompTowardPlayerReleasingOrbsStatsRows, sizeof(g_wojigaironStompTowardPlayerReleasingOrbsStatsRows)},
-    {0},
-};

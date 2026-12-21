@@ -33,14 +33,12 @@ uint32_t g_subScreenFileSizeBytes = 0xE000;
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_player_gameplay_core_2_data[] = {
-    {"COMMON/GAME.BIN", (void *)&g_demoSavedControllerType, sizeof(g_demoSavedControllerType)},
-    {"COMMON/GAME.BIN", (void *)&g_playbackSavedAnalogButtonLayout, sizeof(g_playbackSavedAnalogButtonLayout)},
-    {"COMMON/GAME.BIN", (void *)&g_playbackSavedButtonLayout, sizeof(g_playbackSavedButtonLayout)},
-    {"COMMON/GAME.BIN", (void *)&g_playbackSavedInvertLook, sizeof(g_playbackSavedInvertLook)},
-    {"COMMON/GAME.BIN", (void *)&g_playbackSavedMainAutoLockOn, sizeof(g_playbackSavedMainAutoLockOn)},
-    {"COMMON/GAME.BIN", (void *)&g_playbackSavedPadding, sizeof(g_playbackSavedPadding)},
-    {"COMMON/GAME.BIN", (void *)&g_playbackSavedPadding2, sizeof(g_playbackSavedPadding2)},
-    {"COMMON/GAME.BIN", (void *)&g_playbackSavedSpecialAutoLockOn, sizeof(g_playbackSavedSpecialAutoLockOn)},
-    {"COMMON/GAME.BIN", (void *)&g_savedPlayerState, sizeof(g_savedPlayerState)},
+    {"COMMON/GAME.BIN", &g_demoSavedControllerType, sizeof(g_demoSavedControllerType)},
+    {"COMMON/GAME.BIN", &g_playbackSavedAnalogButtonLayout, sizeof(g_playbackSavedAnalogButtonLayout)},
+    {"COMMON/GAME.BIN", &g_playbackSavedButtonLayout, sizeof(g_playbackSavedButtonLayout)},
+    {"COMMON/GAME.BIN", &g_playbackSavedInvertLook, sizeof(g_playbackSavedInvertLook)},
+    {"COMMON/GAME.BIN", &g_playbackSavedMainAutoLockOn, sizeof(g_playbackSavedMainAutoLockOn)},
+    {"COMMON/GAME.BIN", &g_playbackSavedSpecialAutoLockOn, sizeof(g_playbackSavedSpecialAutoLockOn)},
+    {"COMMON/GAME.BIN", &g_savedPlayerState, sizeof(g_savedPlayerState)},
     {0},
 };

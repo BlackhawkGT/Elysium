@@ -31,26 +31,3 @@ uint8_t g_birdbotNinoRoofSceneVariant3Animations[4] = {
     9,
     7,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_birdbot_3_data[] = {
-    {"DAT/ST1802T.BIN", (void *)&g_birdbotNinoRoofSceneTurnLists, sizeof(g_birdbotNinoRoofSceneTurnLists)},
-    {"DAT/ST1802T.BIN", (void *)&g_birdbotNinoRoofSceneTurns0, sizeof(g_birdbotNinoRoofSceneTurns0)},
-    {"DAT/ST1802T.BIN", (void *)&g_birdbotNinoRoofSceneTurns1, sizeof(g_birdbotNinoRoofSceneTurns1)},
-    {"DAT/ST1802T.BIN", (void *)&g_birdbotNinoRoofSceneVariant3Animations, sizeof(g_birdbotNinoRoofSceneVariant3Animations)},
-    {"DAT/ST1802T.BIN", (void *)&g_birdbotNinoRoofSceneVariant3CollisionShape, sizeof(g_birdbotNinoRoofSceneVariant3CollisionShape)},
-    {"DAT/ST1802T.BIN", (void *)&g_birdbotNinoRoofSceneVariant3Models, sizeof(g_birdbotNinoRoofSceneVariant3Models)},
-    {"DAT/ST1804T.BIN", (void *)&g_birdbotNinoRoofSceneTurnLists, sizeof(g_birdbotNinoRoofSceneTurnLists)},
-    {"DAT/ST1804T.BIN", (void *)&g_birdbotNinoRoofSceneTurns0, sizeof(g_birdbotNinoRoofSceneTurns0)},
-    {"DAT/ST1804T.BIN", (void *)&g_birdbotNinoRoofSceneTurns1, sizeof(g_birdbotNinoRoofSceneTurns1)},
-    {"DAT/ST1804T.BIN", (void *)&g_birdbotNinoRoofSceneVariant3Animations, sizeof(g_birdbotNinoRoofSceneVariant3Animations)},
-    {"DAT/ST1804T.BIN", (void *)&g_birdbotNinoRoofSceneVariant3CollisionShape, sizeof(g_birdbotNinoRoofSceneVariant3CollisionShape)},
-    {"DAT/ST1804T.BIN", (void *)&g_birdbotNinoRoofSceneVariant3Models, sizeof(g_birdbotNinoRoofSceneVariant3Models)},
-    {"DAT/ST18T.BIN", (void *)&g_birdbotNinoRoofSceneTurnLists, sizeof(g_birdbotNinoRoofSceneTurnLists)},
-    {"DAT/ST18T.BIN", (void *)&g_birdbotNinoRoofSceneTurns0, sizeof(g_birdbotNinoRoofSceneTurns0)},
-    {"DAT/ST18T.BIN", (void *)&g_birdbotNinoRoofSceneTurns1, sizeof(g_birdbotNinoRoofSceneTurns1)},
-    {"DAT/ST18T.BIN", (void *)&g_birdbotNinoRoofSceneVariant3Animations, sizeof(g_birdbotNinoRoofSceneVariant3Animations)},
-    {"DAT/ST18T.BIN", (void *)&g_birdbotNinoRoofSceneVariant3CollisionShape, sizeof(g_birdbotNinoRoofSceneVariant3CollisionShape)},
-    {"DAT/ST18T.BIN", (void *)&g_birdbotNinoRoofSceneVariant3Models, sizeof(g_birdbotNinoRoofSceneVariant3Models)},
-    {0},
-};

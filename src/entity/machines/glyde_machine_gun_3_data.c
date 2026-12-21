@@ -12,11 +12,3 @@ ActorFunc g_glydeMachineGunStates[] = {
     GlydeMachineGun_ExplodeAndSmoke,
     RemoveActorState,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_machines_glyde_machine_gun_3_data[] = {
-    {"DAT/ST3001T.BIN", (void *)&g_glydeMachineGunStates, sizeof(g_glydeMachineGunStates)},
-    {"DAT/ST30T.BIN", (void *)&g_glydeMachineGunStates, sizeof(g_glydeMachineGunStates)},
-    {"DAT/ST31T.BIN", (void *)&g_glydeMachineGunStates, sizeof(g_glydeMachineGunStates)},
-    {0},
-};

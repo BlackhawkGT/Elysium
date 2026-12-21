@@ -30,14 +30,3 @@ SVECTOR g_fallingDebrisQuads[4][4] = {
     { { -256, -128, 0, 0 }, { 256, -128, 0, 0 }, { -256, 128, 0, 0 }, { 256, 128, 0, 0 } },
     { { -256, -256, 0, 0 }, { 256, -256, 0, 0 }, { -256, 256, 0, 0 }, { 256, 256, 0, 0 } },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_effects_stage_units_data[] = {
-    {"DAT/ST12T.BIN", (void *)&g_mandaRuinsRibbonSwaySteps, sizeof(g_mandaRuinsRibbonSwaySteps)},
-    {"DAT/ST13T.BIN", (void *)&g_mandaRuinsRibbonSwaySteps, sizeof(g_mandaRuinsRibbonSwaySteps)},
-    {"DAT/ST3BT.BIN", (void *)&g_fallingDebrisQuads, sizeof(g_fallingDebrisQuads)},
-    {"DAT/ST3BT.BIN", (void *)&g_fallingDebrisUVs, sizeof(g_fallingDebrisUVs)},
-    {"DAT/ST40T.BIN", (void *)&g_elysiumLightEffectFaces, sizeof(g_elysiumLightEffectFaces)},
-    {"DAT/ST4CT.BIN", (void *)&g_elysiumLightEffectFaces, sizeof(g_elysiumLightEffectFaces)},
-    {0},
-};

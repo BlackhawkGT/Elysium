@@ -30,6 +30,6 @@ CollisionShape g_crusherBlastBox = { -1, 1, -1, 1, -1, 1 };
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_effects_crusher_blast_data[] = {
-    {"COMMON/PL00R02.BIN", (void *)&g_crusherBlastBox, sizeof(g_crusherBlastBox)},
+    {"COMMON/PL00R02.BIN", &g_crusherBlastBox, sizeof(g_crusherBlastBox)},
     {0},
 };

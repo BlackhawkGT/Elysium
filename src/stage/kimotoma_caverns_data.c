@@ -894,3 +894,9 @@ EntitySpawn g_kimotomaCavernsArea10FloatingTreasure[1] = {
     { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x6F, 0, 2, 0, { 1, 32, 16, MESSAGE_KIMOTOMA_CAVERNS_FOUND_REFRACTOR }, 0, -320, 512, 2048 },
 };
 /* clang-format on */
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_stage_kimotoma_caverns_data[] = {
+    {"DAT/ST50T.BIN", &g_kimotomaCavernsAreaSignals, sizeof(g_kimotomaCavernsAreaSignals)},
+    {0},
+};

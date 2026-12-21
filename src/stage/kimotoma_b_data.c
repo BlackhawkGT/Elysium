@@ -426,9 +426,3 @@ extern signed char g_quadrantDirections[5];
 /* 0x800F0F21 - unused bytes */
 extern uint8_t g_quadrantDirectionsPadding;
 extern uint16_t g_quadrantDirectionsPadding2;
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_kimotoma_b_data[] = {
-    {"DAT/ST2AT.BIN", (void *)&g_kimotomaBStageAreaUpdates, sizeof(g_kimotomaBStageAreaUpdates)},
-    {0},
-};

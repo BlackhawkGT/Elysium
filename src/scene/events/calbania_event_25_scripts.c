@@ -63,14 +63,3 @@ SceneWord g_calbaniaEvent25Commands[] = {
     SCENE_GLIDE_FOCUS(GLIDE_SLOW_DOWN, 8, 1177, -304, 2489),
     SCENE_END,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_calbania_event_25_scripts[] = {
-    {"DAT/ST3001T.BIN", (void *)&g_calbaniaEvent25Commands, sizeof(g_calbaniaEvent25Commands)},
-    {"DAT/ST3001T.BIN", (void *)&g_calbaniaEvent25Slot0Spawn, sizeof(g_calbaniaEvent25Slot0Spawn)},
-    {"DAT/ST3001T.BIN", (void *)&g_calbaniaEvent25Spawns, sizeof(g_calbaniaEvent25Spawns)},
-    {"DAT/ST30T.BIN", (void *)&g_calbaniaEvent25Commands, sizeof(g_calbaniaEvent25Commands)},
-    {"DAT/ST30T.BIN", (void *)&g_calbaniaEvent25Slot0Spawn, sizeof(g_calbaniaEvent25Slot0Spawn)},
-    {"DAT/ST30T.BIN", (void *)&g_calbaniaEvent25Spawns, sizeof(g_calbaniaEvent25Spawns)},
-    {0},
-};

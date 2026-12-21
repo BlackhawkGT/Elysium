@@ -44,22 +44,3 @@ FaceAnimation g_calbaniaEvent25PlayerMouthAnimations[] = {
     /* 1 */ g_calbaniaEvent25PlayerMouthAnimation1,
     /* 2 */ g_calbaniaEvent25PlayerMouthAnimation2,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_calbania_event_25_faces[] = {
-    {"DAT/ST3001T.BIN", (void *)&g_calbaniaEvent25PlayerEyeAnimation0, sizeof(g_calbaniaEvent25PlayerEyeAnimation0)},
-    {"DAT/ST3001T.BIN", (void *)&g_calbaniaEvent25PlayerEyeAnimation1, sizeof(g_calbaniaEvent25PlayerEyeAnimation1)},
-    {"DAT/ST3001T.BIN", (void *)&g_calbaniaEvent25PlayerEyeAnimations, sizeof(g_calbaniaEvent25PlayerEyeAnimations)},
-    {"DAT/ST3001T.BIN", (void *)&g_calbaniaEvent25PlayerMouthAnimation0, sizeof(g_calbaniaEvent25PlayerMouthAnimation0)},
-    {"DAT/ST3001T.BIN", (void *)&g_calbaniaEvent25PlayerMouthAnimation1, sizeof(g_calbaniaEvent25PlayerMouthAnimation1)},
-    {"DAT/ST3001T.BIN", (void *)&g_calbaniaEvent25PlayerMouthAnimation2, sizeof(g_calbaniaEvent25PlayerMouthAnimation2)},
-    {"DAT/ST3001T.BIN", (void *)&g_calbaniaEvent25PlayerMouthAnimations, sizeof(g_calbaniaEvent25PlayerMouthAnimations)},
-    {"DAT/ST30T.BIN", (void *)&g_calbaniaEvent25PlayerEyeAnimation0, sizeof(g_calbaniaEvent25PlayerEyeAnimation0)},
-    {"DAT/ST30T.BIN", (void *)&g_calbaniaEvent25PlayerEyeAnimation1, sizeof(g_calbaniaEvent25PlayerEyeAnimation1)},
-    {"DAT/ST30T.BIN", (void *)&g_calbaniaEvent25PlayerEyeAnimations, sizeof(g_calbaniaEvent25PlayerEyeAnimations)},
-    {"DAT/ST30T.BIN", (void *)&g_calbaniaEvent25PlayerMouthAnimation0, sizeof(g_calbaniaEvent25PlayerMouthAnimation0)},
-    {"DAT/ST30T.BIN", (void *)&g_calbaniaEvent25PlayerMouthAnimation1, sizeof(g_calbaniaEvent25PlayerMouthAnimation1)},
-    {"DAT/ST30T.BIN", (void *)&g_calbaniaEvent25PlayerMouthAnimation2, sizeof(g_calbaniaEvent25PlayerMouthAnimation2)},
-    {"DAT/ST30T.BIN", (void *)&g_calbaniaEvent25PlayerMouthAnimations, sizeof(g_calbaniaEvent25PlayerMouthAnimations)},
-    {0},
-};

@@ -64,22 +64,3 @@ SceneObjectFunc *g_stageObjectKindStates[2] = {
 
 /* 0x800FCE34 */
 CollisionShape g_rushMammooBeamCollisionShape = { -64, 64, -64, 64, -64, 64 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_effects_rush_mammoo_beam_data[] = {
-    {"DAT/ST1D01T.BIN", (void *)&g_rushMammooBeamBlastWaveStates, sizeof(g_rushMammooBeamBlastWaveStates)},
-    {"DAT/ST1D01T.BIN", (void *)&g_rushMammooBeamCollisionShape, sizeof(g_rushMammooBeamCollisionShape)},
-    {"DAT/ST1D01T.BIN", (void *)&g_rushMammooBeamShotStates, sizeof(g_rushMammooBeamShotStates)},
-    {"DAT/ST1D01T.BIN", (void *)&g_rushMammooBeamSteps, sizeof(g_rushMammooBeamSteps)},
-    {"DAT/ST1D01T.BIN", (void *)&g_stageObjectKindStates, sizeof(g_stageObjectKindStates)},
-    {"DAT/ST1DT.BIN", (void *)&g_rushMammooBeamBlastWaveStates, sizeof(g_rushMammooBeamBlastWaveStates)},
-    {"DAT/ST1DT.BIN", (void *)&g_rushMammooBeamCollisionShape, sizeof(g_rushMammooBeamCollisionShape)},
-    {"DAT/ST1DT.BIN", (void *)&g_rushMammooBeamShotStates, sizeof(g_rushMammooBeamShotStates)},
-    {"DAT/ST1DT.BIN", (void *)&g_rushMammooBeamSteps, sizeof(g_rushMammooBeamSteps)},
-    {"DAT/ST1DT.BIN", (void *)&g_stageObjectKindStates, sizeof(g_stageObjectKindStates)},
-    {"DAT/ST3C01T.BIN", (void *)&g_blitzkriegMissileLinkedModelStates, sizeof(g_blitzkriegMissileLinkedModelStates)},
-    {"DAT/ST3C01T.BIN", (void *)&g_blitzkriegMissileStates, sizeof(g_blitzkriegMissileStates)},
-    {"DAT/ST3CT.BIN", (void *)&g_blitzkriegMissileLinkedModelStates, sizeof(g_blitzkriegMissileLinkedModelStates)},
-    {"DAT/ST3CT.BIN", (void *)&g_blitzkriegMissileStates, sizeof(g_blitzkriegMissileStates)},
-    {0},
-};

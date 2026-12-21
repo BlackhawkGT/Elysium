@@ -36,17 +36,3 @@ EntitySpawn g_ninoEvent37Spawns[13] = {
     { ENTITY_ACTIVE | ENTITY_VISIBLE, 11, SPAWN_MODEL, 0x0A, 0x2D, 1, 0, 0, { 0, 0, 0, 0 }, 0, -2656, 0, 0 },
     { ENTITY_ACTIVE | ENTITY_VISIBLE, 12, SPAWN_MODEL, 0x0A, 0x1B, 1, 1, 0, { 43, 0, 0, 0 }, 0, -3328, -3584, 2048 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_nino_event_37_data[] = {
-    {"DAT/ST1802T.BIN", (void *)&g_ninoEvent37Spawns, sizeof(g_ninoEvent37Spawns)},
-    {"DAT/ST1802T.BIN", (void *)&g_ninoEvent37Steps, sizeof(g_ninoEvent37Steps)},
-    {"DAT/ST1802T.BIN", (void *)&g_ninoEvent38Slot0Spawn, sizeof(g_ninoEvent38Slot0Spawn)},
-    {"DAT/ST1804T.BIN", (void *)&g_ninoEvent37Spawns, sizeof(g_ninoEvent37Spawns)},
-    {"DAT/ST1804T.BIN", (void *)&g_ninoEvent37Steps, sizeof(g_ninoEvent37Steps)},
-    {"DAT/ST1804T.BIN", (void *)&g_ninoEvent38Slot0Spawn, sizeof(g_ninoEvent38Slot0Spawn)},
-    {"DAT/ST18T.BIN", (void *)&g_ninoEvent37Spawns, sizeof(g_ninoEvent37Spawns)},
-    {"DAT/ST18T.BIN", (void *)&g_ninoEvent37Steps, sizeof(g_ninoEvent37Steps)},
-    {"DAT/ST18T.BIN", (void *)&g_ninoEvent38Slot0Spawn, sizeof(g_ninoEvent38Slot0Spawn)},
-    {0},
-};

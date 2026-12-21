@@ -39,18 +39,3 @@ uint16_t g_ganburiAliveFlags[10] = {
 int16_t g_ganburiUnitPositions[6] = {
     0, -148, -18, 0, -121, -22,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_ganburi_data[] = {
-    {"DAT/ST41T.BIN", (void *)&g_ganburiAliveFlags, sizeof(g_ganburiAliveFlags)},
-    {"DAT/ST41T.BIN", (void *)&g_ganburiCollisionShape, sizeof(g_ganburiCollisionShape)},
-    {"DAT/ST41T.BIN", (void *)&g_ganburiStates, sizeof(g_ganburiStates)},
-    {"DAT/ST41T.BIN", (void *)&g_ganburiSteps, sizeof(g_ganburiSteps)},
-    {"DAT/ST41T.BIN", (void *)&g_ganburiUnitPositions, sizeof(g_ganburiUnitPositions)},
-    {"DAT/ST42T.BIN", (void *)&g_ganburiAliveFlags, sizeof(g_ganburiAliveFlags)},
-    {"DAT/ST42T.BIN", (void *)&g_ganburiCollisionShape, sizeof(g_ganburiCollisionShape)},
-    {"DAT/ST42T.BIN", (void *)&g_ganburiStates, sizeof(g_ganburiStates)},
-    {"DAT/ST42T.BIN", (void *)&g_ganburiSteps, sizeof(g_ganburiSteps)},
-    {"DAT/ST42T.BIN", (void *)&g_ganburiUnitPositions, sizeof(g_ganburiUnitPositions)},
-    {0},
-};

@@ -45,12 +45,3 @@ SceneWord g_calbaniaEvent21Commands[] = {
     SCENE_CAMERA_ANGLE(1450, 232, 752),
     SCENE_END,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_calbania_event_21_scripts[] = {
-    {"DAT/ST3001T.BIN", (void *)&g_calbaniaEvent21Commands, sizeof(g_calbaniaEvent21Commands)},
-    {"DAT/ST3001T.BIN", (void *)&g_calbaniaEvent21Slot0Spawn, sizeof(g_calbaniaEvent21Slot0Spawn)},
-    {"DAT/ST30T.BIN", (void *)&g_calbaniaEvent21Commands, sizeof(g_calbaniaEvent21Commands)},
-    {"DAT/ST30T.BIN", (void *)&g_calbaniaEvent21Slot0Spawn, sizeof(g_calbaniaEvent21Slot0Spawn)},
-    {0},
-};

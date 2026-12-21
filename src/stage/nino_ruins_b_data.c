@@ -1114,9 +1114,3 @@ extern MapItemMarker g_ninoRuinsRoom47MapMarkers[3];
 
 /* 0x800FBECC */
 extern MapItemMarker g_ninoRuinsRoom11MapMarkers[2];
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_nino_ruins_b_data[] = {
-    {"DAT/ST36T.BIN", (void *)&g_ninoRuinsBNinoRuinsMapMarkers, sizeof(g_ninoRuinsBNinoRuinsMapMarkers)},
-    {0},
-};

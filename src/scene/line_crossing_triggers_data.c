@@ -51,12 +51,3 @@ SmallEntityFunc g_saulKadaRuinsKeyMoverSaulKadaRuinsCStates[] = {
     SaulKadaRuinsC_PickSpotAwayFromPlayer,
     DespawnSmallEntity2,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_line_crossing_triggers_data[] = {
-    {"DAT/ST28T.BIN", (void *)&g_saulKadaRuinsFlameJetPairSaulKadaRuinsCStates, sizeof(g_saulKadaRuinsFlameJetPairSaulKadaRuinsCStates)},
-    {"DAT/ST28T.BIN", (void *)&g_saulKadaRuinsKeyMoverSaulKadaRuinsCStates, sizeof(g_saulKadaRuinsKeyMoverSaulKadaRuinsCStates)},
-    {"DAT/ST4ET.BIN", (void *)&g_pokteCavernsASpawnerStates, sizeof(g_pokteCavernsASpawnerStates)},
-    {"DAT/ST4ET.BIN", (void *)&g_pokteCavernsASpawnerVariants, sizeof(g_pokteCavernsASpawnerVariants)},
-    {0},
-};

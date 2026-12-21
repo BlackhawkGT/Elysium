@@ -574,3 +574,9 @@ extern uint16_t g_commonMapRoomCells0[8];
 
 /* 0x800F07C4 */
 extern uint16_t g_commonMapRoomCells2[12];
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_stage_tutorial_data[] = {
+    {"DAT/ST4AT.BIN", &g_tutorialAreaSignals, sizeof(g_tutorialAreaSignals)},
+    {0},
+};

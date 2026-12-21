@@ -30,23 +30,3 @@ ModelFunc g_juunidMoveSteps[] = {
 int16_t g_unusedJuunidThrowData[16] = {
     40, -90, 0, 0, -60, -64, 60, 0, 90, -100, 0, 0, -100, -20, 60, 0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_juunid_data[] = {
-    {"DAT/ST36T.BIN", (void *)&g_juunidMoveSteps, sizeof(g_juunidMoveSteps)},
-    {"DAT/ST36T.BIN", (void *)&g_juunidStates, sizeof(g_juunidStates)},
-    {"DAT/ST36T.BIN", (void *)&g_unusedJuunidThrowData, sizeof(g_unusedJuunidThrowData)},
-    {"DAT/ST37T.BIN", (void *)&g_juunidMoveSteps, sizeof(g_juunidMoveSteps)},
-    {"DAT/ST37T.BIN", (void *)&g_juunidStates, sizeof(g_juunidStates)},
-    {"DAT/ST37T.BIN", (void *)&g_unusedJuunidThrowData, sizeof(g_unusedJuunidThrowData)},
-    {"DAT/ST38T.BIN", (void *)&g_juunidMoveSteps, sizeof(g_juunidMoveSteps)},
-    {"DAT/ST38T.BIN", (void *)&g_juunidStates, sizeof(g_juunidStates)},
-    {"DAT/ST38T.BIN", (void *)&g_unusedJuunidThrowData, sizeof(g_unusedJuunidThrowData)},
-    {"DAT/ST4DT.BIN", (void *)&g_juunidMoveSteps, sizeof(g_juunidMoveSteps)},
-    {"DAT/ST4DT.BIN", (void *)&g_juunidStates, sizeof(g_juunidStates)},
-    {"DAT/ST4DT.BIN", (void *)&g_unusedJuunidThrowData, sizeof(g_unusedJuunidThrowData)},
-    {"DAT/ST50T.BIN", (void *)&g_juunidMoveSteps, sizeof(g_juunidMoveSteps)},
-    {"DAT/ST50T.BIN", (void *)&g_juunidStates, sizeof(g_juunidStates)},
-    {"DAT/ST50T.BIN", (void *)&g_unusedJuunidThrowData, sizeof(g_unusedJuunidThrowData)},
-    {0},
-};

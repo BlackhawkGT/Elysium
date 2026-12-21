@@ -16,16 +16,3 @@ ModelFunc g_smallAmistalStates[] = {
 
 /* 0x800FEABC in DAT/ST2DT.BIN */
 CollisionShape g_smallAmistalCollisionShape = { -16, 16, -64, 64, -16, 16 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_small_amistal_data[] = {
-    {"DAT/ST2DT.BIN", (void *)&g_smallAmistalCollisionShape, sizeof(g_smallAmistalCollisionShape)},
-    {"DAT/ST2DT.BIN", (void *)&g_smallAmistalStates, sizeof(g_smallAmistalStates)},
-    {"DAT/ST2ET.BIN", (void *)&g_smallAmistalCollisionShape, sizeof(g_smallAmistalCollisionShape)},
-    {"DAT/ST2ET.BIN", (void *)&g_smallAmistalStates, sizeof(g_smallAmistalStates)},
-    {"DAT/ST4FT.BIN", (void *)&g_smallAmistalCollisionShape, sizeof(g_smallAmistalCollisionShape)},
-    {"DAT/ST4FT.BIN", (void *)&g_smallAmistalStates, sizeof(g_smallAmistalStates)},
-    {"DAT/ST55T.BIN", (void *)&g_smallAmistalCollisionShape, sizeof(g_smallAmistalCollisionShape)},
-    {"DAT/ST55T.BIN", (void *)&g_smallAmistalStates, sizeof(g_smallAmistalStates)},
-    {0},
-};

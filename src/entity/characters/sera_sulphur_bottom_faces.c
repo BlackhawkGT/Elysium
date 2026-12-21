@@ -70,20 +70,3 @@ FaceStep g_seraAfterGeetzBattleMouthAnimation0[] = {
 FaceAnimation g_seraAfterGeetzBattleMouthAnimations[] = {
     /* 0 */ g_seraAfterGeetzBattleMouthAnimation0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_sera_sulphur_bottom_faces[] = {
-    {"DAT/ST4BT.BIN", (void *)&g_seraSulphurBottomEyeAnimation0, sizeof(g_seraSulphurBottomEyeAnimation0)},
-    {"DAT/ST4BT.BIN", (void *)&g_seraSulphurBottomEyeAnimation1, sizeof(g_seraSulphurBottomEyeAnimation1)},
-    {"DAT/ST4BT.BIN", (void *)&g_seraSulphurBottomEyeAnimations, sizeof(g_seraSulphurBottomEyeAnimations)},
-    {"DAT/ST4BT.BIN", (void *)&g_seraSulphurBottomMouthAnimation0, sizeof(g_seraSulphurBottomMouthAnimation0)},
-    {"DAT/ST4BT.BIN", (void *)&g_seraSulphurBottomMouthAnimation1, sizeof(g_seraSulphurBottomMouthAnimation1)},
-    {"DAT/ST4BT.BIN", (void *)&g_seraSulphurBottomMouthAnimation2, sizeof(g_seraSulphurBottomMouthAnimation2)},
-    {"DAT/ST4BT.BIN", (void *)&g_seraSulphurBottomMouthAnimation3, sizeof(g_seraSulphurBottomMouthAnimation3)},
-    {"DAT/ST4BT.BIN", (void *)&g_seraSulphurBottomMouthAnimations, sizeof(g_seraSulphurBottomMouthAnimations)},
-    {"DAT/ST52T.BIN", (void *)&g_seraAfterGeetzBattleEyeAnimation0, sizeof(g_seraAfterGeetzBattleEyeAnimation0)},
-    {"DAT/ST52T.BIN", (void *)&g_seraAfterGeetzBattleEyeAnimations, sizeof(g_seraAfterGeetzBattleEyeAnimations)},
-    {"DAT/ST52T.BIN", (void *)&g_seraAfterGeetzBattleMouthAnimation0, sizeof(g_seraAfterGeetzBattleMouthAnimation0)},
-    {"DAT/ST52T.BIN", (void *)&g_seraAfterGeetzBattleMouthAnimations, sizeof(g_seraAfterGeetzBattleMouthAnimations)},
-    {0},
-};

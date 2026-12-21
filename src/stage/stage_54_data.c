@@ -2073,12 +2073,3 @@ EntitySpawn g_stage54Event6FSpawn13[1] = {
 EntitySpawn g_stage54Event6FSpawn14[1] = {
     { ENTITY_ACTIVE, 5, SPAWN_ACTOR, 0x02, 0x84, 0, 0, 0, { 3, 0, 0, 0 }, 1680, -840, 0, 0 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_stage_54_data[] = {
-    {"DAT/ST54T.BIN", (void *)&g_stage54EmptyObjectTypes, sizeof(g_stage54EmptyObjectTypes)},
-    {"DAT/ST54T.BIN", (void *)&g_stage54EmptySmallTypes, sizeof(g_stage54EmptySmallTypes)},
-    {"DAT/ST54T.BIN", (void *)&g_stage54EmptyVoiceClipsHigh, sizeof(g_stage54EmptyVoiceClipsHigh)},
-    {"DAT/ST54T.BIN", (void *)&g_stage54StageVoiceClipList, sizeof(g_stage54StageVoiceClipList)},
-    {0},
-};

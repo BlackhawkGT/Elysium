@@ -11,10 +11,3 @@ ActorFunc g_rimblemenjiWanderSteps[] = {
     Rimblemenji_FleeFromPlayer,
     Rimblemenji_ExplodeAndFlatten,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_bosses_rimblemenji_2_data[] = {
-    {"DAT/ST2FT.BIN", (void *)&g_rimblemenjiWanderSteps, sizeof(g_rimblemenjiWanderSteps)},
-    {"DAT/ST58T.BIN", (void *)&g_rimblemenjiWanderSteps, sizeof(g_rimblemenjiWanderSteps)},
-    {0},
-};

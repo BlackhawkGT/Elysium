@@ -26,13 +26,3 @@ ModelFunc g_stalactiteStates[] = {
 
 /* 0x800F6958 */
 CollisionShape g_stalactiteCollisionShape = { -32, 32, -160, 0, -32, 32 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_objects_stalactite_data[] = {
-    {"DAT/ST27T.BIN", (void *)&g_stalactiteStates, sizeof(g_stalactiteStates)},
-    {"DAT/ST3302T.BIN", (void *)&g_stalactiteCollisionShape, sizeof(g_stalactiteCollisionShape)},
-    {"DAT/ST3302T.BIN", (void *)&g_stalactiteVariant1States, sizeof(g_stalactiteVariant1States)},
-    {"DAT/ST33T.BIN", (void *)&g_stalactiteCollisionShape, sizeof(g_stalactiteCollisionShape)},
-    {"DAT/ST33T.BIN", (void *)&g_stalactiteVariant1States, sizeof(g_stalactiteVariant1States)},
-    {0},
-};

@@ -72,3 +72,9 @@ EventStep *g_flutterEvent0DTimelines[2] = {
 
 /* 0x800F0E6C */
 char *g_flutterEvent0DTimer = 0;
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_scene_events_flutter_event_0d_data[] = {
+    {"DAT/ST1ET.BIN", &g_flutterEvent0DTimer, sizeof(g_flutterEvent0DTimer)},
+    {0},
+};

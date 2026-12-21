@@ -22,12 +22,3 @@ MapScreenRoom g_defenseAreaMapRooms[31] = {
     { 60, 60, 3, 3, 0, -120 },   { 54, 45, 9, 18, -224, 128 }, { 55, 60, 8, 3, -216, 72 },
     { 60, 60, 3, 3, -144, 72 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_world_map_screen_drawing_16_data[] = {
-    {"DAT/ST41T.BIN", (void *)&g_defenseAreaMapRooms, sizeof(g_defenseAreaMapRooms)},
-    {"DAT/ST41T.BIN", (void *)&g_defenseAreaRoomCells, sizeof(g_defenseAreaRoomCells)},
-    {"DAT/ST42T.BIN", (void *)&g_defenseAreaMapRooms, sizeof(g_defenseAreaMapRooms)},
-    {"DAT/ST42T.BIN", (void *)&g_defenseAreaRoomCells, sizeof(g_defenseAreaRoomCells)},
-    {0},
-};

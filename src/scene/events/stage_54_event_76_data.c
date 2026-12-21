@@ -38,6 +38,7 @@ uint32_t g_clearTime = 0;
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_scene_events_stage_54_event_76_data[] = {
-    {"DAT/ST54T.BIN", (void *)&g_stage54SaveMenu, sizeof(g_stage54SaveMenu)},
+    {"DAT/ST54T.BIN", &g_clearTime, sizeof(g_clearTime)},
+    {"DAT/ST54T.BIN", &g_stage54SaveMenu, sizeof(g_stage54SaveMenu)},
     {0},
 };

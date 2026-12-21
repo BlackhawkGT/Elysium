@@ -180,3 +180,10 @@ ScreenRect g_stage02UnusedScreenRects[2] = {
     { 944, 256, 16, 64 },
     { 934, 384, 26, 64 },
 };
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_scene_events_stage_02_event_data[] = {
+    {"DAT/ST02T.BIN", &g_eventSpawnSchedule, sizeof(g_eventSpawnSchedule)},
+    {"DAT/ST02T.BIN", &g_stage02FixedScreenRect, sizeof(g_stage02FixedScreenRect)},
+    {0},
+};

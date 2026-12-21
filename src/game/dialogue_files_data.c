@@ -18,3 +18,10 @@ int16_t g_stageSecondFiles[94] = {
     250, 254, 256, 262, 264, 266, 268, 270, 272, 274, 276, 278, 280, 282, 284, 286, 288, 290, 294,
     296, 298, 300, 302, 304, 306, 309, 316, 318, 320, 322, 324, 326, 328, 330, 332, 335, 0,
 };
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_game_dialogue_files_data[] = {
+    {"COMMON/GAME.BIN", &g_stageFiles, sizeof(g_stageFiles)},
+    {"COMMON/GAME.BIN", &g_stageSecondFiles, sizeof(g_stageSecondFiles)},
+    {0},
+};

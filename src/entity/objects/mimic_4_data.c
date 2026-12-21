@@ -39,26 +39,3 @@ ActorFunc g_abandonedMineMimicSteps[] = {
     Mimic_WalkByMotionCues, Mimic_PlayAnimationByVariant, Mimic_PlayAnimationByVariant,
     Mimic_WaitThirtyFrames,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_objects_mimic_4_data[] = {
-    {"DAT/ST0FT.BIN", (void *)&g_abandonedMineMimicStates, sizeof(g_abandonedMineMimicStates)},
-    {"DAT/ST0FT.BIN", (void *)&g_abandonedMineMimicSteps, sizeof(g_abandonedMineMimicSteps)},
-    {"DAT/ST14T.BIN", (void *)&g_mimicStates, sizeof(g_mimicStates)},
-    {"DAT/ST14T.BIN", (void *)&g_mimicSteps, sizeof(g_mimicSteps)},
-    {"DAT/ST2DT.BIN", (void *)&g_mimicStates, sizeof(g_mimicStates)},
-    {"DAT/ST2DT.BIN", (void *)&g_mimicSteps, sizeof(g_mimicSteps)},
-    {"DAT/ST2ET.BIN", (void *)&g_mimicStates, sizeof(g_mimicStates)},
-    {"DAT/ST2ET.BIN", (void *)&g_mimicSteps, sizeof(g_mimicSteps)},
-    {"DAT/ST34T.BIN", (void *)&g_mimicStates, sizeof(g_mimicStates)},
-    {"DAT/ST34T.BIN", (void *)&g_mimicSteps, sizeof(g_mimicSteps)},
-    {"DAT/ST42T.BIN", (void *)&g_mimicStates, sizeof(g_mimicStates)},
-    {"DAT/ST42T.BIN", (void *)&g_mimicSteps, sizeof(g_mimicSteps)},
-    {"DAT/ST4DT.BIN", (void *)&g_mimicStates, sizeof(g_mimicStates)},
-    {"DAT/ST4DT.BIN", (void *)&g_mimicSteps, sizeof(g_mimicSteps)},
-    {"DAT/ST4ET.BIN", (void *)&g_mimicStates, sizeof(g_mimicStates)},
-    {"DAT/ST4ET.BIN", (void *)&g_mimicSteps, sizeof(g_mimicSteps)},
-    {"DAT/ST50T.BIN", (void *)&g_mimicStates, sizeof(g_mimicStates)},
-    {"DAT/ST50T.BIN", (void *)&g_mimicSteps, sizeof(g_mimicSteps)},
-    {0},
-};

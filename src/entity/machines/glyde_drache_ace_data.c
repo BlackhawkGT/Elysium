@@ -38,20 +38,3 @@ CollisionShape g_glydeDracheAceCollisionShape[2] = {
     { -128, 128, -240, 240, -250, 250 },
     { -64, 64, -64, 64, -64, 64 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_machines_glyde_drache_ace_data[] = {
-    {"DAT/ST1802T.BIN", (void *)&g_glydeDracheAceCollisionShape, sizeof(g_glydeDracheAceCollisionShape)},
-    {"DAT/ST1802T.BIN", (void *)&g_glydeDracheNinoRoofStates, sizeof(g_glydeDracheNinoRoofStates)},
-    {"DAT/ST1804T.BIN", (void *)&g_glydeDracheAceCollisionShape, sizeof(g_glydeDracheAceCollisionShape)},
-    {"DAT/ST1804T.BIN", (void *)&g_glydeDracheNinoRoofStates, sizeof(g_glydeDracheNinoRoofStates)},
-    {"DAT/ST18T.BIN", (void *)&g_glydeDracheAceCollisionShape, sizeof(g_glydeDracheAceCollisionShape)},
-    {"DAT/ST18T.BIN", (void *)&g_glydeDracheNinoRoofStates, sizeof(g_glydeDracheNinoRoofStates)},
-    {"DAT/ST3001T.BIN", (void *)&g_glydeDracheAceCollisionShape, sizeof(g_glydeDracheAceCollisionShape)},
-    {"DAT/ST3001T.BIN", (void *)&g_glydeDracheAceVariant2CollisionShape, sizeof(g_glydeDracheAceVariant2CollisionShape)},
-    {"DAT/ST3001T.BIN", (void *)&g_glydeDracheAceVariant2States, sizeof(g_glydeDracheAceVariant2States)},
-    {"DAT/ST30T.BIN", (void *)&g_glydeDracheAceCollisionShape, sizeof(g_glydeDracheAceCollisionShape)},
-    {"DAT/ST30T.BIN", (void *)&g_glydeDracheAceVariant2CollisionShape, sizeof(g_glydeDracheAceVariant2CollisionShape)},
-    {"DAT/ST30T.BIN", (void *)&g_glydeDracheAceVariant2States, sizeof(g_glydeDracheAceVariant2States)},
-    {0},
-};

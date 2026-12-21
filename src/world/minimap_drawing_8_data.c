@@ -40,14 +40,3 @@ MapScreenRoom g_mandaRuinsMapRooms[22] = {
     { 57, 60, 6, 3, 136, -112 }, { 52, 56, 11, 7, 96, -80 },  { 57, 60, 6, 3, -24, -96 },   { 57, 59, 6, 4, -104, -88 },
     { 57, 58, 6, 5, -88, -32 },  { 57, 58, 6, 5, -8, 0 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_world_minimap_drawing_8_data[] = {
-    {"DAT/ST12T.BIN", (void *)&g_mandaRuinsMapRooms, sizeof(g_mandaRuinsMapRooms)},
-    {"DAT/ST12T.BIN", (void *)&g_mandaRuinsRoomVisitStarts, sizeof(g_mandaRuinsRoomVisitStarts)},
-    {"DAT/ST13T.BIN", (void *)&g_mandaRuinsMapRooms, sizeof(g_mandaRuinsMapRooms)},
-    {"DAT/ST13T.BIN", (void *)&g_mandaRuinsRoomVisitStarts, sizeof(g_mandaRuinsRoomVisitStarts)},
-    {"DAT/ST14T.BIN", (void *)&g_mandaRuinsMapRooms, sizeof(g_mandaRuinsMapRooms)},
-    {"DAT/ST14T.BIN", (void *)&g_mandaRuinsRoomVisitStarts, sizeof(g_mandaRuinsRoomVisitStarts)},
-    {0},
-};

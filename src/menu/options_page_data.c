@@ -58,3 +58,9 @@ signed char g_selectedControllerLayout = 0;
 
 /* 0x801E3682 - unused bytes */
 uint16_t g_selectedControllerLayoutPadding = 0;
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_menu_options_page_data[] = {
+    {"COMMON/SUBSCN.BIN", &g_selectedControllerLayout, sizeof(g_selectedControllerLayout)},
+    {0},
+};

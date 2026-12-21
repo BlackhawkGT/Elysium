@@ -293,6 +293,6 @@ DiaryMenuStateWord g_diaryMenu = { { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, { 0, 0 }, 0, 
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_flutter_b_data[] = {
-    {"DAT/ST05T.BIN", (void *)&g_flutterBQuadrantDirectionsPadding2, sizeof(g_flutterBQuadrantDirectionsPadding2)},
+    {"DAT/ST05T.BIN", &g_diaryMenu, sizeof(g_diaryMenu)},
     {0},
 };

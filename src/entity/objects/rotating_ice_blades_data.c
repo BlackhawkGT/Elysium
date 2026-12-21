@@ -55,16 +55,3 @@ uint8_t g_rotatingIceBladesShardModels[8] = {
 
 /* 0x800FEC98 in DAT/ST2DT.BIN */
 uint8_t g_rotatingIceBladesModels[8] = { 0, 1, 2, 3, 4, 5, 0, 0 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_objects_rotating_ice_blades_data[] = {
-    {"DAT/ST2DT.BIN", (void *)&g_rotatingIceBladesCollisionShapes, sizeof(g_rotatingIceBladesCollisionShapes)},
-    {"DAT/ST2DT.BIN", (void *)&g_rotatingIceBladesModels, sizeof(g_rotatingIceBladesModels)},
-    {"DAT/ST2DT.BIN", (void *)&g_rotatingIceBladesShardModels, sizeof(g_rotatingIceBladesShardModels)},
-    {"DAT/ST2DT.BIN", (void *)&g_rotatingIceBladesShardSpots, sizeof(g_rotatingIceBladesShardSpots)},
-    {"DAT/ST2ET.BIN", (void *)&g_rotatingIceBladesCollisionShapes, sizeof(g_rotatingIceBladesCollisionShapes)},
-    {"DAT/ST2ET.BIN", (void *)&g_rotatingIceBladesModels, sizeof(g_rotatingIceBladesModels)},
-    {"DAT/ST2ET.BIN", (void *)&g_rotatingIceBladesShardModels, sizeof(g_rotatingIceBladesShardModels)},
-    {"DAT/ST2ET.BIN", (void *)&g_rotatingIceBladesShardSpots, sizeof(g_rotatingIceBladesShardSpots)},
-    {0},
-};

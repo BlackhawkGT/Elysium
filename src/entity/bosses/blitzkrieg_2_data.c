@@ -14,10 +14,3 @@ ActorFunc g_blitzkriegSurfaceSteps[] = {
     Blitzkrieg_WaitThenTurn, Blitzkrieg_TurnTowardPlayer, Blitzkrieg_LaunchTwoMissiles,  Blitzkrieg_ThrowGoodsAtPlayer,
     Blitzkrieg_Guard,        Blitzkrieg_Stagger,          Blitzkrieg_CollapseAndFadeOut,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_bosses_blitzkrieg_2_data[] = {
-    {"DAT/ST3C01T.BIN", (void *)&g_blitzkriegSurfaceSteps, sizeof(g_blitzkriegSurfaceSteps)},
-    {"DAT/ST3CT.BIN", (void *)&g_blitzkriegSurfaceSteps, sizeof(g_blitzkriegSurfaceSteps)},
-    {0},
-};

@@ -74,18 +74,3 @@ ActorFunc g_wolfonSaulKadaSteps[] = {
     Wolfon_SaulKada_TurnTowardPlayer,    Wolfon_SaulKada_MoveAroundNeighbor,
     Wolfon_SaulKada_KnockedBack,         Wolfon_SaulKada_Die,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_wolfon_data[] = {
-    {"DAT/ST1101T.BIN", (void *)&g_wolfonCirclePlayerPhases, sizeof(g_wolfonCirclePlayerPhases)},
-    {"DAT/ST1101T.BIN", (void *)&g_wolfonSceneStates, sizeof(g_wolfonSceneStates)},
-    {"DAT/ST1101T.BIN", (void *)&g_wolfonStates, sizeof(g_wolfonStates)},
-    {"DAT/ST1101T.BIN", (void *)&g_wolfonSteps, sizeof(g_wolfonSteps)},
-    {"DAT/ST11T.BIN", (void *)&g_wolfonCirclePlayerPhases, sizeof(g_wolfonCirclePlayerPhases)},
-    {"DAT/ST11T.BIN", (void *)&g_wolfonSceneStates, sizeof(g_wolfonSceneStates)},
-    {"DAT/ST11T.BIN", (void *)&g_wolfonStates, sizeof(g_wolfonStates)},
-    {"DAT/ST11T.BIN", (void *)&g_wolfonSteps, sizeof(g_wolfonSteps)},
-    {"DAT/ST26T.BIN", (void *)&g_wolfonSaulKadaStates, sizeof(g_wolfonSaulKadaStates)},
-    {"DAT/ST26T.BIN", (void *)&g_wolfonSaulKadaSteps, sizeof(g_wolfonSaulKadaSteps)},
-    {0},
-};

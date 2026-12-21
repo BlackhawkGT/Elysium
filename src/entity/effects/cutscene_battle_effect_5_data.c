@@ -14,16 +14,3 @@ uint32_t g_cutsceneBattleEffectRisingCloudStreakFrameUVs[4] = {
     96,
     48,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_effects_cutscene_battle_effect_5_data[] = {
-    {"DAT/ST03T.BIN", (void *)&g_cutsceneBattleEffectRisingCloudStreakFrameUVs, sizeof(g_cutsceneBattleEffectRisingCloudStreakFrameUVs)},
-    {"DAT/ST03T.BIN", (void *)&g_cutsceneBattleEffectRisingCloudStreakStyles, sizeof(g_cutsceneBattleEffectRisingCloudStreakStyles)},
-    {"DAT/ST3901T.BIN", (void *)&g_cutsceneBattleEffectRisingCloudStreakFrameUVs, sizeof(g_cutsceneBattleEffectRisingCloudStreakFrameUVs)},
-    {"DAT/ST3901T.BIN", (void *)&g_cutsceneBattleEffectRisingCloudStreakStyles, sizeof(g_cutsceneBattleEffectRisingCloudStreakStyles)},
-    {"DAT/ST39T.BIN", (void *)&g_cutsceneBattleEffectRisingCloudStreakFrameUVs, sizeof(g_cutsceneBattleEffectRisingCloudStreakFrameUVs)},
-    {"DAT/ST39T.BIN", (void *)&g_cutsceneBattleEffectRisingCloudStreakStyles, sizeof(g_cutsceneBattleEffectRisingCloudStreakStyles)},
-    {"DAT/ST3AT.BIN", (void *)&g_cutsceneBattleEffectRisingCloudStreakFrameUVs, sizeof(g_cutsceneBattleEffectRisingCloudStreakFrameUVs)},
-    {"DAT/ST3AT.BIN", (void *)&g_cutsceneBattleEffectRisingCloudStreakStyles, sizeof(g_cutsceneBattleEffectRisingCloudStreakStyles)},
-    {0},
-};

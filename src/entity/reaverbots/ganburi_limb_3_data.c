@@ -14,10 +14,3 @@ ModelFunc g_ganburiLimbStates[] = {
     GanburiLimb_Die,
     RemoveModelState,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_ganburi_limb_3_data[] = {
-    {"DAT/ST41T.BIN", (void *)&g_ganburiLimbStates, sizeof(g_ganburiLimbStates)},
-    {"DAT/ST42T.BIN", (void *)&g_ganburiLimbStates, sizeof(g_ganburiLimbStates)},
-    {0},
-};

@@ -60,22 +60,3 @@ SceneWord g_saulKadaEvent5ECameraScript[] = {
     SCENE_GLIDE_ANGLE(GLIDE_SMOOTH, 180, 1832, -464, 310),
     SCENE_END,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_saul_kada_event_5e_scripts[] = {
-    {"DAT/ST3C01T.BIN", (void *)&g_saulKadaEvent5ECameraScript, sizeof(g_saulKadaEvent5ECameraScript)},
-    {"DAT/ST3C01T.BIN", (void *)&g_saulKadaEvent5ESlot0Spawn, sizeof(g_saulKadaEvent5ESlot0Spawn)},
-    {"DAT/ST3C01T.BIN", (void *)&g_saulKadaEvent5ESlot1Spawn, sizeof(g_saulKadaEvent5ESlot1Spawn)},
-    {"DAT/ST3C01T.BIN", (void *)&g_saulKadaEvent5ESlot2Spawn, sizeof(g_saulKadaEvent5ESlot2Spawn)},
-    {"DAT/ST3C01T.BIN", (void *)&g_saulKadaEvent5ESlot3Spawn, sizeof(g_saulKadaEvent5ESlot3Spawn)},
-    {"DAT/ST3C01T.BIN", (void *)&g_saulKadaEvent5ESlot4Spawn, sizeof(g_saulKadaEvent5ESlot4Spawn)},
-    {"DAT/ST3C01T.BIN", (void *)&g_saulKadaEvent5ESlot5Spawn, sizeof(g_saulKadaEvent5ESlot5Spawn)},
-    {"DAT/ST3CT.BIN", (void *)&g_saulKadaEvent5ECameraScript, sizeof(g_saulKadaEvent5ECameraScript)},
-    {"DAT/ST3CT.BIN", (void *)&g_saulKadaEvent5ESlot0Spawn, sizeof(g_saulKadaEvent5ESlot0Spawn)},
-    {"DAT/ST3CT.BIN", (void *)&g_saulKadaEvent5ESlot1Spawn, sizeof(g_saulKadaEvent5ESlot1Spawn)},
-    {"DAT/ST3CT.BIN", (void *)&g_saulKadaEvent5ESlot2Spawn, sizeof(g_saulKadaEvent5ESlot2Spawn)},
-    {"DAT/ST3CT.BIN", (void *)&g_saulKadaEvent5ESlot3Spawn, sizeof(g_saulKadaEvent5ESlot3Spawn)},
-    {"DAT/ST3CT.BIN", (void *)&g_saulKadaEvent5ESlot4Spawn, sizeof(g_saulKadaEvent5ESlot4Spawn)},
-    {"DAT/ST3CT.BIN", (void *)&g_saulKadaEvent5ESlot5Spawn, sizeof(g_saulKadaEvent5ESlot5Spawn)},
-    {0},
-};

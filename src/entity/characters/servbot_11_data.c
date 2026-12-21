@@ -37,12 +37,3 @@ ActorSceneFunc g_servbotCutsceneScripts[] = {
     Servbot_Cutscene_Variant0Script,
     Servbot_Cutscene_Variant1Script,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_servbot_11_data[] = {
-    {"DAT/ST24T.BIN", (void *)&g_servbotSteps, sizeof(g_servbotSteps)},
-    {"DAT/ST28T.BIN", (void *)&g_servbotCutsceneScripts, sizeof(g_servbotCutsceneScripts)},
-    {"DAT/ST3BT.BIN", (void *)&g_servbotSteps, sizeof(g_servbotSteps)},
-    {"DAT/ST54T.BIN", (void *)&g_servbotEndingSteps, sizeof(g_servbotEndingSteps)},
-    {0},
-};

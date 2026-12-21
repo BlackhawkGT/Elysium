@@ -62,16 +62,3 @@ FaceAnimation g_reporterStage02PartSwaps[3] = {
     g_reporterStage02PartSwap1,
     g_reporterStage02PartSwap2,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_bosses_bola_6_data[] = {
-    {"DAT/ST02T.BIN", (void *)&g_reporterStage02PartSwap0, sizeof(g_reporterStage02PartSwap0)},
-    {"DAT/ST02T.BIN", (void *)&g_reporterStage02PartSwap1, sizeof(g_reporterStage02PartSwap1)},
-    {"DAT/ST02T.BIN", (void *)&g_reporterStage02PartSwap2, sizeof(g_reporterStage02PartSwap2)},
-    {"DAT/ST02T.BIN", (void *)&g_reporterStage02PartSwaps, sizeof(g_reporterStage02PartSwaps)},
-    {"DAT/ST12T.BIN", (void *)&g_bolaVariant0Variants, sizeof(g_bolaVariant0Variants)},
-    {"DAT/ST13T.BIN", (void *)&g_bolaMandaRuinsBVariant1Variants, sizeof(g_bolaMandaRuinsBVariant1Variants)},
-    {"DAT/ST13T.BIN", (void *)&g_bolaMandaRuinsBVariant2SceneSteps, sizeof(g_bolaMandaRuinsBVariant2SceneSteps)},
-    {"DAT/ST13T.BIN", (void *)&g_bolaVariant0Variants, sizeof(g_bolaVariant0Variants)},
-    {0},
-};

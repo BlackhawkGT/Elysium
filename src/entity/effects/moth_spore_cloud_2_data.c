@@ -12,13 +12,3 @@ ModelFunc g_mothSporeCloudStates[] = {
     MothSporeCloud_SpreadOut,
     RemoveModelState,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_effects_moth_spore_cloud_2_data[] = {
-    {"DAT/ST27T.BIN", (void *)&g_mothSporeCloudStates, sizeof(g_mothSporeCloudStates)},
-    {"DAT/ST28T.BIN", (void *)&g_mothSporeCloudStates, sizeof(g_mothSporeCloudStates)},
-    {"DAT/ST34T.BIN", (void *)&g_mothSporeCloudStates, sizeof(g_mothSporeCloudStates)},
-    {"DAT/ST42T.BIN", (void *)&g_mothSporeCloudStates, sizeof(g_mothSporeCloudStates)},
-    {"DAT/ST55T.BIN", (void *)&g_mothSporeCloudStates, sizeof(g_mothSporeCloudStates)},
-    {0},
-};

@@ -30,12 +30,3 @@ ActorFunc g_harinSteps[] = {
     Harin_KnockedOffCeiling, Harin_KnockedDown,      Harin_FireShot,         Harin_FireThreeShots,
     Harin_FireShotStream,    Harin_TurnAwayFromWall,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_harin_data[] = {
-    {"DAT/ST41T.BIN", (void *)&g_harinStates, sizeof(g_harinStates)},
-    {"DAT/ST41T.BIN", (void *)&g_harinSteps, sizeof(g_harinSteps)},
-    {"DAT/ST42T.BIN", (void *)&g_harinStates, sizeof(g_harinStates)},
-    {"DAT/ST42T.BIN", (void *)&g_harinSteps, sizeof(g_harinSteps)},
-    {0},
-};

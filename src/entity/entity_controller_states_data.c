@@ -20,16 +20,3 @@ uint8_t g_defenseAreaCrumblingFloorModels[4] = {
 uint8_t g_defenseAreaCrumblingFloorKindModels[8] = {
     0, 1, 2, 3, 4, 5, 6, 0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_entity_controller_states_data[] = {
-    {"DAT/ST41T.BIN", (void *)&g_defenseAreaCrumblingFloorCollisionShape, sizeof(g_defenseAreaCrumblingFloorCollisionShape)},
-    {"DAT/ST41T.BIN", (void *)&g_defenseAreaCrumblingFloorKind1CollisionShape, sizeof(g_defenseAreaCrumblingFloorKind1CollisionShape)},
-    {"DAT/ST41T.BIN", (void *)&g_defenseAreaCrumblingFloorKindModels, sizeof(g_defenseAreaCrumblingFloorKindModels)},
-    {"DAT/ST41T.BIN", (void *)&g_defenseAreaCrumblingFloorModels, sizeof(g_defenseAreaCrumblingFloorModels)},
-    {"DAT/ST42T.BIN", (void *)&g_defenseAreaCrumblingFloorCollisionShape, sizeof(g_defenseAreaCrumblingFloorCollisionShape)},
-    {"DAT/ST42T.BIN", (void *)&g_defenseAreaCrumblingFloorKind1CollisionShape, sizeof(g_defenseAreaCrumblingFloorKind1CollisionShape)},
-    {"DAT/ST42T.BIN", (void *)&g_defenseAreaCrumblingFloorKindModels, sizeof(g_defenseAreaCrumblingFloorKindModels)},
-    {"DAT/ST42T.BIN", (void *)&g_defenseAreaCrumblingFloorModels, sizeof(g_defenseAreaCrumblingFloorModels)},
-    {0},
-};

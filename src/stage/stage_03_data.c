@@ -3494,7 +3494,6 @@ TextureValueAnimation g_stage03Area1MapAnimationSequences[8] = {
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_stage_03_data[] = {
-    {"DAT/ST03T.BIN", (void *)&g_stage03StageVoiceClipList, sizeof(g_stage03StageVoiceClipList)},
-    {"DAT/ST03T.BIN", (void *)&g_stageVoiceClipListHigh, sizeof(g_stageVoiceClipListHigh)},
+    {"DAT/ST03T.BIN", &g_stage03Area1MapAnimationSequences, sizeof(g_stage03Area1MapAnimationSequences)},
     {0},
 };

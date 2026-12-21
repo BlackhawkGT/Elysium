@@ -275,3 +275,9 @@ FaceCue g_seraAfterForbiddenIslandVariant1Cue1MouthCues[4] = {
 
 /* 0x800F62CC */
 SeraAfterForbiddenIslandData *g_seraAfterForbiddenIslandMotionTrack = 0;
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_entity_characters_sera_after_forbidden_island_data[] = {
+    {"DAT/ST1CT.BIN", &g_seraAfterForbiddenIslandMotionTrack, sizeof(g_seraAfterForbiddenIslandMotionTrack)},
+    {0},
+};

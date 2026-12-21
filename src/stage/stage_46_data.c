@@ -464,10 +464,3 @@ EntitySpawn g_stage46Event3CGuildmaster[1] = {
 CollisionShape g_stage46LoopingAnimatedModelCollisionShape = {
     -32, 32, -32, 32, -32, 32,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_stage_46_data[] = {
-    {"DAT/ST46T.BIN", (void *)&g_stage46LoopingAnimatedModelCollisionShape, sizeof(g_stage46LoopingAnimatedModelCollisionShape)},
-    {"DAT/ST46T.BIN", (void *)&g_stage46StageAreaEvents, sizeof(g_stage46StageAreaEvents)},
-    {0},
-};

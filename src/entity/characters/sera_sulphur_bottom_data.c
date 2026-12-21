@@ -22,11 +22,3 @@ ActorSceneFunc g_seraAfterGeetzBattleVariants[] = {
 
 /* 0x800F2114 */
 CollisionShape g_seraAfterGeetzBattleCollisionShape = { -32, 32, -160, 0, -32, 32 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_sera_sulphur_bottom_data[] = {
-    {"DAT/ST4BT.BIN", (void *)&g_seraSulphurBottomStates, sizeof(g_seraSulphurBottomStates)},
-    {"DAT/ST52T.BIN", (void *)&g_seraAfterGeetzBattleCollisionShape, sizeof(g_seraAfterGeetzBattleCollisionShape)},
-    {"DAT/ST52T.BIN", (void *)&g_seraAfterGeetzBattleVariants, sizeof(g_seraAfterGeetzBattleVariants)},
-    {0},
-};

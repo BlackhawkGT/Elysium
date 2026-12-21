@@ -16,14 +16,3 @@ uint8_t g_wojigaironSprayFlameAtPlayerStatsRows[4] = {
     1,
     0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_bosses_wojigairon_3_data[] = {
-    {"DAT/ST3302T.BIN", (void *)&g_wojigaironLaunchHomingOrbsStatsRows, sizeof(g_wojigaironLaunchHomingOrbsStatsRows)},
-    {"DAT/ST3302T.BIN", (void *)&g_wojigaironSprayFlameAtPlayerStatsRows, sizeof(g_wojigaironSprayFlameAtPlayerStatsRows)},
-    {"DAT/ST33T.BIN", (void *)&g_wojigaironLaunchHomingOrbsStatsRows, sizeof(g_wojigaironLaunchHomingOrbsStatsRows)},
-    {"DAT/ST33T.BIN", (void *)&g_wojigaironSprayFlameAtPlayerStatsRows, sizeof(g_wojigaironSprayFlameAtPlayerStatsRows)},
-    {"DAT/ST45T.BIN", (void *)&g_wojigaironLaunchHomingOrbsStatsRows, sizeof(g_wojigaironLaunchHomingOrbsStatsRows)},
-    {"DAT/ST45T.BIN", (void *)&g_wojigaironSprayFlameAtPlayerStatsRows, sizeof(g_wojigaironSprayFlameAtPlayerStatsRows)},
-    {0},
-};

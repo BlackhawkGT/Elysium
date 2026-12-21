@@ -50,14 +50,3 @@ HunterSeekerMissileFunc g_hunterSeekerMissileStates[] = {
 
 /* 0x8010AFA4 in COMMON/PL00R0D.BIN */
 CollisionShape g_spreadBusterShotCollisionShape = { -32, 32, -16, 16, -32, 32 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_effects_special_weapon_shots_data[] = {
-    {"COMMON/PL00R0B.BIN", (void *)&g_shiningLaserColorCodes, sizeof(g_shiningLaserColorCodes)},
-    {"COMMON/PL00R0B.BIN", (void *)&g_shiningLaserEffectStates, sizeof(g_shiningLaserEffectStates)},
-    {"COMMON/PL00R0D.BIN", (void *)&g_spreadBusterShotCollisionShape, sizeof(g_spreadBusterShotCollisionShape)},
-    {"COMMON/PL00R0D.BIN", (void *)&g_spreadBusterShotStates, sizeof(g_spreadBusterShotStates)},
-    {"COMMON/PL00R0E.BIN", (void *)&g_aquaBlasterSprayStates, sizeof(g_aquaBlasterSprayStates)},
-    {"COMMON/PL00R0F.BIN", (void *)&g_hunterSeekerMissileStates, sizeof(g_hunterSeekerMissileStates)},
-    {0},
-};

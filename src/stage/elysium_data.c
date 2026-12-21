@@ -2569,3 +2569,9 @@ extern SceneWord g_eventScene14CameraScript2[10];
 
 /* 0x800FE624 */
 extern SceneWord g_eventScene14CameraScript3[10];
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_stage_elysium_data[] = {
+    {"DAT/ST40T.BIN", &g_elysiumAreaSignals, sizeof(g_elysiumAreaSignals)},
+    {0},
+};

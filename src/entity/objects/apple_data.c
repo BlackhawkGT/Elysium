@@ -22,14 +22,3 @@ CollisionShape g_appleCollisionShape = { -32, 32, -64, 0, -32, 32 };
 CollisionCylinder g_appleExtraCollisionShapes[1] = {
     { 0, 0, 0, 48, -48, 48 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_objects_apple_data[] = {
-    {"DAT/ST21T.BIN", (void *)&g_appleCollisionShape, sizeof(g_appleCollisionShape)},
-    {"DAT/ST21T.BIN", (void *)&g_appleExtraCollisionShapes, sizeof(g_appleExtraCollisionShapes)},
-    {"DAT/ST21T.BIN", (void *)&g_appleStates, sizeof(g_appleStates)},
-    {"DAT/ST22T.BIN", (void *)&g_appleCollisionShape, sizeof(g_appleCollisionShape)},
-    {"DAT/ST22T.BIN", (void *)&g_appleExtraCollisionShapes, sizeof(g_appleExtraCollisionShapes)},
-    {"DAT/ST22T.BIN", (void *)&g_appleStates, sizeof(g_appleStates)},
-    {0},
-};

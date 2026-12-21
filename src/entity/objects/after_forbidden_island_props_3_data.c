@@ -64,3 +64,10 @@ PropData *g_afterForbiddenIslandPropsData = 0;
 
 /* 0x800F62DC */
 uint8_t *g_sulphurBottomVentData = 0;
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_entity_objects_after_forbidden_island_props_3_data[] = {
+    {"DAT/ST1CT.BIN", &g_afterForbiddenIslandPropsData, sizeof(g_afterForbiddenIslandPropsData)},
+    {"DAT/ST1CT.BIN", &g_sulphurBottomVentData, sizeof(g_sulphurBottomVentData)},
+    {0},
+};

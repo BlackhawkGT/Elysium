@@ -69,26 +69,3 @@ SceneWord g_ninoEvent3ACameraScript[] = {
     SCENE_CAMERA_ANGLE(3069, 4041, 705),
     SCENE_END,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_nino_event_3a_scripts[] = {
-    {"DAT/ST1802T.BIN", (void *)&g_ninoEvent3ACameraScript, sizeof(g_ninoEvent3ACameraScript)},
-    {"DAT/ST1802T.BIN", (void *)&g_ninoEvent3ASlot1Spawn, sizeof(g_ninoEvent3ASlot1Spawn)},
-    {"DAT/ST1802T.BIN", (void *)&g_ninoEvent3ASlot2Spawn, sizeof(g_ninoEvent3ASlot2Spawn)},
-    {"DAT/ST1802T.BIN", (void *)&g_ninoEvent3ASlot3Spawn, sizeof(g_ninoEvent3ASlot3Spawn)},
-    {"DAT/ST1802T.BIN", (void *)&g_ninoEvent3ASlot4Spawn, sizeof(g_ninoEvent3ASlot4Spawn)},
-    {"DAT/ST1802T.BIN", (void *)&g_ninoEvent3ASlots5To7Spawns, sizeof(g_ninoEvent3ASlots5To7Spawns)},
-    {"DAT/ST1804T.BIN", (void *)&g_ninoEvent3ACameraScript, sizeof(g_ninoEvent3ACameraScript)},
-    {"DAT/ST1804T.BIN", (void *)&g_ninoEvent3ASlot1Spawn, sizeof(g_ninoEvent3ASlot1Spawn)},
-    {"DAT/ST1804T.BIN", (void *)&g_ninoEvent3ASlot2Spawn, sizeof(g_ninoEvent3ASlot2Spawn)},
-    {"DAT/ST1804T.BIN", (void *)&g_ninoEvent3ASlot3Spawn, sizeof(g_ninoEvent3ASlot3Spawn)},
-    {"DAT/ST1804T.BIN", (void *)&g_ninoEvent3ASlot4Spawn, sizeof(g_ninoEvent3ASlot4Spawn)},
-    {"DAT/ST1804T.BIN", (void *)&g_ninoEvent3ASlots5To7Spawns, sizeof(g_ninoEvent3ASlots5To7Spawns)},
-    {"DAT/ST18T.BIN", (void *)&g_ninoEvent3ACameraScript, sizeof(g_ninoEvent3ACameraScript)},
-    {"DAT/ST18T.BIN", (void *)&g_ninoEvent3ASlot1Spawn, sizeof(g_ninoEvent3ASlot1Spawn)},
-    {"DAT/ST18T.BIN", (void *)&g_ninoEvent3ASlot2Spawn, sizeof(g_ninoEvent3ASlot2Spawn)},
-    {"DAT/ST18T.BIN", (void *)&g_ninoEvent3ASlot3Spawn, sizeof(g_ninoEvent3ASlot3Spawn)},
-    {"DAT/ST18T.BIN", (void *)&g_ninoEvent3ASlot4Spawn, sizeof(g_ninoEvent3ASlot4Spawn)},
-    {"DAT/ST18T.BIN", (void *)&g_ninoEvent3ASlots5To7Spawns, sizeof(g_ninoEvent3ASlots5To7Spawns)},
-    {0},
-};

@@ -12,14 +12,3 @@ uint8_t g_unusedTarbleBytes[32] = {
     64, 48, 96, 48, 96, 48, 64, 48, 64, 48, 96, 48, 96, 48, 64, 48,
     0,  32, 0,  32, 96, 32, 64, 32, 32, 48, 32, 48, 32, 0,  32, 0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_tarble_2_data[] = {
-    {"DAT/ST12T.BIN", (void *)&g_tarbleExtraCollisionShapes, sizeof(g_tarbleExtraCollisionShapes)},
-    {"DAT/ST12T.BIN", (void *)&g_unusedTarbleBytes, sizeof(g_unusedTarbleBytes)},
-    {"DAT/ST13T.BIN", (void *)&g_tarbleExtraCollisionShapes, sizeof(g_tarbleExtraCollisionShapes)},
-    {"DAT/ST13T.BIN", (void *)&g_unusedTarbleBytes, sizeof(g_unusedTarbleBytes)},
-    {"DAT/ST14T.BIN", (void *)&g_tarbleExtraCollisionShapes, sizeof(g_tarbleExtraCollisionShapes)},
-    {"DAT/ST14T.BIN", (void *)&g_unusedTarbleBytes, sizeof(g_unusedTarbleBytes)},
-    {0},
-};

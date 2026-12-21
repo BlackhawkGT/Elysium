@@ -24,10 +24,3 @@ ModelFunc g_electricBallStates[] = {
     ElectricBall_Discharge,
     ElectricBall_Burst,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_effects_electric_ball_data[] = {
-    {"DAT/ST38T.BIN", (void *)&g_electricBallStates, sizeof(g_electricBallStates)},
-    {"DAT/ST5CT.BIN", (void *)&g_electricBallVariant1States, sizeof(g_electricBallVariant1States)},
-    {0},
-};

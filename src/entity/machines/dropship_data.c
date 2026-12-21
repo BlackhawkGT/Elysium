@@ -34,11 +34,3 @@ CollisionShape g_dropshipFlutterHangarCollisionShape = { 0, 0, 0, 0, 0, 0 };
 CollisionCylinder g_dropshipFlutterHangarExtraCollisionShapes[1] = {
     { 0, 0, 0, 0, 0, 0 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_machines_dropship_data[] = {
-    {"DAT/ST07T.BIN", (void *)&g_dropshipFlutterHangarCollisionShape, sizeof(g_dropshipFlutterHangarCollisionShape)},
-    {"DAT/ST07T.BIN", (void *)&g_dropshipFlutterHangarExtraCollisionShapes, sizeof(g_dropshipFlutterHangarExtraCollisionShapes)},
-    {"DAT/ST07T.BIN", (void *)&g_dropshipFlutterHangarStates, sizeof(g_dropshipFlutterHangarStates)},
-    {0},
-};

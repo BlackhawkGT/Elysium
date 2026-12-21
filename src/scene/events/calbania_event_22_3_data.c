@@ -11,10 +11,3 @@ EventSceneStepFunc g_calbaniaEvent22Steps[] = {
     RunEventTimelineFastFadeOnSkip_NoCueCheck,
     CalbaniaEvent22_ChangeMapPiecesAndFinish,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_calbania_event_22_3_data[] = {
-    {"DAT/ST3001T.BIN", (void *)&g_calbaniaEvent22Steps, sizeof(g_calbaniaEvent22Steps)},
-    {"DAT/ST30T.BIN", (void *)&g_calbaniaEvent22Steps, sizeof(g_calbaniaEvent22Steps)},
-    {0},
-};

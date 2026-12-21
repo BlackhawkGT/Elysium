@@ -64,15 +64,6 @@ SceneActorData *g_teiselMotionTrack = 0;
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_characters_teisel_opening_scenes_data[] = {
-    {"DAT/ST02T.BIN", (void *)&g_teiselOpeningPart1CollisionShape, sizeof(g_teiselOpeningPart1CollisionShape)},
-    {"DAT/ST02T.BIN", (void *)&g_teiselOpeningPart1Scenes, sizeof(g_teiselOpeningPart1Scenes)},
-    {"DAT/ST03T.BIN", (void *)&g_teiselOpeningPart2CollisionShape, sizeof(g_teiselOpeningPart2CollisionShape)},
-    {"DAT/ST03T.BIN", (void *)&g_teiselOpeningPart2Variants, sizeof(g_teiselOpeningPart2Variants)},
-    {"DAT/ST1CT.BIN", (void *)&g_teiselAfterForbiddenIslandStates, sizeof(g_teiselAfterForbiddenIslandStates)},
-    {"DAT/ST1CT.BIN", (void *)&g_teiselMotionTrack, sizeof(g_teiselMotionTrack)},
-    {"DAT/ST1CT.BIN", (void *)&g_teiselSceneAnimation13To14EyeCues, sizeof(g_teiselSceneAnimation13To14EyeCues)},
-    {"DAT/ST1CT.BIN", (void *)&g_teiselSceneAnimation13To14MouthCues, sizeof(g_teiselSceneAnimation13To14MouthCues)},
-    {"DAT/ST3AT.BIN", (void *)&g_teiselGrampsShipSceneVariants, sizeof(g_teiselGrampsShipSceneVariants)},
-    {"DAT/ST3AT.BIN", (void *)&g_teiselTalkingCollisionShape, sizeof(g_teiselTalkingCollisionShape)},
+    {"DAT/ST1CT.BIN", &g_teiselMotionTrack, sizeof(g_teiselMotionTrack)},
     {0},
 };

@@ -12,10 +12,3 @@ ActorFunc g_ninoDefenseGunSteps[] = {
     NinoDefenseGun_CenterAimAndWait,
     NinoDefenseGun_ShakeFromHit,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_machines_nino_defense_gun_data[] = {
-    {"DAT/ST15T.BIN", (void *)&g_ninoDefenseGunSteps, sizeof(g_ninoDefenseGunSteps)},
-    {"DAT/ST16T.BIN", (void *)&g_ninoDefenseGunSteps, sizeof(g_ninoDefenseGunSteps)},
-    {0},
-};

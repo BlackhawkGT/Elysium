@@ -55,16 +55,3 @@ SceneWord g_forbiddenIslandEvent2ACameraScript[72] = {
     SCENE_CAMERA_AT(3257, -1408, 9526),
     SCENE_END,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_forbidden_island_event_2a_scripts[] = {
-    {"DAT/ST1101T.BIN", (void *)&g_forbiddenIslandEvent2ACameraScript, sizeof(g_forbiddenIslandEvent2ACameraScript)},
-    {"DAT/ST1101T.BIN", (void *)&g_forbiddenIslandEvent2ASlot0Spawn, sizeof(g_forbiddenIslandEvent2ASlot0Spawn)},
-    {"DAT/ST1101T.BIN", (void *)&g_forbiddenIslandEvent2ASlot1Spawn, sizeof(g_forbiddenIslandEvent2ASlot1Spawn)},
-    {"DAT/ST1101T.BIN", (void *)&g_forbiddenIslandEvent2ASlot2Spawn, sizeof(g_forbiddenIslandEvent2ASlot2Spawn)},
-    {"DAT/ST11T.BIN", (void *)&g_forbiddenIslandEvent2ACameraScript, sizeof(g_forbiddenIslandEvent2ACameraScript)},
-    {"DAT/ST11T.BIN", (void *)&g_forbiddenIslandEvent2ASlot0Spawn, sizeof(g_forbiddenIslandEvent2ASlot0Spawn)},
-    {"DAT/ST11T.BIN", (void *)&g_forbiddenIslandEvent2ASlot1Spawn, sizeof(g_forbiddenIslandEvent2ASlot1Spawn)},
-    {"DAT/ST11T.BIN", (void *)&g_forbiddenIslandEvent2ASlot2Spawn, sizeof(g_forbiddenIslandEvent2ASlot2Spawn)},
-    {0},
-};

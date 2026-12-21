@@ -68,3 +68,10 @@ int32_t g_quailbonTargetCellX = 0;
 
 /* 0x800FAAC4 */
 int32_t g_quailbonTargetCellZ = 0;
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_entity_machines_quailbon_data[] = {
+    {"DAT/ST31T.BIN", &g_quailbonTargetCellX, sizeof(g_quailbonTargetCellX)},
+    {"DAT/ST31T.BIN", &g_quailbonTargetCellZ, sizeof(g_quailbonTargetCellZ)},
+    {0},
+};

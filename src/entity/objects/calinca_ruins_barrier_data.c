@@ -23,14 +23,3 @@ uint16_t g_calincaRuinsBarrierHideFlags[2] = {
     0x72,
     0x73,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_objects_calinca_ruins_barrier_data[] = {
-    {"DAT/ST2DT.BIN", (void *)&g_calincaRuinsBarrierCollisionShape, sizeof(g_calincaRuinsBarrierCollisionShape)},
-    {"DAT/ST2DT.BIN", (void *)&g_calincaRuinsBarrierHideFlags, sizeof(g_calincaRuinsBarrierHideFlags)},
-    {"DAT/ST2DT.BIN", (void *)&g_calincaRuinsBarrierStates, sizeof(g_calincaRuinsBarrierStates)},
-    {"DAT/ST2ET.BIN", (void *)&g_calincaRuinsBarrierCollisionShape, sizeof(g_calincaRuinsBarrierCollisionShape)},
-    {"DAT/ST2ET.BIN", (void *)&g_calincaRuinsBarrierHideFlags, sizeof(g_calincaRuinsBarrierHideFlags)},
-    {"DAT/ST2ET.BIN", (void *)&g_calincaRuinsBarrierStates, sizeof(g_calincaRuinsBarrierStates)},
-    {0},
-};

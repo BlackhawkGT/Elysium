@@ -19,10 +19,3 @@ ActorSceneFunc g_teiselSulphurBottomVariants[] = {
     Teisel_SulphurBottom_ApplyCues,
     Teisel_ApplyMotionCues,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_teisel_train_scenes_2_data[] = {
-    {"DAT/ST4BT.BIN", (void *)&g_teiselSulphurBottomVariants, sizeof(g_teiselSulphurBottomVariants)},
-    {"DAT/ST54T.BIN", (void *)&g_teiselEndingSteps, sizeof(g_teiselEndingSteps)},
-    {0},
-};

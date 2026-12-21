@@ -29,10 +29,3 @@ ActorSceneFunc g_rollSulphurBottomVariants[] = {
     DoNothing,
     Roll_SulphurBottom_TalkFromCueTime20,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_roll_2_data[] = {
-    {"DAT/ST4BT.BIN", (void *)&g_rollSulphurBottomVariants, sizeof(g_rollSulphurBottomVariants)},
-    {"DAT/ST54T.BIN", (void *)&g_rollEndingSteps, sizeof(g_rollEndingSteps)},
-    {0},
-};

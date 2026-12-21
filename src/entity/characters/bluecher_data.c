@@ -182,29 +182,3 @@ FaceCue g_bluecherSceneWalkAnimation15To16MouthCues[2] = {
     { 0, 0, 0 },
     { FACE_CUES_END, 0, 0 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_bluecher_data[] = {
-    {"DAT/ST02T.BIN", (void *)&g_bluecherOpeningPart1Scenes, sizeof(g_bluecherOpeningPart1Scenes)},
-    {"DAT/ST03T.BIN", (void *)&g_bluecherOpeningPart2Variants, sizeof(g_bluecherOpeningPart2Variants)},
-    {"DAT/ST1CT.BIN", (void *)&g_bluecherSceneAnimation10To11EyeCues, sizeof(g_bluecherSceneAnimation10To11EyeCues)},
-    {"DAT/ST1CT.BIN", (void *)&g_bluecherSceneAnimation10To11MouthCues, sizeof(g_bluecherSceneAnimation10To11MouthCues)},
-    {"DAT/ST1CT.BIN", (void *)&g_bluecherSceneAnimation8To9EyeCues, sizeof(g_bluecherSceneAnimation8To9EyeCues)},
-    {"DAT/ST1CT.BIN", (void *)&g_bluecherSceneAnimation8To9MouthCues, sizeof(g_bluecherSceneAnimation8To9MouthCues)},
-    {"DAT/ST1CT.BIN", (void *)&g_bluecherSceneSteps, sizeof(g_bluecherSceneSteps)},
-    {"DAT/ST1CT.BIN", (void *)&g_bluecherSceneWalkAnimation15To16EyeCues, sizeof(g_bluecherSceneWalkAnimation15To16EyeCues)},
-    {"DAT/ST1CT.BIN", (void *)&g_bluecherSceneWalkAnimation15To16MouthCues, sizeof(g_bluecherSceneWalkAnimation15To16MouthCues)},
-    {"DAT/ST1CT.BIN", (void *)&g_bluecherVariant0SceneSteps, sizeof(g_bluecherVariant0SceneSteps)},
-    {"DAT/ST1CT.BIN", (void *)&g_bluecherVariant1SceneSteps, sizeof(g_bluecherVariant1SceneSteps)},
-    {"DAT/ST1CT.BIN", (void *)&g_bluecherVariant2SceneSteps, sizeof(g_bluecherVariant2SceneSteps)},
-    {"DAT/ST1CT.BIN", (void *)&g_geetzHumanFormAfterForbiddenIslandVariant0SceneSteps, sizeof(g_geetzHumanFormAfterForbiddenIslandVariant0SceneSteps)},
-    {"DAT/ST1CT.BIN", (void *)&g_geetzHumanFormAfterForbiddenIslandVariant1SceneSteps, sizeof(g_geetzHumanFormAfterForbiddenIslandVariant1SceneSteps)},
-    {"DAT/ST1CT.BIN", (void *)&g_geetzHumanFormAfterForbiddenIslandVariant2SceneSteps, sizeof(g_geetzHumanFormAfterForbiddenIslandVariant2SceneSteps)},
-    {"DAT/ST4BT.BIN", (void *)&g_bluecherSulphurBottomStates, sizeof(g_bluecherSulphurBottomStates)},
-    {"DAT/ST52T.BIN", (void *)&g_bluecherAfterGeetzBattleVariants, sizeof(g_bluecherAfterGeetzBattleVariants)},
-    {"DAT/ST54T.BIN", (void *)&g_bluecherEndingCollisionShape, sizeof(g_bluecherEndingCollisionShape)},
-    {"DAT/ST54T.BIN", (void *)&g_bluecherEndingExtraCollisionShapes, sizeof(g_bluecherEndingExtraCollisionShapes)},
-    {"DAT/ST54T.BIN", (void *)&g_bluecherEndingStates, sizeof(g_bluecherEndingStates)},
-    {"DAT/ST5CT.BIN", (void *)&g_seraSecondFormCutsceneActors, sizeof(g_seraSecondFormCutsceneActors)},
-    {0},
-};

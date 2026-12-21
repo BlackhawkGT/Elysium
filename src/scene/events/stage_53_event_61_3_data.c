@@ -11,11 +11,3 @@ EventSceneStepFunc g_stage53Event61Steps[] = {
     RunEventTimelineWithActorCues,
     Stage53Event61_ChangeStageAndFinish,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_stage_53_event_61_3_data[] = {
-    {"DAT/ST5301T.BIN", (void *)&g_stage53Event61Steps, sizeof(g_stage53Event61Steps)},
-    {"DAT/ST5302T.BIN", (void *)&g_stage53Event61Steps, sizeof(g_stage53Event61Steps)},
-    {"DAT/ST53T.BIN", (void *)&g_stage53Event61Steps, sizeof(g_stage53Event61Steps)},
-    {0},
-};

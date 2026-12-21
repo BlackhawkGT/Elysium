@@ -22,11 +22,3 @@ FaceCue g_yunaBodyStage1CVariant0EyeCues[2] = {
 FaceCue g_yunaBodyStage1CVariant0MouthCues[1] = {
     { FACE_CUES_END, 0, 0 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_cutscene_actors_yuna_body_4_data[] = {
-    {"DAT/ST1CT.BIN", (void *)&g_yunaBodyStage1CVariant0EyeCues, sizeof(g_yunaBodyStage1CVariant0EyeCues)},
-    {"DAT/ST1CT.BIN", (void *)&g_yunaBodyStage1CVariant0MouthCues, sizeof(g_yunaBodyStage1CVariant0MouthCues)},
-    {"DAT/ST4BT.BIN", (void *)&g_yunaBodySulphurBottomDeckStates, sizeof(g_yunaBodySulphurBottomDeckStates)},
-    {0},
-};

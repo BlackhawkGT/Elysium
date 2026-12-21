@@ -18,14 +18,3 @@ StormLightningFunc g_stormLightningVariants[] = {
     StormLightning_SpawnBoltsAndFlash,
     StormLightning_DrawBolt,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_effects_storm_lightning_data[] = {
-    {"DAT/ST02T.BIN", (void *)&g_stormLightningStates, sizeof(g_stormLightningStates)},
-    {"DAT/ST02T.BIN", (void *)&g_stormLightningVariants, sizeof(g_stormLightningVariants)},
-    {"DAT/ST03T.BIN", (void *)&g_stormLightningStates, sizeof(g_stormLightningStates)},
-    {"DAT/ST03T.BIN", (void *)&g_stormLightningVariants, sizeof(g_stormLightningVariants)},
-    {"DAT/ST3AT.BIN", (void *)&g_stormLightningStates, sizeof(g_stormLightningStates)},
-    {"DAT/ST3AT.BIN", (void *)&g_stormLightningVariants, sizeof(g_stormLightningVariants)},
-    {0},
-};

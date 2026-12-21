@@ -39,16 +39,3 @@ ActorFunc g_pohVariant1MoveVariants[] = {
     Poh_Variant1_HoldPose,
     DoNothing,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_poh_4_data[] = {
-    {"DAT/ST1001T.BIN", (void *)&g_pohLargeFormSteps, sizeof(g_pohLargeFormSteps)},
-    {"DAT/ST10T.BIN", (void *)&g_pohLargeFormSteps, sizeof(g_pohLargeFormSteps)},
-    {"DAT/ST1101T.BIN", (void *)&g_pohLargeFormSteps, sizeof(g_pohLargeFormSteps)},
-    {"DAT/ST11T.BIN", (void *)&g_pohLargeFormSteps, sizeof(g_pohLargeFormSteps)},
-    {"DAT/ST1D01T.BIN", (void *)&g_pohLargeFormSteps, sizeof(g_pohLargeFormSteps)},
-    {"DAT/ST1DT.BIN", (void *)&g_pohLargeFormSteps, sizeof(g_pohLargeFormSteps)},
-    {"DAT/ST26T.BIN", (void *)&g_pohVariant1LargeFormSteps, sizeof(g_pohVariant1LargeFormSteps)},
-    {"DAT/ST26T.BIN", (void *)&g_pohVariant1MoveVariants, sizeof(g_pohVariant1MoveVariants)},
-    {0},
-};

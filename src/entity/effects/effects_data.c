@@ -86,11 +86,3 @@ struct CollisionShape g_groundCrawlerShotCollisionShape = { -32, 32, -48, 48, -3
 
 /* 0x8010ABD4 */
 struct CollisionShape g_hyperShellShotCollisionShape = { -8, 8, -8, 8, -8, 8 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_effects_effects_data[] = {
-    {"COMMON/GAME.BIN", (void *)&g_scaledSpriteColors, sizeof(g_scaledSpriteColors)},
-    {"COMMON/PL00R04.BIN", (void *)&g_hyperShellShotCollisionShape, sizeof(g_hyperShellShotCollisionShape)},
-    {"COMMON/PL00R06.BIN", (void *)&g_groundCrawlerShotCollisionShape, sizeof(g_groundCrawlerShotCollisionShape)},
-    {0},
-};

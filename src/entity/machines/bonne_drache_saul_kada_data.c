@@ -93,16 +93,3 @@ uint8_t g_bonneDracheBurstLengths[16] = {
 uint8_t g_bonneDracheBurstPauses[16] = {
     30, 30, 60, 30, 15, 30, 15, 30, 30, 15, 30, 15, 30, 15, 30, 15,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_machines_bonne_drache_saul_kada_data[] = {
-    {"DAT/ST2502T.BIN", (void *)&g_bonneDrachePokteSteps, sizeof(g_bonneDrachePokteSteps)},
-    {"DAT/ST25T.BIN", (void *)&g_bonneDrachePokteSteps, sizeof(g_bonneDrachePokteSteps)},
-    {"DAT/ST3AT.BIN", (void *)&g_bonneDracheGrampsShipSceneCollisionShape, sizeof(g_bonneDracheGrampsShipSceneCollisionShape)},
-    {"DAT/ST48T.BIN", (void *)&g_bonneDracheBurstLengths, sizeof(g_bonneDracheBurstLengths)},
-    {"DAT/ST48T.BIN", (void *)&g_bonneDracheBurstPauses, sizeof(g_bonneDracheBurstPauses)},
-    {"DAT/ST48T.BIN", (void *)&g_bonneDracheSaulKadaSteps, sizeof(g_bonneDracheSaulKadaSteps)},
-    {"DAT/ST4BT.BIN", (void *)&g_bonneDracheSpinnerStates, sizeof(g_bonneDracheSpinnerStates)},
-    {"DAT/ST4BT.BIN", (void *)&g_bonneDracheSulphurBottomStates, sizeof(g_bonneDracheSulphurBottomStates)},
-    {0},
-};

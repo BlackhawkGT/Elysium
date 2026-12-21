@@ -138,24 +138,6 @@ SceneActorData *g_sulphurBottomSailorMotionTrack = 0;
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_characters_sulphur_bottom_sailor_data[] = {
-    {"DAT/ST02T.BIN", (void *)&g_sulphurBottomSailorOpeningPart1States, sizeof(g_sulphurBottomSailorOpeningPart1States)},
-    {"DAT/ST03T.BIN", (void *)&g_sulphurBottomSailorOpeningPart2Variants, sizeof(g_sulphurBottomSailorOpeningPart2Variants)},
-    {"DAT/ST1CT.BIN", (void *)&g_sulphurBottomSailorAfterForbiddenIslandSceneSteps, sizeof(g_sulphurBottomSailorAfterForbiddenIslandSceneSteps)},
-    {"DAT/ST1CT.BIN", (void *)&g_sulphurBottomSailorAfterForbiddenIslandStates, sizeof(g_sulphurBottomSailorAfterForbiddenIslandStates)},
-    {"DAT/ST1CT.BIN", (void *)&g_sulphurBottomSailorAfterForbiddenIslandUnusedEyeSteps, sizeof(g_sulphurBottomSailorAfterForbiddenIslandUnusedEyeSteps)},
-    {"DAT/ST1CT.BIN", (void *)&g_sulphurBottomSailorAfterForbiddenIslandUnusedEyes, sizeof(g_sulphurBottomSailorAfterForbiddenIslandUnusedEyes)},
-    {"DAT/ST1CT.BIN", (void *)&g_sulphurBottomSailorAfterForbiddenIslandVariant0SceneSteps, sizeof(g_sulphurBottomSailorAfterForbiddenIslandVariant0SceneSteps)},
-    {"DAT/ST1CT.BIN", (void *)&g_sulphurBottomSailorAfterForbiddenIslandVariant1SceneSteps, sizeof(g_sulphurBottomSailorAfterForbiddenIslandVariant1SceneSteps)},
-    {"DAT/ST1CT.BIN", (void *)&g_sulphurBottomSailorAfterForbiddenIslandVariant2SceneSteps, sizeof(g_sulphurBottomSailorAfterForbiddenIslandVariant2SceneSteps)},
-    {"DAT/ST1CT.BIN", (void *)&g_sulphurBottomSailorMotionTrack, sizeof(g_sulphurBottomSailorMotionTrack)},
-    {"DAT/ST1CT.BIN", (void *)&g_sulphurBottomSailorUnusedFace0, sizeof(g_sulphurBottomSailorUnusedFace0)},
-    {"DAT/ST1CT.BIN", (void *)&g_sulphurBottomSailorUnusedFace1, sizeof(g_sulphurBottomSailorUnusedFace1)},
-    {"DAT/ST1CT.BIN", (void *)&g_sulphurBottomSailorUnusedFaces, sizeof(g_sulphurBottomSailorUnusedFaces)},
-    {"DAT/ST3AT.BIN", (void *)&g_sulphurBottomSailorGrampsShipSceneVariants, sizeof(g_sulphurBottomSailorGrampsShipSceneVariants)},
-    {"DAT/ST3AT.BIN", (void *)&g_sulphurBottomSailorSecondCollisionShape, sizeof(g_sulphurBottomSailorSecondCollisionShape)},
-    {"DAT/ST3AT.BIN", (void *)&g_sulphurBottomSailorUnusedEyeSteps, sizeof(g_sulphurBottomSailorUnusedEyeSteps)},
-    {"DAT/ST3AT.BIN", (void *)&g_sulphurBottomSailorUnusedEyes, sizeof(g_sulphurBottomSailorUnusedEyes)},
-    {"DAT/ST3AT.BIN", (void *)&g_sulphurBottomSailorUnusedMouth, sizeof(g_sulphurBottomSailorUnusedMouth)},
-    {"DAT/ST3AT.BIN", (void *)&g_sulphurBottomSailorUnusedMouthSteps, sizeof(g_sulphurBottomSailorUnusedMouthSteps)},
+    {"DAT/ST1CT.BIN", &g_sulphurBottomSailorMotionTrack, sizeof(g_sulphurBottomSailorMotionTrack)},
     {0},
 };

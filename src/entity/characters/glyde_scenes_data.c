@@ -68,37 +68,3 @@ CollisionShape g_glydeTrainScenesCollisionShape = { -32, 32, -192, 0, -32, 32 };
 
 /* 0x800EE9F0 */
 CollisionShape g_glydeTrainScenesVariant1CollisionShape = { -32, 32, -192, 0, -32, 32 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_glyde_scenes_data[] = {
-    {"DAT/ST1703T.BIN", (void *)&g_glydeFlyingShipDockStates, sizeof(g_glydeFlyingShipDockStates)},
-    {"DAT/ST1703T.BIN", (void *)&g_glydeFlyingShipDockVariants, sizeof(g_glydeFlyingShipDockVariants)},
-    {"DAT/ST1704T.BIN", (void *)&g_glydeFlyingShipDockStates, sizeof(g_glydeFlyingShipDockStates)},
-    {"DAT/ST1704T.BIN", (void *)&g_glydeFlyingShipDockVariants, sizeof(g_glydeFlyingShipDockVariants)},
-    {"DAT/ST1706T.BIN", (void *)&g_glydeFlyingShipDockStates, sizeof(g_glydeFlyingShipDockStates)},
-    {"DAT/ST1706T.BIN", (void *)&g_glydeFlyingShipDockVariants, sizeof(g_glydeFlyingShipDockVariants)},
-    {"DAT/ST17T.BIN", (void *)&g_glydeFlyingShipDockStates, sizeof(g_glydeFlyingShipDockStates)},
-    {"DAT/ST17T.BIN", (void *)&g_glydeFlyingShipDockVariants, sizeof(g_glydeFlyingShipDockVariants)},
-    {"DAT/ST1802T.BIN", (void *)&g_glydeNinoRoofVariants, sizeof(g_glydeNinoRoofVariants)},
-    {"DAT/ST1804T.BIN", (void *)&g_glydeNinoRoofVariants, sizeof(g_glydeNinoRoofVariants)},
-    {"DAT/ST18T.BIN", (void *)&g_glydeNinoRoofVariants, sizeof(g_glydeNinoRoofVariants)},
-    {"DAT/ST5301T.BIN", (void *)&g_glydeTrainScenesActions, sizeof(g_glydeTrainScenesActions)},
-    {"DAT/ST5301T.BIN", (void *)&g_glydeTrainScenesCollisionShape, sizeof(g_glydeTrainScenesCollisionShape)},
-    {"DAT/ST5301T.BIN", (void *)&g_glydeTrainScenesStates, sizeof(g_glydeTrainScenesStates)},
-    {"DAT/ST5301T.BIN", (void *)&g_glydeTrainScenesVariant1Actions, sizeof(g_glydeTrainScenesVariant1Actions)},
-    {"DAT/ST5301T.BIN", (void *)&g_glydeTrainScenesVariant1CollisionShape, sizeof(g_glydeTrainScenesVariant1CollisionShape)},
-    {"DAT/ST5301T.BIN", (void *)&g_glydeTrainScenesVariant1States, sizeof(g_glydeTrainScenesVariant1States)},
-    {"DAT/ST5302T.BIN", (void *)&g_glydeTrainScenesActions, sizeof(g_glydeTrainScenesActions)},
-    {"DAT/ST5302T.BIN", (void *)&g_glydeTrainScenesCollisionShape, sizeof(g_glydeTrainScenesCollisionShape)},
-    {"DAT/ST5302T.BIN", (void *)&g_glydeTrainScenesStates, sizeof(g_glydeTrainScenesStates)},
-    {"DAT/ST5302T.BIN", (void *)&g_glydeTrainScenesVariant1Actions, sizeof(g_glydeTrainScenesVariant1Actions)},
-    {"DAT/ST5302T.BIN", (void *)&g_glydeTrainScenesVariant1CollisionShape, sizeof(g_glydeTrainScenesVariant1CollisionShape)},
-    {"DAT/ST5302T.BIN", (void *)&g_glydeTrainScenesVariant1States, sizeof(g_glydeTrainScenesVariant1States)},
-    {"DAT/ST53T.BIN", (void *)&g_glydeTrainScenesActions, sizeof(g_glydeTrainScenesActions)},
-    {"DAT/ST53T.BIN", (void *)&g_glydeTrainScenesCollisionShape, sizeof(g_glydeTrainScenesCollisionShape)},
-    {"DAT/ST53T.BIN", (void *)&g_glydeTrainScenesStates, sizeof(g_glydeTrainScenesStates)},
-    {"DAT/ST53T.BIN", (void *)&g_glydeTrainScenesVariant1Actions, sizeof(g_glydeTrainScenesVariant1Actions)},
-    {"DAT/ST53T.BIN", (void *)&g_glydeTrainScenesVariant1CollisionShape, sizeof(g_glydeTrainScenesVariant1CollisionShape)},
-    {"DAT/ST53T.BIN", (void *)&g_glydeTrainScenesVariant1States, sizeof(g_glydeTrainScenesVariant1States)},
-    {0},
-};

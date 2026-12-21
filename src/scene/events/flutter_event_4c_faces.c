@@ -37,20 +37,3 @@ FaceAnimation g_flutterEvent4CPlayerMouthAnimations[] = {
     /* 0 */ g_flutterEvent4CPlayerMouthAnimation0,
     /* 1 */ g_flutterEvent4CPlayerMouthAnimation1,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_flutter_event_4c_faces[] = {
-    {"DAT/ST04T.BIN", (void *)&g_flutterEvent4CPlayerEyeAnimation0, sizeof(g_flutterEvent4CPlayerEyeAnimation0)},
-    {"DAT/ST04T.BIN", (void *)&g_flutterEvent4CPlayerEyeAnimation1, sizeof(g_flutterEvent4CPlayerEyeAnimation1)},
-    {"DAT/ST04T.BIN", (void *)&g_flutterEvent4CPlayerEyeAnimations, sizeof(g_flutterEvent4CPlayerEyeAnimations)},
-    {"DAT/ST04T.BIN", (void *)&g_flutterEvent4CPlayerMouthAnimation0, sizeof(g_flutterEvent4CPlayerMouthAnimation0)},
-    {"DAT/ST04T.BIN", (void *)&g_flutterEvent4CPlayerMouthAnimation1, sizeof(g_flutterEvent4CPlayerMouthAnimation1)},
-    {"DAT/ST04T.BIN", (void *)&g_flutterEvent4CPlayerMouthAnimations, sizeof(g_flutterEvent4CPlayerMouthAnimations)},
-    {"DAT/ST09T.BIN", (void *)&g_flutterEvent4CPlayerEyeAnimation0, sizeof(g_flutterEvent4CPlayerEyeAnimation0)},
-    {"DAT/ST09T.BIN", (void *)&g_flutterEvent4CPlayerEyeAnimation1, sizeof(g_flutterEvent4CPlayerEyeAnimation1)},
-    {"DAT/ST09T.BIN", (void *)&g_flutterEvent4CPlayerEyeAnimations, sizeof(g_flutterEvent4CPlayerEyeAnimations)},
-    {"DAT/ST09T.BIN", (void *)&g_flutterEvent4CPlayerMouthAnimation0, sizeof(g_flutterEvent4CPlayerMouthAnimation0)},
-    {"DAT/ST09T.BIN", (void *)&g_flutterEvent4CPlayerMouthAnimation1, sizeof(g_flutterEvent4CPlayerMouthAnimation1)},
-    {"DAT/ST09T.BIN", (void *)&g_flutterEvent4CPlayerMouthAnimations, sizeof(g_flutterEvent4CPlayerMouthAnimations)},
-    {0},
-};

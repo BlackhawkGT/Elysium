@@ -19,26 +19,3 @@ CollisionShape g_shuCollisionShape = { -24, 24, -64, 0, -24, 24 };
 CollisionCylinder g_shuExtraCollisionShapes[1] = {
     { 0, 0, 0, 64, -64, 64 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_shu_data[] = {
-    {"DAT/ST1F01T.BIN", (void *)&g_shuCarrySteps, sizeof(g_shuCarrySteps)},
-    {"DAT/ST1F01T.BIN", (void *)&g_shuCollisionShape, sizeof(g_shuCollisionShape)},
-    {"DAT/ST1F01T.BIN", (void *)&g_shuExtraCollisionShapes, sizeof(g_shuExtraCollisionShapes)},
-    {"DAT/ST1F02T.BIN", (void *)&g_shuCarrySteps, sizeof(g_shuCarrySteps)},
-    {"DAT/ST1F02T.BIN", (void *)&g_shuCollisionShape, sizeof(g_shuCollisionShape)},
-    {"DAT/ST1F02T.BIN", (void *)&g_shuExtraCollisionShapes, sizeof(g_shuExtraCollisionShapes)},
-    {"DAT/ST1FT.BIN", (void *)&g_shuCarrySteps, sizeof(g_shuCarrySteps)},
-    {"DAT/ST1FT.BIN", (void *)&g_shuCollisionShape, sizeof(g_shuCollisionShape)},
-    {"DAT/ST1FT.BIN", (void *)&g_shuExtraCollisionShapes, sizeof(g_shuExtraCollisionShapes)},
-    {"DAT/ST3001T.BIN", (void *)&g_shuCarrySteps, sizeof(g_shuCarrySteps)},
-    {"DAT/ST3001T.BIN", (void *)&g_shuCollisionShape, sizeof(g_shuCollisionShape)},
-    {"DAT/ST3001T.BIN", (void *)&g_shuExtraCollisionShapes, sizeof(g_shuExtraCollisionShapes)},
-    {"DAT/ST30T.BIN", (void *)&g_shuCarrySteps, sizeof(g_shuCarrySteps)},
-    {"DAT/ST30T.BIN", (void *)&g_shuCollisionShape, sizeof(g_shuCollisionShape)},
-    {"DAT/ST30T.BIN", (void *)&g_shuExtraCollisionShapes, sizeof(g_shuExtraCollisionShapes)},
-    {"DAT/ST31T.BIN", (void *)&g_shuCarrySteps, sizeof(g_shuCarrySteps)},
-    {"DAT/ST31T.BIN", (void *)&g_shuCollisionShape, sizeof(g_shuCollisionShape)},
-    {"DAT/ST31T.BIN", (void *)&g_shuExtraCollisionShapes, sizeof(g_shuExtraCollisionShapes)},
-    {0},
-};

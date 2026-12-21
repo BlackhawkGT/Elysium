@@ -587,3 +587,9 @@ extern SceneWord g_eventScene14CameraScript2[10];
 
 /* 0x800F0BB4 */
 extern SceneWord g_eventScene14CameraScript3[10];
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_stage_mother_zone_e_data[] = {
+    {"DAT/ST58T.BIN", &g_motherZoneEAreaSignals, sizeof(g_motherZoneEAreaSignals)},
+    {0},
+};

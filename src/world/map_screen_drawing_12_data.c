@@ -20,18 +20,3 @@ MapScreenRoom g_motherZoneMinimapRooms[26] = {
     { 53, 62, 10, 1, -160, -104 }, { 57, 57, 6, 6, -48, -96 },   { 62, 56, 1, 7, -40, -8 },
     { 60, 58, 3, 5, -40, 72 },     { 58, 57, 5, 6, -40, 144 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_world_map_screen_drawing_12_data[] = {
-    {"DAT/ST43T.BIN", (void *)&g_motherZoneMinimapRooms, sizeof(g_motherZoneMinimapRooms)},
-    {"DAT/ST43T.BIN", (void *)&g_motherZoneRoomCells, sizeof(g_motherZoneRoomCells)},
-    {"DAT/ST44T.BIN", (void *)&g_motherZoneMinimapRooms, sizeof(g_motherZoneMinimapRooms)},
-    {"DAT/ST44T.BIN", (void *)&g_motherZoneRoomCells, sizeof(g_motherZoneRoomCells)},
-    {"DAT/ST45T.BIN", (void *)&g_motherZoneMinimapRooms, sizeof(g_motherZoneMinimapRooms)},
-    {"DAT/ST45T.BIN", (void *)&g_motherZoneRoomCells, sizeof(g_motherZoneRoomCells)},
-    {"DAT/ST4CT.BIN", (void *)&g_motherZoneMinimapRooms, sizeof(g_motherZoneMinimapRooms)},
-    {"DAT/ST4CT.BIN", (void *)&g_motherZoneRoomCells, sizeof(g_motherZoneRoomCells)},
-    {"DAT/ST58T.BIN", (void *)&g_motherZoneMinimapRooms, sizeof(g_motherZoneMinimapRooms)},
-    {"DAT/ST58T.BIN", (void *)&g_motherZoneRoomCells, sizeof(g_motherZoneRoomCells)},
-    {0},
-};

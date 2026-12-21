@@ -11,11 +11,3 @@ SceneObjectFunc g_appoAndDahShotStates[] = {
     AppoAndDahShot_Fly,
     HomingSparkBall_Remove,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_effects_appo_and_dah_shot_2_data[] = {
-    {"DAT/ST1F01T.BIN", (void *)&g_appoAndDahShotStates, sizeof(g_appoAndDahShotStates)},
-    {"DAT/ST1F02T.BIN", (void *)&g_appoAndDahShotStates, sizeof(g_appoAndDahShotStates)},
-    {"DAT/ST1FT.BIN", (void *)&g_appoAndDahShotStates, sizeof(g_appoAndDahShotStates)},
-    {0},
-};

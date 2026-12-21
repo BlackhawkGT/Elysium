@@ -61,26 +61,3 @@ uint8_t g_bonneTankTurnDelays[16] = {
 uint8_t g_leopordoSightDelays[24] = {
     90, 120, 90, 60, 90, 120, 90, 60, 90, 60, 90, 120, 90, 30, 90, 120, 241, 22, 241, 21, 239, 22, 0, 0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_machines_bonne_tank_data[] = {
-    {"DAT/ST2901T.BIN", (void *)&g_bonneTankTurnDelays, sizeof(g_bonneTankTurnDelays)},
-    {"DAT/ST2901T.BIN", (void *)&g_leopordoSightDelays, sizeof(g_leopordoSightDelays)},
-    {"DAT/ST29T.BIN", (void *)&g_bonneTankTurnDelays, sizeof(g_bonneTankTurnDelays)},
-    {"DAT/ST29T.BIN", (void *)&g_leopordoSightDelays, sizeof(g_leopordoSightDelays)},
-    {"DAT/ST3BT.BIN", (void *)&g_bonneTankTurnDelays, sizeof(g_bonneTankTurnDelays)},
-    {"DAT/ST3BT.BIN", (void *)&g_leopordoSightDelays, sizeof(g_leopordoSightDelays)},
-    {"DAT/ST3C01T.BIN", (void *)&g_bonneTankSceneSteps, sizeof(g_bonneTankSceneSteps)},
-    {"DAT/ST3C01T.BIN", (void *)&g_bonneTankSceneVariants, sizeof(g_bonneTankSceneVariants)},
-    {"DAT/ST3C01T.BIN", (void *)&g_bonneTankStates, sizeof(g_bonneTankStates)},
-    {"DAT/ST3C01T.BIN", (void *)&g_bonneTankVariant3SceneSteps, sizeof(g_bonneTankVariant3SceneSteps)},
-    {"DAT/ST3C01T.BIN", (void *)&g_bonneTankVariant4SceneSteps, sizeof(g_bonneTankVariant4SceneSteps)},
-    {"DAT/ST3C01T.BIN", (void *)&g_bonneTankVariant5SceneSteps, sizeof(g_bonneTankVariant5SceneSteps)},
-    {"DAT/ST3CT.BIN", (void *)&g_bonneTankSceneSteps, sizeof(g_bonneTankSceneSteps)},
-    {"DAT/ST3CT.BIN", (void *)&g_bonneTankSceneVariants, sizeof(g_bonneTankSceneVariants)},
-    {"DAT/ST3CT.BIN", (void *)&g_bonneTankStates, sizeof(g_bonneTankStates)},
-    {"DAT/ST3CT.BIN", (void *)&g_bonneTankVariant3SceneSteps, sizeof(g_bonneTankVariant3SceneSteps)},
-    {"DAT/ST3CT.BIN", (void *)&g_bonneTankVariant4SceneSteps, sizeof(g_bonneTankVariant4SceneSteps)},
-    {"DAT/ST3CT.BIN", (void *)&g_bonneTankVariant5SceneSteps, sizeof(g_bonneTankVariant5SceneSteps)},
-    {0},
-};

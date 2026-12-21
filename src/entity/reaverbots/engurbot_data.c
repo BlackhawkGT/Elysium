@@ -81,21 +81,3 @@ uint8_t g_engurbotHorokkoVariants[4] = {
 uint8_t g_engurbotPickups[16] = {
     0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_engurbot_data[] = {
-    {"DAT/ST28T.BIN", (void *)&g_darkEngurbotStates, sizeof(g_darkEngurbotStates)},
-    {"DAT/ST28T.BIN", (void *)&g_engurbotLavaSmokeMapPieceLists, sizeof(g_engurbotLavaSmokeMapPieceLists)},
-    {"DAT/ST28T.BIN", (void *)&g_engurbotLavaSmokeMapPieces1, sizeof(g_engurbotLavaSmokeMapPieces1)},
-    {"DAT/ST28T.BIN", (void *)&g_engurbotLavaSmokeMapPieces2, sizeof(g_engurbotLavaSmokeMapPieces2)},
-    {"DAT/ST28T.BIN", (void *)&g_engurbotLavaSmokeMapPieces3, sizeof(g_engurbotLavaSmokeMapPieces3)},
-    {"DAT/ST28T.BIN", (void *)&g_engurbotNoLavaSmokeMapPieces, sizeof(g_engurbotNoLavaSmokeMapPieces)},
-    {"DAT/ST28T.BIN", (void *)&g_engurbotPickups, sizeof(g_engurbotPickups)},
-    {"DAT/ST41T.BIN", (void *)&g_engurbotHorokkoVariants, sizeof(g_engurbotHorokkoVariants)},
-    {"DAT/ST41T.BIN", (void *)&g_engurbotSpawnSteps, sizeof(g_engurbotSpawnSteps)},
-    {"DAT/ST41T.BIN", (void *)&g_engurbotStates, sizeof(g_engurbotStates)},
-    {"DAT/ST42T.BIN", (void *)&g_engurbotHorokkoVariants, sizeof(g_engurbotHorokkoVariants)},
-    {"DAT/ST42T.BIN", (void *)&g_engurbotSpawnSteps, sizeof(g_engurbotSpawnSteps)},
-    {"DAT/ST42T.BIN", (void *)&g_engurbotStates, sizeof(g_engurbotStates)},
-    {0},
-};

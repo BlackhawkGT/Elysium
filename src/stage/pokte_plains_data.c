@@ -1999,12 +1999,7 @@ SceneWord g_mandaEvent56CameraScript[11] = {
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_pokte_plains_data[] = {
-    {"DAT/ST24T.BIN", (void *)&g_pokteLayer0, sizeof(g_pokteLayer0)},
-    {"DAT/ST24T.BIN", (void *)&g_pokteLayers, sizeof(g_pokteLayers)},
-    {"DAT/ST24T.BIN", (void *)&g_poktePlainsStageAreaEvents, sizeof(g_poktePlainsStageAreaEvents)},
-    {"DAT/ST2502T.BIN", (void *)&g_pokteLayer0, sizeof(g_pokteLayer0)},
-    {"DAT/ST2502T.BIN", (void *)&g_pokteLayers, sizeof(g_pokteLayers)},
-    {"DAT/ST25T.BIN", (void *)&g_pokteLayer0, sizeof(g_pokteLayer0)},
-    {"DAT/ST25T.BIN", (void *)&g_pokteLayers, sizeof(g_pokteLayers)},
+    {"DAT/ST24T.BIN", &g_poktePlainsArea0Doors, sizeof(g_poktePlainsArea0Doors)},
+    {"DAT/ST24T.BIN", &g_poktePlainsArea2Doors, sizeof(g_poktePlainsArea2Doors)},
     {0},
 };

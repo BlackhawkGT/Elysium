@@ -23,12 +23,3 @@ ActorFunc g_balKaccheSaulKadaSteps[4] = {
     BalKacche_SaulKada_TurnIntoFlyingForm,
     BalKacche_SaulKada_Carried,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_bal_kacche_saul_kada_2_data[] = {
-    {"DAT/ST27T.BIN", (void *)&g_balKaccheSaulKadaCarriedPhases, sizeof(g_balKaccheSaulKadaCarriedPhases)},
-    {"DAT/ST27T.BIN", (void *)&g_balKaccheSaulKadaSteps, sizeof(g_balKaccheSaulKadaSteps)},
-    {"DAT/ST34T.BIN", (void *)&g_balKaccheSaulKadaCarriedPhases, sizeof(g_balKaccheSaulKadaCarriedPhases)},
-    {"DAT/ST34T.BIN", (void *)&g_balKaccheSaulKadaSteps, sizeof(g_balKaccheSaulKadaSteps)},
-    {0},
-};

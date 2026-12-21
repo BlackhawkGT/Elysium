@@ -77,21 +77,3 @@ JagdKrabbeSceneAction g_jagdKrabbeActions[] = {
 
 /* 0x800FA244 */
 CollisionShape g_jagdKrabbeVariant2CollisionShape = { -768, 768, -512, 0, -640, 640 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_bosses_jagd_krabbe_data[] = {
-    {"DAT/ST2502T.BIN", (void *)&g_jagdKrabbeActions, sizeof(g_jagdKrabbeActions)},
-    {"DAT/ST2502T.BIN", (void *)&g_jagdKrabbeBattleSteps, sizeof(g_jagdKrabbeBattleSteps)},
-    {"DAT/ST2502T.BIN", (void *)&g_jagdKrabbeLine3, sizeof(g_jagdKrabbeLine3)},
-    {"DAT/ST2502T.BIN", (void *)&g_jagdKrabbePokteCollisionShape, sizeof(g_jagdKrabbePokteCollisionShape)},
-    {"DAT/ST2502T.BIN", (void *)&g_jagdKrabbeVariant1States, sizeof(g_jagdKrabbeVariant1States)},
-    {"DAT/ST2502T.BIN", (void *)&g_jagdKrabbeVariant2CollisionShape, sizeof(g_jagdKrabbeVariant2CollisionShape)},
-    {"DAT/ST25T.BIN", (void *)&g_jagdKrabbeActions, sizeof(g_jagdKrabbeActions)},
-    {"DAT/ST25T.BIN", (void *)&g_jagdKrabbeBattleSteps, sizeof(g_jagdKrabbeBattleSteps)},
-    {"DAT/ST25T.BIN", (void *)&g_jagdKrabbeLine3, sizeof(g_jagdKrabbeLine3)},
-    {"DAT/ST25T.BIN", (void *)&g_jagdKrabbePokteCollisionShape, sizeof(g_jagdKrabbePokteCollisionShape)},
-    {"DAT/ST25T.BIN", (void *)&g_jagdKrabbeVariant1States, sizeof(g_jagdKrabbeVariant1States)},
-    {"DAT/ST25T.BIN", (void *)&g_jagdKrabbeVariant2CollisionShape, sizeof(g_jagdKrabbeVariant2CollisionShape)},
-    {"DAT/ST3AT.BIN", (void *)&g_bluecherGrampsShipSceneVariants, sizeof(g_bluecherGrampsShipSceneVariants)},
-    {0},
-};

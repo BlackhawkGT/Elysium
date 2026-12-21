@@ -644,7 +644,6 @@ uint32_t g_saulKadaDesertStory13AutoNavAreas[25] = {
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_saul_kada_desert_data[] = {
-    {"DAT/ST48T.BIN", (void *)&g_saulKadaDesertStageAreaActors, sizeof(g_saulKadaDesertStageAreaActors)},
-    {"DAT/ST48T.BIN", (void *)&g_saulKadaDesertStageAreaEvents, sizeof(g_saulKadaDesertStageAreaEvents)},
+    {"DAT/ST48T.BIN", &g_saulKadaDesertEncounters, sizeof(g_saulKadaDesertEncounters)},
     {0},
 };

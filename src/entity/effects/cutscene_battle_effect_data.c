@@ -22,12 +22,3 @@ UnitFunc g_cutsceneBattleEffectVariants[12] = {
     CutsceneBattleEffect_ChargeGlow,          CutsceneBattleEffect_BeamShot,
     CutsceneBattleEffect_SmokePuff,           CutsceneBattleEffect_ExpandingFlash,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_effects_cutscene_battle_effect_data[] = {
-    {"DAT/ST03T.BIN", (void *)&g_cutsceneBattleEffectVariants, sizeof(g_cutsceneBattleEffectVariants)},
-    {"DAT/ST3901T.BIN", (void *)&g_cutsceneBattleEffectVariants, sizeof(g_cutsceneBattleEffectVariants)},
-    {"DAT/ST39T.BIN", (void *)&g_cutsceneBattleEffectVariants, sizeof(g_cutsceneBattleEffectVariants)},
-    {"DAT/ST3AT.BIN", (void *)&g_cutsceneBattleEffectVariants, sizeof(g_cutsceneBattleEffectVariants)},
-    {0},
-};

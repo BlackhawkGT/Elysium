@@ -37,9 +37,6 @@ SceneActorData *g_geetzHumanFormMotionTrack = 0;
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_characters_geetz_human_form_after_forbidden_island_data[] = {
-    {"DAT/ST1CT.BIN", (void *)&g_geetzHumanFormAfterForbiddenIslandSceneSteps, sizeof(g_geetzHumanFormAfterForbiddenIslandSceneSteps)},
-    {"DAT/ST1CT.BIN", (void *)&g_geetzHumanFormAfterForbiddenIslandStates, sizeof(g_geetzHumanFormAfterForbiddenIslandStates)},
-    {"DAT/ST1CT.BIN", (void *)&g_geetzHumanFormMotionTrack, sizeof(g_geetzHumanFormMotionTrack)},
-    {"DAT/ST52T.BIN", (void *)&g_geetzHumanFormAfterGeetzBattleCollisionShape, sizeof(g_geetzHumanFormAfterGeetzBattleCollisionShape)},
+    {"DAT/ST1CT.BIN", &g_geetzHumanFormMotionTrack, sizeof(g_geetzHumanFormMotionTrack)},
     {0},
 };

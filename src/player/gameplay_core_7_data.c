@@ -31,3 +31,16 @@ uint32_t g_pausedWaitingMessageBoxes = 0;
 /* Padding so the next variable starts on an 8-byte boundary; it holds leftover memory. */
 uint32_t g_pausedWaitingMessageBoxesPadding = 0x00ACBABA;
 #endif
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_player_gameplay_core_7_data[] = {
+    {"COMMON/GAME.BIN", &g_frameBufferRect, sizeof(g_frameBufferRect)},
+    {"COMMON/GAME.BIN", &g_pauseSavedVramLeftRect, sizeof(g_pauseSavedVramLeftRect)},
+    {"COMMON/GAME.BIN", &g_pauseSavedVramRightRect, sizeof(g_pauseSavedVramRightRect)},
+    {"COMMON/GAME.BIN", &g_pausedMessageFlags, sizeof(g_pausedMessageFlags)},
+    {"COMMON/GAME.BIN", &g_pausedWaitingMessageBoxes, sizeof(g_pausedWaitingMessageBoxes)},
+    {"COMMON/GAME.BIN", &g_raceSavedVramRect, sizeof(g_raceSavedVramRect)},
+    {"COMMON/GAME.BIN", &g_raceSavedVramStripRect, sizeof(g_raceSavedVramStripRect)},
+    {"COMMON/GAME.BIN", &g_raceVramMoveRect, sizeof(g_raceVramMoveRect)},
+    {0},
+};

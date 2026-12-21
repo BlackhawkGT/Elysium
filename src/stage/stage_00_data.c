@@ -255,6 +255,6 @@ TextureValueAnimation g_stage00Area1MapAnimationSequences[12] = {
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_stage_00_data[] = {
-    {"DAT/ST00T.BIN", (void *)&g_stage00SpriteUnitStates, sizeof(g_stage00SpriteUnitStates)},
+    {"DAT/ST00T.BIN", &g_stage00Area1MapAnimationSequences, sizeof(g_stage00Area1MapAnimationSequences)},
     {0},
 };

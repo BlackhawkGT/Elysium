@@ -50,10 +50,3 @@ IcefieldCArea0Spawns g_icefieldCArea0Spawns = {
     },
 };
 /* clang-format on */
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_icefield_c_2_data[] = {
-    {"DAT/ST1D01T.BIN", (void *)&g_icefieldCArea0Spawns, sizeof(g_icefieldCArea0Spawns)},
-    {"DAT/ST1DT.BIN", (void *)&g_icefieldCArea0Spawns, sizeof(g_icefieldCArea0Spawns)},
-    {0},
-};

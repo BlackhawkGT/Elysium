@@ -801,11 +801,3 @@ EntitySpawn g_sulphurBottomDeckEvent5BSpawn1[1] = {
 EntitySpawn g_sulphurBottomDeckEvent5BSpawn2[1] = {
     { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x27, 0, 0, 0, { 0, 0, 0, 0 }, 0, 4096, 0, 0 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_sulphur_bottom_deck_data[] = {
-    {"DAT/ST4BT.BIN", (void *)&g_sulphurBottomDeckBarrellVariants, sizeof(g_sulphurBottomDeckBarrellVariants)},
-    {"DAT/ST4BT.BIN", (void *)&g_sulphurBottomDeckStageVoiceClipList, sizeof(g_sulphurBottomDeckStageVoiceClipList)},
-    {"DAT/ST4BT.BIN", (void *)&g_sulphurBottomDeckStageVoiceClipListHigh, sizeof(g_sulphurBottomDeckStageVoiceClipListHigh)},
-    {0},
-};

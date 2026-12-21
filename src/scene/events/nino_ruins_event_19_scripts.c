@@ -42,10 +42,3 @@ SceneWord g_ninoRuinsEvent19CameraScript[] = {
     SCENE_CAMERA_ANGLE(1616, 4000, 704),
     SCENE_END,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_nino_ruins_event_19_scripts[] = {
-    {"DAT/ST3501T.BIN", (void *)&g_ninoRuinsEvent19CameraScript, sizeof(g_ninoRuinsEvent19CameraScript)},
-    {"DAT/ST35T.BIN", (void *)&g_ninoRuinsEvent19CameraScript, sizeof(g_ninoRuinsEvent19CameraScript)},
-    {0},
-};

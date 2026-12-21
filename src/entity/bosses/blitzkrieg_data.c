@@ -45,13 +45,7 @@ BlitzkriegData *g_blitzkriegData = 0;
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_bosses_blitzkrieg_data[] = {
-    {"DAT/ST3C01T.BIN", (void *)&g_blitzkriegData, sizeof(g_blitzkriegData)},
-    {"DAT/ST3C01T.BIN", (void *)&g_blitzkriegSceneSteps, sizeof(g_blitzkriegSceneSteps)},
-    {"DAT/ST3C01T.BIN", (void *)&g_blitzkriegStates, sizeof(g_blitzkriegStates)},
-    {"DAT/ST3C01T.BIN", (void *)&g_blitzkriegVariant1States, sizeof(g_blitzkriegVariant1States)},
-    {"DAT/ST3CT.BIN", (void *)&g_blitzkriegData, sizeof(g_blitzkriegData)},
-    {"DAT/ST3CT.BIN", (void *)&g_blitzkriegSceneSteps, sizeof(g_blitzkriegSceneSteps)},
-    {"DAT/ST3CT.BIN", (void *)&g_blitzkriegStates, sizeof(g_blitzkriegStates)},
-    {"DAT/ST3CT.BIN", (void *)&g_blitzkriegVariant1States, sizeof(g_blitzkriegVariant1States)},
+    {"DAT/ST3C01T.BIN", &g_blitzkriegData, sizeof(g_blitzkriegData)},
+    {"DAT/ST3CT.BIN", &g_blitzkriegData, sizeof(g_blitzkriegData)},
     {0},
 };

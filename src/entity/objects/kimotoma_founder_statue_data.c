@@ -29,13 +29,7 @@ FounderStatueWork *g_founderStatueData = 0;
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_objects_kimotoma_founder_statue_data[] = {
-    {"DAT/ST3C01T.BIN", (void *)&g_founderStatueCollisionShape, sizeof(g_founderStatueCollisionShape)},
-    {"DAT/ST3C01T.BIN", (void *)&g_founderStatueData, sizeof(g_founderStatueData)},
-    {"DAT/ST3C01T.BIN", (void *)&g_founderStatueExtraCollisionShapes, sizeof(g_founderStatueExtraCollisionShapes)},
-    {"DAT/ST3C01T.BIN", (void *)&g_kimotomaFounderStatueStates, sizeof(g_kimotomaFounderStatueStates)},
-    {"DAT/ST3CT.BIN", (void *)&g_founderStatueCollisionShape, sizeof(g_founderStatueCollisionShape)},
-    {"DAT/ST3CT.BIN", (void *)&g_founderStatueData, sizeof(g_founderStatueData)},
-    {"DAT/ST3CT.BIN", (void *)&g_founderStatueExtraCollisionShapes, sizeof(g_founderStatueExtraCollisionShapes)},
-    {"DAT/ST3CT.BIN", (void *)&g_kimotomaFounderStatueStates, sizeof(g_kimotomaFounderStatueStates)},
+    {"DAT/ST3C01T.BIN", &g_founderStatueData, sizeof(g_founderStatueData)},
+    {"DAT/ST3CT.BIN", &g_founderStatueData, sizeof(g_founderStatueData)},
     {0},
 };

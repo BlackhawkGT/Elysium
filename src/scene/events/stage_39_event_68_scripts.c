@@ -30,16 +30,3 @@ SceneWord g_stage39Event68CameraScript[] = {
     SCENE_CAMERA_ANGLE(3744, 404, 700),
     SCENE_END,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_stage_39_event_68_scripts[] = {
-    {"DAT/ST3901T.BIN", (void *)&g_stage39Event68CameraScript, sizeof(g_stage39Event68CameraScript)},
-    {"DAT/ST3901T.BIN", (void *)&g_stage39Event68Slot0Spawn, sizeof(g_stage39Event68Slot0Spawn)},
-    {"DAT/ST3901T.BIN", (void *)&g_stage39Event68Slot1Spawn, sizeof(g_stage39Event68Slot1Spawn)},
-    {"DAT/ST3901T.BIN", (void *)&g_stage39Event68Slot2Spawn, sizeof(g_stage39Event68Slot2Spawn)},
-    {"DAT/ST39T.BIN", (void *)&g_stage39Event68CameraScript, sizeof(g_stage39Event68CameraScript)},
-    {"DAT/ST39T.BIN", (void *)&g_stage39Event68Slot0Spawn, sizeof(g_stage39Event68Slot0Spawn)},
-    {"DAT/ST39T.BIN", (void *)&g_stage39Event68Slot1Spawn, sizeof(g_stage39Event68Slot1Spawn)},
-    {"DAT/ST39T.BIN", (void *)&g_stage39Event68Slot2Spawn, sizeof(g_stage39Event68Slot2Spawn)},
-    {0},
-};

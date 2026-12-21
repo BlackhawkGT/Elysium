@@ -99,24 +99,7 @@ DirectionalHitRecord g_giwanFrontHitRecord = { { 0, 0, 0 }, 0, 0, { 0, 0, 0, 0 }
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_reaverbots_giwan_data[] = {
-    {"DAT/ST0FT.BIN", (void *)&g_giwanActionSteps, sizeof(g_giwanActionSteps)},
-    {"DAT/ST0FT.BIN", (void *)&g_giwanFrontHitRecord, sizeof(g_giwanFrontHitRecord)},
-    {"DAT/ST0FT.BIN", (void *)&g_giwanModelVariants, sizeof(g_giwanModelVariants)},
-    {"DAT/ST0FT.BIN", (void *)&g_giwanStates, sizeof(g_giwanStates)},
-    {"DAT/ST0FT.BIN", (void *)&g_giwanStrikeLines, sizeof(g_giwanStrikeLines)},
-    {"DAT/ST0FT.BIN", (void *)&g_giwanTrackingModes, sizeof(g_giwanTrackingModes)},
-    {"DAT/ST0FT.BIN", (void *)&g_giwanTurnPhases, sizeof(g_giwanTurnPhases)},
-    {"DAT/ST0FT.BIN", (void *)&g_giwanTurnTowardPlayerPhases, sizeof(g_giwanTurnTowardPlayerPhases)},
-    {"DAT/ST21T.BIN", (void *)&g_juraidPatrolPhases, sizeof(g_juraidPatrolPhases)},
-    {"DAT/ST40T.BIN", (void *)&g_juraidPatrolPhases, sizeof(g_juraidPatrolPhases)},
-    {"DAT/ST48T.BIN", (void *)&g_juraidPatrolPhases, sizeof(g_juraidPatrolPhases)},
-    {"DAT/ST51T.BIN", (void *)&g_giwanActionSteps, sizeof(g_giwanActionSteps)},
-    {"DAT/ST51T.BIN", (void *)&g_giwanFrontHitRecord, sizeof(g_giwanFrontHitRecord)},
-    {"DAT/ST51T.BIN", (void *)&g_giwanModelVariants, sizeof(g_giwanModelVariants)},
-    {"DAT/ST51T.BIN", (void *)&g_giwanStates, sizeof(g_giwanStates)},
-    {"DAT/ST51T.BIN", (void *)&g_giwanStrikeLines, sizeof(g_giwanStrikeLines)},
-    {"DAT/ST51T.BIN", (void *)&g_giwanTrackingModes, sizeof(g_giwanTrackingModes)},
-    {"DAT/ST51T.BIN", (void *)&g_giwanTurnPhases, sizeof(g_giwanTurnPhases)},
-    {"DAT/ST51T.BIN", (void *)&g_giwanTurnTowardPlayerPhases, sizeof(g_giwanTurnTowardPlayerPhases)},
+    {"DAT/ST0FT.BIN", &g_giwanFrontHitRecord, sizeof(g_giwanFrontHitRecord)},
+    {"DAT/ST51T.BIN", &g_giwanFrontHitRecord, sizeof(g_giwanFrontHitRecord)},
     {0},
 };

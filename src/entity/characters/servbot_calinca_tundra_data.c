@@ -22,23 +22,3 @@ CollisionShape g_servbotCalincaTundraVariant1CollisionShape = { -16, 16, -64, 0,
 CollisionCylinder g_servbotCalincaTundraVariant1ExtraCollisionShapes[1] = {
     { 0, 0, 0, 0, 0, 0 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_servbot_calinca_tundra_data[] = {
-    {"DAT/ST0E01T.BIN", (void *)&g_servbotCalincaTundraCollisionShape, sizeof(g_servbotCalincaTundraCollisionShape)},
-    {"DAT/ST0E01T.BIN", (void *)&g_servbotCalincaTundraExtraCollisionShapes, sizeof(g_servbotCalincaTundraExtraCollisionShapes)},
-    {"DAT/ST0E01T.BIN", (void *)&g_servbotCalincaTundraVariant1CollisionShape, sizeof(g_servbotCalincaTundraVariant1CollisionShape)},
-    {"DAT/ST0E01T.BIN", (void *)&g_servbotCalincaTundraVariant1ExtraCollisionShapes, sizeof(g_servbotCalincaTundraVariant1ExtraCollisionShapes)},
-    {"DAT/ST0E01T.BIN", (void *)&g_servbotEyeFrames, sizeof(g_servbotEyeFrames)},
-    {"DAT/ST0E02T.BIN", (void *)&g_servbotCalincaTundraCollisionShape, sizeof(g_servbotCalincaTundraCollisionShape)},
-    {"DAT/ST0E02T.BIN", (void *)&g_servbotCalincaTundraExtraCollisionShapes, sizeof(g_servbotCalincaTundraExtraCollisionShapes)},
-    {"DAT/ST0E02T.BIN", (void *)&g_servbotCalincaTundraVariant1CollisionShape, sizeof(g_servbotCalincaTundraVariant1CollisionShape)},
-    {"DAT/ST0E02T.BIN", (void *)&g_servbotCalincaTundraVariant1ExtraCollisionShapes, sizeof(g_servbotCalincaTundraVariant1ExtraCollisionShapes)},
-    {"DAT/ST0E02T.BIN", (void *)&g_servbotEyeFrames, sizeof(g_servbotEyeFrames)},
-    {"DAT/ST0ET.BIN", (void *)&g_servbotCalincaTundraCollisionShape, sizeof(g_servbotCalincaTundraCollisionShape)},
-    {"DAT/ST0ET.BIN", (void *)&g_servbotCalincaTundraExtraCollisionShapes, sizeof(g_servbotCalincaTundraExtraCollisionShapes)},
-    {"DAT/ST0ET.BIN", (void *)&g_servbotCalincaTundraVariant1CollisionShape, sizeof(g_servbotCalincaTundraVariant1CollisionShape)},
-    {"DAT/ST0ET.BIN", (void *)&g_servbotCalincaTundraVariant1ExtraCollisionShapes, sizeof(g_servbotCalincaTundraVariant1ExtraCollisionShapes)},
-    {"DAT/ST0ET.BIN", (void *)&g_servbotEyeFrames, sizeof(g_servbotEyeFrames)},
-    {0},
-};

@@ -672,7 +672,14 @@ extern signed char g_areaTransitionSceneDirections[8];
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_glydes_base_b_data[] = {
-    {"DAT/ST31T.BIN", (void *)&g_glydesBaseBQuadrantDirectionsPadding, sizeof(g_glydesBaseBQuadrantDirectionsPadding)},
-    {"DAT/ST31T.BIN", (void *)&g_glydesBaseBQuadrantDirectionsPadding2, sizeof(g_glydesBaseBQuadrantDirectionsPadding2)},
+    {"DAT/ST31T.BIN", &g_glydesBaseArea1Visited, sizeof(g_glydesBaseArea1Visited)},
+    {"DAT/ST31T.BIN", &g_glydesBaseAreaTimer, sizeof(g_glydesBaseAreaTimer)},
+    {"DAT/ST31T.BIN", &g_glydesBaseBAreaSignals, sizeof(g_glydesBaseBAreaSignals)},
+    {"DAT/ST31T.BIN", &g_glydesBaseFirstHintShown, sizeof(g_glydesBaseFirstHintShown)},
+    {"DAT/ST31T.BIN", &g_glydesBasePilots, sizeof(g_glydesBasePilots)},
+    {"DAT/ST31T.BIN", &g_glydesBaseSecondHintShown, sizeof(g_glydesBaseSecondHintShown)},
+    {"DAT/ST31T.BIN", &g_quailbonGrid, sizeof(g_quailbonGrid)},
+    {"DAT/ST31T.BIN", &g_quailbonTargets, sizeof(g_quailbonTargets)},
+    {"DAT/ST31T.BIN", &g_quailbons, sizeof(g_quailbons)},
     {0},
 };

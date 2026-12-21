@@ -19,16 +19,3 @@ EventSceneStepFunc g_ninoEvent3DSteps[3] = {
 EntitySpawn g_ninoEvent3ESlot0Spawn[1] = {
     { ENTITY_ACTIVE, 0, SPAWN_SMALL, SPAWN_LATE_UPDATE, 0x01, 0, 0, 0, { 0, 0, 0, 0 }, 0, -14336, 8192, 0 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_nino_event_3d_data[] = {
-    {"DAT/ST1703T.BIN", (void *)&g_ninoEvent3DSteps, sizeof(g_ninoEvent3DSteps)},
-    {"DAT/ST1703T.BIN", (void *)&g_ninoEvent3ESlot0Spawn, sizeof(g_ninoEvent3ESlot0Spawn)},
-    {"DAT/ST1704T.BIN", (void *)&g_ninoEvent3DSteps, sizeof(g_ninoEvent3DSteps)},
-    {"DAT/ST1704T.BIN", (void *)&g_ninoEvent3ESlot0Spawn, sizeof(g_ninoEvent3ESlot0Spawn)},
-    {"DAT/ST1706T.BIN", (void *)&g_ninoEvent3DSteps, sizeof(g_ninoEvent3DSteps)},
-    {"DAT/ST1706T.BIN", (void *)&g_ninoEvent3ESlot0Spawn, sizeof(g_ninoEvent3ESlot0Spawn)},
-    {"DAT/ST17T.BIN", (void *)&g_ninoEvent3DSteps, sizeof(g_ninoEvent3DSteps)},
-    {"DAT/ST17T.BIN", (void *)&g_ninoEvent3ESlot0Spawn, sizeof(g_ninoEvent3ESlot0Spawn)},
-    {0},
-};

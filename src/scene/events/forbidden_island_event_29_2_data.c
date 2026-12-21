@@ -11,10 +11,3 @@ EventSceneStepFunc g_forbiddenIslandEvent29Steps[] = {
     RunEventTimelineDimOnSkip_NoCueCheck,
     ForbiddenIslandEvent29_ReturnAndFinish,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_forbidden_island_event_29_2_data[] = {
-    {"DAT/ST1D01T.BIN", (void *)&g_forbiddenIslandEvent29Steps, sizeof(g_forbiddenIslandEvent29Steps)},
-    {"DAT/ST1DT.BIN", (void *)&g_forbiddenIslandEvent29Steps, sizeof(g_forbiddenIslandEvent29Steps)},
-    {0},
-};

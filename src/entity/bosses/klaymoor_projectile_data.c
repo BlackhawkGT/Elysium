@@ -97,28 +97,3 @@ int16_t g_klaymoorProjectileSpeeds[8] = {
 int16_t g_klaymoorProjectileTurnRates[8] = {
     24, 36, 48, 60, 72, 84, 96, 108,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_bosses_klaymoor_projectile_data[] = {
-    {"DAT/ST3501T.BIN", (void *)&g_klaymoorProjectileChildSteps, sizeof(g_klaymoorProjectileChildSteps)},
-    {"DAT/ST3501T.BIN", (void *)&g_klaymoorProjectileHitSphereSteps, sizeof(g_klaymoorProjectileHitSphereSteps)},
-    {"DAT/ST3501T.BIN", (void *)&g_klaymoorProjectileRunStepWithSegmentHitSpheresHandlers, sizeof(g_klaymoorProjectileRunStepWithSegmentHitSpheresHandlers)},
-    {"DAT/ST3501T.BIN", (void *)&g_klaymoorProjectileSpeeds, sizeof(g_klaymoorProjectileSpeeds)},
-    {"DAT/ST3501T.BIN", (void *)&g_klaymoorProjectileStates, sizeof(g_klaymoorProjectileStates)},
-    {"DAT/ST3501T.BIN", (void *)&g_klaymoorProjectileSteps, sizeof(g_klaymoorProjectileSteps)},
-    {"DAT/ST3501T.BIN", (void *)&g_klaymoorProjectileTurnRates, sizeof(g_klaymoorProjectileTurnRates)},
-    {"DAT/ST3501T.BIN", (void *)&g_klaymoorProjectileVariants, sizeof(g_klaymoorProjectileVariants)},
-    {"DAT/ST35T.BIN", (void *)&g_klaymoorProjectileChildSteps, sizeof(g_klaymoorProjectileChildSteps)},
-    {"DAT/ST35T.BIN", (void *)&g_klaymoorProjectileHitSphereSteps, sizeof(g_klaymoorProjectileHitSphereSteps)},
-    {"DAT/ST35T.BIN", (void *)&g_klaymoorProjectileRunStepWithSegmentHitSpheresHandlers, sizeof(g_klaymoorProjectileRunStepWithSegmentHitSpheresHandlers)},
-    {"DAT/ST35T.BIN", (void *)&g_klaymoorProjectileSpeeds, sizeof(g_klaymoorProjectileSpeeds)},
-    {"DAT/ST35T.BIN", (void *)&g_klaymoorProjectileStates, sizeof(g_klaymoorProjectileStates)},
-    {"DAT/ST35T.BIN", (void *)&g_klaymoorProjectileSteps, sizeof(g_klaymoorProjectileSteps)},
-    {"DAT/ST35T.BIN", (void *)&g_klaymoorProjectileTurnRates, sizeof(g_klaymoorProjectileTurnRates)},
-    {"DAT/ST35T.BIN", (void *)&g_klaymoorProjectileVariants, sizeof(g_klaymoorProjectileVariants)},
-    {"DAT/ST41T.BIN", (void *)&g_harinShotStates, sizeof(g_harinShotStates)},
-    {"DAT/ST41T.BIN", (void *)&g_harinShotVariants, sizeof(g_harinShotVariants)},
-    {"DAT/ST42T.BIN", (void *)&g_harinShotStates, sizeof(g_harinShotStates)},
-    {"DAT/ST42T.BIN", (void *)&g_harinShotVariants, sizeof(g_harinShotVariants)},
-    {0},
-};

@@ -87,11 +87,3 @@ SceneWord g_ninoEvent3BCameraScript[] = {
     SCENE_GLIDE_ANGLE(GLIDE_SMOOTH, 45, 916, 179, 701),
     SCENE_END,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_nino_event_3b_scripts[] = {
-    {"DAT/ST1802T.BIN", (void *)&g_ninoEvent3BCameraScript, sizeof(g_ninoEvent3BCameraScript)},
-    {"DAT/ST1804T.BIN", (void *)&g_ninoEvent3BCameraScript, sizeof(g_ninoEvent3BCameraScript)},
-    {"DAT/ST18T.BIN", (void *)&g_ninoEvent3BCameraScript, sizeof(g_ninoEvent3BCameraScript)},
-    {0},
-};

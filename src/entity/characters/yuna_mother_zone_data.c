@@ -116,22 +116,6 @@ CollisionShape g_yunaFrontOfBaseCollisionShape = { -32, 32, -160, 0, -32, 32 };
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_characters_yuna_mother_zone_data[] = {
-    {"DAT/ST03T.BIN", (void *)&g_yunaOpeningPart2CollisionShape, sizeof(g_yunaOpeningPart2CollisionShape)},
-    {"DAT/ST03T.BIN", (void *)&g_yunaOpeningPart2HopHeights, sizeof(g_yunaOpeningPart2HopHeights)},
-    {"DAT/ST03T.BIN", (void *)&g_yunaOpeningPart2Variants, sizeof(g_yunaOpeningPart2Variants)},
-    {"DAT/ST1CT.BIN", (void *)&g_yunaAfterForbiddenIslandSceneSteps, sizeof(g_yunaAfterForbiddenIslandSceneSteps)},
-    {"DAT/ST1CT.BIN", (void *)&g_yunaAfterForbiddenIslandStates, sizeof(g_yunaAfterForbiddenIslandStates)},
-    {"DAT/ST1CT.BIN", (void *)&g_yunaAfterForbiddenIslandVariant0SceneSteps, sizeof(g_yunaAfterForbiddenIslandVariant0SceneSteps)},
-    {"DAT/ST1CT.BIN", (void *)&g_yunaMotionTrack, sizeof(g_yunaMotionTrack)},
-    {"DAT/ST1F01T.BIN", (void *)&g_yunaFrontOfBaseCollisionShape, sizeof(g_yunaFrontOfBaseCollisionShape)},
-    {"DAT/ST1F01T.BIN", (void *)&g_yunaFrontOfBaseVariants, sizeof(g_yunaFrontOfBaseVariants)},
-    {"DAT/ST1F02T.BIN", (void *)&g_yunaFrontOfBaseCollisionShape, sizeof(g_yunaFrontOfBaseCollisionShape)},
-    {"DAT/ST1F02T.BIN", (void *)&g_yunaFrontOfBaseVariants, sizeof(g_yunaFrontOfBaseVariants)},
-    {"DAT/ST1FT.BIN", (void *)&g_yunaFrontOfBaseCollisionShape, sizeof(g_yunaFrontOfBaseCollisionShape)},
-    {"DAT/ST1FT.BIN", (void *)&g_yunaFrontOfBaseVariants, sizeof(g_yunaFrontOfBaseVariants)},
-    {"DAT/ST4BT.BIN", (void *)&g_yunaSulphurBottomStates, sizeof(g_yunaSulphurBottomStates)},
-    {"DAT/ST52T.BIN", (void *)&g_yunaAfterGeetzBattleVariants, sizeof(g_yunaAfterGeetzBattleVariants)},
-    {"DAT/ST5CT.BIN", (void *)&g_yunaMotherZoneCollisionShape, sizeof(g_yunaMotherZoneCollisionShape)},
-    {"DAT/ST5CT.BIN", (void *)&g_yunaMotherZoneStates, sizeof(g_yunaMotherZoneStates)},
+    {"DAT/ST1CT.BIN", &g_yunaMotionTrack, sizeof(g_yunaMotionTrack)},
     {0},
 };

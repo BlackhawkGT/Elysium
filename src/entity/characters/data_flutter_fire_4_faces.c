@@ -50,20 +50,3 @@ FaceAnimation g_dataEndingEyeAnimations[] = {
     /* 1 */ g_dataEndingEyeAnimation1,
     /* 2 */ g_dataEndingEyeAnimation2,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_data_flutter_fire_4_faces[] = {
-    {"DAT/ST3901T.BIN", (void *)&g_dataFlutterScenesFace0, sizeof(g_dataFlutterScenesFace0)},
-    {"DAT/ST3901T.BIN", (void *)&g_dataFlutterScenesFace1, sizeof(g_dataFlutterScenesFace1)},
-    {"DAT/ST3901T.BIN", (void *)&g_dataFlutterScenesFace2, sizeof(g_dataFlutterScenesFace2)},
-    {"DAT/ST3901T.BIN", (void *)&g_dataFlutterScenesMotionScript, sizeof(g_dataFlutterScenesMotionScript)},
-    {"DAT/ST39T.BIN", (void *)&g_dataFlutterScenesFace0, sizeof(g_dataFlutterScenesFace0)},
-    {"DAT/ST39T.BIN", (void *)&g_dataFlutterScenesFace1, sizeof(g_dataFlutterScenesFace1)},
-    {"DAT/ST39T.BIN", (void *)&g_dataFlutterScenesFace2, sizeof(g_dataFlutterScenesFace2)},
-    {"DAT/ST39T.BIN", (void *)&g_dataFlutterScenesMotionScript, sizeof(g_dataFlutterScenesMotionScript)},
-    {"DAT/ST54T.BIN", (void *)&g_dataEndingEyeAnimation0, sizeof(g_dataEndingEyeAnimation0)},
-    {"DAT/ST54T.BIN", (void *)&g_dataEndingEyeAnimation1, sizeof(g_dataEndingEyeAnimation1)},
-    {"DAT/ST54T.BIN", (void *)&g_dataEndingEyeAnimation2, sizeof(g_dataEndingEyeAnimation2)},
-    {"DAT/ST54T.BIN", (void *)&g_dataEndingEyeAnimations, sizeof(g_dataEndingEyeAnimations)},
-    {0},
-};

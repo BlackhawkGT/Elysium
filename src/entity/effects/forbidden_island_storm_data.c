@@ -26,14 +26,3 @@ Handler g_forbiddenIslandStormVariants[] = {
     ForbiddenIslandStorm_DrawDriftingBackdrop, ForbiddenIslandStorm_DrawTallBackdropWithStrip,
     ForbiddenIslandStorm_DrawGreenQuad,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_effects_forbidden_island_storm_data[] = {
-    {"DAT/ST02T.BIN", (void *)&g_forbiddenIslandStormStates, sizeof(g_forbiddenIslandStormStates)},
-    {"DAT/ST02T.BIN", (void *)&g_forbiddenIslandStormVariants, sizeof(g_forbiddenIslandStormVariants)},
-    {"DAT/ST3AT.BIN", (void *)&g_forbiddenIslandStormStates, sizeof(g_forbiddenIslandStormStates)},
-    {"DAT/ST3AT.BIN", (void *)&g_forbiddenIslandStormVariants, sizeof(g_forbiddenIslandStormVariants)},
-    {"DAT/ST49T.BIN", (void *)&g_forbiddenIslandStormStates, sizeof(g_forbiddenIslandStormStates)},
-    {"DAT/ST49T.BIN", (void *)&g_forbiddenIslandStormVariants, sizeof(g_forbiddenIslandStormVariants)},
-    {0},
-};

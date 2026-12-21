@@ -1155,3 +1155,9 @@ extern SceneWord g_eventScene14CameraScript2[10];
 
 /* 0x80103F94 */
 extern SceneWord g_eventScene14CameraScript3[10];
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_stage_calinca_ruins_b_data[] = {
+    {"DAT/ST2ET.BIN", &g_calincaRuinsBAreaSignals, sizeof(g_calincaRuinsBAreaSignals)},
+    {0},
+};

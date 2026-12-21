@@ -26,20 +26,3 @@ uint32_t g_glydeCarBreakSounds[4] = {
 int16_t g_glydeCarDebrisSpeeds[8] = {
     768, 352, 832, 256, 896, 224, 928, 400,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_bosses_gemeinschaft_glyde_car_data[] = {
-    {"DAT/ST0E01T.BIN", (void *)&g_glydeCarBreakSounds, sizeof(g_glydeCarBreakSounds)},
-    {"DAT/ST0E01T.BIN", (void *)&g_glydeCarDebrisHeadings, sizeof(g_glydeCarDebrisHeadings)},
-    {"DAT/ST0E01T.BIN", (void *)&g_glydeCarDebrisShifts, sizeof(g_glydeCarDebrisShifts)},
-    {"DAT/ST0E01T.BIN", (void *)&g_glydeCarDebrisSpeeds, sizeof(g_glydeCarDebrisSpeeds)},
-    {"DAT/ST0E02T.BIN", (void *)&g_glydeCarBreakSounds, sizeof(g_glydeCarBreakSounds)},
-    {"DAT/ST0E02T.BIN", (void *)&g_glydeCarDebrisHeadings, sizeof(g_glydeCarDebrisHeadings)},
-    {"DAT/ST0E02T.BIN", (void *)&g_glydeCarDebrisShifts, sizeof(g_glydeCarDebrisShifts)},
-    {"DAT/ST0E02T.BIN", (void *)&g_glydeCarDebrisSpeeds, sizeof(g_glydeCarDebrisSpeeds)},
-    {"DAT/ST0ET.BIN", (void *)&g_glydeCarBreakSounds, sizeof(g_glydeCarBreakSounds)},
-    {"DAT/ST0ET.BIN", (void *)&g_glydeCarDebrisHeadings, sizeof(g_glydeCarDebrisHeadings)},
-    {"DAT/ST0ET.BIN", (void *)&g_glydeCarDebrisShifts, sizeof(g_glydeCarDebrisShifts)},
-    {"DAT/ST0ET.BIN", (void *)&g_glydeCarDebrisSpeeds, sizeof(g_glydeCarDebrisSpeeds)},
-    {0},
-};

@@ -11,10 +11,3 @@ EventSceneStepFunc g_saulKadaRuinsEvent2DSteps[] = {
     SaulKadaRuinsEvent2D_RunSkippableTimeline,
     SaulKadaRuinsEvent2D_RespawnEntitiesAndFinish,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_saul_kada_ruins_event_2d_2_data[] = {
-    {"DAT/ST3302T.BIN", (void *)&g_saulKadaRuinsEvent2DSteps, sizeof(g_saulKadaRuinsEvent2DSteps)},
-    {"DAT/ST33T.BIN", (void *)&g_saulKadaRuinsEvent2DSteps, sizeof(g_saulKadaRuinsEvent2DSteps)},
-    {0},
-};

@@ -44,21 +44,3 @@ int16_t g_calincaTrainSwitchDelays[4] = {
     45,
     75,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_machines_calinca_train_calinca_tundra_data[] = {
-    {"DAT/ST09T.BIN", (void *)&g_calincaTrainYosyonkeStates, sizeof(g_calincaTrainYosyonkeStates)},
-    {"DAT/ST0E01T.BIN", (void *)&g_calincaTrainPauseTimes, sizeof(g_calincaTrainPauseTimes)},
-    {"DAT/ST0E01T.BIN", (void *)&g_calincaTrainSwitchDelays, sizeof(g_calincaTrainSwitchDelays)},
-    {"DAT/ST0E02T.BIN", (void *)&g_calincaTrainPauseTimes, sizeof(g_calincaTrainPauseTimes)},
-    {"DAT/ST0E02T.BIN", (void *)&g_calincaTrainSwitchDelays, sizeof(g_calincaTrainSwitchDelays)},
-    {"DAT/ST0ET.BIN", (void *)&g_calincaTrainPauseTimes, sizeof(g_calincaTrainPauseTimes)},
-    {"DAT/ST0ET.BIN", (void *)&g_calincaTrainSwitchDelays, sizeof(g_calincaTrainSwitchDelays)},
-    {"DAT/ST5301T.BIN", (void *)&g_calincaTrainTrainScenesStates, sizeof(g_calincaTrainTrainScenesStates)},
-    {"DAT/ST5301T.BIN", (void *)&g_calincaTrainTrainScenesSteps, sizeof(g_calincaTrainTrainScenesSteps)},
-    {"DAT/ST5302T.BIN", (void *)&g_calincaTrainTrainScenesStates, sizeof(g_calincaTrainTrainScenesStates)},
-    {"DAT/ST5302T.BIN", (void *)&g_calincaTrainTrainScenesSteps, sizeof(g_calincaTrainTrainScenesSteps)},
-    {"DAT/ST53T.BIN", (void *)&g_calincaTrainTrainScenesStates, sizeof(g_calincaTrainTrainScenesStates)},
-    {"DAT/ST53T.BIN", (void *)&g_calincaTrainTrainScenesSteps, sizeof(g_calincaTrainTrainScenesSteps)},
-    {0},
-};

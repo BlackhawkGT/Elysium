@@ -31,10 +31,3 @@ ActorSceneFunc g_tronEndingSteps[] = {
     Tron_Ending_PlayMotion6,
     Tron_Ending_PlayMotion7,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_tron_pokte_2_data[] = {
-    {"DAT/ST4BT.BIN", (void *)&g_tronSulphurBottomCueScripts, sizeof(g_tronSulphurBottomCueScripts)},
-    {"DAT/ST54T.BIN", (void *)&g_tronEndingSteps, sizeof(g_tronEndingSteps)},
-    {0},
-};

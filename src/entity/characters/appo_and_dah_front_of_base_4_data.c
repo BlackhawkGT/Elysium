@@ -20,11 +20,3 @@ AppoAndDahEscortRoutePoint g_appoAndDahEscortRoute[14] = {
     { { 5520, 5232 }, { -116, -116 }, 0, { 0, 0, 0, 0, 0 } },
     { { 5400, 5319 }, { -48, -48 }, 0, { 0, 0, 0, 0, 0 } },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_appo_and_dah_front_of_base_4_data[] = {
-    {"DAT/ST1F01T.BIN", (void *)&g_appoAndDahEscortRoute, sizeof(g_appoAndDahEscortRoute)},
-    {"DAT/ST1F02T.BIN", (void *)&g_appoAndDahEscortRoute, sizeof(g_appoAndDahEscortRoute)},
-    {"DAT/ST1FT.BIN", (void *)&g_appoAndDahEscortRoute, sizeof(g_appoAndDahEscortRoute)},
-    {0},
-};

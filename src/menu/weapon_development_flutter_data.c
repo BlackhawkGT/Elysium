@@ -99,29 +99,3 @@ WeaponMaximumLevels g_weaponMaxLevels[15] = {
     { 3, 3, 3, 0, 0, { 0, 0, 0 } }, { 3, 3, 3, 3, 0, { 0, 0, 0 } }, { 3, 3, 3, 3, 1, { 0, 0, 0 } },
     { 0, 0, 0, 0, 0, { 0, 0, 0 } }, { 3, 3, 0, 0, 3, { 0, 0, 0 } }, { 3, 3, 0, 0, 0, { 0, 0, 0 } },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_menu_weapon_development_flutter_data[] = {
-    {"COMMON/GAME.BIN", (void *)&g_weaponMaxLevels, sizeof(g_weaponMaxLevels)},
-    {"DAT/ST04T.BIN", (void *)&g_bevelBoxBorderColors, sizeof(g_bevelBoxBorderColors)},
-    {"DAT/ST04T.BIN", (void *)&g_flutterWeaponDevelopmentCameraScript, sizeof(g_flutterWeaponDevelopmentCameraScript)},
-    {"DAT/ST04T.BIN", (void *)&g_flutterWeaponDevelopmentSpawn, sizeof(g_flutterWeaponDevelopmentSpawn)},
-    {"DAT/ST04T.BIN", (void *)&g_menuCursorSway, sizeof(g_menuCursorSway)},
-    {"DAT/ST04T.BIN", (void *)&g_weaponDevelopmentMenuCombineSteps, sizeof(g_weaponDevelopmentMenuCombineSteps)},
-    {"DAT/ST04T.BIN", (void *)&g_weaponDevelopmentMenuPages, sizeof(g_weaponDevelopmentMenuPages)},
-    {"DAT/ST04T.BIN", (void *)&g_weaponPreviewPositions, sizeof(g_weaponPreviewPositions)},
-    {"DAT/ST04T.BIN", (void *)&g_weaponUpgradeCosts, sizeof(g_weaponUpgradeCosts)},
-    {"DAT/ST1902T.BIN", (void *)&g_bevelBoxBorderColors, sizeof(g_bevelBoxBorderColors)},
-    {"DAT/ST1902T.BIN", (void *)&g_menuCursorSway, sizeof(g_menuCursorSway)},
-    {"DAT/ST1902T.BIN", (void *)&g_weaponDevelopmentMenuCombineSteps, sizeof(g_weaponDevelopmentMenuCombineSteps)},
-    {"DAT/ST1902T.BIN", (void *)&g_weaponDevelopmentMenuPages, sizeof(g_weaponDevelopmentMenuPages)},
-    {"DAT/ST1902T.BIN", (void *)&g_weaponPreviewPositions, sizeof(g_weaponPreviewPositions)},
-    {"DAT/ST1902T.BIN", (void *)&g_weaponUpgradeCosts, sizeof(g_weaponUpgradeCosts)},
-    {"DAT/ST19T.BIN", (void *)&g_bevelBoxBorderColors, sizeof(g_bevelBoxBorderColors)},
-    {"DAT/ST19T.BIN", (void *)&g_menuCursorSway, sizeof(g_menuCursorSway)},
-    {"DAT/ST19T.BIN", (void *)&g_weaponDevelopmentMenuCombineSteps, sizeof(g_weaponDevelopmentMenuCombineSteps)},
-    {"DAT/ST19T.BIN", (void *)&g_weaponDevelopmentMenuPages, sizeof(g_weaponDevelopmentMenuPages)},
-    {"DAT/ST19T.BIN", (void *)&g_weaponPreviewPositions, sizeof(g_weaponPreviewPositions)},
-    {"DAT/ST19T.BIN", (void *)&g_weaponUpgradeCosts, sizeof(g_weaponUpgradeCosts)},
-    {0},
-};

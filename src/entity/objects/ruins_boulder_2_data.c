@@ -11,10 +11,3 @@ ModelFunc g_ruinsBoulderStates[] = {
     RuinsBoulder_WaitForFlag,
     RuinsBoulder_Remove,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_objects_ruins_boulder_2_data[] = {
-    {"DAT/ST2DT.BIN", (void *)&g_ruinsBoulderStates, sizeof(g_ruinsBoulderStates)},
-    {"DAT/ST2ET.BIN", (void *)&g_ruinsBoulderStates, sizeof(g_ruinsBoulderStates)},
-    {0},
-};

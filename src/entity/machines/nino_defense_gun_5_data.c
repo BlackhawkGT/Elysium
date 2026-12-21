@@ -19,14 +19,3 @@ NinoDefenseGunFiringData g_ninoDefenseGunFiringData = {
       30, 60, 30, 60, 45, 60, 45, 60, 75, 45, 75, 60, 75, 60, 75, 60, 75, 60, 75, 60, 75, 45, 75, 60 },
     { { { 96, -1536 }, { 96, 1792 } }, { { 64, -768 }, { 64, 512 } } }
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_machines_nino_defense_gun_5_data[] = {
-    {"DAT/ST15T.BIN", (void *)&g_ninoDefenseGunFireTimes, sizeof(g_ninoDefenseGunFireTimes)},
-    {"DAT/ST15T.BIN", (void *)&g_ninoDefenseGunFiringData, sizeof(g_ninoDefenseGunFiringData)},
-    {"DAT/ST15T.BIN", (void *)&g_ninoDefenseGunLeadShifts, sizeof(g_ninoDefenseGunLeadShifts)},
-    {"DAT/ST16T.BIN", (void *)&g_ninoDefenseGunFireTimes, sizeof(g_ninoDefenseGunFireTimes)},
-    {"DAT/ST16T.BIN", (void *)&g_ninoDefenseGunFiringData, sizeof(g_ninoDefenseGunFiringData)},
-    {"DAT/ST16T.BIN", (void *)&g_ninoDefenseGunLeadShifts, sizeof(g_ninoDefenseGunLeadShifts)},
-    {0},
-};

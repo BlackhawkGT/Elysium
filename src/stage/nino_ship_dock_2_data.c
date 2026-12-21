@@ -43,16 +43,3 @@ uint32_t g_ninoShipDockAutoNavAreas[18] = {
     0x1000104, 0x101001B, 0x102011A, 0x103004D, 0x1040035, 0x305011B, 0x108021B, 0x2090218, 0x10B1015,
     0x10C1016, 0x20D1017, 0x10F1018, 0x5101019, 0x8151119, 0x11D101A, 0x11E131B, 0x11F141B, 0x7B8FFFF,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_nino_ship_dock_2_data[] = {
-    {"DAT/ST1703T.BIN", (void *)&g_ninoShipDockAutoNavAreas, sizeof(g_ninoShipDockAutoNavAreas)},
-    {"DAT/ST1703T.BIN", (void *)&g_ninoShipDockAutoNavExits, sizeof(g_ninoShipDockAutoNavExits)},
-    {"DAT/ST1704T.BIN", (void *)&g_ninoShipDockAutoNavAreas, sizeof(g_ninoShipDockAutoNavAreas)},
-    {"DAT/ST1704T.BIN", (void *)&g_ninoShipDockAutoNavExits, sizeof(g_ninoShipDockAutoNavExits)},
-    {"DAT/ST1706T.BIN", (void *)&g_ninoShipDockAutoNavAreas, sizeof(g_ninoShipDockAutoNavAreas)},
-    {"DAT/ST1706T.BIN", (void *)&g_ninoShipDockAutoNavExits, sizeof(g_ninoShipDockAutoNavExits)},
-    {"DAT/ST17T.BIN", (void *)&g_ninoShipDockAutoNavAreas, sizeof(g_ninoShipDockAutoNavAreas)},
-    {"DAT/ST17T.BIN", (void *)&g_ninoShipDockAutoNavExits, sizeof(g_ninoShipDockAutoNavExits)},
-    {0},
-};

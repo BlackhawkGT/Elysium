@@ -11,10 +11,3 @@ EventSceneStepFunc g_calbaniaEvent25Steps[] = {
     RunEventTimelineAndAnimatePlayerFace_NoCueCheck,
     CalbaniaEvent25_ChangeAreaAndFinish,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_calbania_event_25_3_data[] = {
-    {"DAT/ST3001T.BIN", (void *)&g_calbaniaEvent25Steps, sizeof(g_calbaniaEvent25Steps)},
-    {"DAT/ST30T.BIN", (void *)&g_calbaniaEvent25Steps, sizeof(g_calbaniaEvent25Steps)},
-    {0},
-};

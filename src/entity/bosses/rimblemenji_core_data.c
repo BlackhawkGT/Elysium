@@ -11,10 +11,3 @@ ModelFunc g_rimblemenjiCoreStates[] = {
     RimblemenjiCore_TurnTowardTarget,
     DoNothing,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_bosses_rimblemenji_core_data[] = {
-    {"DAT/ST2FT.BIN", (void *)&g_rimblemenjiCoreStates, sizeof(g_rimblemenjiCoreStates)},
-    {"DAT/ST58T.BIN", (void *)&g_rimblemenjiCoreStates, sizeof(g_rimblemenjiCoreStates)},
-    {0},
-};

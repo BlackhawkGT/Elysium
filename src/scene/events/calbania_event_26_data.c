@@ -29,17 +29,3 @@ int16_t g_calbaniaEvent26StageModelSpots[22] = {
     6912,  -1280, -3584, 7040,  -1408, -4864, 7680,  -1152, -2816, 7552,  -896,
     -4352, 7424,  -1408, -3328, 7424,  -1408, -3776, 7680,  -1152, -5248, 0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_calbania_event_26_data[] = {
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent26ExplosionSpots, sizeof(g_calbaniaEvent26ExplosionSpots)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent26StageModelSpots, sizeof(g_calbaniaEvent26StageModelSpots)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent26Steps, sizeof(g_calbaniaEvent26Steps)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent26ExplosionSpots, sizeof(g_calbaniaEvent26ExplosionSpots)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent26StageModelSpots, sizeof(g_calbaniaEvent26StageModelSpots)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent26Steps, sizeof(g_calbaniaEvent26Steps)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent26ExplosionSpots, sizeof(g_calbaniaEvent26ExplosionSpots)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent26StageModelSpots, sizeof(g_calbaniaEvent26StageModelSpots)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent26Steps, sizeof(g_calbaniaEvent26Steps)},
-    {0},
-};

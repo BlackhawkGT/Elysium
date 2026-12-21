@@ -51,26 +51,3 @@ int g_glydeCarCoreBlastSounds[4] = {
     0x277,
     0x277,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_bosses_gemeinschaft_glyde_car_calinca_tundra_2_data[] = {
-    {"DAT/ST0E01T.BIN", (void *)&g_glydeCarBirdbotSpots, sizeof(g_glydeCarBirdbotSpots)},
-    {"DAT/ST0E01T.BIN", (void *)&g_glydeCarCoreBlastSounds, sizeof(g_glydeCarCoreBlastSounds)},
-    {"DAT/ST0E01T.BIN", (void *)&g_glydeCarHurtVoices, sizeof(g_glydeCarHurtVoices)},
-    {"DAT/ST0E02T.BIN", (void *)&g_glydeCarBirdbotSpots, sizeof(g_glydeCarBirdbotSpots)},
-    {"DAT/ST0E02T.BIN", (void *)&g_glydeCarCoreBlastSounds, sizeof(g_glydeCarCoreBlastSounds)},
-    {"DAT/ST0E02T.BIN", (void *)&g_glydeCarHurtVoices, sizeof(g_glydeCarHurtVoices)},
-    {"DAT/ST0ET.BIN", (void *)&g_glydeCarBirdbotSpots, sizeof(g_glydeCarBirdbotSpots)},
-    {"DAT/ST0ET.BIN", (void *)&g_glydeCarCoreBlastSounds, sizeof(g_glydeCarCoreBlastSounds)},
-    {"DAT/ST0ET.BIN", (void *)&g_glydeCarHurtVoices, sizeof(g_glydeCarHurtVoices)},
-    {"DAT/ST5301T.BIN", (void *)&g_gemeinschaftGlydeCarTrainScenesActions, sizeof(g_gemeinschaftGlydeCarTrainScenesActions)},
-    {"DAT/ST5301T.BIN", (void *)&g_gemeinschaftGlydeCarTrainScenesCollisionShape, sizeof(g_gemeinschaftGlydeCarTrainScenesCollisionShape)},
-    {"DAT/ST5301T.BIN", (void *)&g_gemeinschaftGlydeCarTrainScenesStates, sizeof(g_gemeinschaftGlydeCarTrainScenesStates)},
-    {"DAT/ST5302T.BIN", (void *)&g_gemeinschaftGlydeCarTrainScenesActions, sizeof(g_gemeinschaftGlydeCarTrainScenesActions)},
-    {"DAT/ST5302T.BIN", (void *)&g_gemeinschaftGlydeCarTrainScenesCollisionShape, sizeof(g_gemeinschaftGlydeCarTrainScenesCollisionShape)},
-    {"DAT/ST5302T.BIN", (void *)&g_gemeinschaftGlydeCarTrainScenesStates, sizeof(g_gemeinschaftGlydeCarTrainScenesStates)},
-    {"DAT/ST53T.BIN", (void *)&g_gemeinschaftGlydeCarTrainScenesActions, sizeof(g_gemeinschaftGlydeCarTrainScenesActions)},
-    {"DAT/ST53T.BIN", (void *)&g_gemeinschaftGlydeCarTrainScenesCollisionShape, sizeof(g_gemeinschaftGlydeCarTrainScenesCollisionShape)},
-    {"DAT/ST53T.BIN", (void *)&g_gemeinschaftGlydeCarTrainScenesStates, sizeof(g_gemeinschaftGlydeCarTrainScenesStates)},
-    {0},
-};

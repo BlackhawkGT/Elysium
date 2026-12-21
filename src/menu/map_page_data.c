@@ -57,3 +57,11 @@ ArrowTriangle g_mapScrollArrows[4] = {
     { GPU_XY(84, 108), GPU_XY(94, 103), GPU_XY(94, 113) },
     { GPU_XY(304, 108), GPU_XY(294, 103), GPU_XY(294, 113) },
 };
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_menu_map_page_data[] = {
+    {"COMMON/SUBSCN.BIN", &g_mapPageChoices, sizeof(g_mapPageChoices)},
+    {"COMMON/SUBSCN.BIN", &g_mapPageVramCopies, sizeof(g_mapPageVramCopies)},
+    {"COMMON/SUBSCN.BIN", &g_minimapChoice, sizeof(g_minimapChoice)},
+    {0},
+};

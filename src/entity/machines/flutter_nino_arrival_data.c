@@ -50,18 +50,3 @@ int16_t g_unusedFlutterTalkScenesEffectSpots[32] = {
     1600, -2840, -12288, 0, 1500, 844, -12288, 0, -1300, -3056, -12288, 0, -1140, 840,  -12288, 0,
     2400, -2840, -12288, 0, 2040, 844, -12288, 0, -1842, -3056, -12288, 0, -2040, 1040, -12288, 0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_machines_flutter_nino_arrival_data[] = {
-    {"DAT/ST03T.BIN", (void *)&g_flutterOpeningPart2Variants, sizeof(g_flutterOpeningPart2Variants)},
-    {"DAT/ST3901T.BIN", (void *)&g_flutterTalkScenesCollisionShape, sizeof(g_flutterTalkScenesCollisionShape)},
-    {"DAT/ST3901T.BIN", (void *)&g_flutterTalkScenesEffectSpots, sizeof(g_flutterTalkScenesEffectSpots)},
-    {"DAT/ST3901T.BIN", (void *)&g_unusedFlutterTalkScenesEffectSpots, sizeof(g_unusedFlutterTalkScenesEffectSpots)},
-    {"DAT/ST39T.BIN", (void *)&g_flutterTalkScenesCollisionShape, sizeof(g_flutterTalkScenesCollisionShape)},
-    {"DAT/ST39T.BIN", (void *)&g_flutterTalkScenesEffectSpots, sizeof(g_flutterTalkScenesEffectSpots)},
-    {"DAT/ST39T.BIN", (void *)&g_unusedFlutterTalkScenesEffectSpots, sizeof(g_unusedFlutterTalkScenesEffectSpots)},
-    {"DAT/ST46T.BIN", (void *)&g_flutterNinoArrivalStates, sizeof(g_flutterNinoArrivalStates)},
-    {"DAT/ST46T.BIN", (void *)&g_flutterNinoArrivalVariants, sizeof(g_flutterNinoArrivalVariants)},
-    {"DAT/ST49T.BIN", (void *)&g_flutterForbiddenIslandFlightStates, sizeof(g_flutterForbiddenIslandFlightStates)},
-    {0},
-};

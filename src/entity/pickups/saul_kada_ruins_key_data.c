@@ -89,20 +89,3 @@ CollisionShape g_saulKadaRuinsKeyVariant3CollisionShape = { -32, 32, -96, 96, -3
 
 /* 0x80106E6C */
 CollisionShape g_saulKadaRuinsKeyCollisionShape = { -32, 32, -96, 96, -32, 32 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_pickups_saul_kada_ruins_key_data[] = {
-    {"DAT/ST14T.BIN", (void *)&g_flyingRuinsItemStates, sizeof(g_flyingRuinsItemStates)},
-    {"DAT/ST28T.BIN", (void *)&g_saulKadaRuinsKeyCollisionShape, sizeof(g_saulKadaRuinsKeyCollisionShape)},
-    {"DAT/ST28T.BIN", (void *)&g_saulKadaRuinsKeyVariant1States, sizeof(g_saulKadaRuinsKeyVariant1States)},
-    {"DAT/ST28T.BIN", (void *)&g_saulKadaRuinsKeyVariant2States, sizeof(g_saulKadaRuinsKeyVariant2States)},
-    {"DAT/ST28T.BIN", (void *)&g_saulKadaRuinsKeyVariant2Steps, sizeof(g_saulKadaRuinsKeyVariant2Steps)},
-    {"DAT/ST28T.BIN", (void *)&g_saulKadaRuinsKeyVariant3CollisionShape, sizeof(g_saulKadaRuinsKeyVariant3CollisionShape)},
-    {"DAT/ST28T.BIN", (void *)&g_saulKadaRuinsKeyVariant3States, sizeof(g_saulKadaRuinsKeyVariant3States)},
-    {"DAT/ST28T.BIN", (void *)&g_saulKadaRuinsKeyVariant3Steps, sizeof(g_saulKadaRuinsKeyVariant3Steps)},
-    {"DAT/ST3501T.BIN", (void *)&g_ninoRuinsDoorKeyStates, sizeof(g_ninoRuinsDoorKeyStates)},
-    {"DAT/ST35T.BIN", (void *)&g_ninoRuinsDoorKeyStates, sizeof(g_ninoRuinsDoorKeyStates)},
-    {"DAT/ST3ET.BIN", (void *)&g_bobbingRuinsItemCollisionShape, sizeof(g_bobbingRuinsItemCollisionShape)},
-    {"DAT/ST4CT.BIN", (void *)&g_motherZoneKeyCollisionShape, sizeof(g_motherZoneKeyCollisionShape)},
-    {0},
-};

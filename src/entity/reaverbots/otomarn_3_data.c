@@ -18,12 +18,3 @@ signed char g_otomarnTurnRates[4] = {
     64,
     64,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_otomarn_3_data[] = {
-    {"DAT/ST14T.BIN", (void *)&g_otomarnSwimSteps, sizeof(g_otomarnSwimSteps)},
-    {"DAT/ST14T.BIN", (void *)&g_otomarnTurnRates, sizeof(g_otomarnTurnRates)},
-    {"DAT/ST43T.BIN", (void *)&g_otomarnSwimSteps, sizeof(g_otomarnSwimSteps)},
-    {"DAT/ST43T.BIN", (void *)&g_otomarnTurnRates, sizeof(g_otomarnTurnRates)},
-    {0},
-};

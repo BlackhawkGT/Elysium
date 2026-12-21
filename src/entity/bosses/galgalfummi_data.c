@@ -84,20 +84,3 @@ CollisionShape g_galgalfummiExplodingCollisionShape = {
 CollisionShape g_galgalfummiDroppingCollisionShape = {
     -256, 256, -384, 0, -256, 256,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_bosses_galgalfummi_data[] = {
-    {"DAT/ST14T.BIN", (void *)&g_galgalfummiDroppingCollisionShape, sizeof(g_galgalfummiDroppingCollisionShape)},
-    {"DAT/ST14T.BIN", (void *)&g_galgalfummiExplodingCollisionShape, sizeof(g_galgalfummiExplodingCollisionShape)},
-    {"DAT/ST14T.BIN", (void *)&g_galgalfummiFightSteps, sizeof(g_galgalfummiFightSteps)},
-    {"DAT/ST14T.BIN", (void *)&g_galgalfummiJumpSpots, sizeof(g_galgalfummiJumpSpots)},
-    {"DAT/ST14T.BIN", (void *)&g_galgalfummiSpotHeadings, sizeof(g_galgalfummiSpotHeadings)},
-    {"DAT/ST14T.BIN", (void *)&g_galgalfummiStates, sizeof(g_galgalfummiStates)},
-    {"DAT/ST14T.BIN", (void *)&g_galgalfummiVariant1States, sizeof(g_galgalfummiVariant1States)},
-    {"DAT/ST14T.BIN", (void *)&g_galgalfummiVariant2States, sizeof(g_galgalfummiVariant2States)},
-    {"DAT/ST43T.BIN", (void *)&g_galgalfummiFightSteps, sizeof(g_galgalfummiFightSteps)},
-    {"DAT/ST43T.BIN", (void *)&g_galgalfummiJumpSpots, sizeof(g_galgalfummiJumpSpots)},
-    {"DAT/ST43T.BIN", (void *)&g_galgalfummiSpotHeadings, sizeof(g_galgalfummiSpotHeadings)},
-    {"DAT/ST43T.BIN", (void *)&g_galgalfummiStates, sizeof(g_galgalfummiStates)},
-    {0},
-};

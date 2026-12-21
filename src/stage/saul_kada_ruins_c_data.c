@@ -1154,7 +1154,7 @@ EntitySpawn g_saulKadaRuinsCArea4BalKaccheAreaTrigger[1] = {
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_saul_kada_ruins_c_data[] = {
-    {"DAT/ST28T.BIN", (void *)&g_saulKadaRuinsCStageAreaUpdates, sizeof(g_saulKadaRuinsCStageAreaUpdates)},
-    {"DAT/ST28T.BIN", (void *)&g_saulKadaRuinsMessageTrigger, sizeof(g_saulKadaRuinsMessageTrigger)},
+    {"DAT/ST28T.BIN", &g_saulKadaRuinsCAreaSignals, sizeof(g_saulKadaRuinsCAreaSignals)},
+    {"DAT/ST28T.BIN", &g_saulKadaRuinsCEncounters, sizeof(g_saulKadaRuinsCEncounters)},
     {0},
 };

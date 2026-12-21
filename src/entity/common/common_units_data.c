@@ -73,10 +73,3 @@ DustPuffSettings g_dustPuffSettings[33] = {
     { 0x309090, 0x309090, 160, 16, 0, -96, 0, 12 },
     { 0x303030, 0x30, 1, 16, 0, -16, 0, 0 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_common_common_units_data[] = {
-    {"COMMON/GAME.BIN", (void *)&g_dustPuffSettings, sizeof(g_dustPuffSettings)},
-    {"COMMON/PL00R0A.BIN", (void *)&g_bladeArmBeamStates, sizeof(g_bladeArmBeamStates)},
-    {0},
-};

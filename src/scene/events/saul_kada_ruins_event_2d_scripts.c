@@ -40,10 +40,3 @@ SceneWord g_saulKadaRuinsEvent2DCameraScript[] = {
     SCENE_GLIDE_FOCUS(GLIDE_STEADY, 40, -3744, 128, 1184),
     SCENE_END,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_saul_kada_ruins_event_2d_scripts[] = {
-    {"DAT/ST3302T.BIN", (void *)&g_saulKadaRuinsEvent2DCameraScript, sizeof(g_saulKadaRuinsEvent2DCameraScript)},
-    {"DAT/ST33T.BIN", (void *)&g_saulKadaRuinsEvent2DCameraScript, sizeof(g_saulKadaRuinsEvent2DCameraScript)},
-    {0},
-};

@@ -88,29 +88,3 @@ CollisionShape g_rollEndingCollisionShape = { 0, 0, 0, 0, 0, 0 };
 CollisionCylinder g_rollEndingExtraCollisionShapes[1] = {
     { 0, 0, 0, 0, 0, 0 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_roll_data[] = {
-    {"DAT/ST04T.BIN", (void *)&g_rollStates, sizeof(g_rollStates)},
-    {"DAT/ST04T.BIN", (void *)&g_rollTalkerSteps, sizeof(g_rollTalkerSteps)},
-    {"DAT/ST04T.BIN", (void *)&g_rollVariant1Scenes, sizeof(g_rollVariant1Scenes)},
-    {"DAT/ST0FT.BIN", (void *)&g_rollAbandonedMineExtraCollisionShapes, sizeof(g_rollAbandonedMineExtraCollisionShapes)},
-    {"DAT/ST0FT.BIN", (void *)&g_rollAbandonedMineStates, sizeof(g_rollAbandonedMineStates)},
-    {"DAT/ST0FT.BIN", (void *)&g_rollAbandonedMineWalkerSteps, sizeof(g_rollAbandonedMineWalkerSteps)},
-    {"DAT/ST1802T.BIN", (void *)&g_rollNinoRoofRepairAnimations, sizeof(g_rollNinoRoofRepairAnimations)},
-    {"DAT/ST1802T.BIN", (void *)&g_rollNinoRoofRepairSteps, sizeof(g_rollNinoRoofRepairSteps)},
-    {"DAT/ST1802T.BIN", (void *)&g_rollNinoRoofStates, sizeof(g_rollNinoRoofStates)},
-    {"DAT/ST1804T.BIN", (void *)&g_rollNinoRoofRepairAnimations, sizeof(g_rollNinoRoofRepairAnimations)},
-    {"DAT/ST1804T.BIN", (void *)&g_rollNinoRoofRepairSteps, sizeof(g_rollNinoRoofRepairSteps)},
-    {"DAT/ST1804T.BIN", (void *)&g_rollNinoRoofStates, sizeof(g_rollNinoRoofStates)},
-    {"DAT/ST18T.BIN", (void *)&g_rollNinoRoofRepairAnimations, sizeof(g_rollNinoRoofRepairAnimations)},
-    {"DAT/ST18T.BIN", (void *)&g_rollNinoRoofRepairSteps, sizeof(g_rollNinoRoofRepairSteps)},
-    {"DAT/ST18T.BIN", (void *)&g_rollNinoRoofStates, sizeof(g_rollNinoRoofStates)},
-    {"DAT/ST1902T.BIN", (void *)&g_rollStates, sizeof(g_rollStates)},
-    {"DAT/ST1902T.BIN", (void *)&g_rollTalkerSteps, sizeof(g_rollTalkerSteps)},
-    {"DAT/ST19T.BIN", (void *)&g_rollStates, sizeof(g_rollStates)},
-    {"DAT/ST19T.BIN", (void *)&g_rollTalkerSteps, sizeof(g_rollTalkerSteps)},
-    {"DAT/ST54T.BIN", (void *)&g_rollEndingCollisionShape, sizeof(g_rollEndingCollisionShape)},
-    {"DAT/ST54T.BIN", (void *)&g_rollEndingExtraCollisionShapes, sizeof(g_rollEndingExtraCollisionShapes)},
-    {0},
-};

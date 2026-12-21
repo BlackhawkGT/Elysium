@@ -27,9 +27,3 @@ Handler g_screenWaveStates2[3] = {
     ScreenWave_Run,
     DespawnUnit,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_screen_wave_steps_data[] = {
-    {"DAT/ST50T.BIN", (void *)&g_screenWaveStates2, sizeof(g_screenWaveStates2)},
-    {0},
-};

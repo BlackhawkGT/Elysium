@@ -31,27 +31,3 @@ ModelFunc g_crateLaunchedSteps[] = {
 CollisionCylinder g_motherZoneKeyUnusedExtraCollisionShape[1] = {
     { 0, 0, 0, 256, -512, 512 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_objects_crate_data[] = {
-    {"DAT/ST16T.BIN", (void *)&g_crateCarriedSteps, sizeof(g_crateCarriedSteps)},
-    {"DAT/ST16T.BIN", (void *)&g_crateLaunchedSteps, sizeof(g_crateLaunchedSteps)},
-    {"DAT/ST16T.BIN", (void *)&g_crateStates, sizeof(g_crateStates)},
-    {"DAT/ST31T.BIN", (void *)&g_crateCarriedSteps, sizeof(g_crateCarriedSteps)},
-    {"DAT/ST31T.BIN", (void *)&g_crateLaunchedSteps, sizeof(g_crateLaunchedSteps)},
-    {"DAT/ST31T.BIN", (void *)&g_crateStates, sizeof(g_crateStates)},
-    {"DAT/ST36T.BIN", (void *)&g_crateCarriedSteps, sizeof(g_crateCarriedSteps)},
-    {"DAT/ST36T.BIN", (void *)&g_crateLaunchedSteps, sizeof(g_crateLaunchedSteps)},
-    {"DAT/ST36T.BIN", (void *)&g_crateStates, sizeof(g_crateStates)},
-    {"DAT/ST37T.BIN", (void *)&g_crateCarriedSteps, sizeof(g_crateCarriedSteps)},
-    {"DAT/ST37T.BIN", (void *)&g_crateLaunchedSteps, sizeof(g_crateLaunchedSteps)},
-    {"DAT/ST37T.BIN", (void *)&g_crateStates, sizeof(g_crateStates)},
-    {"DAT/ST37T.BIN", (void *)&g_motherZoneKeyUnusedExtraCollisionShape, sizeof(g_motherZoneKeyUnusedExtraCollisionShape)},
-    {"DAT/ST38T.BIN", (void *)&g_crateCarriedSteps, sizeof(g_crateCarriedSteps)},
-    {"DAT/ST38T.BIN", (void *)&g_crateLaunchedSteps, sizeof(g_crateLaunchedSteps)},
-    {"DAT/ST38T.BIN", (void *)&g_crateStates, sizeof(g_crateStates)},
-    {"DAT/ST4AT.BIN", (void *)&g_crateCarriedSteps, sizeof(g_crateCarriedSteps)},
-    {"DAT/ST4AT.BIN", (void *)&g_crateLaunchedSteps, sizeof(g_crateLaunchedSteps)},
-    {"DAT/ST4AT.BIN", (void *)&g_crateStates, sizeof(g_crateStates)},
-    {0},
-};

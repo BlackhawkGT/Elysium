@@ -24,10 +24,3 @@ ActorFunc g_blitzkriegBurrowSteps[] = {
     Blitzkrieg_LeapAndFireMissile, Blitzkrieg_TurnTowardPlayerOnSurface, Blitzkrieg_BurrowFromSurface,
     Blitzkrieg_ChargeUnderground,  Blitzkrieg_ExplodeAndFadeToWhite,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_bosses_blitzkrieg_3_data[] = {
-    {"DAT/ST3C01T.BIN", (void *)&g_blitzkriegBurrowSteps, sizeof(g_blitzkriegBurrowSteps)},
-    {"DAT/ST3CT.BIN", (void *)&g_blitzkriegBurrowSteps, sizeof(g_blitzkriegBurrowSteps)},
-    {0},
-};

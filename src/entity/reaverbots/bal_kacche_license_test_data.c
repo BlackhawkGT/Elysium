@@ -47,20 +47,3 @@ uint8_t g_balKacchePatrollerStatsPairs[4] = {
 CollisionCylinder g_balKaccheSleeperExtraCollisionShapes[1] = {
     { 0, 0, 0, 80, -80, 80 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_bal_kacche_license_test_data[] = {
-    {"DAT/ST27T.BIN", (void *)&g_balKacchePatrollerStates, sizeof(g_balKacchePatrollerStates)},
-    {"DAT/ST27T.BIN", (void *)&g_balKacchePatrollerStatsPairs, sizeof(g_balKacchePatrollerStatsPairs)},
-    {"DAT/ST28T.BIN", (void *)&g_balKaccheSleeperExtraCollisionShapes, sizeof(g_balKaccheSleeperExtraCollisionShapes)},
-    {"DAT/ST28T.BIN", (void *)&g_balKaccheSleeperStates, sizeof(g_balKaccheSleeperStates)},
-    {"DAT/ST28T.BIN", (void *)&g_balKaccheSleeperSteps, sizeof(g_balKaccheSleeperSteps)},
-    {"DAT/ST34T.BIN", (void *)&g_balKacchePatrollerStates, sizeof(g_balKacchePatrollerStates)},
-    {"DAT/ST34T.BIN", (void *)&g_balKacchePatrollerStatsPairs, sizeof(g_balKacchePatrollerStatsPairs)},
-    {"DAT/ST42T.BIN", (void *)&g_balKacchePatrollerStates, sizeof(g_balKacchePatrollerStates)},
-    {"DAT/ST42T.BIN", (void *)&g_balKacchePatrollerStatsPairs, sizeof(g_balKacchePatrollerStatsPairs)},
-    {"DAT/ST55T.BIN", (void *)&g_balKaccheSleeperExtraCollisionShapes, sizeof(g_balKaccheSleeperExtraCollisionShapes)},
-    {"DAT/ST55T.BIN", (void *)&g_balKaccheSleeperStates, sizeof(g_balKaccheSleeperStates)},
-    {"DAT/ST55T.BIN", (void *)&g_balKaccheSleeperSteps, sizeof(g_balKaccheSleeperSteps)},
-    {0},
-};

@@ -36,18 +36,3 @@ CollisionShape g_leopordoCollisionShape[2] = {
 uint8_t g_leopordoModels[8] = {
     0, 0, 0, 0, 1, 0, 0, 0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_machines_leopordo_5_data[] = {
-    {"DAT/ST2901T.BIN", (void *)&g_leopordoCollisionShape, sizeof(g_leopordoCollisionShape)},
-    {"DAT/ST2901T.BIN", (void *)&g_leopordoModels, sizeof(g_leopordoModels)},
-    {"DAT/ST2901T.BIN", (void *)&g_leopordoSteps, sizeof(g_leopordoSteps)},
-    {"DAT/ST29T.BIN", (void *)&g_leopordoCollisionShape, sizeof(g_leopordoCollisionShape)},
-    {"DAT/ST29T.BIN", (void *)&g_leopordoModels, sizeof(g_leopordoModels)},
-    {"DAT/ST29T.BIN", (void *)&g_leopordoSteps, sizeof(g_leopordoSteps)},
-    {"DAT/ST3BT.BIN", (void *)&g_leopordoCollisionShape, sizeof(g_leopordoCollisionShape)},
-    {"DAT/ST3BT.BIN", (void *)&g_leopordoModels, sizeof(g_leopordoModels)},
-    {"DAT/ST3BT.BIN", (void *)&g_leopordoSteps, sizeof(g_leopordoSteps)},
-    {"DAT/ST3BT.BIN", (void *)&g_leopordoVariant1States, sizeof(g_leopordoVariant1States)},
-    {0},
-};

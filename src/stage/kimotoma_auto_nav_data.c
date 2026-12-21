@@ -49,24 +49,3 @@ uint32_t g_kimotomaLateAutoNavAreas[25] = {
     0x112142A, 0x213102B, 0x415112B, 0x219122B, 0x21B132B, 0x11D102C, 0x21E103B, 0x220113B, 0x222103C,
     0x224113C, 0x326123C, 0x329133C, 0x22C143C, 0x12E1048, 0x32F1148, 0x7E0FFFF,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_kimotoma_auto_nav_data[] = {
-    {"DAT/ST2AT.BIN", (void *)&g_kimotomaEarlyAutoNavAreas, sizeof(g_kimotomaEarlyAutoNavAreas)},
-    {"DAT/ST2AT.BIN", (void *)&g_kimotomaEarlyAutoNavExits, sizeof(g_kimotomaEarlyAutoNavExits)},
-    {"DAT/ST2AT.BIN", (void *)&g_kimotomaLateAutoNavAreas, sizeof(g_kimotomaLateAutoNavAreas)},
-    {"DAT/ST2AT.BIN", (void *)&g_kimotomaLateAutoNavExits, sizeof(g_kimotomaLateAutoNavExits)},
-    {"DAT/ST2BT.BIN", (void *)&g_kimotomaEarlyAutoNavAreas, sizeof(g_kimotomaEarlyAutoNavAreas)},
-    {"DAT/ST2BT.BIN", (void *)&g_kimotomaEarlyAutoNavExits, sizeof(g_kimotomaEarlyAutoNavExits)},
-    {"DAT/ST2BT.BIN", (void *)&g_kimotomaLateAutoNavAreas, sizeof(g_kimotomaLateAutoNavAreas)},
-    {"DAT/ST2BT.BIN", (void *)&g_kimotomaLateAutoNavExits, sizeof(g_kimotomaLateAutoNavExits)},
-    {"DAT/ST2CT.BIN", (void *)&g_kimotomaEarlyAutoNavAreas, sizeof(g_kimotomaEarlyAutoNavAreas)},
-    {"DAT/ST2CT.BIN", (void *)&g_kimotomaEarlyAutoNavExits, sizeof(g_kimotomaEarlyAutoNavExits)},
-    {"DAT/ST2CT.BIN", (void *)&g_kimotomaLateAutoNavAreas, sizeof(g_kimotomaLateAutoNavAreas)},
-    {"DAT/ST2CT.BIN", (void *)&g_kimotomaLateAutoNavExits, sizeof(g_kimotomaLateAutoNavExits)},
-    {"DAT/ST3BT.BIN", (void *)&g_kimotomaEarlyAutoNavAreas, sizeof(g_kimotomaEarlyAutoNavAreas)},
-    {"DAT/ST3BT.BIN", (void *)&g_kimotomaEarlyAutoNavExits, sizeof(g_kimotomaEarlyAutoNavExits)},
-    {"DAT/ST3BT.BIN", (void *)&g_kimotomaLateAutoNavAreas, sizeof(g_kimotomaLateAutoNavAreas)},
-    {"DAT/ST3BT.BIN", (void *)&g_kimotomaLateAutoNavExits, sizeof(g_kimotomaLateAutoNavExits)},
-    {0},
-};

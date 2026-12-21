@@ -494,11 +494,6 @@ extern MapSpriteEntry g_sulphurBottomFloor2MapSprites[2];
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_sulphur_bottom_b_data[] = {
-    {"DAT/ST3ET.BIN", (void *)&g_stageAreaActors, sizeof(g_stageAreaActors)},
-    {"DAT/ST3ET.BIN", (void *)&g_sulphurBottomBSulphurBottomActorTypes, sizeof(g_sulphurBottomBSulphurBottomActorTypes)},
-    {"DAT/ST3ET.BIN", (void *)&g_sulphurBottomBSulphurBottomModelTypes, sizeof(g_sulphurBottomBSulphurBottomModelTypes)},
-    {"DAT/ST3ET.BIN", (void *)&g_sulphurBottomBSulphurBottomSpawnGroups, sizeof(g_sulphurBottomBSulphurBottomSpawnGroups)},
-    {"DAT/ST3ET.BIN", (void *)&g_sulphurBottomBSulphurBottomSpawnTriggers, sizeof(g_sulphurBottomBSulphurBottomSpawnTriggers)},
-    {"DAT/ST3ET.BIN", (void *)&g_sulphurBottomBSulphurBottomWalkRoutes, sizeof(g_sulphurBottomBSulphurBottomWalkRoutes)},
+    {"DAT/ST3ET.BIN", &g_sulphurBottomBArea0Doors, sizeof(g_sulphurBottomBArea0Doors)},
     {0},
 };

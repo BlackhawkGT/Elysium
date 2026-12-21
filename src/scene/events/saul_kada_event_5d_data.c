@@ -12,10 +12,3 @@ EntitySpawn g_saulKadaEvent5DBlitzkrieg[7] = {
     { ENTITY_ACTIVE | ENTITY_VISIBLE, 4, SPAWN_ACTOR, 0x00, 0x0C, 0, 2, 0, { 0, 0, 0, 0 }, -256, -256, -448, 1024 },
     { ENTITY_ACTIVE, 6, SPAWN_SMALL, 0x00, 0x28, 0, 0, 0, { 0, 0, 0, 0 }, 0, -1, 0, 0 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_saul_kada_event_5d_data[] = {
-    {"DAT/ST3C01T.BIN", (void *)&g_saulKadaEvent5DBlitzkrieg, sizeof(g_saulKadaEvent5DBlitzkrieg)},
-    {"DAT/ST3CT.BIN", (void *)&g_saulKadaEvent5DBlitzkrieg, sizeof(g_saulKadaEvent5DBlitzkrieg)},
-    {0},
-};

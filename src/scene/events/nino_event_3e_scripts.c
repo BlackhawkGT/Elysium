@@ -58,32 +58,3 @@ SceneWord g_ninoEvent3ECameraScript[59] = {
     SCENE_CAMERA_ANGLE(2414, 4025, 681),
     SCENE_END,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_nino_event_3e_scripts[] = {
-    {"DAT/ST1703T.BIN", (void *)&g_ninoEvent3ECameraScript, sizeof(g_ninoEvent3ECameraScript)},
-    {"DAT/ST1703T.BIN", (void *)&g_ninoEvent3ESlot1Spawn, sizeof(g_ninoEvent3ESlot1Spawn)},
-    {"DAT/ST1703T.BIN", (void *)&g_ninoEvent3ESlot3Spawn, sizeof(g_ninoEvent3ESlot3Spawn)},
-    {"DAT/ST1703T.BIN", (void *)&g_ninoEvent3ESlot4Spawn, sizeof(g_ninoEvent3ESlot4Spawn)},
-    {"DAT/ST1703T.BIN", (void *)&g_ninoEvent3ESlot5Spawn, sizeof(g_ninoEvent3ESlot5Spawn)},
-    {"DAT/ST1703T.BIN", (void *)&g_ninoEvent3ESlot6Spawn, sizeof(g_ninoEvent3ESlot6Spawn)},
-    {"DAT/ST1704T.BIN", (void *)&g_ninoEvent3ECameraScript, sizeof(g_ninoEvent3ECameraScript)},
-    {"DAT/ST1704T.BIN", (void *)&g_ninoEvent3ESlot1Spawn, sizeof(g_ninoEvent3ESlot1Spawn)},
-    {"DAT/ST1704T.BIN", (void *)&g_ninoEvent3ESlot3Spawn, sizeof(g_ninoEvent3ESlot3Spawn)},
-    {"DAT/ST1704T.BIN", (void *)&g_ninoEvent3ESlot4Spawn, sizeof(g_ninoEvent3ESlot4Spawn)},
-    {"DAT/ST1704T.BIN", (void *)&g_ninoEvent3ESlot5Spawn, sizeof(g_ninoEvent3ESlot5Spawn)},
-    {"DAT/ST1704T.BIN", (void *)&g_ninoEvent3ESlot6Spawn, sizeof(g_ninoEvent3ESlot6Spawn)},
-    {"DAT/ST1706T.BIN", (void *)&g_ninoEvent3ECameraScript, sizeof(g_ninoEvent3ECameraScript)},
-    {"DAT/ST1706T.BIN", (void *)&g_ninoEvent3ESlot1Spawn, sizeof(g_ninoEvent3ESlot1Spawn)},
-    {"DAT/ST1706T.BIN", (void *)&g_ninoEvent3ESlot3Spawn, sizeof(g_ninoEvent3ESlot3Spawn)},
-    {"DAT/ST1706T.BIN", (void *)&g_ninoEvent3ESlot4Spawn, sizeof(g_ninoEvent3ESlot4Spawn)},
-    {"DAT/ST1706T.BIN", (void *)&g_ninoEvent3ESlot5Spawn, sizeof(g_ninoEvent3ESlot5Spawn)},
-    {"DAT/ST1706T.BIN", (void *)&g_ninoEvent3ESlot6Spawn, sizeof(g_ninoEvent3ESlot6Spawn)},
-    {"DAT/ST17T.BIN", (void *)&g_ninoEvent3ECameraScript, sizeof(g_ninoEvent3ECameraScript)},
-    {"DAT/ST17T.BIN", (void *)&g_ninoEvent3ESlot1Spawn, sizeof(g_ninoEvent3ESlot1Spawn)},
-    {"DAT/ST17T.BIN", (void *)&g_ninoEvent3ESlot3Spawn, sizeof(g_ninoEvent3ESlot3Spawn)},
-    {"DAT/ST17T.BIN", (void *)&g_ninoEvent3ESlot4Spawn, sizeof(g_ninoEvent3ESlot4Spawn)},
-    {"DAT/ST17T.BIN", (void *)&g_ninoEvent3ESlot5Spawn, sizeof(g_ninoEvent3ESlot5Spawn)},
-    {"DAT/ST17T.BIN", (void *)&g_ninoEvent3ESlot6Spawn, sizeof(g_ninoEvent3ESlot6Spawn)},
-    {0},
-};

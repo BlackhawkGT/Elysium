@@ -21,20 +21,3 @@ MapScreenRoom g_saulKadaRuinsMapRooms[29] = {
     { 56, 58, 7, 5, -200, 272 },  { 58, 58, 5, 5, -280, 272 },   { 60, 60, 3, 3, -280, 320 },
     { 59, 58, 4, 5, -320, 208 },  { 60, 60, 3, 3, -328, 160 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_world_minimap_drawing_7_data[] = {
-    {"DAT/ST26T.BIN", (void *)&g_saulKadaRuinsMapRooms, sizeof(g_saulKadaRuinsMapRooms)},
-    {"DAT/ST26T.BIN", (void *)&g_saulKadaRuinsRoomVisitStarts, sizeof(g_saulKadaRuinsRoomVisitStarts)},
-    {"DAT/ST27T.BIN", (void *)&g_saulKadaRuinsMapRooms, sizeof(g_saulKadaRuinsMapRooms)},
-    {"DAT/ST27T.BIN", (void *)&g_saulKadaRuinsRoomVisitStarts, sizeof(g_saulKadaRuinsRoomVisitStarts)},
-    {"DAT/ST28T.BIN", (void *)&g_saulKadaRuinsMapRooms, sizeof(g_saulKadaRuinsMapRooms)},
-    {"DAT/ST28T.BIN", (void *)&g_saulKadaRuinsRoomVisitStarts, sizeof(g_saulKadaRuinsRoomVisitStarts)},
-    {"DAT/ST3302T.BIN", (void *)&g_saulKadaRuinsMapRooms, sizeof(g_saulKadaRuinsMapRooms)},
-    {"DAT/ST3302T.BIN", (void *)&g_saulKadaRuinsRoomVisitStarts, sizeof(g_saulKadaRuinsRoomVisitStarts)},
-    {"DAT/ST33T.BIN", (void *)&g_saulKadaRuinsMapRooms, sizeof(g_saulKadaRuinsMapRooms)},
-    {"DAT/ST33T.BIN", (void *)&g_saulKadaRuinsRoomVisitStarts, sizeof(g_saulKadaRuinsRoomVisitStarts)},
-    {"DAT/ST34T.BIN", (void *)&g_saulKadaRuinsMapRooms, sizeof(g_saulKadaRuinsMapRooms)},
-    {"DAT/ST34T.BIN", (void *)&g_saulKadaRuinsRoomVisitStarts, sizeof(g_saulKadaRuinsRoomVisitStarts)},
-    {0},
-};

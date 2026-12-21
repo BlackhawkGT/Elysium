@@ -20,11 +20,3 @@ ActorFunc g_koniSteps[] = {
     Koni_MoveAroundNeighbor, Koni_StaggerAfterDamage, Koni_WanderNearHome,
     Koni_FleeFromTarget,     Koni_DropInAndWander,    Koni_HeldUntilLaunched,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_koni_2_data[] = {
-    {"DAT/ST26T.BIN", (void *)&g_koniSteps, sizeof(g_koniSteps)},
-    {"DAT/ST27T.BIN", (void *)&g_koniSteps, sizeof(g_koniSteps)},
-    {"DAT/ST34T.BIN", (void *)&g_koniSteps, sizeof(g_koniSteps)},
-    {0},
-};

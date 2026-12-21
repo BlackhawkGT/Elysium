@@ -10,11 +10,3 @@ SceneObjectFunc g_wojigaironHomingOrbStates[] = {
     WojigaironHomingOrb_HomeInOnPlayer,
     WojigaironHomingOrb_FadeOutAndRemove,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_effects_wojigairon_homing_orb_data[] = {
-    {"DAT/ST3302T.BIN", (void *)&g_wojigaironHomingOrbStates, sizeof(g_wojigaironHomingOrbStates)},
-    {"DAT/ST33T.BIN", (void *)&g_wojigaironHomingOrbStates, sizeof(g_wojigaironHomingOrbStates)},
-    {"DAT/ST45T.BIN", (void *)&g_wojigaironHomingOrbStates, sizeof(g_wojigaironHomingOrbStates)},
-    {0},
-};

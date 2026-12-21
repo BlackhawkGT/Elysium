@@ -33,20 +33,3 @@ CollisionCylinder g_floatingTreasureExtraCollisionShapes[2] = {
     { 0, 0, 0, 192, -512, 512 },
     { 0, 0, 0, 96, -128, 128 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_pickups_floating_treasure_data[] = {
-    {"DAT/ST0FT.BIN", (void *)&g_floatingTreasureCollisionShape, sizeof(g_floatingTreasureCollisionShape)},
-    {"DAT/ST0FT.BIN", (void *)&g_floatingTreasureExtraCollisionShapes, sizeof(g_floatingTreasureExtraCollisionShapes)},
-    {"DAT/ST0FT.BIN", (void *)&g_floatingTreasureStates, sizeof(g_floatingTreasureStates)},
-    {"DAT/ST4FT.BIN", (void *)&g_floatingTreasureCollisionShape, sizeof(g_floatingTreasureCollisionShape)},
-    {"DAT/ST4FT.BIN", (void *)&g_floatingTreasureExtraCollisionShapes, sizeof(g_floatingTreasureExtraCollisionShapes)},
-    {"DAT/ST4FT.BIN", (void *)&g_floatingTreasureStates, sizeof(g_floatingTreasureStates)},
-    {"DAT/ST50T.BIN", (void *)&g_floatingTreasureCollisionShape, sizeof(g_floatingTreasureCollisionShape)},
-    {"DAT/ST50T.BIN", (void *)&g_floatingTreasureExtraCollisionShapes, sizeof(g_floatingTreasureExtraCollisionShapes)},
-    {"DAT/ST50T.BIN", (void *)&g_floatingTreasureStates, sizeof(g_floatingTreasureStates)},
-    {"DAT/ST51T.BIN", (void *)&g_floatingTreasureCollisionShape, sizeof(g_floatingTreasureCollisionShape)},
-    {"DAT/ST51T.BIN", (void *)&g_floatingTreasureExtraCollisionShapes, sizeof(g_floatingTreasureExtraCollisionShapes)},
-    {"DAT/ST51T.BIN", (void *)&g_floatingTreasureStates, sizeof(g_floatingTreasureStates)},
-    {0},
-};

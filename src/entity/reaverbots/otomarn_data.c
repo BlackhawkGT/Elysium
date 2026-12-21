@@ -27,14 +27,3 @@ ModelFunc g_otomarnCarriedSteps[] = {
 CollisionCylinder g_otomarnExtraCollisionShapes[1] = {
     { 0, 0, 0, 128, -256, -16 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_otomarn_data[] = {
-    {"DAT/ST14T.BIN", (void *)&g_otomarnCarriedSteps, sizeof(g_otomarnCarriedSteps)},
-    {"DAT/ST14T.BIN", (void *)&g_otomarnExtraCollisionShapes, sizeof(g_otomarnExtraCollisionShapes)},
-    {"DAT/ST14T.BIN", (void *)&g_otomarnStates, sizeof(g_otomarnStates)},
-    {"DAT/ST43T.BIN", (void *)&g_otomarnCarriedSteps, sizeof(g_otomarnCarriedSteps)},
-    {"DAT/ST43T.BIN", (void *)&g_otomarnExtraCollisionShapes, sizeof(g_otomarnExtraCollisionShapes)},
-    {"DAT/ST43T.BIN", (void *)&g_otomarnStates, sizeof(g_otomarnStates)},
-    {0},
-};

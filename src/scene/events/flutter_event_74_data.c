@@ -23,3 +23,9 @@ DiaryMenuStep g_diaryMenuSteps[2] = {
 uint8_t g_diaryMenuEntries[36] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 };
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_scene_events_flutter_event_74_data[] = {
+    {"DAT/ST05T.BIN", &g_diaryMenuEntries, sizeof(g_diaryMenuEntries)},
+    {0},
+};

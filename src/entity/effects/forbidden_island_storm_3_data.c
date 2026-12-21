@@ -26,20 +26,3 @@ int16_t g_forbiddenIslandStormQuadCorners[4][4] = {
     { 128, -96, 512, 0 },
     { -128, -96, 512, 0 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_effects_forbidden_island_storm_3_data[] = {
-    {"DAT/ST02T.BIN", (void *)&g_forbiddenIslandStormDriftingBackdropRows, sizeof(g_forbiddenIslandStormDriftingBackdropRows)},
-    {"DAT/ST02T.BIN", (void *)&g_forbiddenIslandStormQuadCorners, sizeof(g_forbiddenIslandStormQuadCorners)},
-    {"DAT/ST02T.BIN", (void *)&g_forbiddenIslandStormTallBackdropRows, sizeof(g_forbiddenIslandStormTallBackdropRows)},
-    {"DAT/ST02T.BIN", (void *)&g_forbiddenIslandStormTwoStripBackdropRows, sizeof(g_forbiddenIslandStormTwoStripBackdropRows)},
-    {"DAT/ST3AT.BIN", (void *)&g_forbiddenIslandStormDriftingBackdropRows, sizeof(g_forbiddenIslandStormDriftingBackdropRows)},
-    {"DAT/ST3AT.BIN", (void *)&g_forbiddenIslandStormQuadCorners, sizeof(g_forbiddenIslandStormQuadCorners)},
-    {"DAT/ST3AT.BIN", (void *)&g_forbiddenIslandStormTallBackdropRows, sizeof(g_forbiddenIslandStormTallBackdropRows)},
-    {"DAT/ST3AT.BIN", (void *)&g_forbiddenIslandStormTwoStripBackdropRows, sizeof(g_forbiddenIslandStormTwoStripBackdropRows)},
-    {"DAT/ST49T.BIN", (void *)&g_forbiddenIslandStormDriftingBackdropRows, sizeof(g_forbiddenIslandStormDriftingBackdropRows)},
-    {"DAT/ST49T.BIN", (void *)&g_forbiddenIslandStormQuadCorners, sizeof(g_forbiddenIslandStormQuadCorners)},
-    {"DAT/ST49T.BIN", (void *)&g_forbiddenIslandStormTallBackdropRows, sizeof(g_forbiddenIslandStormTallBackdropRows)},
-    {"DAT/ST49T.BIN", (void *)&g_forbiddenIslandStormTwoStripBackdropRows, sizeof(g_forbiddenIslandStormTwoStripBackdropRows)},
-    {0},
-};

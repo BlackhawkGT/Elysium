@@ -101,20 +101,3 @@ uint8_t g_drillBonVariant3EffectParts[3] = { 3, 4, 7 };
 
 /* 0x80106BE7 - unused bytes */
 uint8_t g_drillBonVariant3EffectPartsPadding = 0;
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_bosses_drill_bon_data[] = {
-    {"DAT/ST27T.BIN", (void *)&g_drillBonSaulKadaRuinsBVariant1States, sizeof(g_drillBonSaulKadaRuinsBVariant1States)},
-    {"DAT/ST27T.BIN", (void *)&g_drillBonSaulKadaRuinsBVariant2States, sizeof(g_drillBonSaulKadaRuinsBVariant2States)},
-    {"DAT/ST28T.BIN", (void *)&g_drillBonBuriedCollisionShape, sizeof(g_drillBonBuriedCollisionShape)},
-    {"DAT/ST28T.BIN", (void *)&g_drillBonRoamArea, sizeof(g_drillBonRoamArea)},
-    {"DAT/ST28T.BIN", (void *)&g_drillBonStates, sizeof(g_drillBonStates)},
-    {"DAT/ST28T.BIN", (void *)&g_drillBonSteps, sizeof(g_drillBonSteps)},
-    {"DAT/ST28T.BIN", (void *)&g_drillBonThrownPhases, sizeof(g_drillBonThrownPhases)},
-    {"DAT/ST28T.BIN", (void *)&g_drillBonVariant1States, sizeof(g_drillBonVariant1States)},
-    {"DAT/ST28T.BIN", (void *)&g_drillBonVariant2States, sizeof(g_drillBonVariant2States)},
-    {"DAT/ST28T.BIN", (void *)&g_drillBonVariant3CollisionShape, sizeof(g_drillBonVariant3CollisionShape)},
-    {"DAT/ST28T.BIN", (void *)&g_drillBonVariant3EffectParts, sizeof(g_drillBonVariant3EffectParts)},
-    {"DAT/ST28T.BIN", (void *)&g_drillBonVariant3EffectPartsPadding, sizeof(g_drillBonVariant3EffectPartsPadding)},
-    {0},
-};

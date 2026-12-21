@@ -38,20 +38,3 @@ uint8_t g_balKacchePatrollerVariants[4] = {
     1,
     0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_bal_kacche_defense_area_data[] = {
-    {"DAT/ST27T.BIN", (void *)&g_balKacchePatrollerCollisionShape, sizeof(g_balKacchePatrollerCollisionShape)},
-    {"DAT/ST27T.BIN", (void *)&g_balKacchePatrollerExtraCollisionShapes, sizeof(g_balKacchePatrollerExtraCollisionShapes)},
-    {"DAT/ST27T.BIN", (void *)&g_balKacchePatrollerSteps, sizeof(g_balKacchePatrollerSteps)},
-    {"DAT/ST27T.BIN", (void *)&g_balKacchePatrollerVariants, sizeof(g_balKacchePatrollerVariants)},
-    {"DAT/ST34T.BIN", (void *)&g_balKacchePatrollerCollisionShape, sizeof(g_balKacchePatrollerCollisionShape)},
-    {"DAT/ST34T.BIN", (void *)&g_balKacchePatrollerExtraCollisionShapes, sizeof(g_balKacchePatrollerExtraCollisionShapes)},
-    {"DAT/ST34T.BIN", (void *)&g_balKacchePatrollerSteps, sizeof(g_balKacchePatrollerSteps)},
-    {"DAT/ST34T.BIN", (void *)&g_balKacchePatrollerVariants, sizeof(g_balKacchePatrollerVariants)},
-    {"DAT/ST42T.BIN", (void *)&g_balKacchePatrollerCollisionShape, sizeof(g_balKacchePatrollerCollisionShape)},
-    {"DAT/ST42T.BIN", (void *)&g_balKacchePatrollerExtraCollisionShapes, sizeof(g_balKacchePatrollerExtraCollisionShapes)},
-    {"DAT/ST42T.BIN", (void *)&g_balKacchePatrollerSteps, sizeof(g_balKacchePatrollerSteps)},
-    {"DAT/ST42T.BIN", (void *)&g_balKacchePatrollerVariants, sizeof(g_balKacchePatrollerVariants)},
-    {0},
-};

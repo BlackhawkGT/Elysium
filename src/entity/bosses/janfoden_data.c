@@ -50,22 +50,3 @@ uint8_t g_janfodenAttackSteps[40] = {
     4,  5, 6, 1, 2,  3, 0,   0,   40, 0, 166, 255, 0,   0,   0,   0,   196, 255, 192, 255,
     60, 0, 0, 0, 90, 0, 156, 255, 0,  0, 0,   0,   156, 255, 236, 255, 60,  0,   0,   0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_bosses_janfoden_data[] = {
-    {"DAT/ST28T.BIN", (void *)&g_janfodenAnimations, sizeof(g_janfodenAnimations)},
-    {"DAT/ST28T.BIN", (void *)&g_janfodenAttackSteps, sizeof(g_janfodenAttackSteps)},
-    {"DAT/ST28T.BIN", (void *)&g_janfodenCollisionShape, sizeof(g_janfodenCollisionShape)},
-    {"DAT/ST28T.BIN", (void *)&g_janfodenStates, sizeof(g_janfodenStates)},
-    {"DAT/ST28T.BIN", (void *)&g_janfodenUnitSpots, sizeof(g_janfodenUnitSpots)},
-    {"DAT/ST28T.BIN", (void *)&g_janfodenVariant0Animations, sizeof(g_janfodenVariant0Animations)},
-    {"DAT/ST28T.BIN", (void *)&g_janfodenVariant1Animations, sizeof(g_janfodenVariant1Animations)},
-    {"DAT/ST2FT.BIN", (void *)&g_janfodenAnimations, sizeof(g_janfodenAnimations)},
-    {"DAT/ST2FT.BIN", (void *)&g_janfodenAttackSteps, sizeof(g_janfodenAttackSteps)},
-    {"DAT/ST2FT.BIN", (void *)&g_janfodenCollisionShape, sizeof(g_janfodenCollisionShape)},
-    {"DAT/ST2FT.BIN", (void *)&g_janfodenStates, sizeof(g_janfodenStates)},
-    {"DAT/ST2FT.BIN", (void *)&g_janfodenUnitSpots, sizeof(g_janfodenUnitSpots)},
-    {"DAT/ST2FT.BIN", (void *)&g_janfodenVariant0Animations, sizeof(g_janfodenVariant0Animations)},
-    {"DAT/ST2FT.BIN", (void *)&g_janfodenVariant1Animations, sizeof(g_janfodenVariant1Animations)},
-    {0},
-};

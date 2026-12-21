@@ -16,12 +16,3 @@ ModelFunc g_spinningPlatformSpinningSteps[] = {
     SpinningPlatform_StartSpinning,
     SpinningPlatform_SpinUntilRidden,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_models_spinning_platform_5_data[] = {
-    {"DAT/ST12T.BIN", (void *)&g_spinningPlatformSlidingSteps, sizeof(g_spinningPlatformSlidingSteps)},
-    {"DAT/ST12T.BIN", (void *)&g_spinningPlatformSpinningSteps, sizeof(g_spinningPlatformSpinningSteps)},
-    {"DAT/ST13T.BIN", (void *)&g_spinningPlatformSlidingSteps, sizeof(g_spinningPlatformSlidingSteps)},
-    {"DAT/ST13T.BIN", (void *)&g_spinningPlatformSpinningSteps, sizeof(g_spinningPlatformSpinningSteps)},
-    {0},
-};

@@ -40,16 +40,3 @@ CollisionShape g_rimblemenjiCollisionShape = { -256, 256, 0, 0, -256, 256 };
 uint16_t g_rimblemenjiSprayAngles[16] = {
     256, 192, 128, 64, 0, 65472, 65408, 65344, 65280, 65344, 65408, 65472, 0, 64, 128, 192,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_bosses_rimblemenji_data[] = {
-    {"DAT/ST2FT.BIN", (void *)&g_rimblemenjiCollisionShape, sizeof(g_rimblemenjiCollisionShape)},
-    {"DAT/ST2FT.BIN", (void *)&g_rimblemenjiSprayAngles, sizeof(g_rimblemenjiSprayAngles)},
-    {"DAT/ST2FT.BIN", (void *)&g_rimblemenjiStates, sizeof(g_rimblemenjiStates)},
-    {"DAT/ST2FT.BIN", (void *)&g_rimblemenjiSteps, sizeof(g_rimblemenjiSteps)},
-    {"DAT/ST58T.BIN", (void *)&g_rimblemenjiCollisionShape, sizeof(g_rimblemenjiCollisionShape)},
-    {"DAT/ST58T.BIN", (void *)&g_rimblemenjiSprayAngles, sizeof(g_rimblemenjiSprayAngles)},
-    {"DAT/ST58T.BIN", (void *)&g_rimblemenjiStates, sizeof(g_rimblemenjiStates)},
-    {"DAT/ST58T.BIN", (void *)&g_rimblemenjiSteps, sizeof(g_rimblemenjiSteps)},
-    {0},
-};

@@ -19,16 +19,3 @@ ActorFunc g_johnnyWalkInSteps[] = {
     DoNothing,
     DoNothingForActor,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_johnny_data[] = {
-    {"DAT/ST1703T.BIN", (void *)&g_johnnyCueAnimationSteps, sizeof(g_johnnyCueAnimationSteps)},
-    {"DAT/ST1703T.BIN", (void *)&g_johnnyWalkInSteps, sizeof(g_johnnyWalkInSteps)},
-    {"DAT/ST1704T.BIN", (void *)&g_johnnyCueAnimationSteps, sizeof(g_johnnyCueAnimationSteps)},
-    {"DAT/ST1704T.BIN", (void *)&g_johnnyWalkInSteps, sizeof(g_johnnyWalkInSteps)},
-    {"DAT/ST1706T.BIN", (void *)&g_johnnyCueAnimationSteps, sizeof(g_johnnyCueAnimationSteps)},
-    {"DAT/ST1706T.BIN", (void *)&g_johnnyWalkInSteps, sizeof(g_johnnyWalkInSteps)},
-    {"DAT/ST17T.BIN", (void *)&g_johnnyCueAnimationSteps, sizeof(g_johnnyCueAnimationSteps)},
-    {"DAT/ST17T.BIN", (void *)&g_johnnyWalkInSteps, sizeof(g_johnnyWalkInSteps)},
-    {0},
-};

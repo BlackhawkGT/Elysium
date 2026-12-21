@@ -39,18 +39,3 @@ signed char g_calincaRuinsBAreaCountingGroups[12][2] = {
     { -1, -1 }, { 2, 2 },   { 3, 3 }, { -1, -1 }, { 1, -1 },  { -1, -1 },
     { 4, 4 },   { 11, 11 }, { 5, 5 }, { -1, -1 }, { -1, -1 }, { -1, -1 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_calbania_plains_and_calinca_ruins_areas_data[] = {
-    {"DAT/ST21T.BIN", (void *)&g_calbaniaPlainsAEarlyAutoNavAreas, sizeof(g_calbaniaPlainsAEarlyAutoNavAreas)},
-    {"DAT/ST21T.BIN", (void *)&g_calbaniaPlainsAEarlyAutoNavExits, sizeof(g_calbaniaPlainsAEarlyAutoNavExits)},
-    {"DAT/ST21T.BIN", (void *)&g_calbaniaPlainsALateAutoNavAreas, sizeof(g_calbaniaPlainsALateAutoNavAreas)},
-    {"DAT/ST21T.BIN", (void *)&g_calbaniaPlainsALateAutoNavExits, sizeof(g_calbaniaPlainsALateAutoNavExits)},
-    {"DAT/ST22T.BIN", (void *)&g_calbaniaPlainsAEarlyAutoNavAreas, sizeof(g_calbaniaPlainsAEarlyAutoNavAreas)},
-    {"DAT/ST22T.BIN", (void *)&g_calbaniaPlainsAEarlyAutoNavExits, sizeof(g_calbaniaPlainsAEarlyAutoNavExits)},
-    {"DAT/ST22T.BIN", (void *)&g_calbaniaPlainsALateAutoNavAreas, sizeof(g_calbaniaPlainsALateAutoNavAreas)},
-    {"DAT/ST22T.BIN", (void *)&g_calbaniaPlainsALateAutoNavExits, sizeof(g_calbaniaPlainsALateAutoNavExits)},
-    {"DAT/ST2DT.BIN", (void *)&g_calincaRuinsAAreaCountingGroups, sizeof(g_calincaRuinsAAreaCountingGroups)},
-    {"DAT/ST2ET.BIN", (void *)&g_calincaRuinsBAreaCountingGroups, sizeof(g_calincaRuinsBAreaCountingGroups)},
-    {0},
-};

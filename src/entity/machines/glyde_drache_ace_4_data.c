@@ -10,11 +10,3 @@ PilotSetup g_glydeDracheAceBirdbotDrops[5] = {
     { 2, 3, STAGE_FLAG_DEFENSE_PLATFORM_A_GUN_PILOT_SLOT_1_FREE, 2048, 2560 },
     { 0, 0, 24, 0, 0 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_machines_glyde_drache_ace_4_data[] = {
-    {"DAT/ST15T.BIN", (void *)&g_glydeDracheAceBirdbotDrops, sizeof(g_glydeDracheAceBirdbotDrops)},
-    {"DAT/ST3001T.BIN", (void *)&g_glydeDracheAceBirdbotDrops, sizeof(g_glydeDracheAceBirdbotDrops)},
-    {"DAT/ST30T.BIN", (void *)&g_glydeDracheAceBirdbotDrops, sizeof(g_glydeDracheAceBirdbotDrops)},
-    {0},
-};

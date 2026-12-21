@@ -50,13 +50,3 @@ EntitySpawn g_poktePlainsArea0Entities[13] = {
     { ENTITY_ACTIVE | ENTITY_VISIBLE, 7, SPAWN_ACTOR, 0x02, 0x00, 0, 57, 16, { 7, 241, 6, MESSAGE_POKTE_PLAINS_POKTE_NICE_GUY }, -1408, 0, 2080, 2048 },
 };
 /* clang-format on */
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_area_spawn_scripts_data[] = {
-    {"DAT/ST0CT.BIN", (void *)&g_calincaIslandAutoNavAreas, sizeof(g_calincaIslandAutoNavAreas)},
-    {"DAT/ST0CT.BIN", (void *)&g_calincaIslandAutoNavExits, sizeof(g_calincaIslandAutoNavExits)},
-    {"DAT/ST0DT.BIN", (void *)&g_calincaIslandAutoNavAreas, sizeof(g_calincaIslandAutoNavAreas)},
-    {"DAT/ST0DT.BIN", (void *)&g_calincaIslandAutoNavExits, sizeof(g_calincaIslandAutoNavExits)},
-    {"DAT/ST24T.BIN", (void *)&g_poktePlainsArea0Entities, sizeof(g_poktePlainsArea0Entities)},
-    {0},
-};

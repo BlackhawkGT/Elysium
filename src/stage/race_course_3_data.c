@@ -8,11 +8,3 @@ uint8_t g_raceSpecialCellKinds[4][2] = {
     { 9, 16 },
     { 0, 0 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_race_course_3_data[] = {
-    {"DAT/ST59T.BIN", (void *)&g_raceSpecialCellKinds, sizeof(g_raceSpecialCellKinds)},
-    {"DAT/ST5AT.BIN", (void *)&g_raceSpecialCellKinds, sizeof(g_raceSpecialCellKinds)},
-    {"DAT/ST5BT.BIN", (void *)&g_raceSpecialCellKinds, sizeof(g_raceSpecialCellKinds)},
-    {0},
-};

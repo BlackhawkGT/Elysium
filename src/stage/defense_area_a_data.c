@@ -1356,28 +1356,3 @@ MapItemMarker g_defenseAreaRoom30MapMarkers[2] = {
 
 /* 0x80100D98 */
 int16_t g_defenseAreaCountingGroups[16] = { 0, -1, 2, -1, -1, -1, 6, 7, -1, -1, -1, -1, -1, -1, 1, 0 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_defense_area_a_data[] = {
-    {"DAT/ST28T.BIN", (void *)&g_engurbotCollisionShape, sizeof(g_engurbotCollisionShape)},
-    {"DAT/ST41T.BIN", (void *)&g_defenseAreaCountingGroups, sizeof(g_defenseAreaCountingGroups)},
-    {"DAT/ST41T.BIN", (void *)&g_defenseAreaMapMarkers, sizeof(g_defenseAreaMapMarkers)},
-    {"DAT/ST41T.BIN", (void *)&g_defenseAreaNoMapMarkers, sizeof(g_defenseAreaNoMapMarkers)},
-    {"DAT/ST41T.BIN", (void *)&g_defenseAreaRoom1MapMarkers, sizeof(g_defenseAreaRoom1MapMarkers)},
-    {"DAT/ST41T.BIN", (void *)&g_defenseAreaRoom20MapMarkers, sizeof(g_defenseAreaRoom20MapMarkers)},
-    {"DAT/ST41T.BIN", (void *)&g_defenseAreaRoom23MapMarkers, sizeof(g_defenseAreaRoom23MapMarkers)},
-    {"DAT/ST41T.BIN", (void *)&g_defenseAreaRoom26MapMarkers, sizeof(g_defenseAreaRoom26MapMarkers)},
-    {"DAT/ST41T.BIN", (void *)&g_defenseAreaRoom30MapMarkers, sizeof(g_defenseAreaRoom30MapMarkers)},
-    {"DAT/ST41T.BIN", (void *)&g_defenseAreaRoom9MapMarkers, sizeof(g_defenseAreaRoom9MapMarkers)},
-    {"DAT/ST41T.BIN", (void *)&g_engurbotCollisionShape, sizeof(g_engurbotCollisionShape)},
-    {"DAT/ST42T.BIN", (void *)&g_defenseAreaMapMarkers, sizeof(g_defenseAreaMapMarkers)},
-    {"DAT/ST42T.BIN", (void *)&g_defenseAreaNoMapMarkers, sizeof(g_defenseAreaNoMapMarkers)},
-    {"DAT/ST42T.BIN", (void *)&g_defenseAreaRoom1MapMarkers, sizeof(g_defenseAreaRoom1MapMarkers)},
-    {"DAT/ST42T.BIN", (void *)&g_defenseAreaRoom20MapMarkers, sizeof(g_defenseAreaRoom20MapMarkers)},
-    {"DAT/ST42T.BIN", (void *)&g_defenseAreaRoom23MapMarkers, sizeof(g_defenseAreaRoom23MapMarkers)},
-    {"DAT/ST42T.BIN", (void *)&g_defenseAreaRoom26MapMarkers, sizeof(g_defenseAreaRoom26MapMarkers)},
-    {"DAT/ST42T.BIN", (void *)&g_defenseAreaRoom30MapMarkers, sizeof(g_defenseAreaRoom30MapMarkers)},
-    {"DAT/ST42T.BIN", (void *)&g_defenseAreaRoom9MapMarkers, sizeof(g_defenseAreaRoom9MapMarkers)},
-    {"DAT/ST42T.BIN", (void *)&g_engurbotCollisionShape, sizeof(g_engurbotCollisionShape)},
-    {0},
-};

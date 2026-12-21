@@ -526,11 +526,3 @@ EntitySpawn g_flutterEvent0DScript0Entity[1] = {
 EntitySpawn g_flutterEvent0DScript1Entity[1] = {
     { ENTITY_ACTIVE, 1, SPAWN_ACTOR, 0x0A, 0x63, 1, 1, 0, { 0, 0, 0, 0 }, 160, 0, 304, 3072 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_flutter_e_data[] = {
-    {"DAT/ST1ET.BIN", (void *)&g_flutterECutsceneLightEffectStates, sizeof(g_flutterECutsceneLightEffectStates)},
-    {"DAT/ST1ET.BIN", (void *)&g_flutterEQuadrantDirectionsPadding, sizeof(g_flutterEQuadrantDirectionsPadding)},
-    {"DAT/ST1ET.BIN", (void *)&g_flutterEQuadrantDirectionsPadding2, sizeof(g_flutterEQuadrantDirectionsPadding2)},
-    {0},
-};

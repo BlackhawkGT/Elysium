@@ -2394,10 +2394,7 @@ EntitySpawn g_calbaniaPlainsBAppoAndDah[2] = {
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_calbania_plains_b_data[] = {
-    {"DAT/ST22T.BIN", (void *)&g_calbaniaPlainsBCalbaniaArea1Layer0, sizeof(g_calbaniaPlainsBCalbaniaArea1Layer0)},
-    {"DAT/ST22T.BIN", (void *)&g_calbaniaPlainsBCalbaniaArea1Layers, sizeof(g_calbaniaPlainsBCalbaniaArea1Layers)},
-    {"DAT/ST22T.BIN", (void *)&g_calbaniaPlainsBMapPieceLifeWatcherStates, sizeof(g_calbaniaPlainsBMapPieceLifeWatcherStates)},
-    {"DAT/ST22T.BIN", (void *)&g_calbaniaPlainsBStageBackgroundLayers, sizeof(g_calbaniaPlainsBStageBackgroundLayers)},
-    {"DAT/ST22T.BIN", (void *)&g_calbaniaPlainsBStageLayerList, sizeof(g_calbaniaPlainsBStageLayerList)},
+    {"DAT/ST22T.BIN", &g_calbaniaPlainsBAreaSignals, sizeof(g_calbaniaPlainsBAreaSignals)},
+    {"DAT/ST22T.BIN", &g_calbaniaPlainsBEncounters, sizeof(g_calbaniaPlainsBEncounters)},
     {0},
 };

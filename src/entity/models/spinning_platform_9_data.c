@@ -14,11 +14,3 @@ ModelFunc g_spinningPlatformVariant1MoveSteps[] = {
     SpinningPlatform_Variant1_SetFarTarget,     SpinningPlatform_Variant1_MoveToCenterThenPause,
     SpinningPlatform_Variant1_MoveToNextAnchor,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_models_spinning_platform_9_data[] = {
-    {"DAT/ST12T.BIN", (void *)&g_spinningPlatformVariant1MoveSteps, sizeof(g_spinningPlatformVariant1MoveSteps)},
-    {"DAT/ST14T.BIN", (void *)&g_spinningPlatformVariant1MoveSteps, sizeof(g_spinningPlatformVariant1MoveSteps)},
-    {"DAT/ST43T.BIN", (void *)&g_spinningPlatformVariant1MoveSteps, sizeof(g_spinningPlatformVariant1MoveSteps)},
-    {0},
-};

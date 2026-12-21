@@ -10,3 +10,9 @@ ItemCountText g_itemCountText = {
     { 0x02, 0x00, 0x00, 0x00, 0x4b, 0x00, 0x00, MESSAGE_COMMAND, MSGCMD_FINISH_INSERTED_TEXT, 0x00, 0x00, 0x00 }
 };
 /* clang-format on */
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_menu_items_page_data[] = {
+    {"COMMON/SUBSCN.BIN", &g_itemCountText, sizeof(g_itemCountText)},
+    {0},
+};

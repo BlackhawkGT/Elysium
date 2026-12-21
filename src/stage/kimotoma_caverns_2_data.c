@@ -300,9 +300,3 @@ extern uint16_t g_commonMapRoomCells0[8];
 
 /* 0x800FF8F8 */
 extern uint16_t g_commonMapRoomCells2[12];
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_kimotoma_caverns_2_data[] = {
-    {"DAT/ST50T.BIN", (void *)&g_kimotomaCavernsStageSmallEntityStates, sizeof(g_kimotomaCavernsStageSmallEntityStates)},
-    {0},
-};

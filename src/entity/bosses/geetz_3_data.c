@@ -38,11 +38,3 @@ ActorSceneFunc g_geetzSulphurBottomVariants[] = {
     Geetz_MoveAlongWaypoints,
     Geetz_SulphurBottom_Variant1,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_bosses_geetz_3_data[] = {
-    {"DAT/ST15T.BIN", (void *)&g_johnnyDefensePlatformSteps, sizeof(g_johnnyDefensePlatformSteps)},
-    {"DAT/ST16T.BIN", (void *)&g_johnnyDefensePlatformSteps, sizeof(g_johnnyDefensePlatformSteps)},
-    {"DAT/ST4BT.BIN", (void *)&g_geetzSulphurBottomVariants, sizeof(g_geetzSulphurBottomVariants)},
-    {0},
-};

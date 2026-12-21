@@ -28,23 +28,3 @@ FaceStep g_calbaniaEvent1EPlayerMouthAnimation0[] = {
 FaceAnimation g_calbaniaEvent1EPlayerMouthAnimations[] = {
     /* 0 */ g_calbaniaEvent1EPlayerMouthAnimation0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_calbania_event_1e_faces[] = {
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent1EPlayerEyeAnimation0, sizeof(g_calbaniaEvent1EPlayerEyeAnimation0)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent1EPlayerEyeAnimation1, sizeof(g_calbaniaEvent1EPlayerEyeAnimation1)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent1EPlayerEyeAnimations, sizeof(g_calbaniaEvent1EPlayerEyeAnimations)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent1EPlayerMouthAnimation0, sizeof(g_calbaniaEvent1EPlayerMouthAnimation0)},
-    {"DAT/ST1F01T.BIN", (void *)&g_calbaniaEvent1EPlayerMouthAnimations, sizeof(g_calbaniaEvent1EPlayerMouthAnimations)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent1EPlayerEyeAnimation0, sizeof(g_calbaniaEvent1EPlayerEyeAnimation0)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent1EPlayerEyeAnimation1, sizeof(g_calbaniaEvent1EPlayerEyeAnimation1)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent1EPlayerEyeAnimations, sizeof(g_calbaniaEvent1EPlayerEyeAnimations)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent1EPlayerMouthAnimation0, sizeof(g_calbaniaEvent1EPlayerMouthAnimation0)},
-    {"DAT/ST1F02T.BIN", (void *)&g_calbaniaEvent1EPlayerMouthAnimations, sizeof(g_calbaniaEvent1EPlayerMouthAnimations)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent1EPlayerEyeAnimation0, sizeof(g_calbaniaEvent1EPlayerEyeAnimation0)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent1EPlayerEyeAnimation1, sizeof(g_calbaniaEvent1EPlayerEyeAnimation1)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent1EPlayerEyeAnimations, sizeof(g_calbaniaEvent1EPlayerEyeAnimations)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent1EPlayerMouthAnimation0, sizeof(g_calbaniaEvent1EPlayerMouthAnimation0)},
-    {"DAT/ST1FT.BIN", (void *)&g_calbaniaEvent1EPlayerMouthAnimations, sizeof(g_calbaniaEvent1EPlayerMouthAnimations)},
-    {0},
-};

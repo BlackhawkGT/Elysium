@@ -45,14 +45,3 @@ EntitySpawn g_raceCourseEntities[3][8] = {
         { 0, 0, SPAWN_PLAYER, 0x00, 0x00, 0, 0, 0, { 0, 0, 0, 0 }, 0, 0, 0, 0 },
     },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_race_course_menu_data[] = {
-    {"DAT/ST59T.BIN", (void *)&g_raceCourseEntities, sizeof(g_raceCourseEntities)},
-    {"DAT/ST59T.BIN", (void *)&g_raceCourseEntityCounts, sizeof(g_raceCourseEntityCounts)},
-    {"DAT/ST5AT.BIN", (void *)&g_raceCourseEntities, sizeof(g_raceCourseEntities)},
-    {"DAT/ST5AT.BIN", (void *)&g_raceCourseEntityCounts, sizeof(g_raceCourseEntityCounts)},
-    {"DAT/ST5BT.BIN", (void *)&g_raceCourseEntities, sizeof(g_raceCourseEntities)},
-    {"DAT/ST5BT.BIN", (void *)&g_raceCourseEntityCounts, sizeof(g_raceCourseEntityCounts)},
-    {0},
-};

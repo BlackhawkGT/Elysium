@@ -422,12 +422,3 @@ extern MapSpriteEntry g_sulphurBottomFloor1MapSprites[7];
 
 /* 0x800F362C */
 extern MapSpriteEntry g_sulphurBottomFloor2MapSprites[2];
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_sulphur_bottom_dock_data[] = {
-    {"DAT/ST3FT.BIN", (void *)&g_stageAreaSecondSpawns, sizeof(g_stageAreaSecondSpawns)},
-    {"DAT/ST3FT.BIN", (void *)&g_sulphurBottomDockStageAreaFirstSpawn, sizeof(g_sulphurBottomDockStageAreaFirstSpawn)},
-    {"DAT/ST3FT.BIN", (void *)&g_sulphurBottomDockStageAreaSecondSpawn, sizeof(g_sulphurBottomDockStageAreaSecondSpawn)},
-    {"DAT/ST3FT.BIN", (void *)&g_sulphurBottomDockStageAreaSpawnPair, sizeof(g_sulphurBottomDockStageAreaSpawnPair)},
-    {0},
-};

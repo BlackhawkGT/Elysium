@@ -21,3 +21,9 @@ ActorFunc *g_gatzHumanFormSceneSteps[1] = {
 
 /* 0x800F62C4 */
 SceneActorData *g_gatzHumanFormMotionTrack = 0;
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_entity_cutscene_actors_gatz_human_form_data[] = {
+    {"DAT/ST1CT.BIN", &g_gatzHumanFormMotionTrack, sizeof(g_gatzHumanFormMotionTrack)},
+    {0},
+};

@@ -1033,18 +1033,6 @@ EntitySpawn g_saulKadaRuinsBArea1Entities[1] = {
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_saul_kada_ruins_b_data[] = {
-    {"DAT/ST27T.BIN", (void *)&g_lavaSmokeMapPieces1Copy, sizeof(g_lavaSmokeMapPieces1Copy)},
-    {"DAT/ST27T.BIN", (void *)&g_saulKadaRuinsArea0FogLevels, sizeof(g_saulKadaRuinsArea0FogLevels)},
-    {"DAT/ST27T.BIN", (void *)&g_saulKadaRuinsBLavaSmokeMapPieceLists, sizeof(g_saulKadaRuinsBLavaSmokeMapPieceLists)},
-    {"DAT/ST27T.BIN", (void *)&g_saulKadaRuinsBLavaSmokeMapPieces2, sizeof(g_saulKadaRuinsBLavaSmokeMapPieces2)},
-    {"DAT/ST27T.BIN", (void *)&g_saulKadaRuinsBLavaSmokeMapPieces3, sizeof(g_saulKadaRuinsBLavaSmokeMapPieces3)},
-    {"DAT/ST27T.BIN", (void *)&g_saulKadaRuinsBNoLavaSmokeMapPieces, sizeof(g_saulKadaRuinsBNoLavaSmokeMapPieces)},
-    {"DAT/ST27T.BIN", (void *)&g_saulKadaRuinsBSaulKadaRuinsAreaSignals, sizeof(g_saulKadaRuinsBSaulKadaRuinsAreaSignals)},
-    {"DAT/ST27T.BIN", (void *)&g_saulKadaRuinsBStageAreaUpdates, sizeof(g_saulKadaRuinsBStageAreaUpdates)},
-    {"DAT/ST34T.BIN", (void *)&g_lavaSmokeMapPieces1Copy, sizeof(g_lavaSmokeMapPieces1Copy)},
-    {"DAT/ST34T.BIN", (void *)&g_saulKadaRuinsBLavaSmokeMapPieceLists, sizeof(g_saulKadaRuinsBLavaSmokeMapPieceLists)},
-    {"DAT/ST34T.BIN", (void *)&g_saulKadaRuinsBLavaSmokeMapPieces2, sizeof(g_saulKadaRuinsBLavaSmokeMapPieces2)},
-    {"DAT/ST34T.BIN", (void *)&g_saulKadaRuinsBLavaSmokeMapPieces3, sizeof(g_saulKadaRuinsBLavaSmokeMapPieces3)},
-    {"DAT/ST34T.BIN", (void *)&g_saulKadaRuinsBNoLavaSmokeMapPieces, sizeof(g_saulKadaRuinsBNoLavaSmokeMapPieces)},
+    {"DAT/ST27T.BIN", &g_saulKadaRuinsBSaulKadaRuinsAreaSignals, sizeof(g_saulKadaRuinsBSaulKadaRuinsAreaSignals)},
     {0},
 };

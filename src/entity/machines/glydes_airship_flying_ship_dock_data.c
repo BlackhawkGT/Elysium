@@ -57,32 +57,3 @@ CollisionShape g_glydesAirshipNinoRoofCollisionShape = { -16, 16, -64, 0, -16, 1
 uint8_t g_glydesAirshipNinoRoofAnimations[8] = {
     0, 0, 1, 0, 0, 0, 0, 0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_machines_glydes_airship_flying_ship_dock_data[] = {
-    {"DAT/ST1703T.BIN", (void *)&g_glydesAirshipFlyingShipDockAnimations, sizeof(g_glydesAirshipFlyingShipDockAnimations)},
-    {"DAT/ST1703T.BIN", (void *)&g_glydesAirshipFlyingShipDockStates, sizeof(g_glydesAirshipFlyingShipDockStates)},
-    {"DAT/ST1703T.BIN", (void *)&g_glydesAirshipFlyingShipDockVariants, sizeof(g_glydesAirshipFlyingShipDockVariants)},
-    {"DAT/ST1704T.BIN", (void *)&g_glydesAirshipFlyingShipDockAnimations, sizeof(g_glydesAirshipFlyingShipDockAnimations)},
-    {"DAT/ST1704T.BIN", (void *)&g_glydesAirshipFlyingShipDockStates, sizeof(g_glydesAirshipFlyingShipDockStates)},
-    {"DAT/ST1704T.BIN", (void *)&g_glydesAirshipFlyingShipDockVariants, sizeof(g_glydesAirshipFlyingShipDockVariants)},
-    {"DAT/ST1706T.BIN", (void *)&g_glydesAirshipFlyingShipDockAnimations, sizeof(g_glydesAirshipFlyingShipDockAnimations)},
-    {"DAT/ST1706T.BIN", (void *)&g_glydesAirshipFlyingShipDockStates, sizeof(g_glydesAirshipFlyingShipDockStates)},
-    {"DAT/ST1706T.BIN", (void *)&g_glydesAirshipFlyingShipDockVariants, sizeof(g_glydesAirshipFlyingShipDockVariants)},
-    {"DAT/ST17T.BIN", (void *)&g_glydesAirshipFlyingShipDockAnimations, sizeof(g_glydesAirshipFlyingShipDockAnimations)},
-    {"DAT/ST17T.BIN", (void *)&g_glydesAirshipFlyingShipDockStates, sizeof(g_glydesAirshipFlyingShipDockStates)},
-    {"DAT/ST17T.BIN", (void *)&g_glydesAirshipFlyingShipDockVariants, sizeof(g_glydesAirshipFlyingShipDockVariants)},
-    {"DAT/ST1802T.BIN", (void *)&g_glydesAirshipNinoRoofAnimations, sizeof(g_glydesAirshipNinoRoofAnimations)},
-    {"DAT/ST1802T.BIN", (void *)&g_glydesAirshipNinoRoofCollisionShape, sizeof(g_glydesAirshipNinoRoofCollisionShape)},
-    {"DAT/ST1802T.BIN", (void *)&g_glydesAirshipNinoRoofStates, sizeof(g_glydesAirshipNinoRoofStates)},
-    {"DAT/ST1802T.BIN", (void *)&g_glydesAirshipNinoRoofVariants, sizeof(g_glydesAirshipNinoRoofVariants)},
-    {"DAT/ST1804T.BIN", (void *)&g_glydesAirshipNinoRoofAnimations, sizeof(g_glydesAirshipNinoRoofAnimations)},
-    {"DAT/ST1804T.BIN", (void *)&g_glydesAirshipNinoRoofCollisionShape, sizeof(g_glydesAirshipNinoRoofCollisionShape)},
-    {"DAT/ST1804T.BIN", (void *)&g_glydesAirshipNinoRoofStates, sizeof(g_glydesAirshipNinoRoofStates)},
-    {"DAT/ST1804T.BIN", (void *)&g_glydesAirshipNinoRoofVariants, sizeof(g_glydesAirshipNinoRoofVariants)},
-    {"DAT/ST18T.BIN", (void *)&g_glydesAirshipNinoRoofAnimations, sizeof(g_glydesAirshipNinoRoofAnimations)},
-    {"DAT/ST18T.BIN", (void *)&g_glydesAirshipNinoRoofCollisionShape, sizeof(g_glydesAirshipNinoRoofCollisionShape)},
-    {"DAT/ST18T.BIN", (void *)&g_glydesAirshipNinoRoofStates, sizeof(g_glydesAirshipNinoRoofStates)},
-    {"DAT/ST18T.BIN", (void *)&g_glydesAirshipNinoRoofVariants, sizeof(g_glydesAirshipNinoRoofVariants)},
-    {0},
-};

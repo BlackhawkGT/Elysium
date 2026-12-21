@@ -28,14 +28,3 @@ uint32_t g_calincaTundraBAutoNavTargets[24] = {
     0x1090108, 0x10A0247, 0x40B1008, 0xC0F1009, 0x11B130A, 0x11C140A, 0x21D100B, 0x11F110C,
     0x120120C, 0x321100D, 0x224110D, 0x226100E, 0x228110E, 0x32A1047, 0x12D1147, 0x780FFFF,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_calinca_tundra_b_2_data[] = {
-    {"DAT/ST0E01T.BIN", (void *)&g_calincaTundraBAutoNavExits, sizeof(g_calincaTundraBAutoNavExits)},
-    {"DAT/ST0E01T.BIN", (void *)&g_calincaTundraBAutoNavTargets, sizeof(g_calincaTundraBAutoNavTargets)},
-    {"DAT/ST0E02T.BIN", (void *)&g_calincaTundraBAutoNavExits, sizeof(g_calincaTundraBAutoNavExits)},
-    {"DAT/ST0E02T.BIN", (void *)&g_calincaTundraBAutoNavTargets, sizeof(g_calincaTundraBAutoNavTargets)},
-    {"DAT/ST0ET.BIN", (void *)&g_calincaTundraBAutoNavExits, sizeof(g_calincaTundraBAutoNavExits)},
-    {"DAT/ST0ET.BIN", (void *)&g_calincaTundraBAutoNavTargets, sizeof(g_calincaTundraBAutoNavTargets)},
-    {0},
-};

@@ -77,21 +77,3 @@ CollisionShape g_drillBonLaunchedArmCollisionShape = { -64, 64, -64, 64, -64, 64
 CollisionCylinder g_drillBonLaunchedArmExtraCollisionShapes[1] = {
     { 0, 0, 0, 200, -200, 200 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_effects_drill_bon_chasing_bomb_saul_kada_ruins_data[] = {
-    {"DAT/ST27T.BIN", (void *)&g_wojigaironShotVariants, sizeof(g_wojigaironShotVariants)},
-    {"DAT/ST28T.BIN", (void *)&g_drillBonLaunchedArmCollisionShape, sizeof(g_drillBonLaunchedArmCollisionShape)},
-    {"DAT/ST28T.BIN", (void *)&g_drillBonLaunchedArmExtraCollisionShapes, sizeof(g_drillBonLaunchedArmExtraCollisionShapes)},
-    {"DAT/ST28T.BIN", (void *)&g_drillBonLaunchedArmSaulKadaRuinsLiftedSteps, sizeof(g_drillBonLaunchedArmSaulKadaRuinsLiftedSteps)},
-    {"DAT/ST28T.BIN", (void *)&g_drillBonLaunchedArmSaulKadaRuinsStates, sizeof(g_drillBonLaunchedArmSaulKadaRuinsStates)},
-    {"DAT/ST28T.BIN", (void *)&g_drillBonLaunchedArmSaulKadaRuinsSteps, sizeof(g_drillBonLaunchedArmSaulKadaRuinsSteps)},
-    {"DAT/ST28T.BIN", (void *)&g_drillBonLaunchedArmSaulKadaRuinsVariants, sizeof(g_drillBonLaunchedArmSaulKadaRuinsVariants)},
-    {"DAT/ST28T.BIN", (void *)&g_drillBonLaunchedArmVariant1States, sizeof(g_drillBonLaunchedArmVariant1States)},
-    {"DAT/ST28T.BIN", (void *)&g_drillBonLaunchedArmVariant1Steps, sizeof(g_drillBonLaunchedArmVariant1Steps)},
-    {"DAT/ST3302T.BIN", (void *)&g_wojigaironShotVariants, sizeof(g_wojigaironShotVariants)},
-    {"DAT/ST33T.BIN", (void *)&g_wojigaironShotVariants, sizeof(g_wojigaironShotVariants)},
-    {"DAT/ST34T.BIN", (void *)&g_wojigaironShotVariants, sizeof(g_wojigaironShotVariants)},
-    {"DAT/ST45T.BIN", (void *)&g_wojigaironShotVariants, sizeof(g_wojigaironShotVariants)},
-    {0},
-};

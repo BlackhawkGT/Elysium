@@ -31,26 +31,3 @@ ActorFunc g_jakkoCircleSteps[] = {
     Jakko_SpinInPlace,
     Jakko_ShootAtPlayer,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_jakko_5_data[] = {
-    {"DAT/ST0E01T.BIN", (void *)&g_jakkoCircleSteps, sizeof(g_jakkoCircleSteps)},
-    {"DAT/ST0E01T.BIN", (void *)&g_jakkoRiseSteps, sizeof(g_jakkoRiseSteps)},
-    {"DAT/ST0E01T.BIN", (void *)&g_jakkoSwoopInSteps, sizeof(g_jakkoSwoopInSteps)},
-    {"DAT/ST0E02T.BIN", (void *)&g_jakkoCircleSteps, sizeof(g_jakkoCircleSteps)},
-    {"DAT/ST0E02T.BIN", (void *)&g_jakkoRiseSteps, sizeof(g_jakkoRiseSteps)},
-    {"DAT/ST0E02T.BIN", (void *)&g_jakkoSwoopInSteps, sizeof(g_jakkoSwoopInSteps)},
-    {"DAT/ST0ET.BIN", (void *)&g_jakkoCircleSteps, sizeof(g_jakkoCircleSteps)},
-    {"DAT/ST0ET.BIN", (void *)&g_jakkoRiseSteps, sizeof(g_jakkoRiseSteps)},
-    {"DAT/ST0ET.BIN", (void *)&g_jakkoSwoopInSteps, sizeof(g_jakkoSwoopInSteps)},
-    {"DAT/ST1001T.BIN", (void *)&g_jakkoCircleSteps, sizeof(g_jakkoCircleSteps)},
-    {"DAT/ST1001T.BIN", (void *)&g_jakkoRiseSteps, sizeof(g_jakkoRiseSteps)},
-    {"DAT/ST1001T.BIN", (void *)&g_jakkoSwoopInSteps, sizeof(g_jakkoSwoopInSteps)},
-    {"DAT/ST10T.BIN", (void *)&g_jakkoCircleSteps, sizeof(g_jakkoCircleSteps)},
-    {"DAT/ST10T.BIN", (void *)&g_jakkoRiseSteps, sizeof(g_jakkoRiseSteps)},
-    {"DAT/ST10T.BIN", (void *)&g_jakkoSwoopInSteps, sizeof(g_jakkoSwoopInSteps)},
-    {"DAT/ST22T.BIN", (void *)&g_jakkoCircleSteps, sizeof(g_jakkoCircleSteps)},
-    {"DAT/ST22T.BIN", (void *)&g_jakkoRiseSteps, sizeof(g_jakkoRiseSteps)},
-    {"DAT/ST22T.BIN", (void *)&g_jakkoSwoopInSteps, sizeof(g_jakkoSwoopInSteps)},
-    {0},
-};

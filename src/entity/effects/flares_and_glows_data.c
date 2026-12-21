@@ -45,14 +45,3 @@ FlareLayoutEntry g_lensFlareLayouts[32] = {
     { 2640, 0, { 0x180000 } }, { 3056, 1, { 0x100000 } }, { 3136, 0, { 0x180000 } }, { 3584, 1, { 0x100000 } },
     { 3824, 1, { 0x180000 } }, { 3840, 0, { 0x180000 } }, { 4416, 2, { 0x1C0018 } }, { 4608, 1, { 0x100000 } },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_effects_flares_and_glows_data[] = {
-    {"DAT/ST1CT.BIN", (void *)&g_lensFlareColors, sizeof(g_lensFlareColors)},
-    {"DAT/ST1CT.BIN", (void *)&g_lensFlareLayouts, sizeof(g_lensFlareLayouts)},
-    {"DAT/ST1D01T.BIN", (void *)&g_fadingFlickerBurstStates, sizeof(g_fadingFlickerBurstStates)},
-    {"DAT/ST1DT.BIN", (void *)&g_fadingFlickerBurstStates, sizeof(g_fadingFlickerBurstStates)},
-    {"DAT/ST54T.BIN", (void *)&g_lensFlareColors, sizeof(g_lensFlareColors)},
-    {"DAT/ST54T.BIN", (void *)&g_lensFlareLayouts, sizeof(g_lensFlareLayouts)},
-    {0},
-};

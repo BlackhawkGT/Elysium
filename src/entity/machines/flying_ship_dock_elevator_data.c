@@ -36,28 +36,3 @@ uint8_t g_flyingShipDockElevatorChildSettings[2] = {
 
 /* 0x8010782A in DAT/ST1703T.BIN - unused bytes */
 uint16_t g_flyingShipDockElevatorChildSettingsPadding = 0;
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_machines_flying_ship_dock_elevator_data[] = {
-    {"DAT/ST1703T.BIN", (void *)&g_flyingShipDockElevatorChildSettings, sizeof(g_flyingShipDockElevatorChildSettings)},
-    {"DAT/ST1703T.BIN", (void *)&g_flyingShipDockElevatorChildSettingsPadding, sizeof(g_flyingShipDockElevatorChildSettingsPadding)},
-    {"DAT/ST1703T.BIN", (void *)&g_flyingShipDockElevatorCollisionShape, sizeof(g_flyingShipDockElevatorCollisionShape)},
-    {"DAT/ST1703T.BIN", (void *)&g_flyingShipDockElevatorStates, sizeof(g_flyingShipDockElevatorStates)},
-    {"DAT/ST1703T.BIN", (void *)&g_flyingShipDockElevatorSteps, sizeof(g_flyingShipDockElevatorSteps)},
-    {"DAT/ST1704T.BIN", (void *)&g_flyingShipDockElevatorChildSettings, sizeof(g_flyingShipDockElevatorChildSettings)},
-    {"DAT/ST1704T.BIN", (void *)&g_flyingShipDockElevatorChildSettingsPadding, sizeof(g_flyingShipDockElevatorChildSettingsPadding)},
-    {"DAT/ST1704T.BIN", (void *)&g_flyingShipDockElevatorCollisionShape, sizeof(g_flyingShipDockElevatorCollisionShape)},
-    {"DAT/ST1704T.BIN", (void *)&g_flyingShipDockElevatorStates, sizeof(g_flyingShipDockElevatorStates)},
-    {"DAT/ST1704T.BIN", (void *)&g_flyingShipDockElevatorSteps, sizeof(g_flyingShipDockElevatorSteps)},
-    {"DAT/ST1706T.BIN", (void *)&g_flyingShipDockElevatorChildSettings, sizeof(g_flyingShipDockElevatorChildSettings)},
-    {"DAT/ST1706T.BIN", (void *)&g_flyingShipDockElevatorChildSettingsPadding, sizeof(g_flyingShipDockElevatorChildSettingsPadding)},
-    {"DAT/ST1706T.BIN", (void *)&g_flyingShipDockElevatorCollisionShape, sizeof(g_flyingShipDockElevatorCollisionShape)},
-    {"DAT/ST1706T.BIN", (void *)&g_flyingShipDockElevatorStates, sizeof(g_flyingShipDockElevatorStates)},
-    {"DAT/ST1706T.BIN", (void *)&g_flyingShipDockElevatorSteps, sizeof(g_flyingShipDockElevatorSteps)},
-    {"DAT/ST17T.BIN", (void *)&g_flyingShipDockElevatorChildSettings, sizeof(g_flyingShipDockElevatorChildSettings)},
-    {"DAT/ST17T.BIN", (void *)&g_flyingShipDockElevatorChildSettingsPadding, sizeof(g_flyingShipDockElevatorChildSettingsPadding)},
-    {"DAT/ST17T.BIN", (void *)&g_flyingShipDockElevatorCollisionShape, sizeof(g_flyingShipDockElevatorCollisionShape)},
-    {"DAT/ST17T.BIN", (void *)&g_flyingShipDockElevatorStates, sizeof(g_flyingShipDockElevatorStates)},
-    {"DAT/ST17T.BIN", (void *)&g_flyingShipDockElevatorSteps, sizeof(g_flyingShipDockElevatorSteps)},
-    {0},
-};

@@ -383,9 +383,3 @@ MapRenderSettings g_stage5BAreaDrawSettings[1] = {
     { { 0x40, 0x40, 0x40 }, 0, 13107, 8, 0, { 3584, 1792, 896 }, 1, { 3584, 1792, 896 }, 0, 1, 0, 0, 2560, 2816, 5632, 384 },
 };
 /* clang-format on */
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_stage_5b_data[] = {
-    {"DAT/ST5BT.BIN", (void *)&g_stage5BEmptyEventScenes, sizeof(g_stage5BEmptyEventScenes)},
-    {0},
-};

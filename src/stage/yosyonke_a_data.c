@@ -438,9 +438,3 @@ extern signed char g_quadrantDirections[5];
 /* 0x800F4B09 - unused bytes */
 extern uint8_t g_quadrantDirectionsPadding;
 extern uint16_t g_quadrantDirectionsPadding2;
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_yosyonke_a_data[] = {
-    {"DAT/ST08T.BIN", (void *)&g_yosyonkeAStageAreaEvents, sizeof(g_yosyonkeAStageAreaEvents)},
-    {0},
-};

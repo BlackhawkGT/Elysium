@@ -50,22 +50,3 @@ ActorFunc g_pohVariant1SmallFormSteps[] = {
     Poh_Variant1_FallWhileSmall, Poh_StartGrowing,           Poh_Variant1_SinkIntoGround,
     Poh_PlayMotion1ThenFinish,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_poh_data[] = {
-    {"DAT/ST1001T.BIN", (void *)&g_pohSmallFormSteps, sizeof(g_pohSmallFormSteps)},
-    {"DAT/ST1001T.BIN", (void *)&g_pohStates, sizeof(g_pohStates)},
-    {"DAT/ST10T.BIN", (void *)&g_pohSmallFormSteps, sizeof(g_pohSmallFormSteps)},
-    {"DAT/ST10T.BIN", (void *)&g_pohStates, sizeof(g_pohStates)},
-    {"DAT/ST1101T.BIN", (void *)&g_pohSmallFormSteps, sizeof(g_pohSmallFormSteps)},
-    {"DAT/ST1101T.BIN", (void *)&g_pohStates, sizeof(g_pohStates)},
-    {"DAT/ST11T.BIN", (void *)&g_pohSmallFormSteps, sizeof(g_pohSmallFormSteps)},
-    {"DAT/ST11T.BIN", (void *)&g_pohStates, sizeof(g_pohStates)},
-    {"DAT/ST1D01T.BIN", (void *)&g_pohSmallFormSteps, sizeof(g_pohSmallFormSteps)},
-    {"DAT/ST1D01T.BIN", (void *)&g_pohStates, sizeof(g_pohStates)},
-    {"DAT/ST1DT.BIN", (void *)&g_pohSmallFormSteps, sizeof(g_pohSmallFormSteps)},
-    {"DAT/ST1DT.BIN", (void *)&g_pohStates, sizeof(g_pohStates)},
-    {"DAT/ST26T.BIN", (void *)&g_pohVariant1SmallFormSteps, sizeof(g_pohVariant1SmallFormSteps)},
-    {"DAT/ST26T.BIN", (void *)&g_pohVariant1States, sizeof(g_pohVariant1States)},
-    {0},
-};

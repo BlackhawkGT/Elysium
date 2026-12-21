@@ -33,16 +33,3 @@ ActorFunc g_smallNorieibiStates[] = {
     Norieibi_Variant1_OutOfWater,
     Norieibi_Variant1_ExplodeAndDropPickups,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_norieibi_data[] = {
-    {"DAT/ST37T.BIN", (void *)&g_norieibiStates, sizeof(g_norieibiStates)},
-    {"DAT/ST37T.BIN", (void *)&g_norieibiSwimSteps, sizeof(g_norieibiSwimSteps)},
-    {"DAT/ST37T.BIN", (void *)&g_smallNorieibiStates, sizeof(g_smallNorieibiStates)},
-    {"DAT/ST38T.BIN", (void *)&g_norieibiStates, sizeof(g_norieibiStates)},
-    {"DAT/ST38T.BIN", (void *)&g_norieibiSwimSteps, sizeof(g_norieibiSwimSteps)},
-    {"DAT/ST38T.BIN", (void *)&g_smallNorieibiStates, sizeof(g_smallNorieibiStates)},
-    {"DAT/ST50T.BIN", (void *)&g_norieibiStates, sizeof(g_norieibiStates)},
-    {"DAT/ST50T.BIN", (void *)&g_norieibiSwimSteps, sizeof(g_norieibiSwimSteps)},
-    {0},
-};

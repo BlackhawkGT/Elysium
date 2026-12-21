@@ -18,12 +18,3 @@ ModelFunc g_spinningPlatformVariant1States[] = {
     SpinningPlatform_Variant1_RunVariant,
     DoNothing,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_models_spinning_platform_3_data[] = {
-    {"DAT/ST12T.BIN", (void *)&g_spinningPlatformVariant1States, sizeof(g_spinningPlatformVariant1States)},
-    {"DAT/ST12T.BIN", (void *)&g_spinningPlatformVariant2States, sizeof(g_spinningPlatformVariant2States)},
-    {"DAT/ST14T.BIN", (void *)&g_spinningPlatformVariant1States, sizeof(g_spinningPlatformVariant1States)},
-    {"DAT/ST43T.BIN", (void *)&g_spinningPlatformVariant1States, sizeof(g_spinningPlatformVariant1States)},
-    {0},
-};

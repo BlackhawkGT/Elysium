@@ -9,18 +9,3 @@ MapScreenRoom g_calincaMapRooms[18] = {
     { 0, 0, 1, 0, 37, 107 }, { 0, 0, 1, 0, 27, 97 },   { 0, 0, 1, 0, 41, 95 },   { 0, 0, 1, 0, 39, 101 },
     { 0, 0, 1, 0, 38, 99 },  { 0, 0, 1, 0, 41, 99 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_world_minimap_drawing_4_data[] = {
-    {"DAT/ST08T.BIN", (void *)&g_calincaMapRooms, sizeof(g_calincaMapRooms)},
-    {"DAT/ST09T.BIN", (void *)&g_calincaMapRooms, sizeof(g_calincaMapRooms)},
-    {"DAT/ST0AT.BIN", (void *)&g_calincaMapRooms, sizeof(g_calincaMapRooms)},
-    {"DAT/ST0BT.BIN", (void *)&g_calincaMapRooms, sizeof(g_calincaMapRooms)},
-    {"DAT/ST0CT.BIN", (void *)&g_calincaMapRooms, sizeof(g_calincaMapRooms)},
-    {"DAT/ST0DT.BIN", (void *)&g_calincaMapRooms, sizeof(g_calincaMapRooms)},
-    {"DAT/ST0E01T.BIN", (void *)&g_calincaMapRooms, sizeof(g_calincaMapRooms)},
-    {"DAT/ST0E02T.BIN", (void *)&g_calincaMapRooms, sizeof(g_calincaMapRooms)},
-    {"DAT/ST0ET.BIN", (void *)&g_calincaMapRooms, sizeof(g_calincaMapRooms)},
-    {"DAT/ST47T.BIN", (void *)&g_calincaMapRooms, sizeof(g_calincaMapRooms)},
-    {0},
-};

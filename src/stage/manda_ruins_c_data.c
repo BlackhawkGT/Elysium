@@ -909,6 +909,6 @@ SpawnSpot g_mandaRuinsCJakko2Spots[3] = {
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_manda_ruins_c_data[] = {
-    {"DAT/ST14T.BIN", (void *)&g_mandaRuinsCStageAreaEvents, sizeof(g_mandaRuinsCStageAreaEvents)},
+    {"DAT/ST14T.BIN", &g_mandaRuinsCAreaSignals, sizeof(g_mandaRuinsCAreaSignals)},
     {0},
 };

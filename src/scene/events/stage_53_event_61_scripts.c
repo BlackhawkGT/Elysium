@@ -38,11 +38,3 @@ SceneWord g_stage53Event61CameraScript[] = {
     SCENE_CAMERA_ANGLE(3820, 3994, 0),
     SCENE_END,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_stage_53_event_61_scripts[] = {
-    {"DAT/ST5301T.BIN", (void *)&g_stage53Event61CameraScript, sizeof(g_stage53Event61CameraScript)},
-    {"DAT/ST5302T.BIN", (void *)&g_stage53Event61CameraScript, sizeof(g_stage53Event61CameraScript)},
-    {"DAT/ST53T.BIN", (void *)&g_stage53Event61CameraScript, sizeof(g_stage53Event61CameraScript)},
-    {0},
-};

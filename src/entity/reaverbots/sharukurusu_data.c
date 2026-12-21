@@ -67,34 +67,3 @@ CollisionShape g_sharukurusuCollisionShape = { -78, 78, -156, 0, -78, 78 };
 
 /* 0x80100978 in DAT/ST27T.BIN - unused bytes */
 uint32_t g_sharukurusuCollisionShapePadding[3] = { 0, 0, 0 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_sharukurusu_data[] = {
-    {"DAT/ST27T.BIN", (void *)&g_sharukurusuCloseRangeApproachAngles, sizeof(g_sharukurusuCloseRangeApproachAngles)},
-    {"DAT/ST27T.BIN", (void *)&g_sharukurusuCollisionShape, sizeof(g_sharukurusuCollisionShape)},
-    {"DAT/ST27T.BIN", (void *)&g_sharukurusuCollisionShapePadding, sizeof(g_sharukurusuCollisionShapePadding)},
-    {"DAT/ST27T.BIN", (void *)&g_sharukurusuModelVariants, sizeof(g_sharukurusuModelVariants)},
-    {"DAT/ST27T.BIN", (void *)&g_sharukurusuStates, sizeof(g_sharukurusuStates)},
-    {"DAT/ST27T.BIN", (void *)&g_sharukurusuSteps, sizeof(g_sharukurusuSteps)},
-    {"DAT/ST27T.BIN", (void *)&g_sharukurusuVariant1States, sizeof(g_sharukurusuVariant1States)},
-    {"DAT/ST27T.BIN", (void *)&g_sharukurusuVariant1Steps, sizeof(g_sharukurusuVariant1Steps)},
-    {"DAT/ST2ET.BIN", (void *)&g_sharukurusuCloseRangeApproachAngles, sizeof(g_sharukurusuCloseRangeApproachAngles)},
-    {"DAT/ST2ET.BIN", (void *)&g_sharukurusuCollisionShape, sizeof(g_sharukurusuCollisionShape)},
-    {"DAT/ST2ET.BIN", (void *)&g_sharukurusuCollisionShapePadding, sizeof(g_sharukurusuCollisionShapePadding)},
-    {"DAT/ST2ET.BIN", (void *)&g_sharukurusuModelVariants, sizeof(g_sharukurusuModelVariants)},
-    {"DAT/ST2ET.BIN", (void *)&g_sharukurusuStates, sizeof(g_sharukurusuStates)},
-    {"DAT/ST2ET.BIN", (void *)&g_sharukurusuSteps, sizeof(g_sharukurusuSteps)},
-    {"DAT/ST4FT.BIN", (void *)&g_sharukurusuCloseRangeApproachAngles, sizeof(g_sharukurusuCloseRangeApproachAngles)},
-    {"DAT/ST4FT.BIN", (void *)&g_sharukurusuCollisionShape, sizeof(g_sharukurusuCollisionShape)},
-    {"DAT/ST4FT.BIN", (void *)&g_sharukurusuCollisionShapePadding, sizeof(g_sharukurusuCollisionShapePadding)},
-    {"DAT/ST4FT.BIN", (void *)&g_sharukurusuModelVariants, sizeof(g_sharukurusuModelVariants)},
-    {"DAT/ST4FT.BIN", (void *)&g_sharukurusuStates, sizeof(g_sharukurusuStates)},
-    {"DAT/ST4FT.BIN", (void *)&g_sharukurusuSteps, sizeof(g_sharukurusuSteps)},
-    {"DAT/ST55T.BIN", (void *)&g_sharukurusuCloseRangeApproachAngles, sizeof(g_sharukurusuCloseRangeApproachAngles)},
-    {"DAT/ST55T.BIN", (void *)&g_sharukurusuCollisionShape, sizeof(g_sharukurusuCollisionShape)},
-    {"DAT/ST55T.BIN", (void *)&g_sharukurusuCollisionShapePadding, sizeof(g_sharukurusuCollisionShapePadding)},
-    {"DAT/ST55T.BIN", (void *)&g_sharukurusuModelVariants, sizeof(g_sharukurusuModelVariants)},
-    {"DAT/ST55T.BIN", (void *)&g_sharukurusuStates, sizeof(g_sharukurusuStates)},
-    {"DAT/ST55T.BIN", (void *)&g_sharukurusuSteps, sizeof(g_sharukurusuSteps)},
-    {0},
-};

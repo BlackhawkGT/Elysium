@@ -16,12 +16,3 @@ ActorFunc g_mammooVariant4Steps[] = {
     Mammoo_Variant4_CryThenRunHome, Mammoo_Variant4_RunHome,
     Mammoo_Variant4_TurnBackHome,   Mammoo_Die,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_mammoo_2_data[] = {
-    {"DAT/ST1D01T.BIN", (void *)&g_mammooVariant4Steps, sizeof(g_mammooVariant4Steps)},
-    {"DAT/ST1DT.BIN", (void *)&g_mammooVariant4Steps, sizeof(g_mammooVariant4Steps)},
-    {"DAT/ST2DT.BIN", (void *)&g_mammooVariant4Steps, sizeof(g_mammooVariant4Steps)},
-    {"DAT/ST4FT.BIN", (void *)&g_mammooVariant4Steps, sizeof(g_mammooVariant4Steps)},
-    {0},
-};

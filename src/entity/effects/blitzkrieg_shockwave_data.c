@@ -91,23 +91,7 @@ int16_t *g_blitzkriegShockwaveData = 0;
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_effects_blitzkrieg_shockwave_data[] = {
-    {"DAT/ST2BT.BIN", (void *)&g_kimotomaCPropsVariants, sizeof(g_kimotomaCPropsVariants)},
-    {"DAT/ST3C01T.BIN", (void *)&g_blitzkriegShockwaveData, sizeof(g_blitzkriegShockwaveData)},
-    {"DAT/ST3C01T.BIN", (void *)&g_blitzkriegShockwaveLongWaveStates, sizeof(g_blitzkriegShockwaveLongWaveStates)},
-    {"DAT/ST3C01T.BIN", (void *)&g_blitzkriegShockwaveShortWaveStates, sizeof(g_blitzkriegShockwaveShortWaveStates)},
-    {"DAT/ST3C01T.BIN", (void *)&g_blitzkriegShockwaveSpawnerStates, sizeof(g_blitzkriegShockwaveSpawnerStates)},
-    {"DAT/ST3C01T.BIN", (void *)&g_blitzkriegShockwaveStatesByKind, sizeof(g_blitzkriegShockwaveStatesByKind)},
-    {"DAT/ST3C01T.BIN", (void *)&g_blitzkriegThrownGoodsSpinningRingStates, sizeof(g_blitzkriegThrownGoodsSpinningRingStates)},
-    {"DAT/ST3C01T.BIN", (void *)&g_blitzkriegThrownGoodsStates, sizeof(g_blitzkriegThrownGoodsStates)},
-    {"DAT/ST3C01T.BIN", (void *)&g_blitzkriegThrownGoodsTumbleStates, sizeof(g_blitzkriegThrownGoodsTumbleStates)},
-    {"DAT/ST3CT.BIN", (void *)&g_blitzkriegShockwaveData, sizeof(g_blitzkriegShockwaveData)},
-    {"DAT/ST3CT.BIN", (void *)&g_blitzkriegShockwaveLongWaveStates, sizeof(g_blitzkriegShockwaveLongWaveStates)},
-    {"DAT/ST3CT.BIN", (void *)&g_blitzkriegShockwaveShortWaveStates, sizeof(g_blitzkriegShockwaveShortWaveStates)},
-    {"DAT/ST3CT.BIN", (void *)&g_blitzkriegShockwaveSpawnerStates, sizeof(g_blitzkriegShockwaveSpawnerStates)},
-    {"DAT/ST3CT.BIN", (void *)&g_blitzkriegShockwaveStatesByKind, sizeof(g_blitzkriegShockwaveStatesByKind)},
-    {"DAT/ST3CT.BIN", (void *)&g_blitzkriegThrownGoodsSpinningRingStates, sizeof(g_blitzkriegThrownGoodsSpinningRingStates)},
-    {"DAT/ST3CT.BIN", (void *)&g_blitzkriegThrownGoodsStates, sizeof(g_blitzkriegThrownGoodsStates)},
-    {"DAT/ST3CT.BIN", (void *)&g_blitzkriegThrownGoodsTumbleStates, sizeof(g_blitzkriegThrownGoodsTumbleStates)},
-    {"DAT/ST5CT.BIN", (void *)&g_seraMissileGlowStates, sizeof(g_seraMissileGlowStates)},
+    {"DAT/ST3C01T.BIN", &g_blitzkriegShockwaveData, sizeof(g_blitzkriegShockwaveData)},
+    {"DAT/ST3CT.BIN", &g_blitzkriegShockwaveData, sizeof(g_blitzkriegShockwaveData)},
     {0},
 };

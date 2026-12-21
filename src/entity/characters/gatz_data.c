@@ -87,16 +87,6 @@ SceneActorData *g_gatzAfterForbiddenIslandData = 0;
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_characters_gatz_data[] = {
-    {"DAT/ST03T.BIN", (void *)&g_gatzOpeningPart2Variants, sizeof(g_gatzOpeningPart2Variants)},
-    {"DAT/ST1CT.BIN", (void *)&g_gatzAfterForbiddenIslandData, sizeof(g_gatzAfterForbiddenIslandData)},
-    {"DAT/ST1CT.BIN", (void *)&g_gatzAfterForbiddenIslandSceneSteps, sizeof(g_gatzAfterForbiddenIslandSceneSteps)},
-    {"DAT/ST1CT.BIN", (void *)&g_gatzAfterForbiddenIslandStates, sizeof(g_gatzAfterForbiddenIslandStates)},
-    {"DAT/ST1CT.BIN", (void *)&g_gatzUnusedEyeSteps, sizeof(g_gatzUnusedEyeSteps)},
-    {"DAT/ST1CT.BIN", (void *)&g_gatzUnusedEyes, sizeof(g_gatzUnusedEyes)},
-    {"DAT/ST1CT.BIN", (void *)&g_gatzUnusedFaceCues, sizeof(g_gatzUnusedFaceCues)},
-    {"DAT/ST1CT.BIN", (void *)&g_gatzUnusedMouth, sizeof(g_gatzUnusedMouth)},
-    {"DAT/ST1CT.BIN", (void *)&g_gatzUnusedMouthSteps0, sizeof(g_gatzUnusedMouthSteps0)},
-    {"DAT/ST1CT.BIN", (void *)&g_gatzUnusedMouthSteps1, sizeof(g_gatzUnusedMouthSteps1)},
-    {"DAT/ST3AT.BIN", (void *)&g_gatzGrampsShipSceneVariants, sizeof(g_gatzGrampsShipSceneVariants)},
+    {"DAT/ST1CT.BIN", &g_gatzAfterForbiddenIslandData, sizeof(g_gatzAfterForbiddenIslandData)},
     {0},
 };

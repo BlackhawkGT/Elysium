@@ -43,14 +43,3 @@ SmallEntityFunc g_saulKadaRuinsCGroupTriggerStates[] = {
     ResetSpawnerAndStart,
     RunSaulKadaRuinsCGroupTrigger,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_saul_kada_ruins_group_triggers_data[] = {
-    {"DAT/ST26T.BIN", (void *)&g_saulKadaRuinsAGroupTriggerVariants, sizeof(g_saulKadaRuinsAGroupTriggerVariants)},
-    {"DAT/ST27T.BIN", (void *)&g_saulKadaRuinsBGroupTriggerVariants, sizeof(g_saulKadaRuinsBGroupTriggerVariants)},
-    {"DAT/ST28T.BIN", (void *)&g_saulKadaRuinsCGroupTriggerStates, sizeof(g_saulKadaRuinsCGroupTriggerStates)},
-    {"DAT/ST28T.BIN", (void *)&g_saulKadaRuinsCGroupTriggerVariants, sizeof(g_saulKadaRuinsCGroupTriggerVariants)},
-    {"DAT/ST2BT.BIN", (void *)&g_kimotomaCSpawnerStates, sizeof(g_kimotomaCSpawnerStates)},
-    {"DAT/ST34T.BIN", (void *)&g_saulKadaRuinsEGroupTriggerVariants, sizeof(g_saulKadaRuinsEGroupTriggerVariants)},
-    {0},
-};

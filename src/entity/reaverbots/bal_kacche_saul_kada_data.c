@@ -17,12 +17,3 @@ ActorFunc g_balKaccheSaulKadaStates[] = {
 CollisionCylinder g_balKaccheSaulKadaExtraCollisionShapes[1] = {
     { 0, 0, 0, 80, -80, 80 },
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_bal_kacche_saul_kada_data[] = {
-    {"DAT/ST27T.BIN", (void *)&g_balKaccheSaulKadaExtraCollisionShapes, sizeof(g_balKaccheSaulKadaExtraCollisionShapes)},
-    {"DAT/ST27T.BIN", (void *)&g_balKaccheSaulKadaStates, sizeof(g_balKaccheSaulKadaStates)},
-    {"DAT/ST34T.BIN", (void *)&g_balKaccheSaulKadaExtraCollisionShapes, sizeof(g_balKaccheSaulKadaExtraCollisionShapes)},
-    {"DAT/ST34T.BIN", (void *)&g_balKaccheSaulKadaStates, sizeof(g_balKaccheSaulKadaStates)},
-    {0},
-};

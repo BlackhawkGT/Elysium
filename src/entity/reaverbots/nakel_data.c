@@ -68,24 +68,3 @@ uint16_t g_nakelLeapAcrossFrameMoveZ[50] = {
     65495, 65495, 65495, 65495, 65495, 65495, 65495, 65495, 65495, 65495, 65495, 65495, 65495,
     65495, 65495, 65495, 65495, 65495, 65495, 65495, 65495, 65495, 65495, 65495,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_reaverbots_nakel_data[] = {
-    {"DAT/ST27T.BIN", (void *)&g_nakelCollisionShape, sizeof(g_nakelCollisionShape)},
-    {"DAT/ST27T.BIN", (void *)&g_nakelExtraCollisionShapes, sizeof(g_nakelExtraCollisionShapes)},
-    {"DAT/ST27T.BIN", (void *)&g_nakelFightSteps, sizeof(g_nakelFightSteps)},
-    {"DAT/ST27T.BIN", (void *)&g_nakelLeapAcrossFrameMoveY, sizeof(g_nakelLeapAcrossFrameMoveY)},
-    {"DAT/ST27T.BIN", (void *)&g_nakelLeapAcrossFrameMoveZ, sizeof(g_nakelLeapAcrossFrameMoveZ)},
-    {"DAT/ST27T.BIN", (void *)&g_nakelPoseAdvance, sizeof(g_nakelPoseAdvance)},
-    {"DAT/ST27T.BIN", (void *)&g_nakelPoseRise, sizeof(g_nakelPoseRise)},
-    {"DAT/ST27T.BIN", (void *)&g_nakelStates, sizeof(g_nakelStates)},
-    {"DAT/ST34T.BIN", (void *)&g_nakelCollisionShape, sizeof(g_nakelCollisionShape)},
-    {"DAT/ST34T.BIN", (void *)&g_nakelFightSteps, sizeof(g_nakelFightSteps)},
-    {"DAT/ST34T.BIN", (void *)&g_nakelLeapAcrossFrameMoveY, sizeof(g_nakelLeapAcrossFrameMoveY)},
-    {"DAT/ST34T.BIN", (void *)&g_nakelLeapAcrossFrameMoveZ, sizeof(g_nakelLeapAcrossFrameMoveZ)},
-    {"DAT/ST34T.BIN", (void *)&g_nakelPoseAdvance, sizeof(g_nakelPoseAdvance)},
-    {"DAT/ST34T.BIN", (void *)&g_nakelPoseRise, sizeof(g_nakelPoseRise)},
-    {"DAT/ST34T.BIN", (void *)&g_nakelSaulKadaRuinsEExtraCollisionShapes, sizeof(g_nakelSaulKadaRuinsEExtraCollisionShapes)},
-    {"DAT/ST34T.BIN", (void *)&g_nakelStates, sizeof(g_nakelStates)},
-    {0},
-};

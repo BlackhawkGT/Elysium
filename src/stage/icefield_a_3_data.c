@@ -55,22 +55,3 @@ uint32_t g_icefieldAEarlyAutoNavAreas[7] = {
 uint32_t g_icefieldALateAutoNavAreas[7] = {
     0x1000104, 0x2011010, 0x2031110, 0x2051011, 0x207101D, 0x109121D, 0x7A0FFFF,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_icefield_a_3_data[] = {
-    {"DAT/ST1001T.BIN", (void *)&g_icefieldAEarlyAutoNavAreas, sizeof(g_icefieldAEarlyAutoNavAreas)},
-    {"DAT/ST1001T.BIN", (void *)&g_icefieldAEarlyAutoNavExits, sizeof(g_icefieldAEarlyAutoNavExits)},
-    {"DAT/ST1001T.BIN", (void *)&g_icefieldALateAutoNavAreas, sizeof(g_icefieldALateAutoNavAreas)},
-    {"DAT/ST1001T.BIN", (void *)&g_icefieldALateAutoNavExits, sizeof(g_icefieldALateAutoNavExits)},
-    {"DAT/ST1001T.BIN", (void *)&g_stageAreaFirstSpawn, sizeof(g_stageAreaFirstSpawn)},
-    {"DAT/ST1001T.BIN", (void *)&g_stageAreaSecondSpawn, sizeof(g_stageAreaSecondSpawn)},
-    {"DAT/ST1001T.BIN", (void *)&g_unusedIcefieldAArea1Bytes, sizeof(g_unusedIcefieldAArea1Bytes)},
-    {"DAT/ST10T.BIN", (void *)&g_icefieldAEarlyAutoNavAreas, sizeof(g_icefieldAEarlyAutoNavAreas)},
-    {"DAT/ST10T.BIN", (void *)&g_icefieldAEarlyAutoNavExits, sizeof(g_icefieldAEarlyAutoNavExits)},
-    {"DAT/ST10T.BIN", (void *)&g_icefieldALateAutoNavAreas, sizeof(g_icefieldALateAutoNavAreas)},
-    {"DAT/ST10T.BIN", (void *)&g_icefieldALateAutoNavExits, sizeof(g_icefieldALateAutoNavExits)},
-    {"DAT/ST10T.BIN", (void *)&g_stageAreaFirstSpawn, sizeof(g_stageAreaFirstSpawn)},
-    {"DAT/ST10T.BIN", (void *)&g_stageAreaSecondSpawn, sizeof(g_stageAreaSecondSpawn)},
-    {"DAT/ST10T.BIN", (void *)&g_unusedIcefieldAArea1Bytes, sizeof(g_unusedIcefieldAArea1Bytes)},
-    {0},
-};

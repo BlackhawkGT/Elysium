@@ -145,26 +145,3 @@ SceneWord g_stage39Event05CameraScript[] = {
     SCENE_CAMERA_ANGLE(3536, 428, 320),
     SCENE_END,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_scene_events_stage_39_event_05_scripts[] = {
-    {"DAT/ST3901T.BIN", (void *)&g_stage39Event05CameraScript, sizeof(g_stage39Event05CameraScript)},
-    {"DAT/ST3901T.BIN", (void *)&g_stage39Event05Slot0Spawn, sizeof(g_stage39Event05Slot0Spawn)},
-    {"DAT/ST3901T.BIN", (void *)&g_stage39Event05Slot1Spawn, sizeof(g_stage39Event05Slot1Spawn)},
-    {"DAT/ST3901T.BIN", (void *)&g_stage39Event05Slot2Spawn, sizeof(g_stage39Event05Slot2Spawn)},
-    {"DAT/ST3901T.BIN", (void *)&g_stage39Event05Slot3Spawn, sizeof(g_stage39Event05Slot3Spawn)},
-    {"DAT/ST3901T.BIN", (void *)&g_stage39Event05Slot4Spawn, sizeof(g_stage39Event05Slot4Spawn)},
-    {"DAT/ST3901T.BIN", (void *)&g_stage39Event05Slot5Spawn, sizeof(g_stage39Event05Slot5Spawn)},
-    {"DAT/ST3901T.BIN", (void *)&g_stage39Event05Slot6Spawn, sizeof(g_stage39Event05Slot6Spawn)},
-    {"DAT/ST3901T.BIN", (void *)&g_stage39Event05Slot7Spawn, sizeof(g_stage39Event05Slot7Spawn)},
-    {"DAT/ST39T.BIN", (void *)&g_stage39Event05CameraScript, sizeof(g_stage39Event05CameraScript)},
-    {"DAT/ST39T.BIN", (void *)&g_stage39Event05Slot0Spawn, sizeof(g_stage39Event05Slot0Spawn)},
-    {"DAT/ST39T.BIN", (void *)&g_stage39Event05Slot1Spawn, sizeof(g_stage39Event05Slot1Spawn)},
-    {"DAT/ST39T.BIN", (void *)&g_stage39Event05Slot2Spawn, sizeof(g_stage39Event05Slot2Spawn)},
-    {"DAT/ST39T.BIN", (void *)&g_stage39Event05Slot3Spawn, sizeof(g_stage39Event05Slot3Spawn)},
-    {"DAT/ST39T.BIN", (void *)&g_stage39Event05Slot4Spawn, sizeof(g_stage39Event05Slot4Spawn)},
-    {"DAT/ST39T.BIN", (void *)&g_stage39Event05Slot5Spawn, sizeof(g_stage39Event05Slot5Spawn)},
-    {"DAT/ST39T.BIN", (void *)&g_stage39Event05Slot6Spawn, sizeof(g_stage39Event05Slot6Spawn)},
-    {"DAT/ST39T.BIN", (void *)&g_stage39Event05Slot7Spawn, sizeof(g_stage39Event05Slot7Spawn)},
-    {0},
-};

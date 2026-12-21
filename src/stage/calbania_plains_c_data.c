@@ -2097,10 +2097,3 @@ SceneWord g_calbaniaEvent57CameraScript[11] = {
     SCENE_AT_FRAME(0), SCENE_CAMERA_PLACED, SCENE_FOCUS_ON_ENTITY(0, 256, 64, 256), SCENE_CAMERA_AT(2048, -1792, 7200),
     SCENE_END,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_calbania_plains_c_data[] = {
-    {"DAT/ST23T.BIN", (void *)&g_calbaniaPlainsCStageAreaEvents, sizeof(g_calbaniaPlainsCStageAreaEvents)},
-    {"DAT/ST23T.BIN", (void *)&g_stageAreaSpawnPair, sizeof(g_stageAreaSpawnPair)},
-    {0},
-};

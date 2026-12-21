@@ -94,37 +94,3 @@ CollisionShape g_rollNinoArrivalCollisionShape = { -32, 32, -180, 0, -32, 32 };
 
 /* 0x80106BD0 */
 CollisionShape g_rollFlyingShipDockSceneCollisionShape = { -32, 32, -180, 0, -32, 32 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_characters_roll_cutscenes_data[] = {
-    {"DAT/ST1703T.BIN", (void *)&g_rollFlyingShipDockSceneCollisionShape, sizeof(g_rollFlyingShipDockSceneCollisionShape)},
-    {"DAT/ST1703T.BIN", (void *)&g_rollFlyingShipDockSceneStates, sizeof(g_rollFlyingShipDockSceneStates)},
-    {"DAT/ST1703T.BIN", (void *)&g_rollFlyingShipDockSceneTalkSteps, sizeof(g_rollFlyingShipDockSceneTalkSteps)},
-    {"DAT/ST1703T.BIN", (void *)&g_rollFlyingShipDockSceneWalkAwaySteps, sizeof(g_rollFlyingShipDockSceneWalkAwaySteps)},
-    {"DAT/ST1704T.BIN", (void *)&g_rollFlyingShipDockSceneCollisionShape, sizeof(g_rollFlyingShipDockSceneCollisionShape)},
-    {"DAT/ST1704T.BIN", (void *)&g_rollFlyingShipDockSceneStates, sizeof(g_rollFlyingShipDockSceneStates)},
-    {"DAT/ST1704T.BIN", (void *)&g_rollFlyingShipDockSceneTalkSteps, sizeof(g_rollFlyingShipDockSceneTalkSteps)},
-    {"DAT/ST1704T.BIN", (void *)&g_rollFlyingShipDockSceneWalkAwaySteps, sizeof(g_rollFlyingShipDockSceneWalkAwaySteps)},
-    {"DAT/ST1706T.BIN", (void *)&g_rollFlyingShipDockSceneCollisionShape, sizeof(g_rollFlyingShipDockSceneCollisionShape)},
-    {"DAT/ST1706T.BIN", (void *)&g_rollFlyingShipDockSceneStates, sizeof(g_rollFlyingShipDockSceneStates)},
-    {"DAT/ST1706T.BIN", (void *)&g_rollFlyingShipDockSceneTalkSteps, sizeof(g_rollFlyingShipDockSceneTalkSteps)},
-    {"DAT/ST1706T.BIN", (void *)&g_rollFlyingShipDockSceneWalkAwaySteps, sizeof(g_rollFlyingShipDockSceneWalkAwaySteps)},
-    {"DAT/ST17T.BIN", (void *)&g_rollFlyingShipDockSceneCollisionShape, sizeof(g_rollFlyingShipDockSceneCollisionShape)},
-    {"DAT/ST17T.BIN", (void *)&g_rollFlyingShipDockSceneStates, sizeof(g_rollFlyingShipDockSceneStates)},
-    {"DAT/ST17T.BIN", (void *)&g_rollFlyingShipDockSceneTalkSteps, sizeof(g_rollFlyingShipDockSceneTalkSteps)},
-    {"DAT/ST17T.BIN", (void *)&g_rollFlyingShipDockSceneWalkAwaySteps, sizeof(g_rollFlyingShipDockSceneWalkAwaySteps)},
-    {"DAT/ST1802T.BIN", (void *)&g_rollNinoRoofSceneCueSteps, sizeof(g_rollNinoRoofSceneCueSteps)},
-    {"DAT/ST1802T.BIN", (void *)&g_rollNinoRoofSceneVariants, sizeof(g_rollNinoRoofSceneVariants)},
-    {"DAT/ST1804T.BIN", (void *)&g_rollNinoRoofSceneCueSteps, sizeof(g_rollNinoRoofSceneCueSteps)},
-    {"DAT/ST1804T.BIN", (void *)&g_rollNinoRoofSceneVariants, sizeof(g_rollNinoRoofSceneVariants)},
-    {"DAT/ST18T.BIN", (void *)&g_rollNinoRoofSceneCueSteps, sizeof(g_rollNinoRoofSceneCueSteps)},
-    {"DAT/ST18T.BIN", (void *)&g_rollNinoRoofSceneVariants, sizeof(g_rollNinoRoofSceneVariants)},
-    {"DAT/ST3901T.BIN", (void *)&g_rollFlutterBeforeElysiumVariants, sizeof(g_rollFlutterBeforeElysiumVariants)},
-    {"DAT/ST39T.BIN", (void *)&g_rollFlutterBeforeElysiumVariants, sizeof(g_rollFlutterBeforeElysiumVariants)},
-    {"DAT/ST46T.BIN", (void *)&g_rollNinoArrivalCollisionShape, sizeof(g_rollNinoArrivalCollisionShape)},
-    {"DAT/ST46T.BIN", (void *)&g_rollNinoArrivalStates, sizeof(g_rollNinoArrivalStates)},
-    {"DAT/ST46T.BIN", (void *)&g_rollNinoArrivalVariants, sizeof(g_rollNinoArrivalVariants)},
-    {"DAT/ST4BT.BIN", (void *)&g_rollSulphurBottomStates, sizeof(g_rollSulphurBottomStates)},
-    {"DAT/ST52T.BIN", (void *)&g_rollAfterGeetzBattleVariants, sizeof(g_rollAfterGeetzBattleVariants)},
-    {0},
-};

@@ -19,15 +19,15 @@ void *g_animatedQuadData = 0;
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_scene_scene_resource_initializers_data[] = {
-    {"DAT/ST1CT.BIN", (void *)&g_animatedQuadData, sizeof(g_animatedQuadData)},
-    {"DAT/ST1CT.BIN", (void *)&g_growingPulseGlowData, sizeof(g_growingPulseGlowData)},
-    {"DAT/ST1CT.BIN", (void *)&g_lensFlareData, sizeof(g_lensFlareData)},
-    {"DAT/ST1CT.BIN", (void *)&g_screenOverlayData, sizeof(g_screenOverlayData)},
-    {"DAT/ST1CT.BIN", (void *)&g_sparkingGlowData, sizeof(g_sparkingGlowData)},
-    {"DAT/ST54T.BIN", (void *)&g_animatedQuadData, sizeof(g_animatedQuadData)},
-    {"DAT/ST54T.BIN", (void *)&g_growingPulseGlowData, sizeof(g_growingPulseGlowData)},
-    {"DAT/ST54T.BIN", (void *)&g_lensFlareData, sizeof(g_lensFlareData)},
-    {"DAT/ST54T.BIN", (void *)&g_screenOverlayData, sizeof(g_screenOverlayData)},
-    {"DAT/ST54T.BIN", (void *)&g_sparkingGlowData, sizeof(g_sparkingGlowData)},
+    {"DAT/ST1CT.BIN", &g_animatedQuadData, sizeof(g_animatedQuadData)},
+    {"DAT/ST1CT.BIN", &g_growingPulseGlowData, sizeof(g_growingPulseGlowData)},
+    {"DAT/ST1CT.BIN", &g_lensFlareData, sizeof(g_lensFlareData)},
+    {"DAT/ST1CT.BIN", &g_screenOverlayData, sizeof(g_screenOverlayData)},
+    {"DAT/ST1CT.BIN", &g_sparkingGlowData, sizeof(g_sparkingGlowData)},
+    {"DAT/ST54T.BIN", &g_animatedQuadData, sizeof(g_animatedQuadData)},
+    {"DAT/ST54T.BIN", &g_growingPulseGlowData, sizeof(g_growingPulseGlowData)},
+    {"DAT/ST54T.BIN", &g_lensFlareData, sizeof(g_lensFlareData)},
+    {"DAT/ST54T.BIN", &g_screenOverlayData, sizeof(g_screenOverlayData)},
+    {"DAT/ST54T.BIN", &g_sparkingGlowData, sizeof(g_sparkingGlowData)},
     {0},
 };

@@ -16,16 +16,3 @@ ModelFunc g_muttiStates[] = {
 int16_t g_muttiBlastOffsets[16] = {
     256, 96, 128, 0, -256, -64, -128, 0, 256, 64, 128, 0, -256, -96, -128, 0,
 };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_entity_bosses_mutti_data[] = {
-    {"DAT/ST1703T.BIN", (void *)&g_muttiBlastOffsets, sizeof(g_muttiBlastOffsets)},
-    {"DAT/ST1703T.BIN", (void *)&g_muttiStates, sizeof(g_muttiStates)},
-    {"DAT/ST1704T.BIN", (void *)&g_muttiBlastOffsets, sizeof(g_muttiBlastOffsets)},
-    {"DAT/ST1704T.BIN", (void *)&g_muttiStates, sizeof(g_muttiStates)},
-    {"DAT/ST1706T.BIN", (void *)&g_muttiBlastOffsets, sizeof(g_muttiBlastOffsets)},
-    {"DAT/ST1706T.BIN", (void *)&g_muttiStates, sizeof(g_muttiStates)},
-    {"DAT/ST17T.BIN", (void *)&g_muttiBlastOffsets, sizeof(g_muttiBlastOffsets)},
-    {"DAT/ST17T.BIN", (void *)&g_muttiStates, sizeof(g_muttiStates)},
-    {0},
-};

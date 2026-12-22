@@ -48,6 +48,12 @@ enum class ItemKind {
     kRipple
 };
 
+enum class DepthRule : uint8_t {
+    kTrueDepth,
+    kByGameOrder,  // over what the game draws before it
+    kOnFloor,      // never lower than just above the floor it stands on
+};
+
 // A model, ground tile, map piece, sky layer, effect queue item or effect remade on its own (from kLockOn on) that the
 // game drew. The owner is a model's or a sky layer's; fog_step is -1 for a model without fog.
 struct Item {
@@ -57,6 +63,7 @@ struct Item {
     int fog_step;
     bool made_here;
     ItemKind kind;
+    DepthRule depth_rule = DepthRule::kTrueDepth;
 };
 
 struct TextureCoordinates {

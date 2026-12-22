@@ -12,7 +12,6 @@
 #include "game_platform/drawing/packet_memory.h"
 #include "game_platform/drawing/map_tile.h"
 #include "game_platform/text/message_text.h"
-#include "game_platform/objects.h"
 #include "game_platform/screens/ui_screens.h"
 #include "platform/log_file.h"
 #include "platform/portable_math.h"
@@ -166,20 +165,6 @@ std::vector<renderer::Surface> g_shadow_columns;
 int g_columns_narrowed = -1;
 std::vector<int> g_model_marks;
 
-// Characters and things the game places partly under the ground, which the PS1 draws over it since the ground comes
-// first
-struct ByGameOrder {
-    int list;  // OBJECT_ACTORS, or OBJECT_MODELS for one of the stage's own models
-    uint8_t stage;
-    uint8_t type;  // its type in the stage's list
-};
-constexpr ByGameOrder kByGameOrder[] = {
-    {OBJECT_ACTORS, 0x54, 0x0B},  // the ending's Servbot, a third of him under the grass
-    {OBJECT_MODELS, 0x37, 0x40},  // Nino Ruins C's water key, its lower half under the floor
-    {OBJECT_ACTORS, 0x25, 0x09},  // Tron in Pokte Village's scenes, behind a floor the game draws first
-};
-std::vector<bool> g_model_by_game_order;  // for each item of the frame drawn
-
 // An item of the game frame drawn, asked for many times a frame. Its number always comes from the game frame's own
 // lists.
 const frame_interpolation::Item& item_at(int item)
@@ -202,7 +187,7 @@ int model_item(int item)
 
 bool by_game_order(int model)
 {
-    return model >= 0 && size_t(model) < g_model_by_game_order.size() && g_model_by_game_order[size_t(model)];
+    return model >= 0 && item_at(model).depth_rule == frame_interpolation::DepthRule::kByGameOrder;
 }
 
 // A model or a piece of the map, whose see-through polygons the game places by their corners as it does solid ones
@@ -419,23 +404,9 @@ void give_owner_marks()
         give(caster);
     }
     g_model_marks.clear();
-    g_model_by_game_order.clear();
     for (const frame_interpolation::Item& item : frame_interpolation::items()) {
         const auto mark = g_owner_marks.find(item.owner);
         g_model_marks.push_back(mark != g_owner_marks.end() ? mark->second : 0);
-        bool by_game_order = false;
-        int size = 0;
-        if (item.kind == frame_interpolation::ItemKind::kModel) {
-            const EntityBody* body = static_cast<const EntityBody*>(item.owner);
-            const int list = ObjectList(item.owner, &size);
-            if (list == OBJECT_ACTORS || (list == OBJECT_MODELS && (body->spawnFlags & SPAWN_STAGE_TYPE))) {
-                for (const ByGameOrder& listed : kByGameOrder) {
-                    by_game_order |=
-                        listed.list == list && listed.stage == g_gameplayState.location.bytes.stage && listed.type == body->type;
-                }
-            }
-        }
-        g_model_by_game_order.push_back(by_game_order);
     }
 }
 

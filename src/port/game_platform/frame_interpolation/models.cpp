@@ -23,6 +23,50 @@ int gte_depth(float depth)
     return std::clamp(whole(depth), 0, 0xFFFF);
 }
 
+// Characters and things the game places partly under the ground, which the PS1 draws over it since the ground comes
+// first
+struct ModelDepthRule {
+    int list;  // OBJECT_ACTORS, or OBJECT_MODELS for one of the stage's own models
+    uint8_t stage;
+    uint8_t type;
+    DepthRule rule;
+};
+constexpr ModelDepthRule kModelDepthRules[] = {
+    {OBJECT_ACTORS, 0x54, 0x0B, DepthRule::kByGameOrder},  // the ending's Servbot, a third of him under the grass
+    {OBJECT_MODELS, 0x37, 0x40, DepthRule::kByGameOrder},  // Nino Ruins C's water key, its lower half under the floor
+    {OBJECT_ACTORS, 0x25, 0x09, DepthRule::kByGameOrder},  // Tron in Pokte Village's scenes, behind a floor the game draws first
+    {OBJECT_ACTORS, 0x2F, 0x4D, DepthRule::kOnFloor},  // Rimblemenji's goo in Calinca Ruins C
+    {OBJECT_ACTORS, 0x58, 0x4D, DepthRule::kOnFloor},  // Rimblemenji's goo in Mother Zone E
+};
+
+DepthRule depth_rule_of(const void* owner)
+{
+    int size = 0;
+    const int list = ObjectList(owner, &size);
+    const EntityBody* const body = static_cast<const EntityBody*>(owner);
+    for (const ModelDepthRule& listed : kModelDepthRules) {
+        if (listed.list == list && listed.stage == g_gameplayState.location.bytes.stage && listed.type == body->type &&
+            (list == OBJECT_ACTORS || (body->spawnFlags & SPAWN_STAGE_TYPE))) {
+            return listed.rule;
+        }
+    }
+    return DepthRule::kTrueDepth;
+}
+
+// How far away the floor a part stands on is at a point of the screen
+float floor_distance(const View& view, const Camera& camera, const ScreenPoint& at, bool whole_pixels)
+{
+    const Vec3 down{view.turn[1], view.turn[4], view.turn[7]};
+    const float height = dot(down, vec(view.place));
+    float fall = down.x * (at.x - float(camera.center_x)) + down.y * (at.y - float(camera.center_y)) +
+                 down.z * float(camera.h);
+    if (whole_pixels) {
+        // The floor can be up to a pixel off
+        fall += std::abs(down.x) + std::abs(down.y);
+    }
+    return height > 0 && fall > 0 ? height * float(camera.h) / fall : std::numeric_limits<float>::max();
+}
+
 struct DrawnCorner {
     ScreenPoint at;
     float depth;
@@ -33,8 +77,8 @@ struct DrawnCorner {
 // A part as DrawMesh, DrawMeshWithFog and MegaMan's EmitPlayerModelGeometry draw it. `polygons` counts the model's
 // polygons so far.
 void make_part(const uint32_t* colors, const Part& part, const Camera& camera, const View& view, int item,
-               int fog_step, bool keep, const uint16_t* shared_planes, PartPoints& points, uint32_t& polygons,
-               std::vector<Shape>& shapes)
+               int fog_step, bool keep, const uint16_t* shared_planes, bool on_floor, PartPoints& points,
+               uint32_t& polygons, std::vector<Shape>& shapes)
 {
     const int shift = corner_shift(part);
     const uint32_t* words = corner_words(part);
@@ -81,7 +125,7 @@ void make_part(const uint32_t* colors, const Part& part, const Camera& camera, c
     const bool player = part.kind == MODEL_PART_PLAYER;
     const bool fogged = part.kind == MODEL_PART_FOGGED_MESH;
     const int depths = SceneDepths();
-    const int step = 1 << camera.map_scale_shift;
+    const int step = 1 << camera.map_scale_shift, decal_step = 4 * step;
     auto add = [&](const DrawnCorner* corners, int count, int place, uint8_t decal, uint32_t info, uint32_t source,
                    uint16_t first_plane, uint16_t second_plane) {
         const uint32_t texture = part.textures[(info >> 28) & 3];
@@ -105,6 +149,10 @@ void make_part(const uint32_t* colors, const Part& part, const Camera& camera, c
             shape.x[i] = corners[i].at.x;
             shape.y[i] = corners[i].at.y;
             shape.distance[i] = corners[i].depth;
+            if (on_floor) {
+                const float floor = floor_distance(view, camera, corners[i].at, whole_pixels);
+                shape.distance[i] = std::min(corners[i].depth, floor - float(decal_step));
+            }
         }
         p[1] |= (part.flags & MODEL_DRAW_SEMI_TRANSPARENT) |
                 (kPolygon | kShaded | kTextured | (count == 3 ? 0 : kFourCorners)) << 24;
@@ -131,7 +179,7 @@ void make_part(const uint32_t* colors, const Part& part, const Camera& camera, c
         uint8_t decal = 0;
         if ((info & MESH_POLYGON_NEARER) && place >= step) {
             place -= step;
-            decal = player ? 0 : uint8_t(4 << camera.map_scale_shift);
+            decal = player ? 0 : uint8_t(decal_step);
         }
         // MegaMan's shapes are made wherever he is drawn
         if (!player && (!keep || place >= depths)) {
@@ -258,7 +306,7 @@ void make_model(const GameFrame& frame, size_t i, bool exact, bool moving, bool 
         const View view =
             moving ? model_view(model, part, parts_move && model.paired) : part_view(model.camera, part, exact);
         make_part(frame.colors.data() + part.colors, part, model.camera, view, int(i), item.fog_step, item.made_here,
-                  shared_planes, points, polygons, shapes);
+                  shared_planes, item.depth_rule == DepthRule::kOnFloor, points, polygons, shapes);
     }
 }
 
@@ -324,8 +372,8 @@ void HookModelPackets(const void* owner, int fogStep)
     if (parts == 0) {
         return;
     }
-    add_item(frame, ItemKind::kModel, frame.model_parts.size(), owner, frame.model_first, next_packet(), fogStep,
-             true);
+    add_item(frame, ItemKind::kModel, frame.model_parts.size(), owner, frame.model_first, next_packet(), fogStep, true)
+        .depth_rule = depth_rule_of(owner);
     ModelParts& model = frame.model_parts.emplace_back();
     model.camera = frame.camera;
     model.first_part = frame.first_part;

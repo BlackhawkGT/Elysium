@@ -29,6 +29,12 @@ enum class WriteResult : uint8_t { kUnderWay, kWritten, kFailed };
 // The result of the last save handed to write_save, under way until its file is written
 WriteResult last_write_result();
 
+// Both run in the background, and last_card_result tells how it went
+void import_saves(const std::filesystem::path& card);
+void export_saves(const std::filesystem::path& card, const std::vector<int>& slots, bool japanese);
+enum class CardResult : uint8_t { kUnderWay, kDone, kNothingNew, kFailed };
+CardResult last_card_result();
+
 // The text's, voices' and maps' discs each supply their files, and a language without a disc takes the other one.
 // A change applies at once, except the maps, which change with the next load of their file.
 void use_languages(Language text, Language voices, Language maps);

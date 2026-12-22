@@ -7,6 +7,7 @@
 #include "game_platform/drawing/game_display.h"
 #include "game_platform/game_frame.h"
 #include "game_platform/files/game_import.h"
+#include "game_platform/files/save_cards.h"
 #include "game_platform/game_input.h"
 #include "game_platform/sound/game_music.h"
 #include "game_platform/sound/game_sound.h"
@@ -242,6 +243,7 @@ GameLoop::GameLoop(SDL_Window* window, VulkanRenderer& renderer, GameOptions& op
     load_controls();
     connect_options_page();
     game_import::connect(window_, options_.data_root);
+    save_cards::connect(window_);
     SDL_SetHint(SDL_HINT_MOUSE_RELATIVE_CURSOR_VISIBLE, "1");  // hiding the pointer can hold up the screen
 }
 
@@ -643,6 +645,7 @@ void GameLoop::take_setting_changes()
     if (options_page::take_changes()) {
         settings_changed();
     }
+    save_cards::update();
     // A disc imported from the options page changes nothing that plays until its language is chosen
     if (game_import::update()) {
         const Language text = settings_.text, voices = settings_.voices, maps = settings_.maps;

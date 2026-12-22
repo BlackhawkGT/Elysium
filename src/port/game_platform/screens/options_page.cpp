@@ -13,6 +13,7 @@
 #include "game_platform/text/game_text.h"
 #include "game_platform/screens/menu_look.h"
 #include "game_platform/screens/menu_words.h"
+#include "game_platform/screens/saves_screen.h"
 #include "game_platform/text/subtitles.h"
 
 #include <algorithm>
@@ -52,7 +53,7 @@ extern void (*g_optionsPageSteps[])(SubScreenMenu* menu);
 namespace {
 
 using namespace menu_look;
-using menu_words::in_text_language;
+using namespace menu_words;
 
 Settings* g_settings = nullptr;
 bool g_changed = false;
@@ -89,21 +90,21 @@ struct RowPlace {
 };
 
 struct Row {
-    std::u16string_view name;
+    Words name;
     Kind kind;
-    std::vector<std::u16string_view> values;
-    std::vector<std::u16string_view> help;  // one for the row, or one for each value
+    std::vector<Words> values;
+    std::vector<Words> help;  // one for the row, or one for each value
     std::function<int()> get;
     std::function<void(int)> set;
     int fallback = 0;
     bool live = false;  // set while it is being chosen, so that it can be heard, and put back when that is canceled
     std::function<bool()> usable;              // whether it can be chosen now
-    std::u16string_view unusable_help;         // why not
+    Words unusable_help;                       // why not
     int choosable = 0;                         // how many of the values can be chosen, 0 for all; the rest only show
     int unchoosable = 0;                       // how many of the last values show dimmed, with unusable_help
-    std::function<std::u16string_view()> status;       // an action's words
-    std::function<std::u16string_view()> status_help;  // in place of the help
-    std::function<int()> progress;                     // how far an action has come, 0 to 100
+    std::function<std::u16string_view()> status;  // an action's words in the text's language
+    std::function<Words()> status_help;           // in place of the help
+    std::function<int()> progress;                // how far an action has come, 0 to 100
     // Where its parts lie as last measured, and the text language they were measured in
     mutable RowPlace place;
     mutable int placed_in = -1;
@@ -114,8 +115,8 @@ struct Row {
 };
 
 struct Page {
-    std::u16string_view name;
-    std::u16string_view help;
+    Words name;
+    Words help;
     std::vector<Row> rows;
 };
 
@@ -222,11 +223,10 @@ int place_of(const std::vector<T>& list, const T& value, int otherwise)
     return found != list.end() ? int(found - list.begin()) : otherwise;
 }
 
-const std::vector<std::u16string_view> kOnOff = {u"ON", u"OFF"};
+const std::vector<Words> kOnOff = {kOn, kOff};
 
 // A switch of settings.txt; `first` is its value for the first of the two choices
-Row toggle(std::u16string_view name, std::vector<std::u16string_view> values, std::vector<std::u16string_view> help,
-           bool Settings::*flag, bool first)
+Row toggle(Words name, std::vector<Words> values, std::vector<Words> help, bool Settings::*flag, bool first)
 {
     Row row{name, Kind::kChoices, std::move(values), std::move(help)};
     row.get = [flag, first] { return settings_in_use().*flag == first ? 0 : 1; };
@@ -236,7 +236,7 @@ Row toggle(std::u16string_view name, std::vector<std::u16string_view> values, st
 }
 
 // A volume kept in settings.txt, in percent
-Row volume(std::u16string_view name, std::u16string_view help, int Settings::*setting)
+Row volume(Words name, Words help, int Settings::*setting)
 {
     Row row{name, Kind::kNumber, {}, {help}};
     row.get = [setting] { return settings_in_use().*setting; };
@@ -248,8 +248,7 @@ Row volume(std::u16string_view name, std::u16string_view help, int Settings::*se
 
 // A setting of settings.txt that holds an enum, with its values in the enum's order
 template <typename Enum>
-Row enum_setting(std::u16string_view name, Kind kind, std::vector<std::u16string_view> values,
-                 std::vector<std::u16string_view> help, Enum Settings::*setting)
+Row enum_setting(Words name, Kind kind, std::vector<Words> values, std::vector<Words> help, Enum Settings::*setting)
 {
     Row row{name, kind, std::move(values), std::move(help)};
     row.get = [setting] { return int(settings_in_use().*setting); };
@@ -259,8 +258,7 @@ Row enum_setting(std::u16string_view name, Kind kind, std::vector<std::u16string
 }
 
 // One of a list of numbers kept in settings.txt
-Row number_list(std::u16string_view name, std::vector<std::u16string_view> names, std::u16string_view help,
-                std::vector<int> numbers, int Settings::*setting)
+Row number_list(Words name, std::vector<Words> names, Words help, std::vector<int> numbers, int Settings::*setting)
 {
     Row row{name, Kind::kList, std::move(names), {help}};
     row.get = [numbers, setting] { return place_of(numbers, settings_in_use().*setting, 0); };
@@ -290,11 +288,13 @@ Row drawing_size(Row row)
 }
 
 // A row that does something when it is chosen
-Row action(std::u16string_view name, std::function<void()> act)
+Row action(Words name, Words help, std::function<void()> act)
 {
     Row row{name, Kind::kAction, {}, {}};
     row.get = [] { return 0; };
     row.set = [act = std::move(act)](int) { act(); };
+    row.status = [name] { return in_text_language(name); };
+    row.status_help = [help] { return help; };
     return row;
 }
 
@@ -304,9 +304,9 @@ bool both_discs()
 }
 
 // A language of settings.txt; one whose disc isn't there shows the language in use
-Row language(std::u16string_view name, std::vector<std::u16string_view> help, Language Settings::*setting)
+Row language(Words name, std::vector<Words> help, Language Settings::*setting)
 {
-    Row row = enum_setting(name, Kind::kChoices, {u"English", u"Japanese"}, std::move(help), setting);
+    Row row = enum_setting(name, Kind::kChoices, {kEnglish, kJapanese}, std::move(help), setting);
     row.get = [setting] {
         const Language chosen = settings_in_use().*setting;
         return int(game_data::imported(chosen)        ? chosen
@@ -315,14 +315,13 @@ Row language(std::u16string_view name, std::vector<std::u16string_view> help, La
                                                   : game_data::map_language());
     };
     row.usable = both_discs;
-    row.unusable_help = game_data::imported(Language::kEnglish) ? u"Import the Japanese disc first."
-                                                                 : u"Import the English disc first.";
+    row.unusable_help = game_data::imported(Language::kEnglish) ? kNeedsJapaneseDisc : kNeedsEnglishDisc;
     return row;
 }
 
 Row import_disc()
 {
-    Row row = action(u"Import disc", game_import::start);
+    Row row = action({}, {}, game_import::start);
     row.usable = [] { return !both_discs() && !game_import::choosing() && !game_import::copying(); };
     row.status = []() -> std::u16string_view {
         if (game_import::copying()) {
@@ -332,54 +331,52 @@ Row import_disc()
             if (const std::pair<int, int> now{game_import::percent(), g_englishVersion}; now != made_for) {
                 made_for = now;
                 const std::string percent = std::to_string(now.first);
-                words = in_text_language(u"Importing {}%", std::u16string(percent.begin(), percent.end()));
+                words = in_text_language(kImporting, std::u16string(percent.begin(), percent.end()));
             }
             return words;
         }
         if (both_discs()) {
-            return u"Both discs imported";
+            return in_text_language(kBothDiscs);
         }
-        return game_data::imported(Language::kEnglish) ? u"Import Japanese disc" : u"Import English disc";
+        return in_text_language(game_data::imported(Language::kEnglish) ? kImportJapaneseDisc : kImportEnglishDisc);
     };
     row.progress = [] { return game_import::copying() ? game_import::percent() : 0; };
-    row.status_help = []() -> std::u16string_view {
+    row.status_help = []() -> Words {
         if (game_import::copying()) {
-            return u"Copying the game's files from the disc.";
+            return kImportingHelp;
         }
         if (both_discs()) {
-            return u"Both discs are imported.";
+            return kBothDiscsHelp;
         }
         if (const disc_import::Result* last = game_import::last()) {
             if (last->outcome == disc_import::Outcome::AlreadyImported) {
-                return last->region == Region::Us ? u"The English disc is already imported."
-                                                  : u"The Japanese disc is already imported.";
+                return last->region == Region::Us ? kHasEnglishDisc : kHasJapaneseDisc;
             }
             using disc_import::Problem;
             switch (last->outcome == disc_import::Outcome::Failed ? last->problem : Problem::None) {
             case Problem::Unreadable:
-                return u"This file can't be read as a disc image.";
+                return kNotADisc;
             case Problem::OtherGame:
-                return u"This isn't a PS1 disc of Mega Man Legends 2.";
+                return kOtherGame;
             case Problem::OtherDisc:
-                return menu_words::kOtherVersion;
+                return kOtherVersion;
             case Problem::European:
-                return menu_words::kEuropeanVersion;
+                return kEuropeanVersion;
             case Problem::Modified:
-                return menu_words::kModifiedDisc;
+                return kModifiedDisc;
             case Problem::NoVoices:
-                return menu_words::kLostVoices;
+                return kLostVoices;
             case Problem::Damaged:
-                return menu_words::kDamagedImage;
+                return kDamagedImage;
             case Problem::NoSpace:
-                return u"There isn't enough free space.";
+                return kNoSpace;
             case Problem::CantWrite:
-                return u"The files can't be written to the data folder.";
+                return kCantWriteData;
             case Problem::None:
                 break;
             }
         }
-        return game_data::imported(Language::kEnglish) ? u"Import the Japanese disc."
-                                                       : u"Import the English disc.";
+        return game_data::imported(Language::kEnglish) ? kImportJapaneseDiscHelp : kImportEnglishDiscHelp;
     };
     return row;
 }
@@ -391,12 +388,8 @@ int screen_index()
 
 Page controls_page()
 {
-    Row remapping = action(u"Remapping", controls_screen::open);
-    remapping.status = [] { return std::u16string_view(u"Remapping"); };
-    remapping.status_help = [] { return std::u16string_view(u"Remap the controls."); };
-    Row vibration = game_option(toggle(u"Vibration", kOnOff,
-                                       {u"Set controller vibration ON.", u"Set controller vibration OFF."},
-                                       &Settings::vibration, true));
+    Row vibration =
+        game_option(toggle(kVibration, kOnOff, {kVibrationOnHelp, kVibrationOffHelp}, &Settings::vibration, true));
     vibration.set = [set = vibration.set](int value) {
         // Switched on, it shakes the controller once, as the game's own setting does
         constexpr uint32_t kShakeMotors = 0xA01, kShakeLargeMotor = 0x41EFA;
@@ -406,41 +399,36 @@ Page controls_page()
             StartVibration(kShakeMotors, kShakeLargeMotor);
         }
     };
-    const std::vector<std::u16string_view> manual_auto = {u"Manual", u"Auto"};
-    const std::vector<std::u16string_view> lock_on = {u"Press the lock-on button to lock on.",
-                                                      u"Lock on even when the lock-on button isn't pressed."};
-    return {u"Controls",
-            u"Set controller options.",
-            {remapping,
-             game_option(toggle(u"Camera", {u"Reverse", u"Normal"},
-                                {u"Push down to look up and up to look down.",
-                                 u"Push up to look up and down to look down."},
+    const std::vector<Words> manual_auto = {kManual, kAuto};
+    const std::vector<Words> lock_on = {kManualLockOnHelp, kAutoLockOnHelp};
+    return {kControls,
+            kControlsHelp,
+            {action(kRemapping, kRemappingHelp, controls_screen::open),
+             game_option(toggle(kCamera, {kReverse, kNormal}, {kReverseCameraHelp, kNormalCameraHelp},
                                 &Settings::reverse_camera, true)),
-             game_option(toggle(u"Buster lock-on", manual_auto, lock_on, &Settings::buster_auto_lock_on, false)),
-             game_option(toggle(u"Weapon lock-on", manual_auto, lock_on, &Settings::weapon_auto_lock_on, false)),
+             game_option(toggle(kBusterLockOn, manual_auto, lock_on, &Settings::buster_auto_lock_on, false)),
+             game_option(toggle(kWeaponLockOn, manual_auto, lock_on, &Settings::weapon_auto_lock_on, false)),
              vibration}};
 }
 
 Page sound_page()
 {
-    return {u"Sound",
-            u"Set sound options.",
-            {game_option(volume(u"Music", u"Adjust music volume.", &Settings::music_volume)),
-             game_option(volume(u"Effects", u"Adjust sound effect volume.", &Settings::effects_volume)),
-             volume(u"Cutscenes", u"Adjust cutscene volume.", &Settings::voice_volume),
-             game_option(toggle(u"Output", {u"Stereo", u"Mono"},
-                                {u"Set sound output to stereo.", u"Set sound output to monaural."},
-                                &Settings::mono_sound, false)),
-             game_option(toggle(u"Sound detail", {u"Detailed", u"Original"},
-                                {u"Use enhanced sound details.", u"Use the original sound details."},
+    return {kSound,
+            kSoundHelp,
+            {game_option(volume(kMusic, kMusicHelp, &Settings::music_volume)),
+             game_option(volume(kEffects, kEffectsHelp, &Settings::effects_volume)),
+             volume(kCutscenes, kCutscenesHelp, &Settings::voice_volume),
+             game_option(toggle(kOutput, {kStereo, kMono}, {kStereoHelp, kMonoHelp}, &Settings::mono_sound, false)),
+             game_option(toggle(kSoundDetail, {kDetailed, kOriginal}, {kDetailedSoundHelp, kOriginalSoundHelp},
                                 &Settings::far_sound, true))}};
 }
 
 Page display_page()
 {
-    Row resolution{u"Resolution", Kind::kList,
-                   std::vector<std::u16string_view>(g_resolution_names.begin(), g_resolution_names.end()),
-                   {u"Set the screen resolution."}};
+    Row resolution{kResolution, Kind::kList, {}, {kResolutionHelp}};
+    for (const std::u16string& size : g_resolution_names) {
+        resolution.values.push_back({size});
+    }
     resolution.get = [] {
         const Settings& settings = settings_in_use();
         if (settings.width <= 0 || settings.height <= 0) {
@@ -458,40 +446,37 @@ Page display_page()
     };
     resolution.fallback = screen_index();
     resolution.usable = [] { return settings_in_use().display != Display::kWindowed; };
-    resolution.unusable_help = u"In a window, the game is drawn at the window's size.";
-    return {u"Display",
-            u"Set display options.",
-            {enum_setting(u"Screen", Kind::kList, {u"Window", u"Borderless", u"Fullscreen"},
-                          {u"Play in windowed mode.", u"Play in borderless mode.", u"Play in exclusive fullscreen."},
-                          &Settings::display),
+    resolution.unusable_help = kWindowResolutionHelp;
+    return {kDisplay,
+            kDisplayHelp,
+            {enum_setting(kScreen, Kind::kList, {kWindow, kBorderless, kFullscreen},
+                          {kWindowHelp, kBorderlessHelp, kFullscreenHelp}, &Settings::display),
              drawing_size(resolution),
-             drawing_size(number_list(u"Internal resolution",
-                                      {u"50%", u"75%", u"100%", u"125%", u"150%", u"175%", u"200%"},
-                                      u"Set how sharp the game is drawn. 100% draws it at the resolution.",
-                                      {50, 75, 100, 125, 150, 175, 200}, &Settings::internal_resolution)),
-             toggle(u"Vsync", kOnOff, {u"Set vsync ON.", u"Set vsync OFF."}, &Settings::vsync, true),
-             number_list(u"Frame rate",
-                         {u"Match screen", u"30 FPS", u"60 FPS", u"120 FPS", u"144 FPS", u"165 FPS", u"240 FPS",
-                          u"360 FPS", u"500 FPS", u"1000 FPS"},
-                         u"Set the frame rate limit.", {0, 30, 60, 120, 144, 165, 240, 360, 500, 1000},
+             drawing_size(number_list(kInternalResolution,
+                                      {{u"50%"}, {u"75%"}, {u"100%"}, {u"125%"}, {u"150%"}, {u"175%"}, {u"200%"}},
+                                      kInternalResolutionHelp, {50, 75, 100, 125, 150, 175, 200},
+                                      &Settings::internal_resolution)),
+             toggle(kVsync, kOnOff, {kVsyncOnHelp, kVsyncOffHelp}, &Settings::vsync, true),
+             number_list(kFrameRate,
+                         {kMatchScreen, {u"30 FPS"}, {u"60 FPS"}, {u"120 FPS"}, {u"144 FPS"}, {u"165 FPS"},
+                          {u"240 FPS"}, {u"360 FPS"}, {u"500 FPS"}, {u"1000 FPS"}},
+                         kFrameRateHelp, {0, 30, 60, 120, 144, 165, 240, 360, 500, 1000},
                          &Settings::framerate),
-             toggle(u"Aspect ratio", {u"Fill", u"4:3"}, {u"Fill the screen.", u"Keep the original 4:3 screen shape."},
-                    &Settings::widescreen, true)}};
+             toggle(kAspectRatio, {kFill, {u"4:3"}}, {kFillHelp, kOriginalShapeHelp}, &Settings::widescreen, true)}};
 }
 
 Page graphics_page()
 {
     // The ones the driver lacks show dimmed, and the newest it has stands for them
-    Row renderer = enum_setting(u"Renderer", Kind::kList, {u"Vulkan 1.2", u"Vulkan 1.3", u"Vulkan 1.4"},
-                                {u"Render with Vulkan 1.2.", u"Render with Vulkan 1.3.", u"Render with Vulkan 1.4."},
-                                &Settings::renderer);
+    Row renderer = enum_setting(kRenderer, Kind::kList, {kVulkan12, kVulkan13, kVulkan14},
+                                {kVulkan12Help, kVulkan13Help, kVulkan14Help}, &Settings::renderer);
     renderer.get = [] { return int(std::min(settings_in_use().renderer, g_newest_renderer)); };
     renderer.fallback = int(std::min(kDefaults.renderer, g_newest_renderer));
     renderer.unchoosable = int(Renderer::kVulkan14) - int(g_newest_renderer);
-    renderer.unusable_help = u"Your Graphics Card/Driver does not support this Renderer.";
+    renderer.unusable_help = kUnsupportedRendererHelp;
 
     // All of the graphics improvements at once; Custom shows that some are on and some off
-    Row graphics{u"Graphics", Kind::kList, {u"Enhanced", u"Original", u"Custom"}, {u"Set all of these at once."}};
+    Row graphics{kGraphics, Kind::kList, {kEnhanced, kOriginal, kCustom}, {kAllGraphicsHelp}};
     graphics.get = [] { return int(settings_in_use().graphics()); };
     graphics.set = [](int value) {
         const Settings::Graphics chosen = Settings::Graphics(value);
@@ -502,65 +487,48 @@ Page graphics_page()
     graphics.fallback = int(kDefaults.graphics());
     graphics.choosable = 2;
 
-    return {u"Graphics",
-            u"Set graphics options.",
+    return {kGraphics,
+            kGraphicsHelp,
             {renderer,
              graphics,
-             toggle(u"3D precision", {u"Precise", u"Original"}, {u"Prevents geometry and textures from wobbling."},
-                    &Settings::precise_3d, true),
-             toggle(u"Straight textures", kOnOff, {u"Prevents textures from bending on surfaces."},
-                    &Settings::straight_textures, true),
-             toggle(u"Depth buffer", kOnOff, {u"Hide what is visible and what isn't."}, &Settings::depth_buffer, true),
-             toggle(u"View distance", {u"Far", u"Original"}, {u"Increase the view distance."}, &Settings::far_view,
-                    true),
-             toggle(u"Fog", {u"Smooth", u"Original"}, {u"Draw smoother fog with a shader."}, &Settings::smooth_fog,
-                    true),
-             toggle(u"Sharper effects", kOnOff, {u"Draw effects in better detail."}, &Settings::sharper_effects, true),
-             toggle(u"Ground detail", {u"Detailed", u"Original"}, {u"Draw the ground in more detail."},
-                    &Settings::ground_detail, true),
-             toggle(u"Color precision", {u"Precise", u"Original"},
-                    {u"Draw in full colors instead of cutting them off."}, &Settings::precise_colors, true),
-             toggle(u"Letters", {u"Sharp", u"Original"}, {u"Draw the text in sharp letters."}, &Settings::sharp_letters,
-                    true)}};
+             toggle(k3dPrecision, {kPrecise, kOriginal}, {k3dPrecisionHelp}, &Settings::precise_3d, true),
+             toggle(kStraightTextures, kOnOff, {kStraightTexturesHelp}, &Settings::straight_textures, true),
+             toggle(kDepthBuffer, kOnOff, {kDepthBufferHelp}, &Settings::depth_buffer, true),
+             toggle(kViewDistance, {kFar, kOriginal}, {kViewDistanceHelp}, &Settings::far_view, true),
+             toggle(kFog, {kSmooth, kOriginal}, {kFogHelp}, &Settings::smooth_fog, true),
+             toggle(kSharperEffects, kOnOff, {kSharperEffectsHelp}, &Settings::sharper_effects, true),
+             toggle(kGroundDetail, {kDetailed, kOriginal}, {kGroundDetailHelp}, &Settings::ground_detail, true),
+             toggle(kColorPrecision, {kPrecise, kOriginal}, {kColorPrecisionHelp}, &Settings::precise_colors, true),
+             toggle(kLetters, {kSharp, kOriginal}, {kLettersHelp}, &Settings::sharp_letters, true)}};
 }
 
 Page game_page()
 {
-    return {u"Game",
-            u"Set game options.",
-            {toggle(u"Underwater", {u"PS1", u"PSP"}, {u"Play underwater at 20 FPS.", u"Play underwater at 30 FPS."},
+    return {kGame,
+            kGameHelp,
+            {toggle(kUnderwater, {{u"PS1"}, {u"PSP"}}, {kUnderwater20FpsHelp, kUnderwater30FpsHelp},
                     &Settings::underwater_30fps, false),
-             toggle(u"Upgrade prices", {u"PS1", u"PSP"},
-                    {u"Use the PS1's weapon upgrade prices.", u"Use the PSP's weapon upgrade prices."},
+             toggle(kUpgradePrices, {{u"PS1"}, {u"PSP"}}, {kPs1PricesHelp, kPspPricesHelp},
                     &Settings::psp_prices, false),
-             toggle(u"Bug fixes", kOnOff, {u"Fix bugs of the original game.", u"Keep the original game's bugs."},
-                    &Settings::bug_fixes, true),
-             toggle(u"Debug tools", kOnOff, {u"Use the debug tools.", u"Hide the debug tools."},
-                    &Settings::debug_window, true)}};
+             toggle(kBugFixes, kOnOff, {kBugFixesOnHelp, kBugFixesOffHelp}, &Settings::bug_fixes, true),
+             toggle(kDebugTools, kOnOff, {kDebugToolsOnHelp, kDebugToolsOffHelp}, &Settings::debug_window, true),
+             action(kMoveSaves, kMoveSavesHelp, saves_screen::open)}};
 }
 
 Page language_page()
 {
-    Row subtitles_row = enum_setting(u"Subtitles", Kind::kList, {u"Off", u"English", u"Japanese"},
-                                     {u"Hide the subtitles.", u"Show English subtitles.", u"Show Japanese subtitles."},
+    Row subtitles_row = enum_setting(kSubtitles, Kind::kList, {kNoSubtitles, kEnglish, kJapanese},
+                                     {kNoSubtitlesHelp, kEnglishSubtitlesHelp, kJapaneseSubtitlesHelp},
                                      &Settings::subtitles);
     subtitles_row.usable = [] {
         return subtitles::found(Subtitles::kEnglish) || subtitles::found(Subtitles::kJapanese);
     };
-    subtitles_row.unusable_help = u"No subtitles were found.";
-    Page page{u"Language",
-              u"Set language options.",
-              {language(u"Text",
-                        {u"Show the text in English. This will also change the menu button layout.",
-                         u"Show the text in Japanese. This will also change the menu button layout."},
-                        &Settings::text),
-               language(u"Voices & cutscenes",
-                        {u"Play the voices and cutscenes in English.", u"Play the voices and cutscenes in Japanese."},
-                        &Settings::voices),
-               language(u"Maps & Textures",
-                        {u"Use the English version's maps and textures.",
-                         u"Use the Japanese version's maps and textures."},
-                        &Settings::maps),
+    subtitles_row.unusable_help = kSubtitlesNotFound;
+    Page page{kLanguage,
+              kLanguageHelp,
+              {language(kText, {kEnglishTextHelp, kJapaneseTextHelp}, &Settings::text),
+               language(kVoices, {kEnglishVoicesHelp, kJapaneseVoicesHelp}, &Settings::voices),
+               language(kMaps, {kEnglishMapsHelp, kJapaneseMapsHelp}, &Settings::maps),
                subtitles_row}};
     if (!both_discs()) {
         page.rows.push_back(import_disc());
@@ -582,9 +550,9 @@ int tab_y(int tab)
 std::u16string_view tab_name(int tab)
 {
     return in_text_language(tab < kPageCount        ? g_pages[size_t(tab)].name
-                            : tab == kDefaultTab ? u"Default"
-                            : tab == kBackTab    ? u"Back"
-                                                 : u"Quit");
+                            : tab == kDefaultTab ? kDefault
+                            : tab == kBackTab    ? kBack
+                                                 : kQuit);
 }
 
 // Measured again only when the text language changes, since a row's words don't
@@ -604,7 +572,7 @@ RowPlace place_of(const Row& row)
     // Choices line up with the other rows' where they fit, else they start after the name
     const int count = row.count();
     int widest = 0;
-    for (const std::u16string_view value : row.values) {
+    for (const Words& value : row.values) {
         widest = std::max(widest, int(std::ceil(text_width(in_text_language(value)))) + 2 * kPadding);
     }
     place.values_left = (kValuesRight - kChoicesX - kGap * (count - 1)) / count >= widest ? kChoicesX : after_label;
@@ -644,7 +612,7 @@ HelpFrom help_from()
         from.row = g_list.row;
         from.value = g_focus == Focus::kValues ? g_value : row.get();
         from.usable = row.can_choose();
-        from.own_help = row.status_help ? row.status_help().data() : nullptr;
+        from.own_help = row.status_help ? row.status_help().english.data() : nullptr;
     }
     return from;
 }
@@ -652,7 +620,7 @@ HelpFrom help_from()
 std::u16string current_help()
 {
     if (g_focus == Focus::kQuestion) {
-        return std::u16string(in_text_language(u"Are you sure?"));
+        return std::u16string(in_text_language(kAreYouSure));
     }
     if (g_focus == Focus::kRows || g_focus == Focus::kValues) {
         const Row& row = g_pages[size_t(g_page)].rows[size_t(g_list.row)];
@@ -673,9 +641,9 @@ std::u16string current_help()
         return std::u16string(in_text_language(g_pages[size_t(g_tab)].help));
     }
     if (g_tab == kDefaultTab) {
-        return in_text_language(u"Restore {} options to their default settings.", tab_name(g_page));
+        return in_text_language(kDefaultHelp, tab_name(g_page));
     }
-    return std::u16string(in_text_language(g_tab == kQuitTab ? u"Quit the game." : u"Close this screen."));
+    return std::u16string(in_text_language(g_tab == kQuitTab ? kQuitHelp : kBackHelp));
 }
 
 void draw(SubScreenMenu* menu)
@@ -718,7 +686,7 @@ void draw(SubScreenMenu* menu)
         if (row.kind == Kind::kAction) {
             const int width = kValuesRight - kLabelX;
             const bool usable = row.can_choose();
-            boxed_word(listed, kLabelX, y, width, usable ? kLabel : kDim, in_text_language(row.status()),
+            boxed_word(listed, kLabelX, y, width, usable ? kLabel : kDim, row.status(),
                        usable ? kLabelText : kDimText, row_chosen);
             if (const int done = row.progress ? row.progress() : 0; done > 0) {
                 listed.box(kLabelX, y, width * done / 100, kBoxHeight, kLit);
@@ -752,8 +720,7 @@ void draw(SubScreenMenu* menu)
     if (g_focus == Focus::kQuestion) {
         for (int k = 0; k < 2; ++k) {
             boxed_word(shapes, k == 0 ? kYesX : kNoX, kAnswerY, kAnswerWidth, kDim,
-                       in_text_language(k == 0 ? u"Yes" : u"No"), kDimText,
-                       (k == 0) == g_yes);
+                       in_text_language(k == 0 ? kYes : kNo), kDimText, (k == 0) == g_yes);
         }
     }
     if (const HelpFrom from = help_from(); from != g_help_from) {
@@ -1195,12 +1162,15 @@ extern "C" int RunOptionsPage(void* opened)
     if (menu->navigation.menu.page == 1) {
         if (controls_screen::is_open()) {
             controls_screen::run();
+        } else if (saves_screen::is_open()) {
+            saves_screen::run();
         } else {
             run(menu);
         }
     } else if (menu->navigation.menu.page == 0 || menu->navigation.menu.page == 2) {
         if (menu->navigation.menu.page == 0 && menu->navigation.menu.step == 0) {
             controls_screen::close();
+            saves_screen::close();
             g_focus = Focus::kPages;
             g_tab = g_page = 0;
             g_list.reset();
@@ -1213,6 +1183,8 @@ extern "C" int RunOptionsPage(void* opened)
     }
     if (controls_screen::is_open()) {
         controls_screen::draw(menu);
+    } else if (saves_screen::is_open()) {
+        saves_screen::draw(menu);
     } else {
         draw(menu);
     }

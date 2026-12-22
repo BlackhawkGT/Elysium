@@ -26,11 +26,12 @@ extern "C" {
 namespace {
 
 using namespace menu_look;
+using namespace list_screen;
 using namespace control_images;
+using namespace menu_words;
 using input::Control;
 using input::Device;
 using input::PlayerAction;
-using menu_words::in_text_language;
 
 enum class Kind {
     kAction,      // a key or mouse button, and a gamepad control
@@ -42,56 +43,46 @@ enum class Kind {
 };
 
 struct Row {
-    std::u16string_view name;
-    std::u16string_view help;
+    Words name;
+    Words help;
     Kind kind;
     PlayerAction action = PlayerAction::Forward;
 };
 
 const Row kRows[] = {
-    {u"Move forward", u"Move forward.", Kind::kAction, PlayerAction::Forward},
-    {u"Move backward", u"Move backward.", Kind::kAction, PlayerAction::Back},
-    {u"Move left", u"Move to the left.", Kind::kAction, PlayerAction::MoveLeft},
-    {u"Move right", u"Move to the right.", Kind::kAction, PlayerAction::MoveRight},
-    {u"Turn left", u"Turn to the left.", Kind::kAction, PlayerAction::TurnLeft},
-    {u"Turn right", u"Turn to the right.", Kind::kAction, PlayerAction::TurnRight},
-    {u"Movement", u"Move with a stick.", Kind::kMovement},
-    {u"Jump", u"Jump.", Kind::kAction, PlayerAction::Jump},
-    {u"Shoot", u"Fire the buster.", Kind::kAction, PlayerAction::Buster},
-    {u"Special weapon", u"Use the special weapon.", Kind::kAction, PlayerAction::SpecialWeapon},
-    {u"Lock on", u"Lock on to a target.", Kind::kAction, PlayerAction::LockOn},
-    {u"Interact", u"Talk, examine and open doors. Hold it to use the Jet Skates.", Kind::kAction, PlayerAction::Talk},
-    {u"Aim mode", u"Stand still and aim freely.", Kind::kAction, PlayerAction::Look},
-    {u"Look up", u"Look up.", Kind::kAction, PlayerAction::AimUp},
-    {u"Look down", u"Look down.", Kind::kAction, PlayerAction::AimDown},
-    {u"Look", u"Turn and look with a stick or the mouse.", Kind::kLook},
-    {u"Center view", u"Level the view.", Kind::kAction, PlayerAction::LevelAim},
-    {u"Pause", u"Pause the game.", Kind::kAction, PlayerAction::Pause},
-    {u"Menu", u"Open the items, equipment and map.", Kind::kAction, PlayerAction::SubScreen},
-    {u"Mouse look", u"Turn and look with the mouse.", Kind::kMouseLook},
-    {u"Mouse sensitivity", u"Set how fast the mouse turns and looks.", Kind::kMouseSpeed},
-    {u"Reset to defaults", u"Restore the default controls.", Kind::kDefault},
+    {kMoveForward, kMoveForwardHelp, Kind::kAction, PlayerAction::Forward},
+    {kMoveBackward, kMoveBackwardHelp, Kind::kAction, PlayerAction::Back},
+    {kMoveLeft, kMoveLeftHelp, Kind::kAction, PlayerAction::MoveLeft},
+    {kMoveRight, kMoveRightHelp, Kind::kAction, PlayerAction::MoveRight},
+    {kTurnLeft, kTurnLeftHelp, Kind::kAction, PlayerAction::TurnLeft},
+    {kTurnRight, kTurnRightHelp, Kind::kAction, PlayerAction::TurnRight},
+    {kMovement, kMovementHelp, Kind::kMovement},
+    {kJump, kJumpHelp, Kind::kAction, PlayerAction::Jump},
+    {kShoot, kShootHelp, Kind::kAction, PlayerAction::Buster},
+    {kSpecialWeapon, kSpecialWeaponHelp, Kind::kAction, PlayerAction::SpecialWeapon},
+    {kLockOn, kLockOnHelp, Kind::kAction, PlayerAction::LockOn},
+    {kInteract, kInteractHelp, Kind::kAction, PlayerAction::Talk},
+    {kAimMode, kAimModeHelp, Kind::kAction, PlayerAction::Look},
+    {kLookUp, kLookUpHelp, Kind::kAction, PlayerAction::AimUp},
+    {kLookDown, kLookDownHelp, Kind::kAction, PlayerAction::AimDown},
+    {kLook, kLookHelp, Kind::kLook},
+    {kCenterView, kCenterViewHelp, Kind::kAction, PlayerAction::LevelAim},
+    {kPause, kPauseHelp, Kind::kAction, PlayerAction::Pause},
+    {kMenu, kMenuHelp, Kind::kAction, PlayerAction::SubScreen},
+    {kMouseLook, kMouseLookHelp, Kind::kMouseLook},
+    {kMouseSensitivity, kMouseSensitivityHelp, Kind::kMouseSpeed},
+    {kResetControls, kResetControlsHelp, Kind::kDefault},
 };
 constexpr int kRowCount = int(std::size(kRows));
 
-// In the frame's PS1 pixels; the sub-screen's button bar lies over the help window's bottom, as on the options page
-constexpr int kWindowX = 16, kWindowY = 31, kWindowWidth = 288, kWindowHeight = 140;
-constexpr int kHelpWindowY = 171, kHelpWindowHeight = 46;
-constexpr int kHeaderY = 40;
-constexpr int kTop = 58, kStep = 18, kRowsShown = 6;
-// The rows show below the columns' names. Rows sliding past there or past the window's bottom are cut off.
-constexpr int kListLeft = 16, kListTop = 57, kListWidth = 288, kListHeight = 110;
-constexpr int kNameX = 30, kNameWidth = 100, kKeysX = 134, kPadX = 213, kCellWidth = 75;
-constexpr int kRowRight = kPadX + kCellWidth;
-constexpr int kBarLeft = 28, kBarRight = 280;
-constexpr int kScrollX = 290, kScrollTop = 58, kScrollHeight = 106;
-constexpr int kHelpX = 30, kHelpTop = 182, kHelpStep = 16, kHelpLines = 2, kHelpWidth = 262;
+constexpr int kHeaderY = 40, kTop = 58;
+constexpr int kNameWidth = 100, kKeysX = 134, kPadX = 213, kCellWidth = 75;
 // The images' fonts draw them two thirds of their size tall, 13 of the box's 16 pixels
 constexpr float kImageSize = 20.0f;
 constexpr Uint64 kWaitLimit = 5000;  // milliseconds without a key or button before choosing one gives up
 
 bool g_open = false;
-MenuList g_list{kTop, kStep, kRowsShown, kScrollX, kScrollTop, kScrollHeight};
+MenuList g_list = list(kTop);
 bool g_drawn = false;  // the rows were drawn in the frame before
 int g_column = 0;      // 0 the keyboard's, 1 the controller's
 bool g_waiting = false;
@@ -142,13 +133,12 @@ std::u16string current_help()
     const Row& row = kRows[size_t(g_list.row)];
     if (g_waiting) {
         if (g_column == 1 && row.kind != Kind::kAction) {
-            return std::u16string(in_text_language(u"Move the stick to use."));
+            return std::u16string(in_text_language(kMoveStick));
         }
-        return std::u16string(
-            in_text_language(g_column == 0 ? u"Press the key or mouse button to use." : u"Press the button to use."));
+        return std::u16string(in_text_language(g_column == 0 ? kPressKey : kPressButton));
     }
     if (row.kind == Kind::kAction) {
-        return in_text_language(u"{} Press □ or Delete to clear it.", in_text_language(row.help));
+        return in_text_language(kPressToClear, in_text_language(row.help));
     }
     return std::u16string(in_text_language(row.help));
 }
@@ -333,7 +323,7 @@ bool box_at(const Row& row, float x, float y, int top, int& column)
         return false;
     }
     column = g_column;
-    const int left = row.kind == Kind::kDefault ? kNameX : kKeysX;
+    const int left = row.kind == Kind::kDefault ? kRowLeft : kKeysX;
     return inside(x, y, left, top, kRowRight - left, kBoxHeight);
 }
 
@@ -349,7 +339,7 @@ void use_pointer()
         PlayGameSound(SOUND_MENU_CANCEL);
         return;
     }
-    if (!pointer.over || !inside(pointer.x, pointer.y, kListLeft, kListTop, kListWidth, kListHeight)) {
+    if (!pointer.over || !inside(pointer.x, pointer.y, kListLeft, kTop - 1, kListWidth, kListHeight)) {
         return;
     }
     for (int r = g_list.first_in_view(); r < g_list.end_in_view(kRowCount); ++r) {
@@ -481,16 +471,12 @@ void draw(SubScreenMenu* menu)
 {
     const int slide = g_list.slide(g_drawn);
     g_drawn = true;
-    DrawMenuWindow(menu, kWindowX, kWindowY, kWindowWidth, kWindowHeight, 2);
-    DrawMenuWindow(menu, kWindowX, kHelpWindowY, kWindowWidth, kHelpWindowHeight, 0);
-
     Group shapes;
-    options_title(shapes);
-    g_list.draw_scroll_bar(shapes, kRowCount);
-    boxed_word(shapes, kKeysX, kHeaderY, kCellWidth, kBox, in_text_language(u"Keyboard"), kBoxText);
-    boxed_word(shapes, kPadX, kHeaderY, kCellWidth, kBox, in_text_language(u"Controller"), kBoxText);
+    list_screen::draw(menu, shapes, g_list, kRowCount);
+    boxed_word(shapes, kKeysX, kHeaderY, kCellWidth, kBox, in_text_language(kKeyboard), kBoxText);
+    boxed_word(shapes, kPadX, kHeaderY, kCellWidth, kBox, in_text_language(kController), kBoxText);
 
-    CutOffRows listed(kListLeft, kListTop, kListWidth, kListHeight, slide);
+    CutOffRows listed(kListLeft, kTop - 1, kListWidth, kListHeight, slide);
     const input::Controller& controller = game_input::controller();
     for (int r = g_list.first_in_view(); r < g_list.end_in_view(kRowCount); ++r) {
         const Row& row = kRows[size_t(r)];
@@ -498,19 +484,19 @@ void draw(SubScreenMenu* menu)
         const bool row_chosen = r == g_list.row;
         row_bar(listed, kBarLeft, kBarRight, y);
         if (row.kind == Kind::kDefault) {
-            boxed_word(listed, kNameX, y, kRowRight - kNameX, kLabel, in_text_language(row.name), kLabelText,
+            boxed_word(listed, kRowLeft, y, kRowRight - kRowLeft, kLabel, in_text_language(row.name), kLabelText,
                        row_chosen);
             continue;
         }
-        boxed_word(listed, kNameX, y, kNameWidth, kLabel, in_text_language(row.name), kLabelText);
+        boxed_word(listed, kRowLeft, y, kNameWidth, kLabel, in_text_language(row.name), kLabelText);
         if (row.kind == Kind::kMouseSpeed) {
             speed_box(listed, y, row_chosen);
             continue;
         }
         if (row.kind == Kind::kMouseLook) {
             const bool on = controller.mouse_aims();
-            boxed_word(listed, kKeysX, y, kRowRight - kKeysX, on ? kLit : kDim, in_text_language(on ? u"On" : u"Off"),
-                       on ? kLitText : kDimText, row_chosen);
+            boxed_word(listed, kKeysX, y, kRowRight - kKeysX, on ? kLit : kDim,
+                       in_text_language(on ? kMouseLookOn : kMouseLookOff), on ? kLitText : kDimText, row_chosen);
             continue;
         }
         for (int column = 0; column < 2; ++column) {
@@ -531,7 +517,7 @@ void draw(SubScreenMenu* menu)
     listed.link();
 
     g_help.show(current_help());
-    g_help.draw(kHelpX, kHelpTop, kHelpWidth, kHelpLines, kHelpStep);
+    draw_help(g_help);
     shapes.link(4);
 }
 

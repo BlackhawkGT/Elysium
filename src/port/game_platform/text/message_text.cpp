@@ -695,6 +695,12 @@ void draw_piece(const uint32_t* packet, uint32_t length, float dx, float dy, flo
     game_display::ui::drawing_mode(kFontPage);
 }
 
+uint32_t take_code(const uint8_t*& at)
+{
+    const uint32_t first = *at++;
+    return first >= MESSAGE_DOUBLE_HEIGHT_END ? first << 8 | *at++ : first;
+}
+
 // Lays out a text from the game's tables as the game lays out its names, from where they start and without readings,
 // and draws it when `drawn`, narrowed to `narrowed` of its width, and gives its width
 float lay_out_line(float x, float y, const uint8_t* text, uint32_t palette, uint32_t shade, float narrowed, bool drawn)
@@ -759,8 +765,7 @@ float lay_out_line(float x, float y, const uint8_t* text, uint32_t palette, uint
             end = std::max(end, float(pen));
             at += 2;
         } else {
-            const uint32_t code = first >= MESSAGE_DOUBLE_HEIGHT_END ? uint32_t(first) << 8 | at[1] : first;
-            at += first >= MESSAGE_DOUBLE_HEIGHT_END ? 2 : 1;
+            const uint32_t code = take_code(at);
             if (count == 0) {
                 piece_x = pen;
             }
@@ -810,6 +815,21 @@ void draw_line(float x, float y, const uint8_t* text, uint32_t palette, uint32_t
 {
     const float width = room > 0 ? lay_out_line(x, y, text, palette, shade, 1, false) : 0;
     lay_out_line(x, y, text, palette, shade, width > room ? room / width : 1, true);
+}
+
+std::u16string words(const uint8_t* text)
+{
+    std::u16string words;
+    for (const uint8_t* at = text;;) {
+        const bool reading = *at == MESSAGE_FURIGANA;
+        at += reading ? 1 : 0;
+        if (*at >= MESSAGE_COMMAND) {
+            return words;
+        }
+        const char16_t letter = meaning(take_code(at));
+        words += letter == kGap ? u' ' : letter;
+        at += reading ? 2 + *at : 0;
+    }
 }
 
 std::string describe(const uint32_t* packet, uint32_t length)

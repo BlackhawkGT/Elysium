@@ -8,6 +8,9 @@ extern "C" {
 /* The save slot lists of Load Game, Data's save and the clear data save show 5 slots at a time and as many as
    the saves folder holds. OpenSaveList reads them before the list opens. */
 void OpenSaveList(void);
+struct SaveSlotSummary;
+/* Gives 0 for an empty slot or a damaged save */
+int ReadSaveSummary(int slot, struct SaveSlotSummary *summary);
 void ShowSaveList(void);
 /* The menus go straight to the scan, past the question of which card to use */
 #define SKIP_SAVE_CARD_QUESTION(menu, card)                                                                            \

@@ -66,29 +66,36 @@ static int row_height(MessageWindow *window)
     return GetMessageLineY(window, 1) - GetMessageLineY(window, 0);
 }
 
-/* Each save's summary as the game's list reads it from the save's first 384 bytes (LoadGameMenu_ChooseCard) */
-void OpenSaveList(void)
+/* As the game's list reads it from the save's first 384 bytes (LoadGameMenu_ChooseCard) */
+int ReadSaveSummary(int slot, SaveSlotSummary *summary)
 {
     static SaveData save;
+    summary->info.word = 0;
+    summary->playTime = 0xFFFFFFFF;
+    if (!SaveSlotUsed(slot)) {
+        summary->info.fields.location = NO_SAVE_PLACE;
+        return 0;
+    }
+    if (!ReadSaveSlot(slot, &save, 384) || VerifySaveChecksum(&save, 1) != 0) {
+        summary->info.fields.location = DAMAGED_SAVE_PLACE;
+        return 0;
+    }
+    summary->info.fields.stage = save.stage;
+    summary->info.fields.area = save.area;
+    summary->info.fields.difficulty = save.difficulty;
+    summary->info.fields.location = save.location;
+    summary->playTime = save.playTime;
+    return 1;
+}
+
+void OpenSaveList(void)
+{
     const int highest = HighestSaveSlot();
     int slot;
     g_list.count = highest + 2 < VIEW_ROWS ? VIEW_ROWS : highest + 2;
     g_list.summaries = (SaveSlotSummary *)realloc(g_list.summaries, (size_t)g_list.count * sizeof(SaveSlotSummary));
     for (slot = 0; slot < g_list.count; ++slot) {
-        SaveSlotSummary *summary = &g_list.summaries[slot];
-        summary->info.word = 0;
-        summary->playTime = 0xFFFFFFFF;
-        if (!SaveSlotUsed(slot)) {
-            summary->info.fields.location = NO_SAVE_PLACE;
-        } else if (!ReadSaveSlot(slot, &save, 384) || VerifySaveChecksum(&save, 1) != 0) {
-            summary->info.fields.location = DAMAGED_SAVE_PLACE;
-        } else {
-            summary->info.fields.stage = save.stage;
-            summary->info.fields.area = save.area;
-            summary->info.fields.difficulty = save.difficulty;
-            summary->info.fields.location = save.location;
-            summary->playTime = save.playTime;
-        }
+        ReadSaveSummary(slot, &g_list.summaries[slot]);
     }
     g_list.table = NULL;
     g_list.first = 0;

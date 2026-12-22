@@ -8,6 +8,7 @@
 #include "platform/data_folder.h"
 #include "platform/disc_container.h"
 #include "platform/file_writing.h"
+#include "platform/memory_card_image.h"
 #include "platform/ps1_numbers.h"
 #include "platform/settings.h"
 #include "renderer/game_renderer.h"
@@ -21,7 +22,6 @@
 #include <cstring>
 #include <deque>
 #include <fstream>
-#include <iterator>
 #include <map>
 #include <mutex>
 #include <optional>
@@ -31,6 +31,7 @@
 #include <thread>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 extern "C" {
 #include "game_globals.h"
@@ -622,59 +623,25 @@ int save_file_slot(const std::string& name)
 // As the game's last scan found them
 std::set<int> g_used_slots;
 
-// The PS1 names a save's block BASLUS-01140-DASH2 (US) or BISLPS-02711-DASH2 (Japanese) plus the save slot.
-// It holds the 3072 bytes WriteSaveGame writes, at the start of the block.
-constexpr size_t kSaveSize = 3072, kCardSize = 131072, kCardBlock = 8192, kCardHeaderSize = 128;
-// Where a block's header keeps the save's name, and the name's length without the slot digit after it
-constexpr size_t kNameAt = 0x0A, kNameLength = 18;
-using CardSaves = std::array<std::vector<char>, 10>;
+using SaveSlots = memory_card_image::Saves;
 
-// Adds the saves on a memory card image, or in one exported save (.mcs, 128-byte header). A slot with a save keeps it.
-void add_card_saves(const std::vector<char>& card, CardSaves& saves)
+// Memory cards in the saves folder work as saves too, and the first by name wins if two use the same slot
+SaveSlots card_saves()
 {
-    const auto add = [&](size_t header, size_t start) {
-        const char* name = &card[header + kNameAt];
-        const int slot = name[kNameLength] - '0';
-        if (uint8_t(card[header]) == 0x51 &&  // the first block of a save
-            (std::memcmp(name, "BASLUS-01140-DASH2", kNameLength) == 0 ||
-             std::memcmp(name, "BISLPS-02711-DASH2", kNameLength) == 0) &&
-            slot >= 0 && slot < int(saves.size()) && name[kNameLength + 1] == '\0' && saves[slot].empty()) {
-            saves[slot].assign(card.begin() + start, card.begin() + start + kSaveSize);
-        }
-    };
-    if (card.size() == kCardSize && card[0] == 'M' && card[1] == 'C') {
-        for (size_t block = 1; block < kCardSize / kCardBlock; ++block) {
-            add(block * kCardHeaderSize, block * kCardBlock);
-        }
-    } else if (card.size() == kCardHeaderSize + kCardBlock) {
-        add(0, kCardHeaderSize);
-    }
-}
-
-// The PS1 saves on the memory card images in the saves folder (128 KB each), by save slot. The first by name wins.
-CardSaves card_saves()
-{
-    std::vector<std::filesystem::path> cards;
+    std::vector<std::filesystem::path> files;
     std::error_code error;
     for (std::filesystem::directory_iterator item(g_saves, error), end; !error && item != end; item.increment(error)) {
-        std::error_code size_error;
-        const uintmax_t size = item->file_size(size_error);
-        if (!size_error && (size == kCardSize || size == kCardHeaderSize + kCardBlock)) {
-            cards.push_back(item->path());
-        }
+        files.push_back(item->path());
     }
-    std::sort(cards.begin(), cards.end());
-    CardSaves saves;
-    for (const std::filesystem::path& path : cards) {
-        std::ifstream file(path, std::ios::binary);
-        add_card_saves(std::vector<char>(std::istreambuf_iterator<char>(file), {}), saves);
+    std::sort(files.begin(), files.end());
+    SaveSlots saves;
+    for (const std::filesystem::path& file : files) {
+        saves.merge(memory_card_image::read(file));
     }
     return saves;
 }
 
-// Each save's bytes, from its save file or else the PS1 save of the slot on a card image, and none if neither exists
-using SaveSlots = std::map<int, std::vector<char>>;
-
+// The save files, and a memory card's save for a slot without one
 SaveSlots read_saves()
 {
     std::set<int> files;
@@ -686,16 +653,10 @@ SaveSlots read_saves()
             files.insert(slot);
         }
     }
-    SaveSlots saves;
-    const CardSaves cards = card_saves();
-    for (int slot = 0; slot < int(cards.size()); ++slot) {
-        if (!cards[slot].empty()) {
-            saves[slot] = cards[slot];
-        }
-    }
+    SaveSlots saves = card_saves();
     for (const int slot : files) {
         std::ifstream file(save_file(slot), std::ios::binary);
-        std::vector<char> save(kSaveSize);
+        std::vector<char> save(memory_card_image::kSaveSize);
         file.read(save.data(), std::streamsize(save.size()));
         save.resize(size_t(file.gcount()));
         if (!save.empty() || !saves.count(slot)) {
@@ -715,6 +676,42 @@ bool write_save_file(int slot, const std::vector<char>& save)
         return false;
     }
     return true;
+}
+
+CardResult take_in_card(const std::filesystem::path& card, SaveSlots& saves)
+{
+    CardResult result = CardResult::kNothingNew;
+    for (const auto& [slot_on_card, save] : memory_card_image::read(card)) {
+        if (std::any_of(saves.begin(), saves.end(), [&](const auto& had) { return had.second == save; })) {
+            continue;
+        }
+        int slot = slot_on_card;
+        while (saves.count(slot)) {
+            ++slot;
+        }
+        if (!write_save_file(slot, save)) {
+            return CardResult::kFailed;
+        }
+        saves[slot] = save;
+        result = CardResult::kDone;
+    }
+    return result;
+}
+
+CardResult write_card(std::filesystem::path card, const std::vector<std::vector<char>>& saves, bool japanese)
+{
+    // SDL's save window doesn't add .mcd to a typed name, so add it unless that file already exists
+    std::error_code error;
+    if (std::filesystem::path named = card; !card.has_extension() && !std::filesystem::exists(named += ".mcd", error)) {
+        card = named;
+    }
+    const std::vector<char> image = memory_card_image::make(saves, japanese);
+    std::string problem;
+    if (!write_whole_file(card, {image.data(), image.size()}, problem)) {
+        SDL_Log("The memory card file %s", problem.c_str());
+        return CardResult::kFailed;
+    }
+    return CardResult::kDone;
 }
 
 // The saves folder, read and written on a thread of its own so the game never waits for a hard disk to spin up
@@ -793,6 +790,22 @@ public:
         wake_.notify_one();
     }
 
+    void use_card(const std::filesystem::path& card, std::vector<int> slots, bool japanese)
+    {
+        {
+            std::lock_guard lock(mutex_);
+            card_ = {card, std::move(slots), japanese};
+            card_result_ = CardResult::kUnderWay;
+        }
+        wake_.notify_one();
+    }
+
+    CardResult last_card_result()
+    {
+        std::lock_guard lock(mutex_);
+        return card_result_;
+    }
+
     WriteResult last_write_result()
     {
         std::lock_guard lock(mutex_);
@@ -803,6 +816,11 @@ private:
     struct Write {
         int slot;
         std::vector<char> save;
+    };
+    struct Card {
+        std::filesystem::path path;
+        std::vector<int> slots;  // empty for an import
+        bool japanese;
     };
 
     // The window getting the focus back may mean the player changed the folder in another program
@@ -819,7 +837,7 @@ private:
     {
         std::unique_lock lock(mutex_);
         for (;;) {
-            wake_.wait(lock, [this] { return !writes_.empty() || look_ || stopping_; });
+            wake_.wait(lock, [this] { return !writes_.empty() || card_ || look_ || stopping_; });
             if (!writes_.empty()) {
                 const Write write = writes_.front();
                 lock.unlock();
@@ -830,6 +848,23 @@ private:
                 if (written) {
                     found_[write.slot] = write.save;
                 }
+            } else if (card_) {
+                const Card card = *std::exchange(card_, std::nullopt);
+                SaveSlots saves = found_;
+                lock.unlock();
+                CardResult result;
+                if (card.slots.empty()) {
+                    result = take_in_card(card.path, saves);
+                } else {
+                    std::vector<std::vector<char>> chosen;
+                    for (const int slot : card.slots) {
+                        chosen.push_back(saves[slot]);
+                    }
+                    result = write_card(card.path, chosen, card.japanese);
+                }
+                lock.lock();
+                found_ = std::move(saves);
+                card_result_ = result;
             } else if (stopping_) {
                 return;
             } else {
@@ -849,6 +884,8 @@ private:
     std::condition_variable wake_, looked_;
     std::deque<Write> writes_;  // each until its file is written
     SaveSlots found_;
+    std::optional<Card> card_;
+    CardResult card_result_ = CardResult::kDone;
     bool look_ = false, looked_once_ = false, last_written_ = true, stopping_ = false;
 };
 
@@ -1182,6 +1219,21 @@ void write_save(int slot, const char* data, uint32_t size)
 WriteResult last_write_result()
 {
     return g_save_folder.last_write_result();
+}
+
+void import_saves(const std::filesystem::path& card)
+{
+    g_save_folder.use_card(card, {}, false);
+}
+
+void export_saves(const std::filesystem::path& card, const std::vector<int>& slots, bool japanese)
+{
+    g_save_folder.use_card(card, slots, japanese);
+}
+
+CardResult last_card_result()
+{
+    return g_save_folder.last_card_result();
 }
 
 }  // namespace game_data

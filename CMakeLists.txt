@@ -104,6 +104,8 @@ add_library(elysium_platform STATIC
     src/port/platform/file_writing.cpp
     src/port/platform/file_writing.h
     src/port/platform/japanese_disc_files.cpp
+    src/port/platform/memory_card_image.cpp
+    src/port/platform/memory_card_image.h
     src/port/platform/name_value_lines.h
     src/port/platform/processor_name.cpp
     src/port/platform/processor_name.h
@@ -306,6 +308,8 @@ elysium_warnings(elysium_input)
 add_library(elysium_ui STATIC
     src/port/ui/background_import.cpp
     src/port/ui/background_import.h
+    src/port/ui/file_choice.cpp
+    src/port/ui/file_choice.h
     src/port/ui/font.cpp
     src/port/ui/font.h
     src/port/ui/menu_resources.cpp
@@ -423,6 +427,8 @@ if (ELYSIUM_GAME)
         src/port/game_platform/game_frame.h
         src/port/game_platform/files/game_import.cpp
         src/port/game_platform/files/game_import.h
+        src/port/game_platform/files/save_cards.cpp
+        src/port/game_platform/files/save_cards.h
         src/port/game_platform/game_input.cpp
         src/port/game_platform/game_input.h
         src/port/game_platform/mouse_look.cpp
@@ -448,6 +454,8 @@ if (ELYSIUM_GAME)
         src/port/game_platform/screens/menu_look.cpp
         src/port/game_platform/screens/menu_words.cpp
         src/port/game_platform/screens/options_page.h
+        src/port/game_platform/screens/saves_screen.cpp
+        src/port/game_platform/screens/saves_screen.h
         src/port/game_platform/screens/list_ui.cpp
         src/port/game_platform/screens/hud_ui.cpp
         src/port/game_platform/screens/screen_effects_ui.cpp

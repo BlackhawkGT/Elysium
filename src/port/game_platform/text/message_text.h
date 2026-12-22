@@ -23,6 +23,9 @@ std::string describe(const uint32_t* packet, uint32_t length);
 // glyphs' palette and shade. A text wider than `room` pixels is narrowed evenly, and 0 is no limit.
 void draw_line(float x, float y, const uint8_t* text, uint32_t palette, uint32_t shade, float room = 0);
 
+// A text from the game's tables in Unicode, without its readings
+std::u16string words(const uint8_t* text);
+
 }  // namespace message_text
 
 extern "C" {

@@ -7,6 +7,8 @@
 #include <string>
 #include <string_view>
 
+struct SubScreenMenu;
+
 namespace menu_look {
 
 constexpr uint32_t rgb(int red, int green, int blue)
@@ -115,6 +117,20 @@ struct MenuList {
     // Drawn only when the rows don't all fit
     void draw_scroll_bar(Group& shapes, int rows) const;
 };
+
+namespace list_screen {
+
+// Rows sliding out of the list are cut off at its edges
+constexpr int kListLeft = 16, kListWidth = 288, kListHeight = 110;
+constexpr int kRowLeft = 30, kRowRight = 288;
+constexpr int kBarLeft = 28, kBarRight = 280;
+
+MenuList list(int top);
+// The windows, the title and the scroll bar
+void draw(SubScreenMenu* menu, Group& shapes, const MenuList& list, int rows);
+void draw_help(TypedHelp& help);
+
+}  // namespace list_screen
 
 // What the controller does in the game's menus this game frame, with the rows and values it moves by
 struct MenuPad {

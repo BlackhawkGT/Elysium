@@ -13,6 +13,7 @@ extern "C" {
 #include "controller.h"
 #include "texture_pages.h"
 #include "frame_counter.h"
+#include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "libgpu.h"
@@ -289,6 +290,29 @@ void MenuList::draw_scroll_bar(Group& shapes, int rows) const
                            shapes.add({begins ? game_display::kSlideBegin | uint16_t(lower) : game_display::kSlideEnd});
                        });
 }
+
+namespace list_screen {
+
+MenuList list(int top)
+{
+    return {.top = top, .step = 18, .shown = 6, .scroll_x = 290, .scroll_top = top, .scroll_height = 106};
+}
+
+void draw(SubScreenMenu* menu, Group& shapes, const MenuList& list, int rows)
+{
+    DrawMenuWindow(menu, 16, 31, 288, 140, 2);
+    DrawMenuWindow(menu, 16, 171, 288, 46, 0);
+    options_title(shapes);
+    list.draw_scroll_bar(shapes, rows);
+}
+
+void draw_help(TypedHelp& help)
+{
+    constexpr int kTop = 182, kWidth = 262, kLines = 2, kStep = 16;
+    help.draw(kRowLeft, kTop, kWidth, kLines, kStep);
+}
+
+}  // namespace list_screen
 
 MenuPad menu_pad(int& sliding, bool number)
 {

@@ -1,13 +1,13 @@
 #include "collision_shape.h"
-#include "engurbot_spawn_steps.h"
 #include "engurbot_callbacks.h"
+#include "engurbot_spawn_steps.h"
 #include "entity.h"
 #include "entity_helpers.h"
 #include "face_animation.h"
 #include "game_functions.h"
 #include "game_globals.h"
-#include "state_tables.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void Engurbot_Init(Actor *self);
 void Engurbot_RunStep(Actor *self);
@@ -62,7 +62,7 @@ char g_engurbotLavaSmokeMapPieces3[12] = {
 };
 
 /* 0x80106868 */
-char *g_engurbotLavaSmokeMapPieceLists[4] = {
+char *g_darkEngurbotLavaSmokeMapPieceLists[4] = {
     g_engurbotNoLavaSmokeMapPieces,
     g_engurbotLavaSmokeMapPieces1,
     g_engurbotLavaSmokeMapPieces2,
@@ -78,6 +78,6 @@ uint8_t g_engurbotHorokkoVariants[4] = {
 };
 
 /* 0x80106820 */
-uint8_t g_engurbotPickups[16] = {
+uint8_t g_darkEngurbotPickups[16] = {
     0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 0,
 };

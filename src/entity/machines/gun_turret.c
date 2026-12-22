@@ -1,27 +1,38 @@
 #include "angles.h"
+#include "bola_calls.h"
+#include "bola_shared_fade.h"
+#include "boss_functions.h"
 #include "common_unit_work.h"
+#include "drill_bon.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_helpers.h"
 #include "entity_stats.h"
+#include "entity_variant_dispatch.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
+#include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
 #include "gun_turret_points.h"
+#include "gun_turret_states.h"
 #include "machine_functions.h"
+#include "model_part_transform_views.h"
 #include "models_misc.h"
+#include "player.h"
 #include "player_struct.h"
 #include "player_views.h"
 #include "random.h"
 #include "scalar_types.h"
 #include "scene_actors.h"
+#include "state_tables.h"
 #include "struct_copies.h"
+#include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "entity_allocators.h"
-#include "model_part_transform_views.h"
 
 /* 0x800EDCCC */
 void GunTurret_Init(Actor *self)
@@ -243,18 +254,6 @@ void GunTurret_LowerIntoPlace(Actor *self)
         model->position.components.z.value = self->position.components.z.value;
     }
 }
-
-#include "game_macros.h"
-#include "player.h"
-#include "gun_turret_states.h"
-#include "bola_calls.h"
-#include "bola_shared_fade.h"
-#include "boss_functions.h"
-#include "drill_bon.h"
-#include "entity_helpers.h"
-#include "entity_variant_dispatch.h"
-#include "state_tables.h"
-#include "weapon_functions.h"
 
 /* 0x800EDBA0 */
 void UpdateGunTurret(Actor *self)

@@ -1,6 +1,6 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
 #include "entity.h"
 #include "entity_spawn.h"
@@ -12,6 +12,8 @@
 #include "message_ids.h"
 #include "message_trigger_controllers.h"
 #include "miitan_callbacks.h"
+#include "nino_ruins_bubbles.h"
+#include "nino_ruins_map.h"
 #include "nino_ruins_stage.h"
 #include "player.h"
 #include "player_underwater_bubbles.h"
@@ -22,7 +24,6 @@
 #include "stage_tables.h"
 #include "state_tables.h"
 #include "treasure_chest_contents.h"
-#include "nino_ruins_map.h"
 
 void UpdateScreenWave(Unit *self);
 void UpdateEnergyBallBurst(Unit *self);
@@ -852,7 +853,7 @@ ActorFunc g_ninoRuinsDNorieibiSubtypes[] = {
 };
 
 /* 0x800FDEB0 */
-extern const TreasureChestContents g_treasureChestContents0[76];
+extern TreasureChestContents g_treasureChestContents0[76];
 
 /* 0x800FE110 */
 extern const TreasureChestContents *g_treasureChestContents[1];
@@ -1323,3 +1324,11 @@ extern SceneWord g_eventScene14CameraScript3[10];
 
 /* 0x800FE7E0 */
 signed char g_ninoRuinsDUnderwaterBubblePlacementCounts[16] = { 1, 3, 5, 6, 1, 4, 1, 4, 5, 2, 2, 3, 1, 0, 0, 0 };
+
+void SpawnNinoRuinsDEntities(SmallEntity *spawner);
+
+/* 0x800FE82C in DAT/ST38T.BIN */
+SmallEntityFunc g_ninoRuinsDEnvironmentStates[] = {
+    SpawnNinoRuinsDEntities,
+    RunNinoRuinsDBubbles,
+};

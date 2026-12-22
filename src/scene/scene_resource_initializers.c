@@ -5,8 +5,8 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
-#include "pulse_glow_work.h"
 #include "player.h"
+#include "pulse_glow_work.h"
 #include "scalar_types.h"
 #include "units.h"
 

@@ -1,14 +1,14 @@
 #include "barrell_opening_work.h"
 #include "barrell_scene.h"
+#include "collision_shape.h"
 #include "entity.h"
+#include "entity_helpers.h"
 #include "event_scene.h"
 #include "face_animation.h"
 #include "game_functions.h"
 #include "game_globals.h"
-#include "state_tables.h"
-#include "entity_helpers.h"
-#include "collision_shape.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void Barrell_InitSceneActor(Actor *self, EventScene *scene);
 void Barrell_SceneAnimation12To14(Actor *self);
@@ -18,8 +18,8 @@ void Barrell_SceneWalkAnimation9To10(Actor *self);
 void Barrell_SceneAnimation11To16(Actor *self);
 void Barrell_SceneAnimation0To2(Actor *self);
 void Barrell_SceneAnimation3To5(Actor *self);
-void Barrell_GrampsShipScene_Stand(Actor *self, EventScene *scene);
-void Barrell_GrampsShipScene_Stand2(Actor *self, EventScene *scene);
+void Barrell_SulphurBottomScene_Stand(Actor *self, EventScene *scene);
+void Barrell_SulphurBottomScene_Stand2(Actor *self, EventScene *scene);
 
 /* 0x800F1DE0 */
 ActorSceneFunc g_barrellAfterGeetzBattleVariants[] = {
@@ -51,15 +51,11 @@ ActorFunc g_barrellAfterForbiddenIslandVariant2SceneSteps[] = {
 };
 
 /* 0x800F5398 */
-ActorSceneFunc g_barrellGrampsShipSceneVariants[] = {
-    Barrell_GrampsShipScene_TalkOnCue2,
-    Barrell_GrampsShipScene_Stand,
-    Barrell_GrampsShipScene_Stand2,
+ActorSceneFunc g_barrellSulphurBottomSceneVariants[] = {
+    Barrell_SulphurBottomScene_TalkOnCue2,
+    Barrell_SulphurBottomScene_Stand,
+    Barrell_SulphurBottomScene_Stand2,
 };
-
-extern ActorFunc g_barrellAfterForbiddenIslandVariant0SceneSteps[];
-extern ActorFunc g_barrellAfterForbiddenIslandVariant1SceneSteps[];
-extern ActorFunc g_barrellAfterForbiddenIslandVariant2SceneSteps[];
 
 /* 0x800F3724 */
 ActorFunc *g_barrellAfterForbiddenIslandSceneSteps[] = {
@@ -74,7 +70,6 @@ void Barrell_AfterForbiddenIsland_Init(Actor *self);
 void Barrell_AfterForbiddenIsland_RunSceneStepAndAnimate(Actor *self);
 void Barrell_SulphurBottom_Init(Actor *self, EventScene *scene);
 void Barrell_RunVariant(Actor *self, EventScene *scene);
-void Barrell_SulphurBottomDeck_RunVariant(Actor *self, EventScene *scene);
 
 /* 0x800F36E8 */
 ActorFunc g_barrellAfterForbiddenIslandStates[] = {
@@ -93,23 +88,17 @@ ActorSceneFunc g_barrellEndingStates[] = {
 /* 0x800F90A4 */
 ActorSceneFunc g_barrellSulphurBottomStates[] = {
     Barrell_SulphurBottom_Init,
-    Barrell_SulphurBottomDeck_RunVariant,
+    Barrell_RunVariant,
     RemoveActorState,
 };
 
 void Barrell_ApplySceneCues(Actor *self, BarrellOpeningWork *motion, EventScene *scene);
 void Barrell_ApplySecondSceneCues(Actor *self, BarrellOpeningWork *motion, EventScene *scene);
-void Bola_SetTrackOnSceneCues(Actor *self, BarrellOpeningWork *motion, EventScene *scene);
 
 /* 0x800F10B8 */
 BarrellSceneFunc g_barrellOpeningPart1Scenes[] = {
     Barrell_ApplySceneCues,
     Barrell_ApplySecondSceneCues,
-};
-
-/* 0x800F125C */
-BarrellSceneFunc g_reporterStage02Scripts[] = {
-    Bola_SetTrackOnSceneCues,
 };
 
 /* 0x800F53B0 */
@@ -187,9 +176,6 @@ FaceAnimation g_barrellOpeningPart1PartSwaps[3] = {
 /* 0x800F10AC */
 CollisionShape g_barrellOpeningPart1CollisionShape = { -32, 32, -160, 0, -32, 32 };
 
-/* 0x800F1250 */
-CollisionShape g_reporterStage02CollisionShape = { -32, 32, -160, 0, -32, 32 };
-
 /* 0x800F1DE4 */
 CollisionShape g_barrellAfterGeetzBattleCollisionShape = { -32, 32, -160, 0, -32, 32 };
 
@@ -222,6 +208,23 @@ uint16_t g_barrellEndingTalkCues[3][2] = {
 
 /* 0x800F62A0 */
 BarrellMotion *g_barrellMotion = 0;
+
+/* 0x800F200C */
+ActorSceneFunc g_barrellEndingSteps[] = {
+    Barrell_Ending_CloseMouth,
+    Barrell_Ending_TalkOnCues,
+};
+
+void Barrell_SulphurBottomDeck_Variant0_ReactToCues(Actor *self, EventScene *scene);
+void Barrell_SulphurBottomDeck_Variant1_ReactToCues(Actor *self, EventScene *scene);
+void Barrell_SulphurBottomDeck_Variant2_ReactToCues(Actor *self, EventScene *scene);
+
+/* 0x800F90B0 */
+ActorSceneFunc g_barrellVariants[] = {
+    Barrell_SulphurBottomDeck_Variant0_ReactToCues,
+    Barrell_SulphurBottomDeck_Variant1_ReactToCues,
+    Barrell_SulphurBottomDeck_Variant2_ReactToCues,
+};
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_characters_barrell_data[] = {

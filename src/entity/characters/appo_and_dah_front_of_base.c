@@ -1,34 +1,48 @@
-#include "frame_counter.h"
 #include "angles.h"
 #include "appo_and_dah.h"
 #include "appo_and_dah_carried.h"
+#include "appo_and_dah_front_steps.h"
+#include "appo_and_dah_scene_updates.h"
 #include "appo_collision_flags.h"
+#include "appo_front_of_base_motion.h"
+#include "cached_player_position.h"
 #include "callbacks_entity.h"
 #include "character_functions.h"
+#include "collision_shape.h"
 #include "common_unit_work.h"
 #include "drache_ships.h"
+#include "drill_bon.h"
 #include "effects_small.h"
 #include "entity.h"
-#include "entity_views.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
+#include "entity_dispatch.h"
+#include "entity_model_parts.h"
 #include "entity_stats.h"
+#include "entity_views.h"
 #include "event_scene.h"
 #include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
 #include "hit_record.h"
 #include "jagd_krabbe.h"
+#include "long_vector_views.h"
 #include "menu_data.h"
 #include "minimap_runtime_state.h"
+#include "model_part_transform_views.h"
 #include "models_misc.h"
 #include "player.h"
 #include "player_position_words.h"
 #include "player_record.h"
+#include "player_struct.h"
 #include "player_views.h"
 #include "random.h"
+#include "reaverbot_functions.h"
 #include "render_data.h"
 #include "save_state_views.h"
 #include "scalar_types.h"
@@ -38,31 +52,18 @@
 #include "scene_objects.h"
 #include "sera.h"
 #include "shop_menu.h"
+#include "sound_names.h"
+#include "spawn_track.h"
 #include "stage_data.h"
 #include "state_tables.h"
-#include "spawn_track.h"
 #include "struct_copies.h"
 #include "tanks.h"
 #include "townsperson.h"
+#include "townsperson_city_scene.h"
+#include "townsperson_route_callbacks.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "wrapped_weapon_updates.h"
-#include "appo_and_dah_front_steps.h"
-#include "cached_player_position.h"
-#include "appo_and_dah_scene_updates.h"
-#include "player_struct.h"
-#include "entity_dispatch.h"
-#include "reaverbot_functions.h"
-#include "townsperson_city_scene.h"
-#include "collision_shape.h"
-#include "drill_bon.h"
-#include "townsperson_route_callbacks.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
-#include "entity_model_parts.h"
-#include "model_part_transform_views.h"
-#include "appo_front_of_base_motion.h"
 
 void AppoAndDah_SpawnDustPuffAtPart(Actor *self);
 
@@ -2420,5 +2421,1130 @@ void UpdateAppoAndDah_FrontOfBase_Variant3(Actor *self)
             StepPrimaryAnimation(self);
         }
         AddShadow((struct EntityBody *)self, 48, 352, 0);
+    }
+}
+
+/* 0x800F3B40 */
+void AppoAndDah_FrontOfBase_WaitAtRouteEnd(Actor *self)
+{
+    uint32_t arrivedSecond;
+    int variant;
+    int result;
+    AppoAndDahData *data = APPO_AND_DAH_DATA(self);
+    if (self->phase == 0) {
+        data->routeData.frontOfBase.behavior = APPO_AND_DAH_IGNORES_DAMAGE | APPO_AND_DAH_STICKS_TO_FLOOR;
+        variant = self->variant;
+        ENTITY_START_PHASE(self, 1);
+        self->moveHeading = 0;
+        self->airborne = 0;
+        *(uint32_t *)&self->velocity = 0;
+        *(uint32_t *)&self->velocity.z = 0;
+        self->rotation.pitch = 0;
+        self->rotation.roll = 0;
+        arrivedSecond = variant != IsGameFlagSet(FLAG_CALBANIA_BASE_FRONT_DAH_ARRIVED_FIRST);
+        result = IsGameFlagSet(FLAG_CALBANIA_BASE_FRONT_BOTH_ARRIVED);
+        if (result != 0) {
+            if (arrivedSecond == 0) {
+                self->animation = 27;
+                self->rotation.heading = 1866;
+                data->frontOfBaseData.frontOfBase.animationStartFrame = 21;
+            } else {
+                self->animation = 25;
+                self->rotation.heading = 182;
+                data->frontOfBaseData.frontOfBase.animationStartFrame = 38;
+            }
+            self->position.components.x.parts.units = g_appoAndDahEscortRoute[13].x[arrivedSecond];
+            self->position.components.z.parts.units = g_appoAndDahEscortRoute[13].z[arrivedSecond];
+            self->position.components.y.parts.units = -512;
+            if (self->variant == 0) {
+                data->frontOfBaseData.frontOfBase.checkCollision = 1;
+            }
+        } else {
+            self->animation = 0;
+            self->position.components.x.parts.units = g_appoAndDahEscortRoute[12].x[arrivedSecond];
+            self->position.components.z.parts.units = g_appoAndDahEscortRoute[12].z[arrivedSecond];
+            data->routeData.frontOfBase.behavior &= ~APPO_AND_DAH_IGNORES_DAMAGE;
+        }
+    }
+    result = IsGameFlagSet(FLAG_CALBANIA_BASE_FRONT_BOTH_ARRIVED);
+    if (result != 0) {
+        result = IsPlayerStandingOnEntity(self);
+        self->spawn.settings.spawnSetting = (char)result;
+        return;
+    }
+    result = GetHeadingTo(&g_player.position.coordinates, &self->position.coordinates);
+    TurnEntityToward((EntityBody *)self, result, 256);
+}
+
+/* 0x800F2A18 */
+void AppoAndDah_FrontOfBase_KnockedDown(Actor *self)
+{
+    uint16_t hitHeading;
+    short knockback;
+    int damage;
+    Unit *dust;
+    int headingGap;
+    short backSpeed;
+    AppoAndDahData *data = APPO_AND_DAH_DATA(self);
+    switch ((uint8_t)(self->phase)) {
+        case 0:
+            ENTITY_START_PHASE(self, 1);
+            data->routeData.frontOfBase.behavior =
+                APPO_AND_DAH_IGNORES_DAMAGE | APPO_AND_DAH_IGNORES_WALLS | APPO_AND_DAH_NO_FALL | APPO_AND_DAH_BOUNCES;
+            self->animation = 7;
+            hitHeading = data->hitHeading;
+            headingGap = (self->rotation.heading & ANGLE_MASK) - (hitHeading & ANGLE_MASK);
+            if (ANGLE_360 < headingGap + 2048U) {
+                headingGap = (-headingGap ^ 0xfffU) + 1;
+            }
+            if (headingGap + 1024U < ANGLE_180) {
+                self->rotation.heading = hitHeading;
+                data->hitHeading = 0;
+                self->animation = 5;
+            } else {
+                self->rotation.heading = hitHeading - ANGLE_180;
+                data->hitHeading = ANGLE_180;
+                self->animation = 6;
+            }
+            damage = data->hitData.hit.flags & HIT_DAMAGE;
+            if (damage > 48) {
+                damage = 48;
+            }
+            if (damage < 16) {
+                damage = 16;
+            }
+            knockback = (short)(damage << 4);
+            backSpeed = -knockback;
+            self->velocity.z = backSpeed;
+            self->acceleration.z = 32;
+            self->velocity.x = 0;
+            if (self->airborne != 0) {
+                self->velocity.y -= knockback;
+            } else {
+                self->velocity.y = backSpeed;
+            }
+            self->airborne = 1;
+            self->acceleration.y = 64;
+            if (self->variant == 0) {
+                PlaySoundAt(SOUND_APPO_HURT, &self->position.coordinates);
+            } else {
+                PlaySoundAt(SOUND_DAH_HURT, &self->position.coordinates);
+            }
+        case 1:
+            damage = AppoAndDah_FrontOfBase_FallAndBounce(self, (int)self->rotation.heading - (int)data->hitHeading);
+            if (damage != 0) {
+                self->airborne = 0;
+                self->velocity.z = (uint16_t)self->velocity.z * 2;
+                self->velocity.y = 0;
+                self->phase++;
+                data->routeData.frontOfBase.behavior &= ~(APPO_AND_DAH_NO_FALL | APPO_AND_DAH_BOUNCES);
+                PlaySoundAt(SOUND_APPO_DAH_LAND, &self->position.coordinates);
+                return;
+            }
+            break;
+        case 2:
+            MovePositionAtHeading(&self->position.coordinates, (int)self->rotation.heading - (int)data->hitHeading, 0,
+                                  0, (int)self->velocity.z);
+            self->velocity.z += self->acceleration.z;
+            if (((g_frameCounter & 1) != 0) && (dust = CreateCommonUnit(), dust != 0)) {
+                dust->flags = 1;
+                dust->type = 0;
+                dust->variant = 3;
+                dust->spawnFlags |= 6;
+                dust->position.x = self->position.components.x.parts.units;
+                dust->position.y = self->position.components.y.parts.units;
+                dust->position.z = self->position.components.z.parts.units;
+                dust->spawn.values.spawnValue = 0x40;
+            }
+            if (0 <= self->velocity.z) {
+                self->phase++;
+                return;
+            }
+            break;
+        case 3:
+            if ((*(signed char *)&self->animationStatus & ANIMATION_FINISHED) != 0) {
+                if (self->animation == 5) {
+                    self->animation = 7;
+                } else {
+                    self->animation = 8;
+                }
+                self->phase++;
+                return;
+            }
+            break;
+        case 4:
+            if ((*(signed char *)&self->animationStatus & ANIMATION_FINISHED) != 0) {
+                if (self->animation == 7) {
+                    self->animation = 9;
+                } else {
+                    self->animation = 10;
+                }
+                self->phase++;
+                return;
+            }
+            break;
+        case 5:
+            if ((*(signed char *)&self->animationStatus & ANIMATION_FINISHED) != 0) {
+                data->frontOfBaseData.frontOfBase.blinkTimer = 64;
+                headingGap = IsGameFlagSet(self->variant + FLAG_CALBANIA_BASE_FRONT_APPO_ARRIVED);
+                if (headingGap != 0) {
+                    ENTITY_START_STATE(self, 0x203);
+                    return;
+                }
+                if ((((uint16_t)self->position.components.x.parts.units - 2560U) < 1536) &&
+                    ((uint16_t)(self->position.components.z.parts.units + 2816U) < 2560)) {
+                    self->rotation.heading = ANGLE_90;
+                    data->frontOfBaseData.frontOfBase.previousRoutePoint = 3;
+                    data->routeData.frontOfBase.routePoint = 3;
+                    self->step = 2;
+                    ENTITY_RESET_PHASE(self);
+                    return;
+                }
+                g_randomSeed = ((g_randomSeed * 2 + (g_randomSeed >> 31) + 1) ^ RANDOM_SEED_XOR);
+                if ((g_randomSeed & 7) != 0) {
+                    for (headingGap = 11; headingGap != 0; headingGap--) {
+                        if (g_appoAndDahEscortRoute[headingGap].x[self->variant] <
+                            self->position.components.x.parts.units) {
+                            data->routeData.frontOfBase.nextRoutePoint = (char)headingGap;
+                            break;
+                        }
+                    }
+                    if (headingGap == 0) {
+                        data->routeData.frontOfBase.nextRoutePoint = 1;
+                    }
+                    self->step = 3;
+                    ENTITY_RESET_PHASE(self);
+                    return;
+                }
+                self->step = 6;
+                ENTITY_RESET_PHASE(self);
+            }
+    }
+}
+
+/* 0x800F1BAC */
+void AppoAndDah_FrontOfBase_WalkToNextRoutePoint(Actor *self)
+{
+    EntityPosition target;
+    int heading;
+    uint8_t *variant;
+    AppoAndDahData *data = APPO_AND_DAH_DATA(self);
+
+    variant = &self->variant;
+    switch (self->phase) {
+        case 0:
+            data->routeData.frontOfBase.behavior = 0;
+            self->animation = 2;
+            self->velocity.z = -512;
+            g_randomSeed = ((g_randomSeed * 2 + (g_randomSeed >> 31) + 1) ^ RANDOM_SEED_XOR);
+            data->routeData.frontOfBase.nextRoutePoint =
+                g_appoAndDahEscortRoute[(signed char)data->routeData.frontOfBase.routePoint]
+                    .next[g_randomSeed &
+                          g_appoAndDahEscortRoute[(signed char)data->routeData.frontOfBase.routePoint].mask];
+            /* The target fractions and Y are left unchanged. */
+            target.x.parts.units =
+                g_appoAndDahEscortRoute[(signed char)data->routeData.frontOfBase.nextRoutePoint].x[*variant];
+            target.z.parts.units =
+                g_appoAndDahEscortRoute[(signed char)data->routeData.frontOfBase.nextRoutePoint].z[*variant];
+            heading = GetHeadingTo(&target, &self->position.coordinates);
+            if (target.x.parts.units > self->position.components.x.parts.units) {
+                self->phase = 1;
+            } else {
+                self->phase = 2;
+            }
+            TurnEntityToward((struct EntityBody *)self, heading, 64);
+            MovePositionAtHeading(&self->position.coordinates, self->rotation.heading, 0, 0, self->velocity.z);
+            break;
+        case 1:
+            target.x.parts.units =
+                g_appoAndDahEscortRoute[(signed char)data->routeData.frontOfBase.nextRoutePoint].x[*variant];
+            target.z.parts.units =
+                g_appoAndDahEscortRoute[(signed char)data->routeData.frontOfBase.nextRoutePoint].z[*variant];
+            heading = GetHeadingTo(&target, &self->position.coordinates);
+            TurnEntityToward((struct EntityBody *)self, heading, 32);
+            MovePositionAtHeading(&self->position.coordinates, self->rotation.heading, 0, 0, self->velocity.z);
+            if (target.x.parts.units < self->position.components.x.parts.units) {
+                AppoAndDah_AdvanceQueuedMove(self);
+                return;
+            }
+            break;
+        case 2:
+            target.x.parts.units =
+                g_appoAndDahEscortRoute[(signed char)data->routeData.frontOfBase.nextRoutePoint].x[*variant];
+            target.z.parts.units =
+                g_appoAndDahEscortRoute[(signed char)data->routeData.frontOfBase.nextRoutePoint].z[*variant];
+            heading = GetHeadingTo(&target, &self->position.coordinates);
+            TurnEntityToward((struct EntityBody *)self, heading, 32);
+            MovePositionAtHeading(&self->position.coordinates, self->rotation.heading, 0, 0, self->velocity.z);
+            if (target.x.parts.units > self->position.components.x.parts.units) {
+                AppoAndDah_AdvanceQueuedMove(self);
+                return;
+            }
+            break;
+    }
+}
+
+/* 0x800F57EC */
+void AnimateAppoAndDahParts(Actor *self)
+{
+    AppoAndDahData *data = APPO_AND_DAH_DATA(self);
+    if (data->hitData.animation.partCycleDelay != 0) {
+        data->hitData.animation.partCycleDelay--;
+        return;
+    }
+    data->hitData.animation.partCycleDelay = 3;
+    switch (data->hitData.animation.partCycle & 7) {
+        case 0:
+            self->parts[1].display |= PART_HIDDEN;
+            self->parts[9].display &= ~PART_HIDDEN;
+            break;
+        case 1:
+            self->parts[9].display |= PART_HIDDEN;
+            self->parts[8].display &= ~PART_HIDDEN;
+            break;
+        case 2:
+            self->parts[8].display |= PART_HIDDEN;
+            self->parts[9].display &= ~PART_HIDDEN;
+            break;
+        case 3:
+            self->parts[9].display |= PART_HIDDEN;
+            self->parts[1].display &= ~PART_HIDDEN;
+            break;
+        case 4:
+            self->parts[1].display |= PART_HIDDEN;
+            self->parts[8].display &= ~PART_HIDDEN;
+            break;
+        case 5:
+            self->parts[8].display |= PART_HIDDEN;
+            self->parts[1].display &= ~PART_HIDDEN;
+            break;
+        case 6:
+            self->parts[1].display |= PART_HIDDEN;
+            self->parts[9].display &= ~PART_HIDDEN;
+            break;
+        case 7:
+            self->parts[9].display |= PART_HIDDEN;
+            self->parts[1].display &= ~PART_HIDDEN;
+            break;
+    }
+    data->hitData.animation.partCycle++;
+}
+
+/* 0x800F5DC0 */
+void AppoAndDah_Variant2_CycleFaceParts(Actor *self)
+{
+    AppoAndDahData *data = APPO_AND_DAH_DATA(self);
+    if (data->hitData.animation.partCycleDelay != 0) {
+        data->hitData.animation.partCycleDelay--;
+        return;
+    }
+    data->hitData.animation.partCycleDelay = 3;
+    switch (data->hitData.animation.partCycle & 7) {
+        case 0:
+            self->parts[1].display |= PART_HIDDEN;
+            self->parts[9].display &= ~PART_HIDDEN;
+            break;
+        case 1:
+            self->parts[9].display |= PART_HIDDEN;
+            self->parts[8].display &= ~PART_HIDDEN;
+            break;
+        case 2:
+            self->parts[8].display |= PART_HIDDEN;
+            self->parts[9].display &= ~PART_HIDDEN;
+            break;
+        case 3:
+            self->parts[9].display |= PART_HIDDEN;
+            self->parts[1].display &= ~PART_HIDDEN;
+            break;
+        case 4:
+            self->parts[1].display |= PART_HIDDEN;
+            self->parts[8].display &= ~PART_HIDDEN;
+            break;
+        case 5:
+            self->parts[8].display |= PART_HIDDEN;
+            self->parts[1].display &= ~PART_HIDDEN;
+            break;
+        case 6:
+            self->parts[1].display |= PART_HIDDEN;
+            self->parts[9].display &= ~PART_HIDDEN;
+            break;
+        case 7:
+            self->parts[9].display |= PART_HIDDEN;
+            self->parts[1].display &= ~PART_HIDDEN;
+            break;
+    }
+    data->hitData.animation.partCycle++;
+}
+
+/* 0x800F6954 */
+void AppoAndDah_Variant4_CycleFaceParts(Actor *self)
+{
+    AppoAndDahData *data = APPO_AND_DAH_DATA(self);
+    if (data->hitData.animation.partCycleDelay != 0) {
+        data->hitData.animation.partCycleDelay--;
+        return;
+    }
+    data->hitData.animation.partCycleDelay = 3;
+    switch (data->hitData.animation.partCycle & 7) {
+        case 0:
+            self->parts[1].display |= PART_HIDDEN;
+            self->parts[9].display &= ~PART_HIDDEN;
+            break;
+        case 1:
+            self->parts[9].display |= PART_HIDDEN;
+            self->parts[8].display &= ~PART_HIDDEN;
+            break;
+        case 2:
+            self->parts[8].display |= PART_HIDDEN;
+            self->parts[9].display &= ~PART_HIDDEN;
+            break;
+        case 3:
+            self->parts[9].display |= PART_HIDDEN;
+            self->parts[1].display &= ~PART_HIDDEN;
+            break;
+        case 4:
+            self->parts[1].display |= PART_HIDDEN;
+            self->parts[8].display &= ~PART_HIDDEN;
+            break;
+        case 5:
+            self->parts[8].display |= PART_HIDDEN;
+            self->parts[1].display &= ~PART_HIDDEN;
+            break;
+        case 6:
+            self->parts[1].display |= PART_HIDDEN;
+            self->parts[9].display &= ~PART_HIDDEN;
+            break;
+        case 7:
+            self->parts[9].display |= PART_HIDDEN;
+            self->parts[1].display &= ~PART_HIDDEN;
+            break;
+    }
+    data->hitData.animation.partCycle++;
+}
+
+/* 0x800F6414 */
+void AppoAndDah_Variant3_CycleFaceParts(Actor *self)
+{
+    AppoAndDahData *data = APPO_AND_DAH_DATA(self);
+    if (data->hitData.animation.partCycleDelay != 0) {
+        data->hitData.animation.partCycleDelay--;
+        return;
+    }
+    data->hitData.animation.partCycleDelay = 3;
+    switch (data->hitData.animation.partCycle & 7) {
+        case 0:
+            self->parts[1].display |= PART_HIDDEN;
+            self->parts[9].display &= ~PART_HIDDEN;
+            break;
+        case 1:
+            self->parts[9].display |= PART_HIDDEN;
+            self->parts[8].display &= ~PART_HIDDEN;
+            break;
+        case 2:
+            self->parts[8].display |= PART_HIDDEN;
+            self->parts[9].display &= ~PART_HIDDEN;
+            break;
+        case 3:
+            self->parts[9].display |= PART_HIDDEN;
+            self->parts[1].display &= ~PART_HIDDEN;
+            break;
+        case 4:
+            self->parts[1].display |= PART_HIDDEN;
+            self->parts[8].display &= ~PART_HIDDEN;
+            break;
+        case 5:
+            self->parts[8].display |= PART_HIDDEN;
+            self->parts[1].display &= ~PART_HIDDEN;
+            break;
+        case 6:
+            self->parts[1].display |= PART_HIDDEN;
+            self->parts[9].display &= ~PART_HIDDEN;
+            break;
+        case 7:
+            self->parts[9].display |= PART_HIDDEN;
+            self->parts[1].display &= ~PART_HIDDEN;
+            break;
+    }
+    data->hitData.animation.partCycle++;
+}
+
+/* 0x800F4D50 */
+uint32_t AppoAndDah_ApplyDamage(Actor *self)
+{
+    uint32_t hit;
+    uint32_t damage;
+    int died;
+    uint32_t lifeLost;
+    AppoAndDahData *data;
+    hit = APPO_AND_DAH_DATA(self)->hitData.hit.flags;
+    damage = hit & HIT_DAMAGE;
+    data = APPO_AND_DAH_DATA(self);
+    if (damage != 0) {
+        lifeLost = 0;
+        if ((hit & (HIT_BODY | HIT_FROM_PLAYER | HIT_KNOCKDOWN | HIT_ATTACK)) != 0) {
+            data->hitHeading = data->attackerHeading;
+            self->tint = ENTITY_TINT_FLASH;
+            lifeLost = damage;
+            if ((hit & (HIT_HEAVY | HIT_FROM_PLAYER)) != 0) {
+                AdjustReputation(-500);
+            }
+        }
+        died = AddEntityLife(self, -lifeLost);
+        if (died != 0) {
+            data->frontOfBaseData.frontOfBase.brightness = 8;
+            SetGameFlag(self->variant + FLAG_CALBANIA_BASE_FRONT_APPO_DOWN);
+            return 0xffffffff;
+        }
+        if (lifeLost != 0) {
+            return 1;
+        }
+    }
+    if ((hit & HIT_TOUCH) != 0) {
+        data->hitHeading = data->attackerHeading;
+        return 2;
+    }
+    return 0;
+}
+
+/* 0x800F4E30 */
+uint32_t AppoAndDah_FrontOfBase_MoveWithCollision(Actor *self)
+{
+    int result;
+    uint32_t collision;
+    AppoAndDahData *data = APPO_AND_DAH_DATA(self);
+
+    data->routeData.frontOfBase.contact = 0;
+    result = TestEntityMapCollision((EntityBody *)self);
+    if (result < 0) {
+        collision = MoveEntityWithMapCollision((EntityBody *)self);
+        if ((int)collision < 0) {
+            self->position.coordinates = self->previousPosition;
+        }
+        if ((collision & COLLISION_WALL_X) != 0) {
+            data->routeData.frontOfBase.contact |= APPO_AND_DAH_CONTACT_WALL_X;
+        }
+        if ((collision & COLLISION_WALL_Z) != 0) {
+            data->routeData.frontOfBase.contact |= APPO_AND_DAH_CONTACT_WALL_Z;
+        }
+        if ((data->routeData.frontOfBase.behavior & APPO_AND_DAH_BOUNCES) != 0) {
+            result = ReflectAnglesOnCollision(&self->rotation, collision);
+            if (result != 0) {
+                data->routeData.frontOfBase.contact |= APPO_AND_DAH_CONTACT_FLOOR;
+            }
+        }
+    } else {
+        collision = FindAreaZone(&self->position.coordinates);
+        if (collision != 0) {
+            collision = CollideEntityWithAreaZone((EntityBody *)self, collision);
+            if ((collision & COLLISION_WALL_X) != 0) {
+                data->routeData.frontOfBase.contact |= APPO_AND_DAH_CONTACT_WALL_X;
+            }
+            if ((collision & COLLISION_WALL_Z) != 0) {
+                data->routeData.frontOfBase.contact |= APPO_AND_DAH_CONTACT_WALL_Z;
+            }
+        }
+    }
+    result = GetEntityFloorHeight((EntityBody *)self);
+    if ((signed char)self->airborne == 0) {
+        if ((data->routeData.frontOfBase.behavior & APPO_AND_DAH_STICKS_TO_FLOOR) != 0) {
+            self->position.components.y.parts.units = (short)result;
+            return 0;
+        }
+        if (16 < result - self->position.components.y.parts.units) {
+            data->routeData.frontOfBase.contact |= APPO_AND_DAH_LEFT_FLOOR;
+            return 1;
+        }
+        self->position.components.y.parts.units = (short)result;
+        return 0;
+    }
+    if (((data->routeData.frontOfBase.behavior & APPO_AND_DAH_BOUNCES) == 0) &&
+        ((collision & (COLLISION_FLOOR | COLLISION_CEILING)) != 0)) {
+        self->airborne = 0;
+        self->position.components.y.parts.units = (short)result;
+        data->routeData.frontOfBase.contact |= APPO_AND_DAH_CONTACT_FLOOR;
+    }
+    return 0;
+}
+
+/* 0x800F473C */
+void AppoAndDah_FrontOfBase_TumbleAfterThrow(Actor *self)
+{
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[8];
+    AppoAndDahData *data = APPO_AND_DAH_DATA(self);
+    Unit *puff;
+    if (data->hitData.hit.flags & HIT_BODY) {
+        self->rotation.heading += ANGLE_180;
+        data->routeData.frontOfBase.behavior |= APPO_AND_DAH_NO_HIT_SPHERE;
+        AllocateAuxRuntimeRecord(2, self->position.components.x.parts.units,
+                                 self->position.components.y.parts.units - 64, self->position.components.z.parts.units);
+        AdjustReputation(-500);
+    }
+    switch (self->phase) {
+        case 0:
+            self->rotation.pitch += ANGLE_45;
+            if (AppoAndDah_FrontOfBase_FallAndBounce(self, self->rotation.heading) != 0) {
+                self->velocity.z = (uint16_t)self->velocity.z * 2;
+                self->airborne = 0;
+                self->acceleration.z = 32;
+                self->velocity.y = 0;
+                data->routeData.frontOfBase.behavior =
+                    (data->routeData.frontOfBase.behavior | APPO_AND_DAH_STICKS_TO_FLOOR) & ~APPO_AND_DAH_BOUNCES;
+                PlaySoundAt(SOUND_APPO_DAH_LAND, &self->position.coordinates);
+                self->phase++;
+            }
+            break;
+        case 1:
+            self->rotation.pitch += ANGLE_45;
+            MovePositionAtHeading(&self->position.coordinates, self->rotation.heading, 0, self->velocity.y,
+                                  self->velocity.z);
+            self->velocity.z += self->acceleration.z;
+            if ((g_frameCounter & 1) && (puff = CreateCommonUnit()) != 0) {
+                puff->flags = 1;
+                puff->type = 0;
+                puff->variant = 3;
+                puff->spawnFlags |= 6;
+                puff->position.x = self->position.components.x.parts.units;
+                puff->position.y = self->position.components.y.parts.units;
+                puff->position.z = self->position.components.z.parts.units;
+                puff->spawn.values.spawnValue = 0x40;
+            }
+            if (self->velocity.z > -256) {
+                if ((short)(self->rotation.pitch & ANGLE_MASK) > ANGLE_180) {
+                    self->rotation.heading -= ANGLE_90;
+                    self->animation = 14;
+                    self->velocity.x = self->velocity.z;
+                    self->acceleration.x = self->acceleration.z;
+                } else {
+                    self->rotation.heading += ANGLE_90;
+                    self->animation = 15;
+                    self->velocity.x = -self->velocity.z;
+                    self->acceleration.x = -self->acceleration.z;
+                }
+                self->velocity.z = 0;
+                self->acceleration.z = 0;
+                self->rotation.pitch = 0;
+                self->phase = 2;
+            }
+            break;
+        case 2:
+            MovePositionAtHeading(&self->position.coordinates, self->rotation.heading, self->velocity.x,
+                                  self->velocity.y, 0);
+            self->velocity.x += self->acceleration.x;
+            if (self->acceleration.x > 0) {
+                if (self->velocity.x >= 0) {
+                    self->phase = 3;
+                }
+            } else {
+                if (self->velocity.x <= 0) {
+                    self->phase = 3;
+                }
+            }
+            break;
+        case 3:
+            data->routeData.frontOfBase.behavior &= ~APPO_AND_DAH_STICKS_TO_FLOOR;
+            if (IsGameFlagSet(self->variant + FLAG_CALBANIA_BASE_FRONT_APPO_ARRIVED) != 0) {
+                ENTITY_START_STATE(self, 0x203);
+            } else {
+                ENTITY_START_STATE(self, 2);
+            }
+            return;
+    }
+    AppoAndDah_FrontOfBase_MoveWithCollision(self);
+    if ((data->routeData.frontOfBase.contact & (APPO_AND_DAH_CONTACT_WALL_X | APPO_AND_DAH_CONTACT_WALL_Z)) &&
+        (signed char)self->airborne != 0) {
+        g_randomSeed = (g_randomSeed * 2 + (g_randomSeed >> 31) + 1) ^ RANDOM_SEED_XOR;
+        if (g_randomSeed & 1) {
+            self->rotation.heading +=
+                (g_randomSeed = (g_randomSeed * 2 + (g_randomSeed >> 31) + 1) ^ RANDOM_SEED_XOR) & 0x1ff;
+        } else {
+            self->rotation.heading -=
+                (g_randomSeed = (g_randomSeed * 2 + (g_randomSeed >> 31) + 1) ^ RANDOM_SEED_XOR) & 0x1ff;
+        }
+        self->velocity.z >>= 1;
+        self->velocity.y = -512;
+        PlaySoundAt(SOUND_APPO_DAH_BUMP, &self->position.coordinates);
+    }
+    if ((signed char)self->airborne == 0) {
+        if ((uint16_t)(self->position.components.x.parts.units - 4864) < 1024 &&
+            (uint16_t)(self->position.components.z.parts.units + 768) < 1104) {
+            SetGameFlag(self->variant + FLAG_CALBANIA_BASE_FRONT_APPO_ARRIVED);
+            if (self->variant != 0 && IsGameFlagSet(FLAG_CALBANIA_BASE_FRONT_APPO_ARRIVED) == 0) {
+                SetGameFlag(FLAG_CALBANIA_BASE_FRONT_DAH_ARRIVED_FIRST);
+            }
+        }
+    }
+}
+
+/* 0x800F4350 */
+void AppoAndDah_FrontOfBase_LandAfterThrow(Actor *self)
+{
+    Unit *puff;
+    uint32_t landed;
+    int i;
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[8];
+    AppoAndDahData *data = APPO_AND_DAH_DATA(self);
+    if ((APPO_AND_DAH_DATA(self)->hitData.hit.flags & HIT_BODY) != 0) {
+        self->rotation.heading += ANGLE_180;
+        data->routeData.frontOfBase.behavior |= APPO_AND_DAH_NO_HIT_SPHERE;
+        AllocateAuxRuntimeRecord(2, self->position.components.x.parts.units,
+                                 self->position.components.y.parts.units - 64, self->position.components.z.parts.units);
+        AdjustReputation(-500);
+    }
+    switch (self->phase) {
+        case 0:
+            landed = AppoAndDah_FrontOfBase_FallAndBounce(self, (int)self->rotation.heading);
+            if (landed != 0) {
+                self->velocity.z = (uint16_t)self->velocity.z * 2;
+                self->airborne = 0;
+                self->acceleration.z = 32;
+                self->velocity.y = 0;
+                data->routeData.frontOfBase.behavior =
+                    (data->routeData.frontOfBase.behavior | APPO_AND_DAH_STICKS_TO_FLOOR) & ~APPO_AND_DAH_BOUNCES;
+                self->phase++;
+                self->animation = 7;
+                PlaySoundAt(SOUND_APPO_DAH_LAND, &self->position.coordinates);
+            }
+            break;
+        case 1:
+            MovePositionAtHeading(&self->position.coordinates, (int)self->rotation.heading, 0, (int)self->velocity.y,
+                                  (int)self->velocity.z);
+            self->velocity.z += self->acceleration.z;
+            if (((g_frameCounter & 1) != 0) && (puff = CreateCommonUnit(), puff != 0)) {
+                puff->flags = 1;
+                puff->type = 0;
+                puff->variant = 3;
+                puff->spawnFlags |= 6;
+                puff->position.x = self->position.components.x.parts.units;
+                puff->position.y = self->position.components.y.parts.units;
+                puff->position.z = self->position.components.z.parts.units;
+                puff->spawn.values.spawnValue = 0x40;
+            }
+            if (0 <= self->velocity.z) {
+                self->phase++;
+            }
+            break;
+        case 2:
+            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
+                self->animation = 9;
+                self->phase++;
+            }
+            break;
+        case 3:
+            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
+                if (IsGameFlagSet(self->variant + FLAG_CALBANIA_BASE_FRONT_APPO_ARRIVED) != 0) {
+                    ENTITY_START_STATE(self, 0x203);
+                } else {
+                    for (i = 0; i < 11; i++) {
+                        if (g_appoAndDahEscortRoute[i].x[self->variant] > self->position.components.x.parts.units) {
+                            data->routeData.frontOfBase.routePoint = (char)i;
+                            data->frontOfBaseData.frontOfBase.previousRoutePoint = (char)i;
+                            break;
+                        }
+                    }
+                    if (i == 11) {
+                        data->routeData.frontOfBase.routePoint = 8;
+                        data->frontOfBaseData.frontOfBase.previousRoutePoint = 5;
+                    }
+                    ENTITY_START_STATE(self, 1);
+                }
+                data->routeData.frontOfBase.behavior &= ~APPO_AND_DAH_STICKS_TO_FLOOR;
+            }
+    }
+    AppoAndDah_FrontOfBase_MoveWithCollision(self);
+    if ((data->routeData.frontOfBase.contact & (APPO_AND_DAH_CONTACT_WALL_X | APPO_AND_DAH_CONTACT_WALL_Z)) !=
+        0) {
+        if ((signed char)self->airborne != 0) {
+            g_randomSeed = (g_randomSeed * 2 + (g_randomSeed >> 31) + 1) ^ RANDOM_SEED_XOR;
+            if ((g_randomSeed & 1) != 0) {
+                self->rotation.heading +=
+                    (g_randomSeed = (g_randomSeed * 2 + (g_randomSeed >> 31) + 1) ^ RANDOM_SEED_XOR) & 0x1ff;
+            } else {
+                self->rotation.heading -=
+                    (g_randomSeed = (g_randomSeed * 2 + (g_randomSeed >> 31) + 1) ^ RANDOM_SEED_XOR) & 0x1ff;
+            }
+            self->velocity.z >>= 1;
+            self->velocity.y = -512;
+            PlaySoundAt(SOUND_APPO_DAH_BUMP, &self->position.coordinates);
+        }
+    }
+    if ((signed char)self->airborne != 0) {
+        return;
+    }
+    if (((((uint16_t)(self->position.components.x.parts.units - 4864) < 1024) &&
+          ((uint16_t)(self->position.components.z.parts.units + 768U) < 1104)) &&
+         (SetGameFlag(self->variant + FLAG_CALBANIA_BASE_FRONT_APPO_ARRIVED), self->variant != 0)) &&
+        (i = IsGameFlagSet(FLAG_CALBANIA_BASE_FRONT_APPO_ARRIVED), i == 0)) {
+        SetGameFlag(FLAG_CALBANIA_BASE_FRONT_DAH_ARRIVED_FIRST);
+    }
+}
+
+/* 0x800F23C0 */
+void AppoAndDah_FrontOfBase_ShootNearestEnemy(Actor *self)
+{
+    AppoAndDahData *data = APPO_AND_DAH_DATA(self);
+    SceneObject *shot;
+    int zOffset;
+    EntityPosition *targetPosition;
+    struct {
+        int targetIndex;
+        int distance;
+        int heading;
+    } target;
+    switch (self->phase) {
+        case 0:
+            data->routeData.frontOfBase.behavior = 0;
+            self->animation = 11;
+            ENTITY_START_PHASE(self, 1);
+            data->hitHeading = 64;
+            self->parts[2].display |= PART_HIDDEN;
+            self->parts[6].display &= ~PART_HIDDEN;
+            break;
+        case 1:
+            if (--data->hitHeading != 0 &&
+                FindAppoAndDahNearestActor(self, &target.targetIndex, &target.distance, &target.heading) == 0) {
+                TurnEntityToward((EntityBody *)self, target.heading, 256);
+                if ((signed char)self->animationPose != 9) {
+                    return;
+                }
+                if (self->variant == 0) {
+                    PlaySoundAt(SOUND_APPO_SHOOT, &self->position.coordinates);
+                } else {
+                    PlaySoundAt(SOUND_DAH_SHOOT, &self->position.coordinates);
+                }
+                shot = CreateStageObject();
+                if (shot == 0) {
+                    return;
+                }
+                shot->flags = 1;
+                shot->type = 0x15;
+                shot->spawnFlags |= 2;
+                shot->position = self->position;
+                shot->position.components.y.parts.units -= 96;
+                shot->position.components.x.parts.units -=
+                    (g_sinTable64[(self->rotation.heading >> 6) & 0x3f] * 32) >> 12;
+                zOffset = (g_cosTable64[(self->rotation.heading >> 6) & 0x3f] * 32) >> 12;
+                *(uint32_t *)&shot->velocity = 0;
+                targetPosition = &g_actors[target.targetIndex].position.coordinates;
+                shot->velocity.z = -768;
+                shot->position.components.z.parts.units -= zOffset;
+                shot->rotation.pitch = GetPitchTo(&shot->position.coordinates, targetPosition) + 1920;
+                shot->rotation.heading = self->rotation.heading;
+                shot->rotation.roll = 0;
+                shot->spawn.values.spawnValue = 100;
+                shot->spawn.settings.spawnSetting3 = g_entityStats[self->type]->contactDamage;
+                break;
+            }
+            self->animation = 12;
+            self->phase = 2;
+            break;
+        case 2:
+            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
+                self->parts[2].display &= ~PART_HIDDEN;
+                self->parts[6].display |= PART_HIDDEN;
+                self->step = 1;
+                ENTITY_RESET_PHASE(self);
+                return;
+            }
+            break;
+    }
+}
+
+/* 0x800F1E84 */
+void AppoAndDah_FrontOfBase_RunBackAlongRoute(Actor *self)
+{
+    EntityPosition routePoint;
+    int heading;
+    AppoAndDahData *data = APPO_AND_DAH_DATA(self);
+    switch (self->phase) {
+        case 0:
+            data->routeData.frontOfBase.behavior = 0;
+            self->animation = 2;
+            self->velocity.z = -512;
+
+            /* The target fractions and Y are left unchanged. */
+            routePoint.x.parts.units =
+                g_appoAndDahEscortRoute[data->routeData.frontOfBase.nextRoutePoint].x[self->variant];
+            routePoint.z.parts.units =
+                g_appoAndDahEscortRoute[data->routeData.frontOfBase.nextRoutePoint].z[self->variant];
+            heading = GetHeadingTo(&routePoint, &self->position.coordinates);
+            if (routePoint.x.parts.units > self->position.components.x.parts.units) {
+                self->phase = 1;
+            } else {
+                self->phase = 2;
+            }
+            TurnEntityToward((EntityBody *)self, heading, 64);
+            MovePositionAtHeading(&self->position.coordinates, self->rotation.heading, 0, 0, self->velocity.z);
+            data->timer = 27;
+            break;
+        case 1:
+            routePoint.x.parts.units =
+                g_appoAndDahEscortRoute[data->routeData.frontOfBase.nextRoutePoint].x[self->variant];
+            routePoint.z.parts.units =
+                g_appoAndDahEscortRoute[data->routeData.frontOfBase.nextRoutePoint].z[self->variant];
+            heading = GetHeadingTo(&routePoint, &self->position.coordinates);
+            TurnEntityToward((EntityBody *)self, heading, 64);
+            MovePositionAtHeading(&self->position.coordinates, self->rotation.heading, 0, 0, self->velocity.z);
+            if (--data->timer == 0) {
+                NEXT_RANDOM2();
+                if ((g_randomSeed & 3) != 0) {
+                    if (--data->routeData.frontOfBase.nextRoutePoint == 0) {
+                        data->routeData.frontOfBase.nextRoutePoint = (NEXT_RANDOM2() & 3) + 1;
+                    }
+                    if (routePoint.x.parts.units <= self->position.components.x.parts.units) {
+                        self->phase = 2;
+                    } else {
+                        self->phase = 1;
+                    }
+                    data->timer = 27;
+                } else if (AppoAndDah_AdvanceQueuedMove(self) != 0) {
+                    self->step = 6;
+                    ENTITY_RESET_PHASE(self);
+                }
+            }
+            break;
+        case 2:
+            routePoint.x.parts.units =
+                g_appoAndDahEscortRoute[data->routeData.frontOfBase.nextRoutePoint].x[self->variant];
+            routePoint.z.parts.units =
+                g_appoAndDahEscortRoute[data->routeData.frontOfBase.nextRoutePoint].z[self->variant];
+            heading = GetHeadingTo(&routePoint, &self->position.coordinates);
+            TurnEntityToward((EntityBody *)self, heading, 64);
+            MovePositionAtHeading(&self->position.coordinates, self->rotation.heading, 0, 0, self->velocity.z);
+            if (--data->timer == 0) {
+                NEXT_RANDOM2();
+                if ((g_randomSeed & 3) != 0) {
+                    if (--data->routeData.frontOfBase.nextRoutePoint == 0) {
+                        data->routeData.frontOfBase.nextRoutePoint = (NEXT_RANDOM2() & 3) + 1;
+                    }
+                    if (routePoint.x.parts.units > self->position.components.x.parts.units) {
+                        self->phase = 1;
+                    } else {
+                        self->phase = 2;
+                    }
+                    data->timer = 27;
+                } else if (AppoAndDah_AdvanceQueuedMove(self) != 0) {
+                    self->step = 6;
+                    ENTITY_RESET_PHASE(self);
+                }
+            }
+            break;
+    }
+}
+
+/* 0x800F185C */
+void AppoAndDah_FrontOfBase_RunToNextRoutePoint(Actor *self)
+{
+    int nearestDistance;
+    int nearestActor;
+    EntityPosition goal;
+    int heading;
+    AppoAndDahData *data = APPO_AND_DAH_DATA(self);
+    switch (self->phase) {
+        case 0:
+            data->routeData.frontOfBase.behavior = 0;
+            self->animation = 2;
+            self->velocity.z = -512;
+            NEXT_RANDOM2();
+            data->routeData.frontOfBase.nextRoutePoint =
+                g_appoAndDahEscortRoute[data->routeData.frontOfBase.routePoint]
+                    .next[g_randomSeed & g_appoAndDahEscortRoute[data->routeData.frontOfBase.routePoint].mask];
+            /* The target fractions and Y are left unchanged. */
+            goal.x.parts.units =
+                g_appoAndDahEscortRoute[data->routeData.frontOfBase.nextRoutePoint].x[self->variant];
+            goal.z.parts.units =
+                g_appoAndDahEscortRoute[data->routeData.frontOfBase.nextRoutePoint].z[self->variant];
+            heading = GetHeadingTo(&goal, &self->position.coordinates);
+            if (goal.x.parts.units > self->position.components.x.parts.units) {
+                self->phase = 1;
+            } else {
+                self->phase = 2;
+            }
+            TurnEntityToward((struct EntityBody *)self, heading, 64);
+            MovePositionAtHeading(&self->position.coordinates, self->rotation.heading, 0, 0, self->velocity.z);
+            break;
+        case 1:
+            goal.x.parts.units =
+                g_appoAndDahEscortRoute[data->routeData.frontOfBase.nextRoutePoint].x[self->variant];
+            goal.z.parts.units =
+                g_appoAndDahEscortRoute[data->routeData.frontOfBase.nextRoutePoint].z[self->variant];
+            heading = GetHeadingTo(&goal, &self->position.coordinates);
+            TurnEntityToward((struct EntityBody *)self, heading, 32);
+            MovePositionAtHeading(&self->position.coordinates, self->rotation.heading, 0, 0, self->velocity.z);
+            if (goal.x.parts.units < self->position.components.x.parts.units) {
+                AppoAndDah_AdvanceQueuedMove(self);
+            }
+            break;
+        case 2:
+            goal.x.parts.units =
+                g_appoAndDahEscortRoute[data->routeData.frontOfBase.nextRoutePoint].x[self->variant];
+            goal.z.parts.units =
+                g_appoAndDahEscortRoute[data->routeData.frontOfBase.nextRoutePoint].z[self->variant];
+            heading = GetHeadingTo(&goal, &self->position.coordinates);
+            TurnEntityToward((struct EntityBody *)self, heading, 32);
+            MovePositionAtHeading(&self->position.coordinates, self->rotation.heading, 0, 0, self->velocity.z);
+            if (goal.x.parts.units > self->position.components.x.parts.units) {
+                AppoAndDah_AdvanceQueuedMove(self);
+            }
+            break;
+    }
+    if (FindAppoAndDahNearestActor(self, &nearestActor, &nearestDistance, &heading) == 0 && nearestDistance < 2048) {
+        NEXT_RANDOM2();
+        if ((g_randomSeed & 3) == 0) {
+            self->step = 5;
+            ENTITY_RESET_PHASE(self);
+        } else {
+            self->step = 6;
+            ENTITY_RESET_PHASE(self);
+        }
+    }
+}
+
+/* 0x800F4100 */
+void AppoAndDah_FrontOfBase_Carried(Actor *self)
+{
+    AppoAndDahData *data = APPO_AND_DAH_DATA(self);
+    int release;
+    signed char shade;
+    short cryTimer;
+    LongVector throwVelocity;
+    if (self->phase == 0) {
+        data->routeData.frontOfBase.behavior = APPO_AND_DAH_NO_HIT_SPHERE | APPO_AND_DAH_BOUNCES;
+        self->phase = 1;
+        self->moveHeading = 1;
+        if (self->life < 0) {
+            self->animation = 4;
+        } else {
+            self->animation = 3;
+        }
+        shade = data->frontOfBaseData.frontOfBase.brightness;
+        self->tint = shade | (shade << 5) | (shade << 10);
+        data->timer = 0;
+    }
+    if (self->life >= 0) {
+        cryTimer = data->timer;
+        if (cryTimer == 0) {
+            NEXT_RANDOM2();
+            if ((g_randomSeed & 0xf) == 0) {
+                if (self->variant == 0) {
+                    PlaySoundAt(SOUND_APPO_CRY, &self->position.coordinates);
+                } else {
+                    PlaySoundAt(SOUND_DAH_CRY, &self->position.coordinates);
+                }
+                data->timer = 40;
+            }
+        } else {
+            data->timer = cryTimer - 1;
+        }
+    }
+    PlaceLiftedEntity((EntityBody *)self, 0, -24, 0);
+    release = GetLiftedEntityRelease(self);
+    if (release != 0) {
+        data->routeData.frontOfBase.behavior &= ~APPO_AND_DAH_NO_HIT_SPHERE;
+        self->moveHeading = 0;
+        data->hitHeading = g_playerEntity.rotation.heading;
+        if (release == 1) {
+            BuildOrientationFromVector(&throwVelocity, 0, -256, -896);
+            self->velocity.y = (short)throwVelocity.y;
+            self->velocity.z = (short)throwVelocity.z;
+            data->routeData.frontOfBase.behavior |= APPO_AND_DAH_HURTS_ON_TOUCH;
+        } else {
+            self->velocity.y = -768;
+            self->velocity.z = -64;
+        }
+        self->velocity.x = 0;
+        self->acceleration.x = 0;
+        self->acceleration.y = 64;
+        self->rotation.heading = data->hitHeading;
+        self->airborne = 1;
+        SetEntityPrevPositionToPlayer((EntityBody *)self);
+        if (self->life < 0) {
+            self->step = 2;
+            ENTITY_RESET_PHASE(self);
+            AppoAndDah_FrontOfBase_TumbleAfterThrow(self);
+        } else {
+            self->step = 1;
+            ENTITY_RESET_PHASE(self);
+            AppoAndDah_FrontOfBase_LandAfterThrow(self);
+        }
+    }
+    if (self->life < 0) {
+        NEXT_RANDOM2();
+        if ((g_randomSeed & 0x1f) == 0) {
+            data->frontOfBaseData.frontOfBase.effectRequest = 3;
+        }
+    }
+}
+
+/* 0x800F3CBC */
+void AppoAndDah_FrontOfBase_WalkToWaitingSpot(Actor *self)
+{
+    unsigned int variant;
+    unsigned int animation;
+    int isGameFlagSet;
+    uint32_t goalIndex;
+    int heading;
+    int minX;
+    int minZ;
+    EntityPosition goal = {0}; /* original stack */
+    AppoAndDahData *data = APPO_AND_DAH_DATA(self);
+
+    switch (self->phase) {
+        case 0:
+            data->routeData.frontOfBase.behavior = APPO_AND_DAH_NO_HIT_SPHERE | APPO_AND_DAH_IGNORES_WALLS;
+            variant = self->variant;
+            self->flags |= ENTITY_VISIBLE;
+            self->rotation.pitch = 0;
+            self->rotation.roll = 0;
+            self->velocity.z = -128;
+            SetGameFlag(variant + FLAG_CALBANIA_BASE_FRONT_APPO_ARRIVED);
+            if ((self->variant != 0) &&
+                (isGameFlagSet = IsGameFlagSet(FLAG_CALBANIA_BASE_FRONT_APPO_ARRIVED), isGameFlagSet == 0)) {
+                SetGameFlag(FLAG_CALBANIA_BASE_FRONT_DAH_ARRIVED_FIRST);
+            }
+            animation = self->animation;
+            self->phase = 1;
+            if ((animation == 7) || (animation == 0xe)) {
+                self->animation = 9;
+                return;
+            }
+            if ((animation == 8) || (animation == 0xf)) {
+                self->animation = 10;
+                return;
+            }
+            if (animation == 2) {
+                self->animation = 1;
+                self->phase = 2;
+                return;
+            }
+            break;
+        case 1:
+            if ((*(signed char *)&self->animationStatus & ANIMATION_FINISHED) != 0) {
+                self->animation = 1;
+                self->phase = 2;
+                return;
+            }
+            break;
+        case 2:
+            goalIndex = IsGameFlagSet(FLAG_CALBANIA_BASE_FRONT_DAH_ARRIVED_FIRST) != self->variant;
+            /* The target fractions and Y are left unchanged. */
+            goal.x.parts.units = g_appoAndDahEscortRoute[12].x[goalIndex];
+            goal.z.parts.units = g_appoAndDahEscortRoute[12].z[goalIndex];
+            heading = GetHeadingTo(&goal, &self->position.coordinates);
+            TurnEntityToward((struct EntityBody *)self, heading, 256);
+            MoveEntityLocal((struct EntityBody *)self, 0, 0, (int)self->velocity.z);
+            minX = (uint16_t)goal.x.parts.units - 16;
+            if ((uint16_t)(self->position.components.x.parts.units - minX) < 32) {
+                minZ = (uint16_t)goal.z.parts.units - 16;
+                if ((uint16_t)(self->position.components.z.parts.units - minZ) < 32) {
+                    self->phase = 3;
+                    return;
+                }
+            }
+            break;
+        case 3:
+            self->step = 1;
+            ENTITY_RESET_PHASE(self);
     }
 }

@@ -1,8 +1,8 @@
-#include "state_tables.h"
-#include "torpedo_smoke_trail.h"
 #include "effect_functions.h"
 #include "entity_callback_tables.h"
 #include "scalar_types.h"
+#include "state_tables.h"
+#include "torpedo_smoke_trail.h"
 
 void HomingTorpedoSmokeTrail_StartEmitting(Model *self);
 void HomingTorpedoSmokeTrail_EmitPuffs(Model *self);

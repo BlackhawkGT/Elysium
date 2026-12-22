@@ -1,6 +1,6 @@
-#include "scene_event_steps.h"
 #include "entity_spawn.h"
 #include "player.h"
+#include "scene_event_steps.h"
 
 void RunEventTimelineAndAnimatePlayerFace(EventScene *scene);
 void NinoEvent36_StartAndPlayVoice(EventScene *scene);

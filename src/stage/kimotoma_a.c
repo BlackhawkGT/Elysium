@@ -1,6 +1,8 @@
 #include "angles.h"
 #include "area_transition.h"
 #include "audio_functions.h"
+#include "background_layer_sources.h"
+#include "background_layers.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
 #include "controller.h"
@@ -9,6 +11,7 @@
 #include "effects_small.h"
 #include "entity.h"
 #include "entity_allocators.h"
+#include "entity_descriptor_creation.h"
 #include "entity_spawn.h"
 #include "entity_views.h"
 #include "event_scene.h"
@@ -21,10 +24,15 @@
 #include "gameplay_state.h"
 #include "item_ids.h"
 #include "items.h"
+#include "kimotoma_stage_loading.h"
 #include "main_functions.h"
+#include "main_resource_bits.h"
+#include "main_resource_update_values.h"
+#include "main_resource_updates.h"
 #include "map_piece.h"
 #include "menu_functions.h"
 #include "message_functions.h"
+#include "message_ids.h"
 #include "player.h"
 #include "player_functions.h"
 #include "player_position_words.h"
@@ -33,29 +41,21 @@
 #include "race_state.h"
 #include "scalar_types.h"
 #include "scene_data.h"
+#include "scene_event_runners.h"
 #include "scene_functions.h"
 #include "scene_objects.h"
+#include "shop_scene_steps.h"
 #include "shop_tables.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
+#include "stage_loading.h"
 #include "state_tables.h"
 #include "units.h"
 #include "weapon.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "background_layer_sources.h"
-#include "background_layers.h"
-#include "entity_descriptor_creation.h"
-#include "kimotoma_stage_loading.h"
-#include "scene_event_runners.h"
-#include "stage_loading.h"
-#include "sound_names.h"
-#include "main_resource_bits.h"
-#include "main_resource_update_values.h"
-#include "main_resource_updates.h"
-#include "message_ids.h"
-#include "shop_scene_steps.h"
 #include "trigger_spawner.h"
 
 
@@ -238,6 +238,34 @@ void UpdateKimotomaA(void)
             SetupEventScene(EVENT_SCENE_SHOP);
         }
     }
+}
+
+/* 0x800E7B04 */
+int KimotomaA_PlayBannerDialogue(StageEventState *state)
+{
+    switch (state->subStep) {
+        case 0:
+            ShowMissionBanner(84, 48, 1);
+            BeginDialogueAtPosition(0, 0, 8, 0, MESSAGE_KIMOTOMA_A_MISSION);
+            state->subStep++;
+            break;
+        case 1:
+            ControlEntityPools(POOLS_ALL_BUT_PLAYER, POOLS_TOGGLE_UPDATE);
+            state->subStep++;
+            break;
+        case 2:
+            if (g_dialogueEvent.active == 0) {
+                state->subStep++;
+                HideMissionBanner();
+                g_playerControlLock = 0;
+                ControlEntityPools(POOLS_ALL_BUT_PLAYER, POOLS_ENABLE_UPDATE);
+                return 1;
+            }
+            break;
+        case 3:
+            return 1;
+    }
+    return 0;
 }
 
 /* 0x800F71A4 */

@@ -7,15 +7,22 @@
 #include "effect_sprite.h"
 #include "entity.h"
 #include "entity_spawn.h"
+#include "entity_variant_dispatch.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "gameplay_state.h"
 #include "item_ids.h"
 #include "items.h"
+#include "kimotoma_c.h"
+#include "kimotoma_stage_loading.h"
 #include "main_disc.h"
+#include "main_resource_bits.h"
+#include "main_resource_update_values.h"
+#include "main_resource_updates.h"
 #include "map_piece.h"
 #include "menu_functions.h"
 #include "message_functions.h"
@@ -26,19 +33,13 @@
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
 #include "units.h"
 #include "world_units.h"
-#include "kimotoma_c.h"
-#include "gameplay_state.h"
-#include "sound_names.h"
-#include "kimotoma_stage_loading.h"
-#include "main_resource_bits.h"
-#include "main_resource_update_values.h"
-#include "main_resource_updates.h"
 
 /* 0x800E7574 */
 void UpdateKimotomaC_Area0(StageEventState *state)
@@ -228,4 +229,38 @@ void EnterKimotomaC_Area(int mode)
         SelectSpecialWeaponMode(0);
         g_minimapDrawer = 0;
     }
+}
+
+/* 0x800F0ECC */
+void KimotomaC_InitSpawner(SmallEntity *spawner)
+{
+    ZeroWordRange(&spawner->data.words[0], &spawner->data.words[1]);
+    switch (spawner->variant) {
+        case 0:
+            ENTITY_START_STATE(spawner, 1);
+            return;
+        case 1:
+            if (IsGameFlagSet(0x58A)) {
+                RemoveSmallEntity(spawner);
+                return;
+            }
+            break;
+    }
+    ENTITY_START_STATE(spawner, 1);
+}
+
+extern SmallEntityFunc g_kimotomaCSpawnerStates[];
+
+/* 0x800F0E90 */
+void UpdateKimotomaCSpawner(SmallEntity *self)
+{
+    g_kimotomaCSpawnerStates[self->state](self);
+}
+
+extern SmallEntityFunc g_kimotomaCSpawnerVariants[];
+
+/* 0x800F0F34 */
+void KimotomaC_RunSpawnerKind(SmallEntity *self)
+{
+    ENTITY_HANDLER(self, g_kimotomaCSpawnerVariants, variant)(self);
 }

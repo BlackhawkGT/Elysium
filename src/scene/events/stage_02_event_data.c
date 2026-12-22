@@ -1,9 +1,10 @@
-#include "state_tables.h"
 #include "gpu_primitives.h"
 #include "opening_event_cues.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_event_helpers.h"
+#include "scene_event_steps.h"
+#include "state_tables.h"
 
 void Stage02Event_BlackOutAndPlayVoice(EventScene *scene);
 void Stage02Event_FadeIn(EventScene *scene);
@@ -179,6 +180,58 @@ ScreenRect g_stage02FixedScreenRect[1] = {
 ScreenRect g_stage02UnusedScreenRects[2] = {
     { 944, 256, 16, 64 },
     { 934, 384, 26, 64 },
+};
+
+/* 0x800F272C */
+uint16_t g_stage02FadingQuadCorner0X = 136;
+
+/* 0x800F272E */
+int16_t g_stage02FadingQuadCorner0Y = -752;
+
+/* 0x800F2730 */
+int16_t g_stage02FadingQuadCorner1X = -576;
+
+/* 0x800F2732 */
+int16_t g_stage02FadingQuadCorner2X = 32;
+
+/* 0x800F2734 */
+int16_t g_stage02FadingQuadCorner2Y = 2456;
+
+/* 0x800F2736 */
+uint16_t g_stage02BlinkingQuadCorner0X = 16;
+
+/* 0x800F2738 */
+int16_t g_stage02BlinkingQuadCorner0Y = -776;
+
+/* 0x800F273A */
+int16_t g_stage02BlinkingQuadCorner1X = -336;
+
+/* 0x800F273C */
+int16_t g_stage02BlinkingQuadCorner2X = 32;
+
+/* 0x800F273E */
+int16_t g_stage02BlinkingQuadCorner2Y = 3264;
+
+/* 0x800F2690 */
+ScheduledSpawn g_stage02EventMapPiecesSchedule[13] = {
+    { 0, 2, 0, { { -240, -376, 1512, 48 } } },  { 12, 2, 0, { { -16, -376, 1512, 48 } } },
+    { 35, 2, 0, { { -240, -376, 1512, 48 } } }, { 100, 2, 0, { { -56, -376, 1408, 48 } } },
+    { 175, 2, 0, { { -32, -448, 1472, 48 } } }, { 250, 2, 0, { { 120, 16, 712, 0 } } },
+    { 298, 2, 0, { { -296, 16, 584, 0 } } },    { 330, 2, 0, { { 488, 16, 584, 0 } } },
+    { 338, 2, 0, { { 24, 72, 840, 0 } } },      { 350, 2, 0, { { 488, 16, 584, 0 } } },
+    { 362, 2, 0, { { -296, 16, 584, 0 } } },    { 380, 2, 0, { { 24, 72, 840, 0 } } },
+    { -1, 0, 0, { { 0, 0, 0, 0 } } },
+};
+
+void Stage02Event_FixRandomSeedAndStart(EventScene *scene);
+void RunEventTimelineWithActorCues(EventScene *scene);
+void Stage02Event_ChangeStageOrReturnToTitle(EventScene *scene);
+
+/* 0x800F23E4 */
+EventSceneStepFunc g_stage02EventSteps[] = {
+    Stage02Event_FixRandomSeedAndStart,
+    RunEventTimelineWithActorCues,
+    Stage02Event_ChangeStageOrReturnToTitle,
 };
 
 /* The tables a load of their file puts back */

@@ -1,7 +1,8 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
+#include "callbacks.h"
 #include "entity.h"
 #include "entity_spawn.h"
 #include "game_functions.h"
@@ -9,6 +10,7 @@
 #include "handler_tables.h"
 #include "main_disc.h"
 #include "map_render_settings.h"
+#include "message_ids.h"
 #include "message_trigger_controllers.h"
 #include "player.h"
 #include "scalar_types.h"
@@ -21,8 +23,6 @@
 #include "stage_palette_fades.h"
 #include "stage_tables.h"
 #include "state_tables.h"
-#include "callbacks.h"
-#include "message_ids.h"
 
 void UpdateFogFader(Unit *self);
 void UpdateMessageTrigger(SmallEntity *trigger);
@@ -32,9 +32,6 @@ void UpdateSeraFirstForm_Variant2(Actor *self);
 void UpdateGroundShockwave(Model *self);
 void UpdateRuinsElevator(Model *self);
 void UpdateMotherZoneKey(Model *self);
-void UpdateElectricBall_Variant1(Model *self);
-void UpdateSeraBeamFloorSparks(Model *self);
-void UpdateHitSparks(Model *self);
 void UpdateExplosionBlast_MotherZoneD(SceneObject *self);
 void UpdateSeraDashOrb(SceneObject *self);
 void UpdateBlastRing(Unit *self);
@@ -43,9 +40,7 @@ void UpdateSeraChargeSparkle_MotherZoneD(Unit *self);
 void UpdateElysiumLightEffect(Unit *self);
 void UpdateSeraFirstFormSparkle_MotherZoneD(Unit *self);
 void UpdateMotherZoneDUnit(Unit *self);
-void UpdateCalbaniaPlainsASpawner(SmallEntity *self);
 void AnimateMotherZoneTexture(SmallEntity *animator);
-void UpdateColorBurstUnit(Unit *unit);
 void RunDoorScene6(EventScene *scene);
 void RunEventScene14(EventScene *scene);
 

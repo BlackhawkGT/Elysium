@@ -1,5 +1,5 @@
-#include "main_functions.h"
 #include "main_draw_commands.h"
+#include "main_functions.h"
 #include "main_video_task.h"
 
 /* 0x80011344 */

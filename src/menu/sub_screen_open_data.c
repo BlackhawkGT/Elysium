@@ -39,7 +39,7 @@ SubScreenState g_subScreenStates[] = {
     StartSubScreen, RunSubScreenMenu, CloseSubScreen, ShowMapPage, ShowItemPage, ShowEquipmentPage, ShowOptionsPage,
 };
 
-/* 0x800692E0 */
-const SubScreenPageData g_subScreenPageData[6] = {
-    { 0x475C400, 0x1640001 }, { 0, 20480 }, { 10, 20480 }, { 20, 59392 }, { 49, 73728 }, { 85, 57344 },
+/* 0x800692E8 */
+SubScreenPageData g_subScreenPageData[5] = {
+    { 0, 20480 }, { 10, 20480 }, { 20, 59392 }, { 49, 73728 }, { 85, 57344 },
 };

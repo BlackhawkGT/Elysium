@@ -1,25 +1,32 @@
-#include "ps1_libc.h"
 #include "angles.h"
 #include "callbacks_entity.h"
 #include "common_model_work_views.h"
 #include "common_unit_work.h"
+#include "dialogue_event.h"
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
+#include "entity_dispatch.h"
+#include "entity_model_parts.h"
 #include "entity_stats.h"
+#include "entity_views.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_records.h"
 #include "geetz_wingtip_trail_work.h"
 #include "hangekal.h"
 #include "hit_record.h"
-#include "miroc_states.h"
 #include "main_flow_functions.h"
 #include "menu_data.h"
+#include "message_window_views.h"
 #include "minimap_runtime_state.h"
+#include "miroc_states.h"
 #include "model_state_views.h"
 #include "models_misc.h"
 #include "player.h"
@@ -31,27 +38,23 @@
 #include "puurian_harin_miroc.h"
 #include "random.h"
 #include "reaverbot_functions.h"
+#include "roll.h"
+#include "save_state_views.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_objects.h"
 #include "scene_spawn_helpers.h"
 #include "sera.h"
 #include "shop_menu.h"
+#include "ps1_libc.h"
+#include "sound_names.h"
 #include "stage_data.h"
+#include "state_tables.h"
 #include "struct_copies.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
 #include "wrapped_weapon_updates.h"
-#include "game_records.h"
-#include "entity_views.h"
-#include "entity_dispatch.h"
-#include "save_state_views.h"
-#include "state_tables.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
-#include "entity_model_parts.h"
 
 /* 0x800F53CC */
 void Miroc_FallToFloor(Actor *self)
@@ -675,4 +678,153 @@ extern ActorFunc g_mirocLiftedSteps[];
 void Miroc_RunLiftedSteps(Actor *self)
 {
     ENTITY_HANDLER(self, g_mirocLiftedSteps, step)(self);
+}
+
+/* 0x800F4828 */
+void Miroc_Init(Actor *self)
+{
+    MirocData *data = MIROC_DATA(self);
+    int variant;
+    int life;
+
+    if (AttachEntityModelVariant(self, &self->variant) == 0) {
+        RemoveActor(self);
+        return;
+    }
+    variant = self->variant;
+    self->animation = 0;
+    self->previousAnimation = ANIMATION_NONE;
+    self->engineFlags |= ENGINE_ALWAYS_IN_VIEW;
+    life = g_entityStats[self->type][variant].life;
+    self->collisionShape = &g_mirocCollisionShapes[self->variant];
+    self->airborne = 0;
+    self->onEntity = 0;
+    self->headTurnData.wavePhase = 0;
+    self->extraCollisionShapes = &g_mirocExtraCollisionShapes[self->variant];
+    self->extraCollisionShapeCount = 2;
+    self->maxLife = life;
+    self->life = life;
+    ZeroWordRange(data, &self->data.words[7]);
+    data->hit.x = self->position.components.x.parts.units;
+    data->hit.z = self->position.components.z.parts.units;
+    data->hit.flags = 0;
+    data->wanderTimer = 300;
+    data->attackCooldown = -106;
+    data->route = g_mirocRoutes[(signed char)self->spawn.settings.spawnSetting2];
+    ENTITY_START_STATE(self, 1);
+}
+
+/* 0x800F4F88 */
+void Miroc_FollowRoute(Actor *self)
+{
+    short *route;
+    MirocData *data;
+    short routeHeading;
+    int previousSway;
+    data = MIROC_DATA(self);
+    switch (self->phase) {
+        case 0:
+            if (g_eventSceneFlags != 0) {
+                return;
+            }
+            data->status = 0x4a;
+            ENTITY_START_PHASE(self, 1);
+            self->animation = 2;
+            self->headTurnData.wavePhase = 0;
+            route = data->route;
+            routeHeading = *route++;
+            data->targetHeading = routeHeading;
+            switch (routeHeading) {
+                case 1:
+                    self->step = 0;
+                    data->wanderTimer = 90;
+                    ENTITY_RESET_PHASE(self);
+                    self->spawn.settings.spawnSetting = 0;
+                    return;
+                case -1:
+                    ENTITY_START_STATE(self, 5);
+                    return;
+            }
+            self->headPitchData.routeCoordinate = *route++;
+            data->route = route;
+            break;
+        case 1:
+            if (TurnEntityToward((struct EntityBody *)self, data->targetHeading, 256) == 0) {
+                ENTITY_START_PHASE(self, 2);
+            }
+            break;
+        case 2:
+            switch (data->targetHeading) {
+                case 0:
+                    if (self->position.components.z.parts.units <= self->headPitchData.routeCoordinate) {
+                        self->phase = 0;
+                    }
+                    break;
+                case ANGLE_90:
+                    if (self->position.components.x.parts.units <= self->headPitchData.routeCoordinate) {
+                        self->phase = 0;
+                    }
+                    break;
+                case ANGLE_180:
+                    if (self->position.components.z.parts.units >= self->headPitchData.routeCoordinate) {
+                        self->phase = 0;
+                    }
+                    break;
+                case ANGLE_270:
+                    if (self->position.components.x.parts.units >= self->headPitchData.routeCoordinate) {
+                        self->phase = 0;
+                    }
+                    break;
+            }
+            break;
+    }
+    self->position.components.y.parts.units = GetEntityFloorHeight(self);
+    previousSway = self->headTurnData.wavePhase;
+    self->headTurnData.wavePhase += 128;
+    previousSway = *(rcossin_tbl + (previousSway & ANGLE_MASK) * 2 + 1) * 3 >> 9;
+    MoveEntityLocal(
+        (struct EntityBody *)self,
+        ((*(rcossin_tbl + (self->headTurnData.wavePhase & ANGLE_MASK) * 2 + 1) * 3 >> 9) - previousSway) * 16, 0, -640);
+}
+
+/* JP 0x800F1538; US 0x800F1560 */
+void Roll_AbandonedMine_TurnAlongPath(Actor *self, RollTalkerData *data)
+{
+    RollPathPoint *path;
+    int turnLeft;
+    switch (self->phase) {
+        case 0:
+            self->spawn.settings.spawnSetting2 = 0;
+            self->velocity.z = 0;
+            self->phase++;
+        case 1:
+            if (self->spawn.settings.spawnSetting == 1) {
+                path = g_rollAbandonedMineArea0Path;
+            } else {
+                path = g_rollAbandonedMineArea1Path;
+            }
+            if (path[data->pathPoint].command >= 0) {
+                self->step = 2;
+                self->phase = 0;
+                break;
+            }
+            turnLeft = TurnEntityToward((struct EntityBody *)self, path[data->pathPoint].heading, 128);
+            if (turnLeft < 0) {
+                turnLeft = -turnLeft;
+            }
+            if (turnLeft < 56) {
+                self->phase++;
+            }
+            break;
+        case 2:
+            break;
+    }
+    if ((data->behavior & ROLL_IGNORES_EXAMINE) == 0) {
+        if ((IsPlayerExaminingEntity(self) != 0) && (g_dialogueEvent.active == 0)) {
+            BeginDialogueWithEntity((EntityBody *)self, self->spawn.settings.spawnSetting3 & 0x80 ? 0x12 : 2, 0,
+                                    self->spawn.settings.spawnSetting4);
+            self->step = 1;
+            ENTITY_RESET_PHASE(self);
+        }
+    }
 }

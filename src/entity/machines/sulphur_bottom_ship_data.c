@@ -1,0 +1,96 @@
+#include "collision_shape.h"
+#include "entity.h"
+#include "entity_helpers.h"
+#include "event_scene.h"
+#include "game_functions.h"
+#include "game_globals.h"
+#include "scalar_types.h"
+#include "state_tables.h"
+#include "sulphur_bottom_ship_variants.h"
+
+void SulphurBottomShip_MoveAndSpawnSmokePuff(Actor *self);
+void SulphurBottomShip_TurnMoveAndSpawnSmokePuff(Actor *self);
+void SulphurBottomShip_SceneRiseAndSlow(Actor *self);
+void SulphurBottomShip_SceneSaveHeight(Actor *self);
+void Gatz_AfterForbiddenIsland_Variant0_FlyAwayOnCue3(Actor *self);
+void SulphurBottomShip_CruiseThenStop(Actor *self, EventScene *scene);
+void SulphurBottomShip_SpeedOffThenReappear(Actor *self, EventScene *scene);
+void SulphurBottomShip_StayStillLarge(Actor *self);
+void SulphurBottomShip_StayStill(Actor *self);
+void SulphurBottomShip_StayStillHuge(Actor *self);
+void SulphurBottomShip_Variant5_StayStillHuge(Actor *self);
+void SulphurBottomShip_FallTrailingSmoke(Actor *self);
+
+/* 0x800F3D48 */
+ActorFunc g_sulphurBottomShipAfterForbiddenIslandVariant0SceneSteps[] = {
+    0,
+    0,
+    SulphurBottomShip_MoveAndSpawnSmokePuff,
+    SulphurBottomShip_TurnMoveAndSpawnSmokePuff,
+};
+
+/* 0x800F3D58 */
+ActorFunc g_sulphurBottomShipAfterForbiddenIslandVariant1SceneSteps[] = {
+    0,
+    SulphurBottomShip_SceneRiseAndSlow,
+    0,
+    SulphurBottomShip_SceneSaveHeight,
+};
+
+/* 0x800F4264 */
+ActorFunc g_gatzAfterForbiddenIslandVariant0SceneSteps[] = {
+    0,
+    0,
+    0,
+    Gatz_AfterForbiddenIsland_Variant0_FlyAwayOnCue3,
+};
+
+/* 0x800F5468 */
+Handler g_sulphurBottomShipVariants[] = {
+    SulphurBottomShip_CruiseThenStop,    SulphurBottomShip_SpeedOffThenReappear,
+    SulphurBottomShip_StayStillLarge,    SulphurBottomShip_StayStill,
+    SulphurBottomShip_StayStillHuge,     SulphurBottomShip_Variant5_StayStillHuge,
+    SulphurBottomShip_FallTrailingSmoke,
+};
+
+void SulphurBottomShip_OpeningPart1_CruiseOnCues(Actor *self, void *motion, EventScene *scene);
+void SulphurBottomShip_DeckScene_Init(Actor *self);
+
+/* 0x800F12A8 */
+ActorDataSceneFunc g_sulphurBottomShipOpeningPart1Scenes[] = {
+    SulphurBottomShip_OpeningPart1_CruiseOnCues,
+};
+
+/* 0x800F90BC */
+Handler g_sulphurBottomShipDeckSceneStates[] = {
+    SulphurBottomShip_DeckScene_Init,
+    DoNothing,
+    RemoveActorState,
+};
+
+void SulphurBottomShip_AfterForbiddenIsland_Init(Actor *self);
+
+/* 0x800F3D3C */
+ActorFunc g_sulphurBottomShipAfterForbiddenIslandStates[] = {
+    SulphurBottomShip_AfterForbiddenIsland_Init,
+    SulphurBottomShip_RunSceneStepAndAnimate,
+    RemoveActorState,
+};
+
+/* 0x800F3D68 */
+ActorFunc *g_sulphurBottomShipAfterForbiddenIslandSceneSteps[] = {
+    g_sulphurBottomShipAfterForbiddenIslandVariant0SceneSteps,
+    g_sulphurBottomShipAfterForbiddenIslandVariant1SceneSteps,
+};
+
+/* 0x800F129C */
+CollisionShape g_sulphurBottomShipOpeningPart1CollisionShape = { -32, 32, -160, 0, -32, 32 };
+
+/* 0x800F62B0 */
+uint8_t *g_sulphurBottomShipData = 0;
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_entity_machines_sulphur_bottom_ship_data[] = {
+    {"DAT/ST1CT.BIN", &g_sulphurBottomShipData, sizeof(g_sulphurBottomShipData)},
+    {0},
+};

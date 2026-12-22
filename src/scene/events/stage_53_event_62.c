@@ -1,4 +1,3 @@
-#include "ps1_libc.h"
 #include "angles.h"
 #include "area_transition.h"
 #include "camera.h"
@@ -6,17 +5,25 @@
 #include "controller_views.h"
 #include "effect_sprite.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
+#include "face_animation.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
+#include "game_bin_gameplay.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
 #include "item_ids.h"
 #include "items.h"
 #include "main_disc.h"
 #include "main_state_words.h"
+#include "main_video_task.h"
 #include "menu_functions.h"
 #include "message_functions.h"
 #include "player.h"
@@ -25,25 +32,19 @@
 #include "render_functions.h"
 #include "scalar_types.h"
 #include "scene_data.h"
+#include "scene_event_effects.h"
 #include "scene_functions.h"
+#include "scene_spawn_helpers.h"
+#include "ps1_libc.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
+#include "townsperson.h"
 #include "units.h"
-#include "world_units.h"
-#include "scene_spawn_helpers.h"
-#include "event_scene_views.h"
-#include "face_animation.h"
-#include "entity_allocators.h"
-#include "game_bin_functions.h"
-#include "game_bin_gameplay.h"
-#include "game_player_animation.h"
-#include "game_player_status.h"
-#include "main_video_task.h"
-#include "scene_event_effects.h"
+#include "weapon_functions.h"
 #include "world_functions.h"
-
+#include "world_units.h"
 
 /* 0x800EF2AC */
 void RunEventTimelineWithActorCues(EventScene *scene)
@@ -394,3 +395,51 @@ EventStep g_stage53Event62Timeline[4] = {
     EVENT_STEP(0, 2, EVENT_UNTIL_TOLD, Stage53Event62_ExplodeThenShowMissionBanner),
     EVENT_END,
 };
+
+/* 0x800ED3F0 */
+void Stage53Event62_WhiteOutAndChangeArea(EventScene *scene)
+{
+    AreaTransition *transition = &g_areaTransition;
+    switch (scene->cueTime) {
+        case 0:
+            scene->phase = 0;
+            scene->counter = 0;
+            break;
+        case 50:
+            break;
+        case 203:
+            StartScreenFade(FADE_OUT_TO_WHITE, 0);
+            scene->phase = 1;
+            break;
+    }
+    switch (scene->phase) {
+        case 0:
+            break;
+        case 1:
+            if (g_screenFadeDirection != 0) {
+                return;
+            }
+            scene->phase++;
+        case 2:
+            if (scene->counter++ <= 38) {
+                return;
+            }
+            scene->phase++;
+        case 3:
+            transition->state = -1;
+            transition->placement = 0;
+            transition->doorId = 0;
+            transition->doorParam = 0;
+            transition->stage = 0x53;
+            transition->area = 0;
+            transition->posX = 0;
+            transition->posY = -1664;
+            transition->posZ = 768;
+            transition->angle = ANGLE_90;
+            transition->fadeIn = 0xff;
+            transition->fadeOut = 0xff;
+            StartScreenFade(FADE_IN_FROM_WHITE, 0);
+            AdvanceEventSceneCue(1);
+            break;
+    }
+}

@@ -1,5 +1,5 @@
-#include "audio_sequence_levels.h"
 #include "audio_data.h"
+#include "audio_sequence_levels.h"
 
 /* 0x80022FD8 */
 void ApplySequenceTrackFade(const struct StreamCommandVoice *voice, int track, int32_t *left, int32_t *right)

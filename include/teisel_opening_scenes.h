@@ -8,7 +8,7 @@
 
 extern SceneActorFunc g_teiselOpeningPart1Scenes[1];
 extern ActorSceneFunc g_teiselOpeningPart2Variants[1];
-extern ActorSceneFunc g_teiselGrampsShipSceneVariants[2];
+extern ActorSceneFunc g_teiselSulphurBottomSceneVariants[2];
 extern ActorFunc g_teiselAfterForbiddenIslandStates[3];
 extern ActorFunc *g_teiselAfterForbiddenIslandSceneSteps[3];
 extern CollisionShape g_teiselTalkingCollisionShape;

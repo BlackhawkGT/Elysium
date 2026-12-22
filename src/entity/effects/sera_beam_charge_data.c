@@ -2,13 +2,11 @@
 #include "entity.h"
 #include "player_status_trail_work.h"
 
-void PlayerStatusTrails_Init(Model *self, PlayerStatusTrailWork *trail);
-void PlayerStatusTrails_FollowWhileActive(Model *self, PlayerStatusTrailWork *trail);
-void PlayerStatusTrails_FadeOut(Model *self, PlayerStatusTrailWork *trail);
+void SeraBeamFloorSparks_Init(Model *self, struct SeraParticleWork *data);
+void SeraBeamFloorSparks_DrawUntilDone(Model *self, struct SeraParticleWork *data);
 
-/* 0x800DD1C8 */
-PlayerStatusTrailFunc g_playerStatusTrailsStates[] = {
-    PlayerStatusTrails_Init,
-    PlayerStatusTrails_FollowWhileActive,
-    PlayerStatusTrails_FadeOut,
+/* 0x80101260 */
+SeraParticleFunc g_seraBeamFloorSparksStates[] = {
+    SeraBeamFloorSparks_Init,
+    SeraBeamFloorSparks_DrawUntilDone,
 };

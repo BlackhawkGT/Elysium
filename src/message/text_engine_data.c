@@ -1,6 +1,7 @@
+#include "game_functions.h"
 #include "message_callback_tables.h"
 #include "message_functions.h"
-#include "game_functions.h"
+#include "scalar_types.h"
 #include "state_tables.h"
 
 void SkipThreeBytesWhenDrawing(MessageWindow *window);
@@ -117,4 +118,13 @@ MessageWindowHandler g_messageDrawCommands[] = {
     DrawHighScoreInitials,
     SkipThreeBytesWhenDrawing,
     SkipThreeBytesWhenDrawing,
+};
+
+/* 0x80078F74 */
+uint32_t g_waitingMessageBoxes = 0;
+
+/* 0x80078F78 */
+/* Nothing reads these in either version. */
+uint8_t g_unusedMessageBoxBytes[8] = {
+    0, 0, 0, 0, 0, 0, 0, 0,
 };

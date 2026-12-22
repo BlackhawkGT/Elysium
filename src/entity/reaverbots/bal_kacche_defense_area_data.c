@@ -1,6 +1,6 @@
 #include "bal_kacche_defense_actions.h"
-#include "state_tables.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void BalKacche_Patroller_PatrolThenApproach(Actor *self);
 void BalKacche_Patroller_SprayPlayerWithSpores(Actor *self);

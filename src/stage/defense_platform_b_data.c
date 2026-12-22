@@ -1,4 +1,4 @@
-#include "map_render_settings.h"
+#include "area_camera.h"
 #include "area_signal.h"
 #include "auto_nav.h"
 #include "background_layer_data.h"
@@ -7,25 +7,25 @@
 #include "defense_platform_spawner_controls.h"
 #include "entity.h"
 #include "entity_pool_updates.h"
+#include "entity_spawn.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
+#include "main_disc.h"
+#include "map_render_settings.h"
+#include "map_rooms.h"
+#include "message_ids.h"
 #include "message_trigger_controllers.h"
+#include "player.h"
+#include "scalar_types.h"
 #include "staff_roll_steps.h"
 #include "stage_data.h"
 #include "stage_spawner_data.h"
 #include "stage_tables.h"
 #include "state_tables.h"
-
-#include "player.h"
-#include "scalar_types.h"
-#include "entity_spawn.h"
-#include "area_camera.h"
-#include "map_rooms.h"
 #include "zimmerman_spawn_tables.h"
-#include "main_disc.h"
-#include "message_ids.h"
+
 void UpdateBirdbot_Variant0(Actor *self);
 void UpdateBirdbot_Variant1(Actor *self);
 void UpdateNinoGunCrewman(Actor *self);
@@ -653,31 +653,6 @@ extern signed char g_quadrantDirections[5];
 /* 0x80106109 - unused bytes */
 extern uint8_t g_quadrantDirectionsPadding;
 extern uint16_t g_quadrantDirectionsPadding2;
-
-/* 0x8010615C */
-EntitySpawn g_ninoEvent34Slot2Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 2, SPAWN_ACTOR, 0x02, 0x62, 0, 1, 0, { 0, 0, 0, 0 }, 2048, -2048, 512, 1024 },
-};
-
-/* 0x80106170 */
-EntitySpawn g_ninoEvent34Slot3Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 3, SPAWN_MODEL, 0x0A, 0x01, 0, 0, 0, { 0, 0, 0, 0 }, 1632, -2048, 192, 1024 },
-};
-
-/* 0x80106184 */
-EntitySpawn g_ninoEvent34Slot4Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 4, SPAWN_MODEL, 0x0A, 0x01, 0, 1, 0, { 0, 0, 0, 0 }, 1632, -2048, 832, 1024 },
-};
-
-/* 0x80106198 */
-EntitySpawn g_ninoEvent34Slot5Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 5, SPAWN_ACTOR, 0x02, 0x49, 1, 0, 0, { 0, 0, 0, 0 }, -1920, -3328, -1792, 2432 },
-};
-
-/* 0x801061AC */
-EntitySpawn g_ninoEvent34Slot0Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_MODEL, 0x08, 0x01, 0, 3, 0, { 0, 0, 0, 0 }, 1472, -2360, 80, 1024 },
-};
 
 /* 0x80106330 */
 extern MapSpriteEntry g_ninoIslandRoom0MapSprites[13];

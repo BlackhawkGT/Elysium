@@ -1,10 +1,12 @@
+#include "collision_shape.h"
+#include "entity.h"
+#include "game_functions.h"
 #include "game_globals.h"
 #include "golbesh_steps.h"
+#include "scalar_types.h"
 #include "state_tables.h"
 #include "tarble_steps.h"
 
-#include "game_functions.h"
-#include "entity.h"
 void Tarble_RunLiftedSteps(Actor *self);
 void Tarble_Init(Actor *self);
 void Tarble_RunLungerSteps(Actor *self);
@@ -64,4 +66,15 @@ ActorFunc g_tarbleLiftedSteps[2] = {
 /* 0x80107B70 in DAT/ST12T.BIN */
 int16_t g_unusedTarbleThrowData[16] = {
     40, -90, 0, 0, -60, -64, 60, 0, 90, -100, 0, 0, -100, -20, 60, 0,
+};
+
+/* 0x80107AE8 in DAT/ST12T.BIN */
+CollisionCylinder g_tarbleExtraCollisionShapes[1] = {
+    { 0, 0, 0, 64, -64, 64 },
+};
+
+/* 0x80105078 */
+uint8_t g_unusedTarbleBytes[32] = {
+    64, 48, 96, 48, 96, 48, 64, 48, 64, 48, 96, 48, 96, 48, 64, 48,
+    0,  32, 0,  32, 96, 32, 64, 32, 32, 48, 32, 48, 32, 0,  32, 0,
 };

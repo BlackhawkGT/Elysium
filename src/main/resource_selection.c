@@ -1,7 +1,7 @@
-#include "ps1_libspu.h"
-#include "main_resource_selection.h"
 #include "main_resource_flag_range.h"
+#include "main_resource_selection.h"
 #include "main_resource_state.h"
+#include "ps1_libspu.h"
 
 /* 0x80020D7C */
 void StopSoundEffectVoices(uint32_t flags)

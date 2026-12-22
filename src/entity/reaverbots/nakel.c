@@ -1,42 +1,49 @@
-#include "frame_counter.h"
-#include "pose.h"
-#include "nakel_route.h"
+#include "angles.h"
+#include "collision_shape.h"
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_model_parts.h"
+#include "entity_stats.h"
 #include "entity_views.h"
+#include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
+#include "hit_record.h"
+#include "life_and_energy.h"
 #include "mammoo.h"
+#include "menu_data.h"
+#include "minimap_runtime_state.h"
+#include "model_part_transform_views.h"
 #include "model_state_views.h"
 #include "nakel.h"
 #include "nakel_return.h"
+#include "nakel_route.h"
+#include "nakel_shot.h"
+#include "player.h"
 #include "player_hit_views.h"
+#include "player_position_words.h"
 #include "player_record.h"
 #include "player_struct.h"
+#include "pose.h"
 #include "random.h"
 #include "reaverbot_functions.h"
 #include "render_data.h"
 #include "scalar_types.h"
 #include "scene_data.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "struct_copies.h"
+#include "weapon_shot_states.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "angles.h"
-#include "entity_stats.h"
-#include "collision_shape.h"
-#include "player.h"
-#include "hit_record.h"
-#include "nakel_shot.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_model_parts.h"
-#include "life_and_energy.h"
-#include "model_part_transform_views.h"
+#include "wrapped_weapon_updates.h"
+#include "zimmerman_variant1_steps.h"
 
 /* 0x800EA5F0 */
 void Nakel_WaitForPlayer(Actor *self)
@@ -702,6 +709,223 @@ void Nakel_Fight(Actor *self)
                                  stats->contactDamage | (HIT_ARMOR | HIT_NO_DANGER_WARNING));
                 }
             }
+        }
+    }
+}
+
+/* 0x800EA470 */
+void Nakel_SinkToBottom(Actor *self)
+{
+    NakelData *data;
+    ResidualVector target;
+    PaddedShortVector position;
+    int angle;
+    data = (NakelData *)&self->data;
+    if (!(data->status & NAKEL_HEADING_HOME)) {
+        target = MakeHeadingVectorXZ((int16_t)(data->homeHeading + ANGLE_180), 1200);
+        target.x = self->spawn.values.spawnValue + target.x;
+        target.z = self->spawn.values.spawnValue2 + target.z;
+        target.y = self->position.components.y.parts.units;
+    } else {
+        target = MakeHeadingVectorXZ(data->homeHeading, 1200);
+        target.x = data->homeX + target.x;
+        target.z = data->homeZ + target.z;
+        target.y = self->position.components.y.parts.units;
+    }
+    MoveEntityLocal((struct EntityBody *)self, 0, 304, -384);
+    position.x = self->position.components.x.parts.units;
+    position.y = self->position.components.y.parts.units;
+    position.z = self->position.components.z.parts.units;
+    if (GetDistanceXZShort(&position.x, &target.x) >= 300) {
+        angle = GetHeadingToShort(&target.x, &position.x);
+        TurnEntityToward((struct EntityBody *)self, angle, 32);
+    }
+    data->countdown--;
+    if (data->groundY + 208 > self->position.components.y.parts.units) {
+        if (g_frameCounter & 7) {
+            SpawnFlameTrail((EntityBody *)self, 0, &target.x);
+        }
+    } else if (data->groundY + 320 <= self->position.components.y.parts.units) {
+        self->step = 8;
+    }
+}
+
+/* 0x800E95B4 */
+void Nakel_RiseToSurface(Actor *self)
+{
+    NakelData *data;
+    uint8_t flags;
+    int playerHeading;
+    data = (NakelData *)&self->data;
+    if ((signed char)self->animationStatus >= 0) {
+        MoveEntityLocal((struct EntityBody *)self, 0,
+                        g_nakelRiseToSurfaceFrameMoveY[(signed char)self->animationPose] << 4,
+                        g_nakelRiseToSurfaceFrameMoveZ[(signed char)self->animationPose] << 4);
+    } else {
+        self->step = 2;
+        data->status |= NAKEL_SPINNING;
+        flags = data->status;
+        if ((flags & NAKEL_STUNNED) != 0) {
+            data->countdown = 18;
+            NEXT_RANDOM2();
+            if ((g_randomSeed & 1) != 0) {
+                self->animation = 6;
+                self->phase = 0;
+                MoveEntityLocal((struct EntityBody *)self, 0, 0, -3200);
+            } else {
+                self->animation = 9;
+                self->phase = 1;
+                MoveEntityLocal((struct EntityBody *)self, 0, 0, -3200);
+            }
+        } else {
+            data->countdown = 12;
+            self->animation = 1;
+            data->timer = 3;
+            self->phase = 0;
+            MoveEntityLocal((struct EntityBody *)self, 0, 0, -3200);
+        }
+    }
+    playerHeading = GetHeadingTo(&g_player.position.coordinates, &self->position.coordinates);
+    TurnEntityToward((struct EntityBody *)self, playerHeading, 64);
+}
+
+/* 0x800FAF50, 0x800FAF78, 0x8010071C */
+uint16_t g_nakelRiseToSurfaceFrameMoveY[26] = {
+    0xFF67, 0xFF89, 0xFFAA, 0xFFCD, 0xFFEE, 0xFFFD, 0xFFFC, 24,     25,     24,     25, 24, 25,
+    11,     11,     0xFFEC, 0xFFEF, 0xFFF1, 0xFFF3, 0xFFF7, 0xFFFA, 0xFFFC, 0xFFFF, 0,  0,  0,
+};
+
+/* 0x800FAF84, 0x800FAFAC, 0x80100750 */
+uint16_t g_nakelRiseToSurfaceFrameMoveZ[26] = {
+    0xFFA0, 0xFFB5, 0xFFCA, 0xFFE0, 0xFFF5, 0xFFFA, 0xFFFA, 0xFFF1, 0xFFF1, 0xFFF1, 0xFFF1, 0xFFF1, 0xFFF1,
+    0xFFFA, 0xFFFA, 106,    87,     67,     48,     29,     10,     0xFFFC, 0xFFFB, 0,      0,      0,
+};
+
+/* 0x800E9704 */
+void Nakel_SpinAndFire(Actor *self)
+{
+    EntityPosition aimPoint;
+    PartPosition target;
+    PaddedShortVector home;
+    PaddedShortVector playerPoint;
+    PaddedShortVector position;
+    SceneObject *shot;
+    Player *player;
+    PartPosition *muzzlePosition;
+    uint32_t distance;
+    int angle;
+    int angleDelta;
+    signed char i;
+    NakelData *data = (NakelData *)&self->data;
+    if ((signed char)self->animationStatus < 0) {
+        if (data->status & NAKEL_STUNNED) {
+            if (self->phase == 0) {
+                if (self->animation == 7) {
+                    self->previousAnimation = ANIMATION_NONE;
+                }
+                self->animation = 7;
+            } else {
+                if (self->animation == 10) {
+                    self->previousAnimation = ANIMATION_NONE;
+                }
+                self->animation = 10;
+            }
+        } else if ((signed char)data->timer == 0) {
+            if (self->phase == 0) {
+                self->animation = 2;
+                data->timer = 3;
+                self->phase++;
+            } else {
+                self->animation = 3;
+                data->timer = 3;
+                self->phase--;
+            }
+        } else {
+            data->timer--;
+        }
+    }
+    if (self->animationEvents & 1) {
+        data->countdown--;
+        shot = CreateStageObject();
+        if (shot != 0) {
+            shot->flags = 1;
+            shot->type = 0;
+            shot->spawnFlags |= 2;
+            muzzlePosition = GetModelPartPosition(self, 2);
+            shot->position.components.x.parts.units = muzzlePosition->x;
+            shot->position.components.y.parts.units = muzzlePosition->y;
+            shot->position.components.z.parts.units = muzzlePosition->z;
+            SCENE_OBJECT_DATA(shot)->velocity.xy = 0;
+            shot->velocity.z = -768;
+            aimPoint = g_player.position.coordinates;
+            aimPoint.y.parts.units -= 100;
+            if (IsOffScreenAndFar(&self->position.coordinates, 0) == 0) {
+                shot->rotation.pitch = GetPitchTo(&shot->position.coordinates, &aimPoint) + ANGLE_180;
+                shot->rotation.heading = self->rotation.heading;
+            } else {
+                shot->rotation.pitch = GetPitchTo(&shot->position.coordinates, &aimPoint) +
+                                       (int16_t)((NEXT_RANDOM2() & 0x7f) + ANGLE_180) - 63;
+                shot->rotation.heading = self->rotation.heading + (NEXT_RANDOM2() & 0x7f) - 63;
+            }
+            shot->rotation.roll = 0;
+            shot->spawn.values.spawnValue = 0x96;
+            shot->spawn.settings.spawnSetting3 = g_entityStats[self->type]->attackDamage;
+        }
+    }
+    home.x = self->spawn.values.spawnValue;
+    home.z = self->spawn.values.spawnValue2;
+    home.y = self->position.components.y.parts.units;
+    player = &g_player;
+    playerPoint.x = player->position.components.x.parts.units;
+    playerPoint.y = player->position.components.y.parts.units;
+    playerPoint.z = player->position.components.z.parts.units;
+    distance = GetDistanceXZShort(&playerPoint.x, &home.x);
+    if ((signed char)data->countdown != 0 && distance <= 3000) {
+        angle = GetHeadingTo(&player->position.coordinates, &self->position.coordinates);
+        TurnEntityToward((struct EntityBody *)self, angle, 64);
+        if (data->status & NAKEL_SPINNING) {
+            target = player->partPositions[1];
+            angle = GetPitchToShort(&GetModelPartPosition(self, 2)->x, &target.x) + ANGLE_180;
+            angleDelta = ShortestAngleDelta12(self->moveHeading, angle);
+            if (angleDelta + 32 > 64) {
+                if (angleDelta > 0) {
+                    self->moveHeading += 32;
+                } else {
+                    self->moveHeading -= 32;
+                }
+            } else {
+                self->moveHeading = angle;
+            }
+            angle = ShortestAngleDelta12(0, self->moveHeading);
+            if (angle > ANGLE_45) {
+                self->moveHeading = ANGLE_45;
+            } else if (angle < -ANGLE_45) {
+                self->moveHeading = -ANGLE_45;
+            }
+        }
+        if (!(g_frameCounter & 7)) {
+            position.x = self->position.components.x.parts.units;
+            position.y = self->position.components.y.parts.units;
+            position.z = self->position.components.z.parts.units;
+            SpawnFlameTrail((EntityBody *)self, 1, &position.x);
+        }
+    } else if ((signed char)self->animationStatus < 0) {
+        self->step = 3;
+        self->headPitchData.stepChanged = 1;
+        if (data->status & NAKEL_STUNNED) {
+            if (self->animation == 7)
+                self->animation = 8;
+            else
+                self->animation = 11;
+        } else {
+            self->animation = 4;
+        }
+        self->phase = 0;
+        data->status = (data->status | NAKEL_EXPOSED) ^ 0x82;
+        self->moveHeading = 0;
+        data->timer = 5;
+        for (i = 8; i < 11; i++) {
+            self->parts[i].display &= ~PART_HIDDEN;
         }
     }
 }

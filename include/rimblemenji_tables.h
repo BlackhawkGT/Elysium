@@ -7,7 +7,7 @@
 
 extern ActorFunc g_rimblemenjiSteps[];
 extern ActorFunc g_rimblemenjiWanderSteps[];
-uint32_t Rimblemenji_CheckFellBelowHeight(Player *self, int height);
+uint32_t CheckPlayerFellBelowHeightAndFreeze(Player *self, int height);
 
 #define RIMBLEMENJI_UNIT_CREATED 0x4
 #define RIMBLEMENJI_PLAYER_PAST_EDGE 0x4000

@@ -1,9 +1,10 @@
-#include "torpedo_smoke_trail.h"
 #include "callbacks_entity.h"
 #include "drache_ships.h"
+#include "effect_functions.h"
 #include "effect_sprite.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_dispatch.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "game_functions.h"
@@ -11,6 +12,7 @@
 #include "game_macros.h"
 #include "minimap_runtime_state.h"
 #include "models_misc.h"
+#include "packet_tags.h"
 #include "player.h"
 #include "player_position_words.h"
 #include "player_views.h"
@@ -18,11 +20,9 @@
 #include "sera.h"
 #include "stage_data.h"
 #include "state_tables.h"
+#include "torpedo_smoke_trail.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "packet_tags.h"
-#include "effect_functions.h"
-#include "entity_dispatch.h"
 
 /* 0x800FB0F4 */
 void HomingTorpedoSmokeTrail_StartEmitting(Model *self)

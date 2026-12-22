@@ -13,6 +13,7 @@
 #include "game_macros.h"
 #include "item_ids.h"
 #include "items.h"
+#include "main_functions.h"
 #include "packet_tags.h"
 #include "player.h"
 #include "player_functions.h"
@@ -21,13 +22,12 @@
 #include "player_views.h"
 #include "scalar_types.h"
 #include "scene_functions.h"
+#include "sound_names.h"
 #include "stage_event_state.h"
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "units.h"
 #include "world_units.h"
-#include "sound_names.h"
-#include "main_functions.h"
 
 /* 0x800CCE1C */
 void MoveEntityLocalWithoutExtraTurn(Player *player, int x, int y, int z)

@@ -1,23 +1,41 @@
+#include "angles.h"
+#include "callbacks.h"
+#include "callbacks_entity.h"
+#include "effect_functions.h"
+#include "effects_small.h"
 #include "entity.h"
-#include "game_functions.h"
-#include "game_globals.h"
-#include "models_props.h"
-#include "player.h"
-#include "scalar_types.h"
+#include "entity_allocators.h"
 #include "entity_stats.h"
-#include "game_macros.h"
-#include "kimotoma_c_prop_steps.h"
+#include "entity_variant_dispatch.h"
+#include "event_scene.h"
+#include "fixed_point.h"
+#include "flag_names.h"
 #include "flying_ship_dock_carried.h"
 #include "flying_ship_dock_lowered.h"
-#include "stage_prop_functions.h"
 #include "flying_ship_dock_update.h"
-#include "flag_names.h"
-#include "effect_functions.h"
+#include "game_functions.h"
+#include "game_globals.h"
+#include "game_macros.h"
+#include "geetz_wingtip_trail_work.h"
 #include "hit_record.h"
-#include "struct_copies.h"
-#include "entity_variant_dispatch.h"
+#include "kimotoma_c_prop_steps.h"
+#include "map_piece.h"
+#include "models_props.h"
+#include "player.h"
+#include "player_views.h"
+#include "position_spot.h"
+#include "save_data.h"
+#include "scalar_types.h"
+#include "scene_entity_functions.h"
 #include "sound_names.h"
-#include "entity_allocators.h"
+#include "stage_prop_functions.h"
+#include "struct_copies.h"
+#include "world_functions.h"
+#include "zimmerman_glyde_gun.h"
+
+extern ModelFunc g_flyingShipDockPropsLiftSteps[5];
+
+extern ModelFunc g_flyingShipDockPropsVariants[];
 
 /* 0x800F3C34 */
 void FlyingShipDockProps_LiftLower(Model *self)
@@ -227,8 +245,6 @@ void UpdateFlyingShipDockProps(Model *self)
     g_flyingShipDockPropsStates[self->state](self);
 }
 
-extern ModelFunc g_flyingShipDockPropsLiftSteps[6];
-
 /* 0x800F4148 */
 void FlyingShipDockProps_RunLiftableSteps(Model *self)
 {
@@ -285,10 +301,96 @@ void FlyingShipDockProps_RunLiftableSteps(Model *self)
     }
 }
 
-extern ModelFunc g_flyingShipDockPropsVariants[];
-
 /* 0x800F3ACC */
 void FlyingShipDockProps_RunVariant(Model *self)
 {
     ENTITY_HANDLER(self, g_flyingShipDockPropsVariants, variant)(self);
+}
+
+/* 0x800F3B80 */
+void FlyingShipDockProps_LiftWaitAtTop(Model *self)
+{
+    int interacted;
+    SmallEntity *spawned;
+    if (self->phase == 0) {
+        self->phase = 1;
+        self->spawn.settings.spawnSetting2 = 0;
+        PlaceAttachedGlow(PROP_DATA(self)->unitData.unit.unit, &g_flyingShipDockHighSpot);
+    }
+    interacted = FlyingShipDockProps_WaitForInteraction(self);
+    if (interacted != 0) {
+        if (PROP_DATA(self)->unitData.unit.activated == 0) {
+            spawned = CreateSmallEntity();
+            if (spawned != 0) {
+                spawned->flags = 1;
+                spawned->type = 0x1b;
+                spawned->variant = 0;
+                spawned->spawn.values.spawnValue = 0x21;
+                spawned->spawn.settings.spawnSetting3 = 6;
+                spawned->extra.gameFlag = -1;
+                PROP_DATA(self)->unitData.unit.activated = 1;
+            }
+        }
+        self->step = 1;
+        ENTITY_RESET_PHASE(self);
+    }
+}
+
+/* 0x800F3D8C */
+void FlyingShipDockProps_LiftRaiseWhenCalled(Model *self)
+{
+    int raised;
+    uint32_t carrying;
+    Model *linkedModel;
+    PropData *dockData = PROP_DATA(self);
+    linkedModel = &g_models[self->spawn.settings.spawnSetting - MODEL_FIRST_INDEX];
+    switch (self->phase) {
+        case 0:
+            if ((signed char)linkedModel->spawn.settings.spawnSetting == 0) {
+                PlaceAttachedGlow(dockData->unitData.unit.unit, &g_flyingShipDockHighSpot);
+                self->velocity.y = 0;
+                ENTITY_START_PHASE(self, 1);
+            }
+            if ((signed char)self->spawn.settings.spawnSetting2 == 0) {
+                FlyingShipDockProps_WaitForInteraction(self);
+                return;
+            }
+            StageProps_CarryPlayerOrJohnny(self, dockData);
+            break;
+        case 1:
+            raised = RaiseStageProp(self);
+            if ((signed char)self->spawn.settings.spawnSetting2 == 0) {
+                carrying = FlyingShipDockProps_WaitForInteraction(self);
+            } else {
+                carrying = StageProps_CarryPlayerOrJohnny(self, dockData);
+            }
+            if (raised != 0) {
+                if (carrying != 0) {
+                    self->step = 1;
+                } else {
+                    self->step = 0;
+                }
+                ENTITY_RESET_PHASE(self);
+                return;
+            }
+            break;
+    }
+}
+
+/* 0x800F447C */
+void FlyingShipDockProps_WaitForLift(Model *self)
+{
+    Model *platform;
+    PropData *data = PROP_DATA(self);
+    if (self->phase == 0) {
+        data->liftFlagsData.lift.dockFlags = 0;
+        ENTITY_START_PHASE(self, 1);
+    }
+    if (data->liftFlagsData.lift.liftFlags == 0) {
+        platform = &g_models[(signed char)self->spawn.settings.spawnSetting2 - MODEL_FIRST_INDEX];
+        if ((platform->flags & ENTITY_ACTIVE) != 0) {
+            self->position.components.y.value = platform->position.components.y.value;
+        }
+    }
+    TryPlayerLiftStageProp(self, data);
 }

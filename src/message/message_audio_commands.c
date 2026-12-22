@@ -5,6 +5,7 @@
 #include "game_globals.h"
 #include "game_macros.h"
 #include "gameplay_state.h"
+#include "main_tables.h"
 #include "message_data.h"
 #include "message_flags.h"
 #include "message_functions.h"
@@ -14,7 +15,6 @@
 #include "state_tables.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "main_tables.h"
 
 /* Message command FB 1D keeps typed characters silent. */
 /* 0x8004D1B8 */

@@ -1,5 +1,5 @@
-#include "main_disc_sound_jobs.h"
 #include "game_globals.h"
+#include "main_disc_sound_jobs.h"
 
 /* 0x80019B38 */
 int CopyDiscSoundJobHeader(DiscReadState *state, const uint8_t *source, uint32_t bytes)

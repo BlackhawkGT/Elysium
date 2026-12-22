@@ -1,5 +1,5 @@
-#include "background_layer_data.h"
 #include "area_transition.h"
+#include "background_layer_data.h"
 #include "dialogue_event.h"
 #include "entity_spawn.h"
 #include "flag_names.h"
@@ -7,15 +7,25 @@
 #include "game_globals.h"
 #include "game_macros.h"
 #include "scalar_types.h"
-#include "stage_loading.h"
-#include "yosyonke_d.h"
 #include "scene_data.h"
-#include "yosyonke_city.h"
-#include "stage_event_state.h"
 #include "sound_names.h"
+#include "stage_event_state.h"
+#include "stage_loading.h"
+#include "sulphur_bottom_stage.h"
+#include "yosyonke_city.h"
+#include "yosyonke_d.h"
 #include "background_layer_sources.h"
 #include "entity_descriptor_creation.h"
 
+
+extern MapTileTextures g_yosyonkeDMapTileTextures;
+extern uint32_t g_yosyonkeDFogLevels[];
+extern MapRenderSettings g_yosyonkeDAreaDrawSettings[];
+extern BackgroundLayerSettings **g_yosyonkeDBackgroundLayers[];
+extern uint32_t *g_yosyonkeDBackdrops[];
+extern EntitySpawn *g_yosyonkeDAreaEntities[];
+extern AreaCamera g_yosyonkeDAreaCameras[];
+extern AreaDoor *g_yosyonkeDAreaDoors[];
 
 /* 0x800E74F4 */
 void UpdateYosyonkeD_JoesRoom_Story1(StageEventState *state)
@@ -91,15 +101,6 @@ void PrepareYosyonkeD_Area(void)
     ClearGameFlag(FLAG_DOOR_LOCKED(1));
 }
 
-extern MapTileTextures g_yosyonkeDMapTileTextures;
-extern uint32_t g_yosyonkeDFogLevels[];
-extern MapRenderSettings g_yosyonkeDAreaDrawSettings[];
-extern BackgroundLayerSettings **g_yosyonkeDBackgroundLayers[];
-extern uint32_t *g_yosyonkeDBackdrops[];
-extern EntitySpawn *g_yosyonkeDAreaEntities[];
-extern AreaCamera g_yosyonkeDAreaCameras[];
-extern AreaDoor *g_yosyonkeDAreaDoors[];
-
 /* 0x800E71D0 */
 void EnterYosyonkeD_Area(int mode)
 {
@@ -123,6 +124,35 @@ void UpdateYosyonkeD_JoesRoom_Story2To14(StageEventState *state)
 {
     if (state->step == 0) {
         SpawnStageEntities(g_yosyonkeDJoesRoomActors, 3);
+        state->step++;
+    }
+}
+
+/* 0x800E76D4 */
+void UpdateYosyonkeD_Area1_Story15To20(StageEventState *state)
+{
+    if (state->step == 0) {
+        SpawnStageEntities(g_yosyonkeDStageAreaSpawn, 1);
+        state->step++;
+    }
+}
+
+/* 0x800E7584 */
+void UpdateYosyonkeD_Area0_Story2To14(StageEventState *state)
+{
+    if (state->step == 0) {
+        SpawnStageEntities(g_yosyonkeDStageAreaFirstSpawn, 1);
+        SpawnStageEntities(g_yosyonkeDStageAreaSecondSpawns, 3);
+        state->step++;
+    }
+}
+
+/* 0x800E7678 */
+void UpdateYosyonkeD_Area0_Story15To20(StageEventState *state)
+{
+    if (state->step == 0) {
+        SpawnStageEntities(g_yosyonkeDStageAreaFirstSpawn, 1);
+        SpawnStageEntities(g_yosyonkeDStageAreaSecondSpawns, 3);
         state->step++;
     }
 }

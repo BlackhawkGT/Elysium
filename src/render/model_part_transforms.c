@@ -1,6 +1,6 @@
-#include "ps1_libgte.h"
 #include "model_part_transform_views.h"
 #include "scalar_types.h"
+#include "ps1_libgte.h"
 
 /* 0x8003EFF0 */
 void GetPointAlongModelPart(void *object, int part, int distance, void *output)

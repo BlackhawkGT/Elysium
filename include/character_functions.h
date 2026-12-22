@@ -1,11 +1,12 @@
 #ifndef MML2_CHARACTER_FUNCTIONS_H
 #define MML2_CHARACTER_FUNCTIONS_H
 
-#include "scalar_types.h"
-#include "struct_copies.h"
-#include "state_tables.h"
 #include "collision_shape.h"
 #include "face_animation.h"
+#include "handler_tables.h"
+#include "scalar_types.h"
+#include "state_tables.h"
+#include "struct_copies.h"
 
 struct Actor;
 struct CollisionShape;
@@ -74,7 +75,7 @@ extern CollisionShape g_birdbotBesideParentCollisionShape;
 extern CollisionCylinder g_birdbotBesideParentExtraCollisionShapes[1];
 extern CollisionShape g_birdbotVariant3CollisionShape;
 extern ActorFunc g_townspersonNinoHangarStates[];
-extern ActorDataFunc g_rollStates[2];
+extern Handler g_rollStates[2];
 extern uint8_t g_servbotIdleLookModes[8];
 extern uint16_t g_servbotIdleLookTimes[8];
 extern uint16_t g_servbotIdleHeadTurns[4];
@@ -101,8 +102,8 @@ int Birdbot_TakeDamage(struct Actor *self);
 void Servbot_Shooter_LobShotsAtPlayer(Actor *self);
 
 extern ActorFunc g_kimotomaHostageStates[2];
-void GlydesBaseEnemy_TurnAround(struct Actor *self);
-void GlydesBaseEnemy_HoldLinkedEntity(struct Actor *self);
+void Birdbot_Variant3_TurnAround(struct Actor *self);
+void Birdbot_Variant3_HoldLinkedEntity(struct Actor *self);
 void Servbot_CalincaTundra_Variant1_RunStep(Actor *self);
 void Townsperson_InitMotion(Actor *self);
 

@@ -1,11 +1,11 @@
-#include "background_layer_data.h"
-#include "area_transition.h"
-#include "dialogue_event.h"
-#include "gameplay_runtime_state.h"
-#include "message_ids.h"
 #include "angles.h"
+#include "area_transition.h"
+#include "background_layer_data.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
+#include "common_map.h"
+#include "dialogue_event.h"
+#include "draw_env.h"
 #include "effect_sprite.h"
 #include "entity.h"
 #include "entity_pool_allocation_views.h"
@@ -17,16 +17,26 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "gameplay_runtime_state.h"
+#include "gameplay_state.h"
 #include "item_ids.h"
 #include "items.h"
 #include "libapi.h"
+#include "license_exam.h"
+#include "main_draw_commands.h"
+#include "main_resource_bits.h"
+#include "manda_ruins_stage.h"
 #include "map_piece.h"
+#include "message_ids.h"
+#include "packet_tags.h"
 #include "player.h"
 #include "player_functions.h"
 #include "player_views.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "sound_names.h"
+#include "stage_55.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
@@ -34,11 +44,6 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "stage_55.h"
-#include "manda_ruins_stage.h"
-#include "common_map.h"
-#include "main_resource_bits.h"
-#include "sound_names.h"
 #include "background_layer_sources.h"
 #include "entity_descriptor_creation.h"
 
@@ -223,4 +228,331 @@ void EnterStage55Area(int mode)
     g_areaZones = 0;
     g_areaDoors = g_stage55AreaDoors[g_gameplayState.location.bytes.area];
     SelectSpecialWeaponMode(1);
+}
+
+/* 0x800E74EC */
+void UpdateStage55Area1(StageEventState *state)
+{
+    if (!ShowStage55TimeUpMessage()) {
+        switch (state->step) {
+            case 0:
+                SetGameFlag(FLAG_DIGGER_TEST_BEGUN);
+                ClearStage55Flags();
+                if (g_difficulty <= 1) {
+                    SpawnCountingGroup(0);
+                    state->step = 1;
+                } else {
+                    SpawnCountingGroup(7);
+                    state->step = 2;
+                }
+                break;
+            case 1:
+                if (GetCountingGroupAlive() == 0 && IsStageFlagSet(STAGE_FLAG_STAGE55_AREA1_MIRUMIJEE_DEFEATED)) {
+                    state->step = 3;
+                }
+                break;
+            case 2:
+                if (GetCountingGroupAlive() == 0) {
+                    state->step = 3;
+                }
+                break;
+            case 3:
+                if (g_dialogueEvent.active == 0) {
+                    ClearGameFlag(FLAG_DOOR_LOCKED(2));
+                    state->step++;
+                }
+        }
+        TickStage55Timer();
+    }
+}
+
+/* 0x800E7ADC */
+void UpdateStage55Area6(StageEventState *state)
+{
+    if (ShowStage55TimeUpMessage()) {
+        return;
+    }
+    switch (state->step) {
+        case 0:
+            ClearStage55Flags();
+            if (g_difficulty <= 1) {
+                SpawnCountingGroup(6);
+            } else {
+                SpawnCountingGroup(12);
+            }
+            state->step++;
+        case 1:
+            if (GetCountingGroupAlive() != 0) {
+                break;
+            }
+            state->step++;
+        case 2:
+            if (g_dialogueEvent.active == 0) {
+                ClearGameFlag(FLAG_DOOR_LOCKED(2));
+                state->step++;
+            }
+            break;
+    }
+    TickStage55Timer();
+}
+
+/* 0x800E765C */
+void UpdateStage55Area2(StageEventState *state)
+{
+    if (!ShowStage55TimeUpMessage()) {
+        switch (state->step) {
+            case 0:
+                ClearStage55Flags();
+                if (g_difficulty <= 1) {
+                    SpawnCountingGroup(2);
+                    state->step = 1;
+                } else {
+                    SpawnCountingGroup(8);
+                    state->step = 2;
+                }
+                break;
+            case 1:
+                if (GetCountingGroupAlive() == 0) {
+                    state->step = 3;
+                }
+                break;
+            case 2:
+                if (GetCountingGroupAlive() == 0 && CountLiveSmallAmistal() == 0) {
+                    state->step = 3;
+                }
+                break;
+            case 3:
+                if (g_dialogueEvent.active == 0) {
+                    ClearGameFlag(FLAG_DOOR_LOCKED(2));
+                    state->step++;
+                }
+        }
+        TickStage55Timer();
+    }
+}
+
+/* 0x800E7780 */
+void UpdateStage55Area3(StageEventState *state)
+{
+    if (!ShowStage55TimeUpMessage()) {
+        switch (state->step) {
+            case 0:
+                ClearStage55Flags();
+                if (g_difficulty <= 1) {
+                    SpawnCountingGroup(3);
+                    state->step = 1;
+                } else {
+                    SpawnCountingGroup(9);
+                    state->step = 2;
+                }
+                break;
+            case 1:
+                if (GetCountingGroupAlive() == 0) {
+                    state->step = 3;
+                }
+                break;
+            case 2:
+                if (GetCountingGroupAlive() == 1) {
+                    state->step = 3;
+                }
+                break;
+            case 3:
+                if (g_dialogueEvent.active == 0) {
+                    ClearGameFlag(FLAG_DOOR_LOCKED(2));
+                    state->step++;
+                }
+        }
+        TickStage55Timer();
+    }
+}
+
+/* 0x800E7894 */
+void UpdateStage55Area4(StageEventState *state)
+{
+    if (!ShowStage55TimeUpMessage()) {
+        switch (state->step) {
+            case 0:
+                ClearStage55Flags();
+                if (g_difficulty <= 1) {
+                    SpawnCountingGroup(4);
+                    state->step = 1;
+                } else {
+                    SpawnCountingGroup(10);
+                    state->step = 2;
+                }
+            case 1:
+                if (GetCountingGroupAlive() == 0) {
+                    state->step = 3;
+                }
+                break;
+            case 2:
+                if (GetCountingGroupAlive() == 0 && CountLiveSmallAmistal() == 0) {
+                    state->step = 3;
+                }
+                break;
+            case 3:
+                if (g_dialogueEvent.active == 0) {
+                    ClearGameFlag(FLAG_DOOR_LOCKED(2));
+                    state->step++;
+                }
+        }
+        TickStage55Timer();
+    }
+}
+
+/* 0x800E79B8 */
+void UpdateStage55Area5(StageEventState *state)
+{
+    if (!ShowStage55TimeUpMessage()) {
+        switch (state->step) {
+            case 0:
+                ClearStage55Flags();
+                if (g_difficulty <= 1) {
+                    SpawnCountingGroup(5);
+                    state->step = 1;
+                } else {
+                    SpawnCountingGroup(11);
+                    state->step = 2;
+                }
+                break;
+            case 1:
+                if (GetCountingGroupAlive() == 0 && CountLiveSmallAmistal() == 0) {
+                    state->step = 3;
+                }
+                break;
+            case 2:
+                if (GetCountingGroupAlive() == 0) {
+                    state->step = 3;
+                }
+                break;
+            case 3:
+                if (g_dialogueEvent.active == 0) {
+                    ClearGameFlag(FLAG_DOOR_LOCKED(2));
+                    state->step++;
+                }
+        }
+        TickStage55Timer();
+    }
+}
+
+/* 0x800F5208 */
+void DrawLicenseExamTimer(SmallEntity *self)
+{
+    DrawLicenseExamTime();
+}
+
+/* 0x800F5228 */
+void DrawLicenseExamTime(void)
+{
+    uint32_t color = 0x808080;
+    uint32_t *packet;
+    uint16_t *spot;
+    uint16_t *column;
+    uint32_t count;
+    uint32_t divisor;
+    uint32_t x;
+    uint32_t y;
+    uint32_t frames;
+    uint32_t totalSeconds;
+    uint32_t hundredths;
+    uint32_t minutes;
+    uint32_t seconds;
+
+    if (g_screenWipeActive == 0) {
+        packet = g_nextPacket;
+        if (((uint32_t)g_stageSharedValues.examTimeLeft + 1) % 15 != 0 || g_gameplayState.location.bytes.area == 0) {
+            spot = g_timerFrameTextureSpots;
+            count = 2;
+            do {
+                packet[0] = 0x9000000;
+                packet[1] = color | 0x2c000000;
+                packet[2] = (spot[1] << 16) | spot[0];
+                packet[3] = (spot[5] << 8) | 0x3c380000 | spot[4];
+                packet[4] = (spot[1] << 16) | spot[2];
+                packet[5] = (spot[5] << 8) | 0xe0000 | spot[6];
+                packet[6] = (spot[3] << 16) | spot[0];
+                packet[7] = (spot[7] << 8) | spot[4];
+                packet[8] = (spot[3] << 16) | spot[2];
+                packet[9] = (spot[7] << 8) | spot[6];
+                addPrims(&g_currentDrawBuffer->orderingTable[2], packet, packet);
+                packet += 10;
+                spot += 8;
+            } while (count-- > 0);
+        }
+        frames = g_stageSharedValues.examTimeLeft;
+        totalSeconds = frames / 30;
+        hundredths = (frames % 30) * 100 / 30;
+        minutes = totalSeconds / 60;
+        seconds = totalSeconds % 60;
+        column = g_timerDigitColumns;
+        divisor = 10;
+        count = 1;
+        do {
+            x = *column++;
+            y = (minutes / divisor) * 8;
+            packet[0] = 0x9000000;
+            packet[1] = color | 0x2c000000;
+            packet[2] = x | 0x120000;
+            packet[3] = y | 0x3c388000;
+            packet[4] = (x + 8) | 0x120000;
+            packet[5] = (y + 8) | 0xe8000;
+            packet[6] = x | 0x220000;
+            packet[7] = y | 0x9000;
+            packet[8] = (x + 8) | 0x220000;
+            packet[9] = (y + 8) | 0x9000;
+            addPrims(&g_currentDrawBuffer->orderingTable[2], packet, packet);
+            packet += 10;
+            minutes %= divisor;
+            divisor /= 10;
+        } while (count-- > 0);
+        divisor = 10;
+        count = 1;
+        do {
+            x = *column++;
+            y = (seconds / divisor) * 8;
+            packet[0] = 0x9000000;
+            packet[1] = color | 0x2c000000;
+            packet[2] = x | 0x120000;
+            packet[3] = y | 0x3c388000;
+            packet[4] = (x + 8) | 0x120000;
+            packet[5] = (y + 8) | 0xe8000;
+            packet[6] = x | 0x220000;
+            packet[7] = y | 0x9000;
+            packet[8] = (x + 8) | 0x220000;
+            packet[9] = (y + 8) | 0x9000;
+            addPrims(&g_currentDrawBuffer->orderingTable[2], packet, packet);
+            packet += 10;
+            seconds %= divisor;
+            divisor /= 10;
+        } while (count-- > 0);
+        divisor = 10;
+        count = 1;
+        do {
+            x = *column++;
+            y = (hundredths / divisor) * 8;
+            packet[0] = 0x9000000;
+            packet[1] = color | 0x2c000000;
+            packet[2] = x | 0x120000;
+            packet[3] = y | 0x3c388000;
+            packet[4] = (x + 8) | 0x120000;
+            packet[5] = (y + 8) | 0xe8000;
+            packet[6] = x | 0x220000;
+            packet[7] = y | 0x9000;
+            packet[8] = (x + 8) | 0x220000;
+            packet[9] = (y + 8) | 0x9000;
+            addPrims(&g_currentDrawBuffer->orderingTable[2], packet, packet);
+            packet += 10;
+            hundredths %= divisor;
+            divisor /= 10;
+        } while (count-- > 0);
+        g_nextPacket = packet;
+    }
+}
+
+extern SmallEntityFunc g_licenseExamTimerStates[];
+
+/* 0x800F5198 */
+void UpdateLicenseExamTimer(SmallEntity *self)
+{
+    g_licenseExamTimerStates[self->state](self);
 }

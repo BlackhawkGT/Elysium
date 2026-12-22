@@ -1,5 +1,5 @@
-#include "main_audio_stream.h"
 #include "audio_stream_shutdown.h"
+#include "main_audio_stream.h"
 #include "state_tables.h"
 
 /* 0x80069468 */

@@ -5,7 +5,7 @@ void ShowDiscTaskMessage(DiscReadState *state);
 void RestoreScreenAfterDiscTask(DiscReadState *state);
 
 /* 0x8006947C */
-const MainDiscStateCallback g_discRestartSteps[] = {
+MainDiscStateCallback g_discRestartSteps[] = {
     SaveScreenForDiscTask,
     ShowDiscTaskMessage,
     RestoreScreenAfterDiscTask,

@@ -1,8 +1,8 @@
+#include "glyde_tank_movement.h"
 #include "glyde_tank_player_target.h"
 #include "glydes_base_tank.h"
-#include "state_tables.h"
-#include "glyde_tank_movement.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void GlydeTank_GlydesBase_WaitRandomTime(Actor *self);
 void GlydeTank_GlydesBase_ChaseTarget(Actor *self);
@@ -58,4 +58,26 @@ uint8_t g_glydeTankQuadrantCells[][2] = {
     { 38, 20 },
     { 26, 38 },
     { 40, 2 },
+};
+
+/* 0x801023C4 */
+uint8_t g_glydesBaseTankAimTimes[16] = {
+    16, 24, 16, 32, 16, 24, 16, 32, 16, 24, 16, 32, 16, 24, 16, 32,
+};
+
+/* 0x801023D4 */
+int16_t g_unusedGlydesBaseTankHalfwords[6] = { 2304, -1792, 768, 256, 2816, 1280 };
+
+/* 0x80103430 */
+uint8_t g_glydeTankTurnRates[16] = {
+    16, 24, 16, 32, 16, 24, 16, 32, 16, 24, 16, 32, 16, 24, 16, 32,
+};
+
+/* 0x80103440 */
+int16_t g_unusedGlydeTankHalfwords[6] = { 2304, -1792, 768, 256, 2816, 1280 };
+
+/* 0x8010345C in DAT/ST1F01T.BIN */
+CollisionShape g_glydeTankCollisionShape[2] = {
+    { -192, 192, -128, -16, -192, 192 },
+    { -64, 64, -64, 64, -64, 64 },
 };

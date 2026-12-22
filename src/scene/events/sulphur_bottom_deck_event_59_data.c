@@ -1,13 +1,12 @@
-#include "scene_event_steps.h"
-#include "state_tables.h"
-#include "sulphur_bottom_deck_event_59_steps.h"
+#include "entity_spawn.h"
 #include "face_animation.h"
+#include "player.h"
 #include "position_spot.h"
 #include "scalar_types.h"
-
-void Stage54Event6F_LoadVoiceAndStart(EventScene *scene);
-void Stage54Event6F_RunSkippableTimeline(EventScene *scene);
-void Stage54Event6F_FadeOutAndFinish(EventScene *scene);
+#include "scene_event_steps.h"
+#include "state_tables.h"
+#include "sulphur_bottom_deck_event_59_spawns.h"
+#include "sulphur_bottom_deck_event_59_steps.h"
 
 void SulphurBottomDeckEvent59_ClearFourthKeyAndStart(EventScene *scene);
 void SulphurBottomDeckEvent59_RunSkippableTimeline(EventScene *scene);
@@ -18,13 +17,6 @@ EventSceneStepFunc g_sulphurBottomDeckEvent59Steps[] = {
     SulphurBottomDeckEvent59_ClearFourthKeyAndStart,
     SulphurBottomDeckEvent59_RunSkippableTimeline,
     SulphurBottomDeckEvent59_StartGeetzBattle,
-};
-
-/* 0x800F65EC in DAT/ST54T.BIN */
-EventSceneStepFunc g_stage54Event6FSteps[] = {
-    Stage54Event6F_LoadVoiceAndStart,
-    Stage54Event6F_RunSkippableTimeline,
-    Stage54Event6F_FadeOutAndFinish,
 };
 
 /* 0x800FA97C */
@@ -81,3 +73,33 @@ PositionSpot g_sulphurBottomDeckEvent59SideUnitSpots[8] = {
     { -13568, 4864, -6016, 1 },  { -12736, 8192, -5888, 0 },  { -12288, 12800, -8192, 2 }, { -13824, 16128, -6656, 0 },
     { -12800, 18432, -7168, 1 }, { -11264, 20992, -6144, 2 }, { -13568, 23040, -6912, 1 }, { -12288, 25088, -7680, 0 },
 };
+
+/* 0x800FAA28 */
+FaceCue g_sulphurBottomDeckEvent59Part7Cue8EyeCues[4] = {
+    { 0, 10, 0 },
+    { 829, 11, 0 },
+    { 962, 12, 0 },
+    { FACE_CUES_END, 0, 0 },
+};
+
+/* 0x800FAA38 */
+FaceCue g_sulphurBottomDeckEvent59Part7Cue8MouthCues[2] = {
+    { 0, 7, 0 },
+    { FACE_CUES_END, 0, 0 },
+};
+
+/* 0x800F9D54 */
+EntitySpawn g_sulphurBottomDeckEvent59BonneDrache[1] = {
+    { ENTITY_ACTIVE, 1, SPAWN_MODEL, 0x08, 0x06, 0, 0, 0, { 0, 0, 0, 0 }, 4608, 1536, -9216, 2048 },
+};
+
+/* 0x800FAA4C */
+PositionSpot g_sulphurBottomDeckEvent59EffectSpots[11] = {
+    { 0, 3840, 0, 256 },       { 1536, 3840, -768, 192 }, { -896, 3872, 768, 384 }, { 768, 3840, 2176, 256 },
+    { -256, 3840, 2816, 352 }, { 896, 5072, 448, 288 },   { 256, 3856, 256, 0 },    { 1280, 3824, -1024, 448 },
+    { 1664, 3680, 2304, 512 }, { 1024, 3872, 2432, 0 },   { 0, 3856, 3072, 256 },
+};
+
+/* 0x800FAAA4 */
+SulphurBottomDeckEvent59BlastSpots g_sulphurBottomDeckEvent59BlastSpots = { { 1088, 3808, -3136, 512 },
+                                                                            { 1536, 3872, -2880, 320 } };

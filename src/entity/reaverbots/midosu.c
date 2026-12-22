@@ -1,4 +1,3 @@
-#include "frame_counter.h"
 #include "angles.h"
 #include "audio_state.h"
 #include "callbacks_entity.h"
@@ -6,22 +5,28 @@
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
+#include "entity_model_parts.h"
 #include "entity_stats.h"
 #include "entity_views.h"
 #include "event_scene.h"
 #include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
 #include "hit_record.h"
+#include "life_and_energy.h"
 #include "main_flow_functions.h"
 #include "mammoo.h"
 #include "menu_data.h"
 #include "midosu.h"
 #include "midosu_actions.h"
+#include "midosu_collision.h"
 #include "midosu_state_steps.h"
 #include "models_misc.h"
 #include "player.h"
@@ -33,6 +38,7 @@
 #include "reaverbot_functions.h"
 #include "save_data.h"
 #include "scalar_types.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "state_tables.h"
 #include "struct_copies.h"
@@ -42,13 +48,18 @@
 #include "world_units.h"
 #include "wrapped_weapon_updates.h"
 #include "zimmerman_variant1_steps.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
-#include "entity_model_parts.h"
-#include "life_and_energy.h"
-#include "midosu_collision.h"
 
+/* 0x800FC448 */
+CollisionShape g_midosuUnderwaterCollisionShape = { -128, 128, -192, 192, -128, 128 };
+
+/* 0x800FC454 */
+CollisionShape g_midosuOnFloorCollisionShape = { -128, 128, -384, 0, -128, 128 };
+
+/* 0x800FC4C8 */
+CollisionShape g_midosuVariant1CollisionShape = { -32, 32, -32, 32, -32, 32 };
+
+/* 0x800FC508 */
+CollisionShape g_midosuVariant2CollisionShape = { -32, 32, -192, 0, -32, 32 };
 
 /* 0x800EDB68 */
 void Midosu_SetScale(Actor *self)
@@ -787,18 +798,6 @@ void UpdateMidosu_Variant1(Actor *self)
     }
 }
 
-/* 0x800FC448 */
-CollisionShape g_midosuUnderwaterCollisionShape = { -128, 128, -192, 192, -128, 128 };
-
-/* 0x800FC454 */
-CollisionShape g_midosuOnFloorCollisionShape = { -128, 128, -384, 0, -128, 128 };
-
-/* 0x800FC4C8 */
-CollisionShape g_midosuVariant1CollisionShape = { -32, 32, -32, 32, -32, 32 };
-
-/* 0x800FC508 */
-CollisionShape g_midosuVariant2CollisionShape = { -32, 32, -192, 0, -32, 32 };
-
 /* 0x800EBEC0 */
 void Midosu_SpinAwayFromWall(Actor *self)
 {
@@ -1349,5 +1348,133 @@ void Midosu_CirclePlayerAndSpawnHoverers(Actor *self)
         }
     } else {
         data->timer--;
+    }
+}
+
+/* 0x800EDBC8 */
+uint32_t Midosu_MoveWithCollision(Actor *self)
+{
+    int result;
+    uint32_t collision;
+    MidosuData *data = MIDOSU_DATA(self);
+    data->moveEvents = 0;
+    result = TestEntityMapCollision(self);
+    if (result < 0) {
+        collision = MoveEntityWithMapCollision((struct EntityBody *)self);
+        if ((int)collision < 0) {
+            self->position.coordinates = self->previousPosition;
+        }
+        if ((collision & COLLISION_WALL_X) != 0) {
+            data->moveEvents |= 1;
+        }
+        if ((collision & COLLISION_WALL_Z) != 0) {
+            data->moveEvents |= 2;
+        }
+        if ((data->wallBehavior & 0x40) != 0) {
+            result = ReflectAnglesOnCollision(&self->rotation, collision);
+            if (result != 0) {
+                data->moveEvents |= 4;
+            }
+        }
+    } else {
+        collision = FindAreaZone(&self->position.coordinates);
+        if (collision != 0) {
+            collision = CollideEntityWithAreaZone((struct EntityBody *)self, collision);
+            if ((collision & COLLISION_WALL_X) != 0) {
+                data->moveEvents |= 1;
+            }
+            if ((collision & COLLISION_WALL_Z) != 0) {
+                data->moveEvents |= 2;
+            }
+        }
+    }
+    QueueCollisionBody(self);
+    return 0;
+}
+
+/* 0x800EB6A0 */
+void Midosu_CirclePlayer(Actor *self)
+{
+    EntityPosition *position;
+    int heading;
+    int headingOffset;
+    int distance;
+    int value;
+    uint32_t random;
+    ShortVector here;
+    MidosuData *data = MIDOSU_DATA(self);
+    Player *player = &g_player;
+
+    if (self->phase == 0) {
+        data->behaviorFlags = 0;
+        self->animation = 0;
+        data->animationFrame = 0;
+        *(int *)&self->velocity = 0;
+        self->velocity.z = -128;
+        data->timer = 60 - (NEXT_RANDOM2() & 0x1f);
+        data->moveHeading = 0;
+        self->phase = 1;
+    }
+    if ((self->animationPose & 0xf) == 0) {
+        PlaySoundAt(SOUND_MIDOSU_SWIM, &self->position.coordinates);
+    }
+    position = &self->position.coordinates;
+    self->acceleration.x =
+        (*(rcossin_tbl + (*(short *)&self->spawn.settings.spawnSetting3 & 0xfff) * 2 + 1) * 0x400 >> 12) +
+        player->position.components.x.parts.units;
+    self->acceleration.y = player->position.components.y.parts.units;
+    self->acceleration.z = (rcossin_tbl[(*(short *)&self->spawn.settings.spawnSetting3 & 0xfff) * 2] * 0x400 >> 12) +
+                           player->position.components.z.parts.units;
+    here.x = self->position.components.x.parts.units;
+    here.y = self->position.components.y.parts.units;
+    here.z = self->position.components.z.parts.units;
+    ORIGINAL_STACK_PAIR(0x1F800370, ORIGINAL_STACK_HALVES(here.y, here.x), OriginalActorAddress(self)); /* original stack */
+    heading = GetHeadingTo(&player->position.coordinates, position);
+    TurnEntityToward((struct EntityBody *)self, heading, 64);
+    if (data->moveHeading != 0) {
+        data->moveHeading--;
+        heading = GetHeadingToShort(&self->acceleration.x, &here.x);
+        MovePositionAtHeading(position, heading - 1024, 0, 0, self->velocity.z);
+    } else if ((data->status & 3) != 0) {
+        data->moveHeading = 128;
+    } else {
+        distance = GetDistanceXZShort(&self->acceleration.x, &here.x);
+        if (distance > 512) {
+            value = -128;
+        } else {
+            value = (distance >= 384) - 1 & 0x80;
+        }
+        if (data->moveHeading < 0) {
+            data->moveHeading = 0;
+        } else {
+            data->moveHeading -= 64;
+        }
+        heading = GetHeadingToShort(&self->acceleration.x, &here.x);
+        headingOffset = value + 1024;
+        MovePositionAtHeading(&self->position.coordinates, heading + headingOffset, 0, 0, self->velocity.z);
+    }
+    if (data->timer == 0) {
+        if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
+            random = NEXT_RANDOM2();
+            value = random & 7;
+            if (value < 4) {
+                self->step = 2;
+            } else if (value < 6) {
+                self->step = 1;
+            } else {
+                data->timer = 60 - (NEXT_RANDOM2() & 0x1f);
+                return;
+            }
+            ENTITY_RESET_PHASE(self);
+        }
+    } else {
+        data->timer--;
+    }
+    if ((player->status & (PLAYER_NUMB | PLAYER_ON_ELECTRIC_FLOOR)) != 0) {
+        self->step = 3;
+        ENTITY_RESET_PHASE(self);
+    }
+    if ((signed char)self->spawn.settings.spawnSetting == 0) {
+        ENTITY_START_STATE(self, 2);
     }
 }

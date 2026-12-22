@@ -6,13 +6,13 @@
 #include "game_globals.h"
 #include "game_macros.h"
 #include "life_and_energy.h"
+#include "message_flags.h"
 #include "message_functions.h"
 #include "message_window.h"
 #include "render_data.h"
 #include "scalar_types.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "message_flags.h"
 
 /* 0x8004E174 */
 uint32_t ChangePlayerLife(MessageWindow *window)

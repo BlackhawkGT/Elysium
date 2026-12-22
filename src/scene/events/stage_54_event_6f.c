@@ -2,12 +2,14 @@
 #include "area_transition.h"
 #include "audio_functions.h"
 #include "camera.h"
+#include "colors.h"
 #include "controller.h"
 #include "dialogue_event.h"
 #include "draw_env.h"
 #include "effect_sprite.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_spawn.h"
 #include "entity_views.h"
 #include "event_scene.h"
@@ -15,14 +17,20 @@
 #include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_status.h"
 #include "gameplay_state.h"
 #include "gpu_primitives.h"
 #include "item_ids.h"
 #include "items.h"
+#include "load_game_screen.h"
 #include "main_disc.h"
+#include "main_resource_updates.h"
+#include "main_state_words.h"
+#include "main_video_task.h"
 #include "map_piece.h"
 #include "menu_data.h"
 #include "menu_functions.h"
@@ -41,29 +49,23 @@
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "screen_fade_state.h"
 #include "shop_menu.h"
+#include "ps1_libc.h"
+#include "sound_names.h"
 #include "stage54_scene_render.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
-#include "ps1_libc.h"
+#include "sulphur_bottom_deck_event_59_steps.h"
 #include "townsperson.h"
 #include "units.h"
+#include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
 #include "yosyonke_gallery.h"
 #include "zimmerman_glyde_gun.h"
-#include "screen_fade_state.h"
-#include "entity_allocators.h"
-#include "weapon_functions.h"
-#include "sulphur_bottom_deck_event_59_steps.h"
-#include "sound_names.h"
-#include "game_bin_functions.h"
-#include "game_player_status.h"
-#include "main_resource_updates.h"
-#include "main_state_words.h"
-#include "main_video_task.h"
 
 /* 0x800EDF2C */
 void Stage54Event6F_Part1Cue0(EventScene *scene)
@@ -671,6 +673,11 @@ void Stage54Event6F_Part2Cue3(EventScene *scene)
     }
 }
 
+/* 0x800EE480 */
+void Stage54Event6F_Part2Cue1(void *unused)
+{
+}
+
 /* JP 0x800F64C4; US 0x800F639C */
 /* The last step ends the timeline. A time of -1 waits for a cue to move on. */
 EventStep g_stage54Event6FTimeline[18] = {
@@ -740,4 +747,81 @@ void PlayStage54Event6F(EventScene *scene)
 {
     scene->actorTimeData.actor.actorTime = scene->cueTime;
     g_stage54Event6FSteps[scene->step](scene);
+}
+
+/* 0x800EEA40 */
+void ShowPlayTimeScreen(EventScene *scene)
+{
+    EventSpritePosition position;
+    uint8_t *data;
+    uint32_t seconds;
+    uint32_t minutes;
+    data = scene->actorTimeData.data.bytes;
+    switch (scene->cuePhase) {
+        case 0:
+            if (g_screenFadeDirection == 0) {
+                StartScreenFade(FADE_IN_FROM_BLACK, 0);
+                DrawEventSpriteById(EVENT_SPRITE_CAPCOM_LOGO, COLOR_NEUTRAL, 2, EVENT_SPRITE_OWN_POSITION);
+                DrawEventSpriteById(EVENT_SPRITE_THANK_YOU_FOR_PLAYING, COLOR_NEUTRAL, 2, EVENT_SPRITE_OWN_POSITION);
+                DrawEventSpriteById(EVENT_SPRITE_TOTAL_PLAYTIME, COLOR_NEUTRAL, 2, EVENT_SPRITE_OWN_POSITION);
+                seconds = (uint32_t)g_playTime / 60;
+                data[8] = seconds % 60;
+                minutes = seconds / 60;
+                data[7] = minutes % 60;
+                data[6] = minutes / 60;
+                position.x = 72;
+                position.y = 104;
+                DrawEventSpriteById(data[6] / 10, COLOR_NEUTRAL, 2, &position);
+                position.x = 96;
+                DrawEventSpriteById(data[6] % 10, COLOR_NEUTRAL, 2, &position);
+                position.x = 120;
+                DrawEventSpriteById(EVENT_SPRITE_TIME_SEPARATOR, COLOR_NEUTRAL, 2, &position);
+                position.x = 136;
+                DrawEventSpriteById(data[7] / 10, COLOR_NEUTRAL, 2, &position);
+                position.x = 160;
+                DrawEventSpriteById(data[7] % 10, COLOR_NEUTRAL, 2, &position);
+                position.x = 184;
+                DrawEventSpriteById(EVENT_SPRITE_TIME_SEPARATOR, COLOR_NEUTRAL, 2, &position);
+                position.x = 200;
+                DrawEventSpriteById(data[8] / 10, COLOR_NEUTRAL, 2, &position);
+                position.x = 224;
+                DrawEventSpriteById(data[8] % 10, COLOR_NEUTRAL, 2, &position);
+                DrawScrollingBackground(1);
+                scene->cuePhase++;
+                return;
+            }
+            DrawEventSpriteById(EVENT_SPRITE_THE_END, COLOR_NEUTRAL, 6, EVENT_SPRITE_OWN_POSITION);
+            return;
+        case 1:
+            if (g_screenFadeDirection == 0) {
+                scene->flags &= ~EVENT_SKIP_LOCKED;
+            }
+            DrawEventSpriteById(EVENT_SPRITE_CAPCOM_LOGO, COLOR_NEUTRAL, 2, EVENT_SPRITE_OWN_POSITION);
+            DrawEventSpriteById(EVENT_SPRITE_THANK_YOU_FOR_PLAYING, COLOR_NEUTRAL, 2, EVENT_SPRITE_OWN_POSITION);
+            DrawEventSpriteById(EVENT_SPRITE_TOTAL_PLAYTIME, COLOR_NEUTRAL, 2, EVENT_SPRITE_OWN_POSITION);
+            seconds = (uint32_t)g_playTime / 60;
+            data[8] = seconds % 60;
+            minutes = seconds / 60;
+            data[7] = minutes % 60;
+            data[6] = minutes / 60;
+            position.x = 72;
+            position.y = 104;
+            DrawEventSpriteById(data[6] / 10, COLOR_NEUTRAL, 2, &position);
+            position.x = 96;
+            DrawEventSpriteById(data[6] % 10, COLOR_NEUTRAL, 2, &position);
+            position.x = 120;
+            DrawEventSpriteById(EVENT_SPRITE_TIME_SEPARATOR, COLOR_NEUTRAL, 2, &position);
+            position.x = 136;
+            DrawEventSpriteById(data[7] / 10, COLOR_NEUTRAL, 2, &position);
+            position.x = 160;
+            DrawEventSpriteById(data[7] % 10, COLOR_NEUTRAL, 2, &position);
+            position.x = 184;
+            DrawEventSpriteById(EVENT_SPRITE_TIME_SEPARATOR, COLOR_NEUTRAL, 2, &position);
+            position.x = 200;
+            DrawEventSpriteById(data[8] / 10, COLOR_NEUTRAL, 2, &position);
+            position.x = 224;
+            DrawEventSpriteById(data[8] % 10, COLOR_NEUTRAL, 2, &position);
+            DrawScrollingBackground(1);
+            return;
+    }
 }

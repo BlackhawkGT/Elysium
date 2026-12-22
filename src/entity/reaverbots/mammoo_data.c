@@ -1,11 +1,12 @@
+#include "collision_shape.h"
 #include "entity_helpers.h"
 #include "game_globals.h"
 #include "mammoo_charger_states.h"
-#include "state_tables.h"
 #include "mammoo_pits_states.h"
 #include "mammoo_pits_steps.h"
-#include "collision_shape.h"
+#include "mammoo_variant4_steps.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void Mammoo_Variant3_RemoveActor(struct Actor *self);
 void Mammoo_Variant0_Init(Actor *self);
@@ -159,6 +160,20 @@ uint8_t g_mammooPitsModelVariant = 0;
 
 /* 0x800FCDFC */
 CollisionShape g_mammooVariant3CollisionShape = { -255, 255, -512, -32, -255, 255 };
+
+void Mammoo_Variant4_WaitAtHome(Actor *self);
+void Mammoo_Variant4_StartRun(Actor *self);
+void Mammoo_Variant4_CryThenRunHome(Actor *self);
+void Mammoo_Variant4_RunHome(Actor *self);
+void Mammoo_Variant4_TurnBackHome(Actor *self);
+
+/* 0x800FE6D4 in DAT/ST2DT.BIN */
+ActorFunc g_mammooVariant4Steps[] = {
+    Mammoo_Variant4_WaitAtHome,     Mammoo_Variant4_StartRun,
+    Mammoo_Variant4_RunOut,         Mammoo_Variant4_TurnTowardHome,
+    Mammoo_Variant4_CryThenRunHome, Mammoo_Variant4_RunHome,
+    Mammoo_Variant4_TurnBackHome,   Mammoo_Die,
+};
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_reaverbots_mammoo_data[] = {

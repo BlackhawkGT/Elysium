@@ -1,23 +1,41 @@
-#include "background_layer_data.h"
-#include "area_transition.h"
-#include "flag_names.h"
-#include "game_functions.h"
-#include "scalar_types.h"
-#include "entity_spawn.h"
-#include "game_globals.h"
-#include "gameplay_state.h"
-#include "scene_data.h"
-#include "state_tables.h"
 #include "area_camera.h"
+#include "area_transition.h"
+#include "background_layer_data.h"
 #include "background_layer_sources.h"
 #include "background_layers.h"
 #include "callbacks.h"
 #include "entity_descriptor_creation.h"
-#include "stage_loading.h"
-#include "trigger_spawner.h"
+#include "entity_spawn.h"
+#include "entity_variant_dispatch.h"
+#include "flag_names.h"
+#include "game_functions.h"
+#include "game_globals.h"
+#include "gameplay_state.h"
 #include "mother_zone.h"
-#include "sound_names.h"
 #include "mother_zone_map.h"
+#include "scalar_types.h"
+#include "scene_data.h"
+#include "sound_names.h"
+#include "stage_loading.h"
+#include "state_tables.h"
+#include "trigger_spawner.h"
+
+extern StageAreaUpdate g_motherZoneCAreaUpdates[];
+
+extern ActorFunc *g_motherZoneCActorTypes[];
+extern ModelFunc *g_motherZoneCModelTypes[];
+extern StagePaletteFade g_motherZoneCPaletteFades[];
+extern GroupSpawn *g_motherZoneCSpawnGroups[];
+extern SpawnTrigger *g_motherZoneCSpawnTriggers[];
+
+extern MapTileTextures g_motherZoneCMapTileTextures;
+extern uint32_t g_motherZoneCFogLevels[];
+extern MapRenderSettings g_motherZoneCAreaDrawSettings[];
+extern BackgroundLayerSettings **g_motherZoneCBackgroundLayers[];
+extern uint32_t *g_motherZoneCBackdrops[];
+extern EntitySpawn *g_motherZoneCAreaEntities[];
+extern AreaCamera g_motherZoneCAreaCameras[];
+extern AreaDoor *g_motherZoneCAreaDoors[];
 
 /* 0x800E74E0 */
 void UpdateMotherZoneC_Area1(StageEventState *state)
@@ -41,19 +59,11 @@ void UpdateMotherZoneC_Area1(StageEventState *state)
     }
 }
 
-extern StageAreaUpdate g_motherZoneCAreaUpdates[];
-
 /* 0x800E746C */
 void UpdateMotherZoneC(void)
 {
     g_motherZoneCAreaUpdates[g_currentArea](&g_stageEventState);
 }
-
-extern ActorFunc *g_motherZoneCActorTypes[];
-extern ModelFunc *g_motherZoneCModelTypes[];
-extern StagePaletteFade g_motherZoneCPaletteFades[];
-extern GroupSpawn *g_motherZoneCSpawnGroups[];
-extern SpawnTrigger *g_motherZoneCSpawnTriggers[];
 
 /* 0x800E71FC */
 void SetupMotherZoneC(void)
@@ -78,15 +88,6 @@ void SetupMotherZoneC(void)
     g_minimapDrawer = DrawMinimapMotherZone;
 }
 
-extern MapTileTextures g_motherZoneCMapTileTextures;
-extern uint32_t g_motherZoneCFogLevels[];
-extern MapRenderSettings g_motherZoneCAreaDrawSettings[];
-extern BackgroundLayerSettings **g_motherZoneCBackgroundLayers[];
-extern uint32_t *g_motherZoneCBackdrops[];
-extern EntitySpawn *g_motherZoneCAreaEntities[];
-extern AreaCamera g_motherZoneCAreaCameras[];
-extern AreaDoor *g_motherZoneCAreaDoors[];
-
 /* 0x800E730C */
 void EnterMotherZoneC_Area(int mode)
 {
@@ -103,4 +104,55 @@ void EnterMotherZoneC_Area(int mode)
     g_areaZones = 0;
     g_areaDoors = g_motherZoneCAreaDoors[g_gameplayState.location.bytes.area];
     SelectSpecialWeaponMode(1);
+}
+
+/* 0x800E74B0 */
+void MotherZoneC_CheckEventSceneRequest(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E757C */
+void MotherZoneC_CheckEventSceneRequest2(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E75AC */
+void MotherZoneC_CheckEventSceneRequest3(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E75DC */
+void MotherZoneC_CheckEventSceneRequest4(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E760C */
+void MotherZoneC_CheckEventSceneRequest5(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+extern SmallEntityFunc g_motherZoneCFadeTriggerStates[];
+
+/* 0x800EF304 */
+void UpdateMotherZoneCFadeTrigger(SmallEntity *self)
+{
+    g_motherZoneCFadeTriggerStates[self->state](self);
+}
+
+extern SmallEntityFunc g_motherZoneCSpawnerVariants[];
+
+/* 0x800EF374 */
+void MotherZoneC_RunSpawnerKind(SmallEntity *self)
+{
+    ENTITY_HANDLER(self, g_motherZoneCSpawnerVariants, variant)(self);
 }

@@ -1,6 +1,6 @@
-#include "state_tables.h"
 #include "collision_shape.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void LockedUpReporter_Stage03_Update(Actor *self, EventScene *scene);
 

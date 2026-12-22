@@ -1,26 +1,18 @@
+#include "effects_small.h"
 #include "entity.h"
 #include "game_functions.h"
-#include "scene_message_triggers.h"
-#include "short_entity_states.h"
-#include "units.h"
-#include "scalar_types.h"
-#include "effects_small.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "gray_particle_colors.h"
 #include "libgpu.h"
 #include "libgte.h"
-#include "gray_particle_colors.h"
-#include "sky_effects.h"
 #include "packet_tags.h"
+#include "scalar_types.h"
+#include "scene_message_triggers.h"
+#include "short_entity_states.h"
+#include "sky_effects.h"
+#include "units.h"
 #include <INLINE_C.H>
-
-/* 0x800F85D4 */
-void MammooSpawner_Init(SmallEntity *self)
-{
-    self->data.words[1] = 0;
-    self->data.words[0] = 0;
-    ENTITY_START_STATE(self, 1);
-}
 
 /* 0x800FA190 */
 void RemoveUnitAndLinkedModel(Unit *unit, StreamUnitData *data)
@@ -39,16 +31,6 @@ void ShowMessageAfterDelay(SmallEntity *trigger)
         return;
     }
     --trigger->position.x;
-}
-
-/* 0x80101968 */
-void MirumijeeAmbushSpawner_Init(SmallEntity *self)
-{
-    /* Dead code - this stack space is never used. */
-    uint8_t unused[16];
-
-    self->phase = 0;
-    ++self->state;
 }
 
 void BolaShotSpinTrail_DrawAndFade(SmallEntity *self);
@@ -196,4 +178,12 @@ void BolaShotSpinTrail_DrawAndFade(SmallEntity *self)
     *ot = PACKET_ADDRESS(packet);
     packet++;
     g_nextPacket = (uint32_t *)packet;
+}
+
+extern SmallEntityFunc g_bolaShotSpinTrailStates[];
+
+/* 0x80101270 */
+void UpdateBolaShotSpinTrail(SmallEntity *self)
+{
+    g_bolaShotSpinTrailStates[self->state](self);
 }

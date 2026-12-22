@@ -6,11 +6,11 @@
 #include "scalar_types.h"
 
 /* 0x800F609C */
-void UpdateMissile_CalincaTundra(SceneObject *self)
+void UpdateGemeinschaftGlydeCarShot(SceneObject *self)
 {
     uint32_t result;
     uint32_t mapHit;
-    result = g_missileCalincaTundraStates[self->state](self, HIT_RECORD_DATA(self));
+    result = g_gemeinschaftGlydeCarShotStates[self->state](self, HIT_RECORD_DATA(self));
     switch (result) {
         case 0:
             mapHit = TestEntityMapCollision(self);

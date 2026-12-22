@@ -1,8 +1,8 @@
+#include "colors.h"
 #include "controller_button_layout.h"
 #include "gpu_primitives.h"
 #include "message_ids.h"
 #include "texture_pages.h"
-#include "colors.h"
 
 /* 0x801E0AB8 */
 void DrawControllerButtonLayout(SubScreenMenu *menu, int layout)

@@ -1,10 +1,7 @@
 #include "angles.h"
-#include "background_layer_sources.h"
-#include "entity_descriptor_creation.h"
-#include "message_ids.h"
-#include "trigger_spawner.h"
 #include "area_transition.h"
 #include "audio_functions.h"
+#include "background_layer_sources.h"
 #include "callbacks.h"
 #include "controller.h"
 #include "dialogue_event.h"
@@ -12,6 +9,7 @@
 #include "effect_sprite.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_descriptor_creation.h"
 #include "entity_spawn.h"
 #include "entity_views.h"
 #include "event_scene.h"
@@ -21,6 +19,7 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "gameplay_runtime_state.h"
 #include "gameplay_state.h"
 #include "item_ids.h"
 #include "items.h"
@@ -28,6 +27,7 @@
 #include "menu_functions.h"
 #include "message_data.h"
 #include "message_functions.h"
+#include "message_ids.h"
 #include "packet_tags.h"
 #include "player.h"
 #include "player_functions.h"
@@ -38,24 +38,23 @@
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "ps1_libc.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_reset.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
+#include "stage_shared_values.h"
 #include "state_tables.h"
-#include "ps1_libc.h"
+#include "trigger_spawner.h"
 #include "units.h"
 #include "weapon.h"
 #include "world_functions.h"
 #include "world_units.h"
 #include "yosyonke_gallery.h"
-#include "gameplay_runtime_state.h"
-#include "stage_shared_values.h"
-#include "sound_names.h"
 
 extern EntitySpawn g_yosyonkeGalleryArea1Actors[3];
 extern EntitySpawn g_yosyonkeGalleryArea1Units[6];
-extern EntitySpawn g_yosyonkeGalleryArea1Story16To20Entities[7];
 
 /* 0x800E7294 */
 void SetupYosyonkeGallery(void)
@@ -161,55 +160,6 @@ void UpdateYosyonkeGalleryStory(StageEventState *eventState)
     }
 }
 
-/* 0x800E7688 */
-void UpdateYosyonkeGalleryArea0_Story0To1(StageEventState *state)
-{
-    if (state->step == 0) {
-        SpawnStageEntities(g_yosyonkeGalleryArea0Actors, 1);
-        state->step++;
-    }
-}
-
-/* 0x800E7738 */
-void UpdateYosyonkeGalleryArea0_Story2To15(StageEventState *state)
-{
-    if (state->step == 0) {
-        SpawnStageEntities(g_yosyonkeGalleryArea0Actors, 2);
-        state->step++;
-    }
-}
-
-/* 0x800E77E8 */
-void UpdateYosyonkeGalleryArea0_Story16To20(StageEventState *state)
-{
-    if (state->step == 0) {
-        SpawnStageEntities(g_yosyonkeGalleryArea0Actors, 2);
-        state->step++;
-    }
-}
-
-/* 0x800E76D4 */
-void UpdateYosyonkeGalleryArea1_Story0To1(StageEventState *state)
-{
-    if (state->step == 0) {
-        SpawnStageEntities(g_yosyonkeGalleryArea1Actors, 3);
-        SpawnStageEntities(g_yosyonkeGalleryArea1Units, 6);
-        state->step++;
-    }
-    UpdateYosyonkeGalleryStory(state);
-}
-
-/* 0x800E7784 */
-void UpdateYosyonkeGalleryArea1_Story2To15(StageEventState *state)
-{
-    if (state->step == 0) {
-        SpawnStageEntities(g_yosyonkeGalleryArea1Actors, 3);
-        SpawnStageEntities(g_yosyonkeGalleryArea1Units, 6);
-        state->step++;
-    }
-    UpdateYosyonkeGalleryStory(state);
-}
-
 /* 0x800E7A60 */
 void FlashYosyonkeGalleryScreen(void)
 {
@@ -247,4 +197,79 @@ void EnterYosyonkeGalleryArea(int mode)
     g_areaDoors = g_yosyonkeGalleryAreaDoors[g_gameplayState.location.bytes.area];
     SelectSpecialWeaponMode(0);
     g_minimapDrawer = g_gameplayState.location.bytes.area != 0 ? 0 : DrawMinimapOutdoor;
+}
+
+/* 0x800E7514 */
+void PrepareYosyonkeGalleryArea(void)
+{
+    unsigned int cellIndex;
+    STAGE_EVENT_SET_STEP(&g_stageEventState, 0);
+    SetAreaAutoNav(0, g_yosyonkeGalleryAutoNavAreas, g_yosyonkeGalleryAutoNavExits);
+    if (g_gameplayState.location.bytes.area == 1 && g_gameplayState.storyProgress >= 16) {
+        cellIndex = g_mapCellCountX * (64 - g_mapCellMinZ) + 63;
+        cellIndex -= g_mapCellMinX;
+        SetMapPieceState(g_mapCells[cellIndex].attribute, 1);
+    }
+}
+
+/* 0x800E7688 */
+void UpdateYosyonkeGalleryArea0_Story0To1(StageEventState *state)
+{
+    if (state->step == 0) {
+        SpawnStageEntities(g_yosyonkeGalleryArea0Actors, 1);
+        state->step++;
+    }
+}
+
+/* 0x800E76D4 */
+void UpdateYosyonkeGalleryArea1_Story0To1(StageEventState *state)
+{
+    if (state->step == 0) {
+        SpawnStageEntities(g_yosyonkeGalleryArea1Actors, 3);
+        SpawnStageEntities(g_yosyonkeGalleryArea1Units, 6);
+        state->step++;
+    }
+    UpdateYosyonkeGalleryStory(state);
+}
+
+/* 0x800E7738 */
+void UpdateYosyonkeGalleryArea0_Story2To15(StageEventState *state)
+{
+    if (state->step == 0) {
+        SpawnStageEntities(g_yosyonkeGalleryArea0Actors, 2);
+        state->step++;
+    }
+}
+
+/* 0x800E7784 */
+void UpdateYosyonkeGalleryArea1_Story2To15(StageEventState *state)
+{
+    if (state->step == 0) {
+        SpawnStageEntities(g_yosyonkeGalleryArea1Actors, 3);
+        SpawnStageEntities(g_yosyonkeGalleryArea1Units, 6);
+        state->step++;
+    }
+    UpdateYosyonkeGalleryStory(state);
+}
+
+/* 0x800E77E8 */
+void UpdateYosyonkeGalleryArea0_Story16To20(StageEventState *state)
+{
+    if (state->step == 0) {
+        SpawnStageEntities(g_yosyonkeGalleryArea0Actors, 2);
+        state->step++;
+    }
+}
+
+extern EntitySpawn g_yosyonkeGalleryArea1Story16To20Entities[7];
+
+/* 0x800E7834 */
+void UpdateYosyonkeGalleryArea1_Story16To20(StageEventState *state)
+{
+    if (state->step == 0) {
+        SpawnStageEntities(g_yosyonkeGalleryArea1Actors, 3);
+        SpawnStageEntities(g_yosyonkeGalleryArea1Story16To20Entities, 7);
+        state->step++;
+    }
+    UpdateYosyonkeGalleryStory(state);
 }

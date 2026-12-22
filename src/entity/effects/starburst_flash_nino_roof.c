@@ -8,6 +8,7 @@
 #include "gpu_primitives.h"
 #include "model_part_transform_views.h"
 #include "packet_tags.h"
+#include "random.h"
 #include "scalar_types.h"
 #include "screen_fade_tasks.h"
 #include "sky_effects.h"
@@ -158,4 +159,31 @@ void StarburstFlash_NinoRoof_DrawGlowRing(Unit *self, uint8_t *rays)
     glow = &g_orderingTable[depth];
     packet[-9] = *glow | 0x8000000;
     *glow = PACKET_ADDRESS(firstPacket);
+}
+
+/* 0x800F726C */
+void StarburstFlash_NinoRoof_Init(Unit *self, uint8_t *data)
+{
+    uint32_t seed;
+    uint32_t nextSeed;
+    uint32_t i;
+    i = 0;
+    do {
+        seed = NEXT_RANDOM_SEED2(g_randomSeed);
+        nextSeed = NEXT_RANDOM_SEED2(seed);
+        g_randomSeed = nextSeed;
+        /* The low six bits come from the first random value. */
+        data[i] = (seed & 0x3f) | ((nextSeed & 3) << 6);
+        i++;
+    } while (i < 16);
+    self->spawn.settings.spawnSetting4 = 3;
+    self->state++;
+}
+
+extern void (*g_starburstFlashNinoRoofStates[])(Unit *self, uint8_t *data);
+
+/* 0x800F7230 */
+void UpdateStarburstFlash_NinoRoof(Unit *self)
+{
+    g_starburstFlashNinoRoofStates[self->state](self, self->data.bytes);
 }

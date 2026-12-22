@@ -3,7 +3,7 @@
 #include "state_tables.h"
 
 /* 0x800FD898 in DAT/ST0E01T.BIN */
-CalincaMissileStateFunc g_missileCalincaTundraStates[] = {
+CalincaMissileStateFunc g_gemeinschaftGlydeCarShotStates[] = {
     GemeinschaftGlydeCarShot_LaunchMissile,
     GemeinschaftGlydeCarShot_FlyMissile,
 };

@@ -1,53 +1,68 @@
-#include "map_collision_work.h"
-#include "ps1_libgte.h"
+#include "angles.h"
+#include "buster_cannon_shot.h"
+#include "buster_shot.h"
+#include "callbacks_entity.h"
+#include "collision_angles.h"
+#include "collision_shape.h"
+#include "common_model_work_views.h"
+#include "common_unit_work.h"
+#include "crusher_shots.h"
+#include "drache_ships.h"
+#include "drill_bon.h"
+#include "effect_sprite.h"
 #include "effects_small.h"
+#include "electric_ball.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_views.h"
+#include "event_scene.h"
+#include "event_scene_views.h"
+#include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
-#include "packet_tags.h"
-#include "player_struct.h"
-#include "scene_entity_functions.h"
-#include "weapon_shot_states.h"
-#include "scaled_sprite.h"
-#include "angles.h"
-#include "callbacks_entity.h"
-#include "drache_ships.h"
-#include "drill_bon.h"
-#include "effect_sprite.h"
-#include "event_scene.h"
-#include "event_scene_views.h"
-#include "fixed_point.h"
 #include "geetz_wingtip_trail_work.h"
 #include "hit_record.h"
 #include "hunter_seeker_updates.h"
-#include "models_misc.h"
-#include "player_views.h"
-#include "random.h"
-#include "scalar_types.h"
-#include "state_tables.h"
-#include "struct_copies.h"
-#include "weapon_functions.h"
-#include "weapon_shot_hit_spheres.h"
-#include "world_functions.h"
 #include "hyper_shell_updates.h"
+#include "main_resource_sound_dispatch.h"
+#include "map_collision_work.h"
 #include "menu_data.h"
+#include "minimap_runtime_state.h"
+#include "models_misc.h"
+#include "packet_tags.h"
+#include "player.h"
+#include "player_functions.h"
 #include "player_position_words.h"
 #include "player_record.h"
-#include "wrapped_weapon_updates.h"
-#include "sera.h"
-#include "stage_data.h"
-#include "player_functions.h"
+#include "player_struct.h"
+#include "player_views.h"
 #include "position_math_functions.h"
-#include "common_model_work_views.h"
-#include "minimap_runtime_state.h"
+#include "random.h"
+#include "reflector_arm_shot.h"
+#include "render_data.h"
+#include "save_state_views.h"
+#include "scalar_types.h"
+#include "scaled_sprite.h"
 #include "scene_data.h"
+#include "scene_entity_functions.h"
+#include "scene_objects.h"
+#include "sera.h"
 #include "shop_menu.h"
-#include "player.h"
-#include "electric_ball.h"
+#include "sine_cosine_table.h"
+#include "smoke_ribbon_trail.h"
+#include "ps1_libgte.h"
 #include "sound_names.h"
-#include "entity_allocators.h"
+#include "stage_data.h"
+#include "state_tables.h"
+#include "struct_copies.h"
+#include "vacuum_arm_work.h"
+#include "weapon_functions.h"
+#include "weapon_shot_hit_spheres.h"
+#include "weapon_shot_states.h"
+#include "world_functions.h"
+#include "wrapped_weapon_updates.h"
 
 /* 0x800D08D8 */
 uint32_t RemoveBusterShot(uint8_t *self)
@@ -370,6 +385,23 @@ void UpdateGroundCrawlerShot(Effect *self)
             self->state++;
             break;
     }
+}
+
+/* 0x8010A778 */
+void ReflectorArmShot_AddHitSphere(Effect *self, PlayerWeaponData *data)
+{
+    uint16_t position[4];
+    HitRecord *work = &self->hit;
+    int hitClass;
+    position[0] = self->position.components.x.parts.units;
+    position[1] = self->position.components.y.parts.units;
+    position[2] = self->position.components.z.parts.units;
+    hitClass = HIT_CLASS_PLAYER_ATTACK | HIT_RECORD_CONTACT_POINT;
+    AddHitSphere(position, work, ((uint32_t)self->index << 24) | (((int)(data->level * 8 + 16) >> 2) | hitClass),
+                 data->attack | HIT_FROM_PLAYER);
+    self->hit.flags = 0;
+    self->hit.x = self->previousPosition.x.parts.units;
+    self->hit.z = self->previousPosition.z.parts.units;
 }
 
 /* 0x8010A004 */
@@ -1011,4 +1043,642 @@ uint32_t GroundCrawlerShot_Init(Effect *self, PlayerWeaponData *data)
         }
     }
     return (MoveEntityWithMapCollision((EntityBody *)self) & COLLISION_CEILING) ? 2 : 0;
+}
+
+/* 0x800DCB18 */
+CollisionShape g_busterShotCollisionShape = { -16, 16, -8, 8, -16, 16 };
+
+/* 0x8010A064 */
+void VacuumArmEffect_Init(Effect *self)
+{
+    Unit *unit;
+    Player *player = &g_player;
+    self->flags &= ~ENTITY_VISIBLE;
+    self->engineFlags |= ENGINE_KEEP_ON_AREA_CHANGE;
+    unit = CreateCommonUnit();
+    if (unit != 0) {
+        unit->flags = 1;
+        unit->type = 4;
+        unit->spawnFlags |= 5;
+        unit->variant = 0;
+        unit->spawn.settings.spawnSetting = player->weaponLevels[player->currentSpecialWeapon][2];
+        WEAPON_UNIT_DATA(unit)->vortex = (ParticleSet *)&self->matrix;
+        self->state++;
+    }
+}
+
+/* 0x800D0294 */
+uint32_t MegaBusterShot_Init(Effect *self, PlayerWeaponData *data)
+{
+    Player *player = &g_player;
+    EntityBody *target;
+    EntityPosition *groundPosition;
+    EntityPosition *groundPrevious;
+    int coordinate;
+    int hit;
+    target = (EntityBody *)self->target;
+    self->flags &= ~ENTITY_VISIBLE;
+    self->engineFlags |= ENGINE_KEEP_ON_AREA_CHANGE;
+    if (target != 0) {
+        self->aimOffset.x = self->aimPoint.x - target->position.components.x.parts.units;
+        self->aimOffset.y = self->aimPoint.y - target->position.components.y.parts.units;
+        self->aimOffset.z = self->aimPoint.z - target->position.components.z.parts.units;
+    }
+    self->hit.flags = 0;
+    if ((signed char)player->onEntity == 0) {
+        self->velocity.x = 0;
+        self->velocity.z = -1024;
+    } else {
+        int sideSpeed;
+        int forwardSpeed;
+        groundPosition = &player->groundEntity->position.components;
+        groundPrevious = &player->groundEntity->previousPosition;
+        sideSpeed = ((((groundPosition->x.value - groundPrevious->x.value) >> 12) *
+                          *(rcossin_tbl + (player->rotation.heading & ANGLE_MASK) * 2 + 1) >>
+                      12) -
+                     (((groundPosition->z.value - groundPrevious->z.value) >> 12) *
+                          rcossin_tbl[(player->rotation.heading & ANGLE_MASK) * 2] >>
+                      12));
+        self->velocity.x = sideSpeed / 2;
+        forwardSpeed = ((((groundPosition->x.value - groundPrevious->x.value) >> 12) *
+                             rcossin_tbl[(player->rotation.heading & ANGLE_MASK) * 2] >>
+                         12) -
+                        (((groundPosition->z.value - groundPrevious->z.value) >> 12) *
+                             *(rcossin_tbl + (player->rotation.heading & ANGLE_MASK) * 2 + 1) >>
+                         12));
+        self->velocity.z = forwardSpeed / 2 - 1024;
+    }
+    self->velocity.y = 0;
+    coordinate = player->partPositions[7].x << (16 - g_mapScaleShift);
+    self->previousPosition.x.value = coordinate;
+    self->position.components.x.value = coordinate;
+    coordinate = player->partPositions[7].y << (16 - g_mapScaleShift);
+    self->previousPosition.y.value = coordinate;
+    self->position.components.y.value = coordinate;
+    self->position.components.z.value = self->previousPosition.z.value = player->partPositions[7].z
+                                                                         << (16 - g_mapScaleShift);
+    self->rotation.pitch = player->rotation.pitch;
+    self->rotation.heading = player->rotation.heading;
+    self->rotation.roll = 0;
+    MovePositionByRotation(&self->previousPosition, &self->rotation, 0, 0, -self->velocity.z * 2);
+    if (player->status & (PLAYER_BUSTER_WEAKENED | PLAYER_ON_WEAKENING_FLOOR)) {
+        data->range = 2;
+    } else {
+        data->range = GetWeaponRange(player, player->currentMainWeapon);
+    }
+    data->attack = GetWeaponAttack(player, player->currentMainWeapon);
+    data->level = (signed char)player->weaponLevels[player->currentMainWeapon][0];
+    data->counter = 0;
+    player->mainWeaponShotCount++;
+    if (player->mainWeaponShotCount >= GetWeaponEnergy(player, player->currentMainWeapon)) {
+        player->weaponFireFlags &= ~(PLAYER_MAIN_WEAPON_READY | PLAYER_QUEUED_SHOTS);
+    }
+    self->collisionShape = &g_busterShotCollisionShape;
+    self->entityCollision = 0;
+    QueueScaledEffectSprite((EntityBody *)self, data, 1);
+    if ((player->status & (PLAYER_BUSTER_WEAKENED | PLAYER_ON_WEAKENING_FLOOR)) == 0) {
+        PlaySoundAt(SOUND_BUSTER_SHOT, &self->position.coordinates);
+    } else {
+        PlaySoundAt(SOUND_WEAK_BUSTER_SHOT, &self->position.coordinates);
+    }
+    data->work.hyperShell.lockedOn = player->lockOnIndex;
+    self->state++;
+    hit = TestEntityMapCollision(self);
+    if (hit < 0) {
+        QueueMapPieceHit(hit, data->attack);
+        MoveEntityWithMapCollision((EntityBody *)self);
+        return 2;
+    }
+    return 0;
+}
+
+/* 0x8010A004 */
+void UpdateBusterCannonShot(Effect *self)
+{
+    PlayerWeaponData *data;
+    data = (PlayerWeaponData *)&self->data;
+    if (self->target != 0 && *(signed char *)self->target == 0) {
+        self->target = 0;
+    }
+    switch ((int)g_busterCannonShotStates[self->state](self, data)) {
+        case 0:
+            QueueCollisionBody(self);
+            BusterCannonShot_AddHitCapsule(self, data);
+            return;
+        case 1:
+            BusterCannonShot_SpawnCommonModel(self, data, 0);
+            self->state++;
+            return;
+        case 2:
+            BusterCannonShot_SpawnCommonModel(self, data, 0);
+            BusterCannonShot_AddHitCapsule(self, data);
+            self->state++;
+            return;
+        case 3:
+            BusterCannonShot_SpawnCommonModel(self, data, 1);
+            self->state++;
+            return;
+    }
+}
+
+/* 0x8010A884 */
+int HyperShellShot_SpreadExplosionRing(Effect *self, PlayerWeaponData *data)
+{
+    EntityBody *target;
+    Model *explosion;
+    short heading;
+    int ring;
+    int i;
+    uint16_t angle;
+    int timeLeft;
+    EntityPosition targetPoint;
+
+    self->flags &= ~ENTITY_VISIBLE;
+    if (data->work.hyperShell.lockedOn != 0 && (target = (EntityBody *)self->target) != 0) {
+        targetPoint.x.value = target->position.components.x.value + (self->aimOffset.x << 16);
+        targetPoint.y.value = target->position.components.y.value + (self->aimOffset.y << 16);
+        targetPoint.z.value = target->position.components.z.value + (self->aimOffset.z << 16);
+        heading = GetHeadingTo(&self->position.coordinates, &targetPoint) - ANGLE_90;
+    } else {
+        heading = self->rotation.heading;
+    }
+    timeLeft = --data->work.hyperShell.timeLeft;
+    if (timeLeft != 0) {
+        if ((timeLeft & 1) != 0) {
+            timeLeft >>= 1;
+            ring = data->work.hyperShell.ringSize - timeLeft;
+            for (i = 0; i < 2; i++) {
+                angle = (NEXT_RANDOM2() & 0x1ff) + heading + (i << 11) - 1280;
+                explosion = CreateCommonModel();
+                if (explosion == 0) {
+                    break;
+                }
+                explosion->flags = 1;
+                explosion->type = 7;
+                explosion->variant = 0;
+                explosion->spawnFlags |= 1;
+                explosion->position.components.x.value =
+                    self->position.components.x.value + ((ring + 1) * rcossin_tbl[(angle & ANGLE_MASK) * 2] << 12);
+                explosion->position.components.y.value =
+                    self->position.components.y.value + (((NEXT_RANDOM2() & 0x1ff) - 256) << 16);
+                explosion->position.components.z.value =
+                    self->position.components.z.value +
+                    ((ring + 1) * (rcossin_tbl + 1)[(angle & ANGLE_MASK) * 2] << 12);
+                *(int16_t *)&explosion->spawn.settings.spawnSetting = ((data->level * 16 + 128) * (12 - ring)) >> 3;
+                *(int16_t *)&explosion->spawn.settings.spawnSetting3 = ((data->level * 2 + 4) * (12 - ring)) >> 3;
+            }
+        }
+    } else {
+        RemoveEffect(self);
+    }
+    return -1;
+}
+
+/* 0x8010A12C */
+uint32_t BusterCannonShot_Init(Effect *self, PlayerWeaponData *data)
+{
+    Player *player = &g_player;
+    EntityBody *target;
+    int *groundPosition;
+    int *groundPrevious;
+    int amount;
+    int hit;
+    target = (EntityBody *)self->target;
+    self->flags &= ~ENTITY_VISIBLE;
+    self->engineFlags |= ENGINE_KEEP_ON_AREA_CHANGE;
+    if (target != 0) {
+        self->aimOffset.x = self->aimPoint.x - target->position.components.x.parts.units;
+        self->aimOffset.y = self->aimPoint.y - target->position.components.y.parts.units;
+        self->aimOffset.z = self->aimPoint.z - target->position.components.z.parts.units;
+    }
+    self->hit.flags = 0;
+    if ((signed char)player->onEntity == 0) {
+        self->velocity.x = 0;
+        self->velocity.z = -1024;
+    } else {
+        int sideSpeed;
+        int forwardSpeed;
+        groundPosition = (int *)&player->groundEntity->position;
+        groundPrevious = (int *)&player->groundEntity->previousPosition;
+        sideSpeed = ((((groundPosition[0] - groundPrevious[0]) >> 12) *
+                          *(rcossin_tbl + (player->rotation.heading & ANGLE_MASK) * 2 + 1) >>
+                      12) -
+                     (((groundPosition[2] - groundPrevious[2]) >> 12) *
+                          rcossin_tbl[(player->rotation.heading & ANGLE_MASK) * 2] >>
+                      12));
+        self->velocity.x = sideSpeed / 8;
+        forwardSpeed = ((((groundPosition[0] - groundPrevious[0]) >> 12) *
+                             rcossin_tbl[(player->rotation.heading & ANGLE_MASK) * 2] >>
+                         12) -
+                        (((groundPosition[2] - groundPrevious[2]) >> 12) *
+                             *(rcossin_tbl + (player->rotation.heading & ANGLE_MASK) * 2 + 1) >>
+                         12));
+        self->velocity.z = forwardSpeed / 8 - 1024;
+    }
+    self->velocity.y = 0;
+    self->position.components.x.value = self->previousPosition.x.value = (uint32_t)player->partPositions[4].x
+                                                                         << (16 - g_mapScaleShift);
+    self->position.components.y.value = self->previousPosition.y.value = (uint32_t)(player->partPositions[4].y - 32)
+                                                                         << (16 - g_mapScaleShift);
+    self->position.components.z.value = self->previousPosition.z.value = (uint32_t)player->partPositions[4].z
+                                                                         << (16 - g_mapScaleShift);
+    self->rotation.pitch = player->rotation.pitch;
+    self->rotation.heading = player->rotation.heading;
+    self->rotation.roll = 0;
+    MovePositionByRotation(&self->previousPosition, &self->rotation, 0, 0, -self->velocity.z * 4);
+    data->range = GetWeaponRange(player, player->currentSpecialWeapon);
+    data->attack = GetWeaponAttack(player, player->currentSpecialWeapon);
+    data->level = (short)(signed char)player->weaponLevels[player->currentSpecialWeapon][0];
+    amount = player->specialWeaponShotCost;
+    player->specialWeaponEnergy -= amount;
+    if (player->specialWeaponEnergy < amount) {
+        player->weaponFireFlags &= ~(PLAYER_SPECIAL_WEAPON_READY | PLAYER_QUEUED_SHOTS);
+    }
+    amount = data->level * 2 + 10;
+    g_busterCannonBox.minZ = -amount;
+    g_busterCannonBox.minY = -amount;
+    g_busterCannonBox.minX = -amount;
+    g_busterCannonBox.maxZ = amount;
+    g_busterCannonBox.maxY = amount;
+    g_busterCannonBox.maxX = amount;
+    self->collisionShape = &g_busterCannonBox;
+    self->entityCollision = 0;
+    PlaySoundAt(SOUND_BUSTER_CANNON_FIRE, &self->position.coordinates);
+    self->state++;
+    hit = TestEntityMapCollision(self);
+    if (hit < 0) {
+        QueueMapPieceHit(hit, data->attack);
+        MoveEntityWithMapCollision((EntityBody *)self);
+        return 2;
+    }
+    return 0;
+}
+
+/* 0x8010A73C */
+CollisionShape g_homingMissileShotCollisionShape = { -32, 32, -8, 8, -32, 32 };
+
+/* 0x8010A114 */
+uint32_t HomingMissileShot_Init(Effect *self, PlayerWeaponData *data)
+{
+    EntityPosition *position;
+    EntityRotation *rotation;
+    int specialLevel;
+    int spread;
+    EntityBody *target;
+    Model *child;
+    int hit;
+    int cost;
+    int zPosition;
+    Player *player = &g_player;
+    self->flags |= (ENTITY_VISIBLE | ENTITY_MODEL_ATTACHED);
+    self->engineFlags |= (ENGINE_DRAW | 0x04 | ENGINE_KEEP_ON_AREA_CHANGE);
+    if (AttachEntityModelDefault(self) == 0) {
+        RemoveEffect(self);
+        return 0xffffffff;
+    }
+    child = CreateCommonModel();
+    if (child == 0) {
+        RemoveEffect(self);
+        return 0xffffffff;
+    }
+    child->flags = 1;
+    child->type = 6;
+    child->variant = 0;
+    child->spawnFlags |= 5;
+    child->spawn.owner = (EntityBody *)self;
+    target = (EntityBody *)self->target;
+    if (target != 0) {
+        self->aimOffset.x = self->aimPoint.x - target->position.components.x.parts.units;
+        self->aimOffset.y = self->aimPoint.y - target->position.components.y.parts.units;
+        self->aimOffset.z = self->aimPoint.z - target->position.components.z.parts.units;
+    }
+    self->hit.flags = 0;
+    EFFECT_DATA(self)->velocity.xy = 0;
+    self->velocity.z = -256;
+    position = &self->position.coordinates;
+    cost = (uint32_t)(int32_t)player->partPositions[4].x << (16U - g_mapScaleShift);
+    rotation = &self->rotation;
+    self->previousPosition.x.value = cost;
+    position->x.value = cost;
+    cost = (uint32_t)(int32_t)player->partPositions[4].y << (16U - g_mapScaleShift);
+    self->previousPosition.y.value = cost;
+    self->position.components.y.value = cost;
+    zPosition = (uint32_t)(int32_t)player->partPositions[4].z << (16U - g_mapScaleShift);
+    self->previousPosition.z.value = zPosition;
+    self->position.components.z.value = zPosition;
+    rotation->pitch = player->rotation.pitch;
+    self->rotation.heading = player->rotation.heading;
+    self->rotation.roll = 0;
+    MovePositionByRotation(position, rotation, 0, 0, self->velocity.z);
+    MovePositionByRotation(&self->previousPosition, rotation, 0, 0, -self->velocity.z * 2);
+    self->collisionShape = &g_homingMissileShotCollisionShape;
+    self->entityCollision = 0;
+    PlaySoundAt(SOUND_HOMING_MISSILE_FIRE, position);
+    data->range = GetWeaponRange(player, player->currentSpecialWeapon);
+    data->attack = GetWeaponAttack(player, player->currentSpecialWeapon);
+    data->level = (short)(signed char)player->weaponLevels[player->currentSpecialWeapon][0];
+    cost = player->specialWeaponShotCost;
+    player->specialWeaponEnergy -= cost;
+    if (player->specialWeaponEnergy < cost) {
+        player->weaponFireFlags &= ~(PLAYER_SPECIAL_WEAPON_READY | PLAYER_QUEUED_SHOTS);
+    }
+    specialLevel = (signed char)player->weaponLevels[player->currentSpecialWeapon][4];
+    spread = 4 - specialLevel;
+    data->counter = spread;
+    data->work.spread.spread = 0;
+    spread = specialLevel + 1;
+    data->work.spread.spreadStep = spread;
+    self->state++;
+    hit = TestEntityMapCollision((EntityBody *)self);
+    if (hit < 0) {
+        QueueMapPieceHit(hit, (uint16_t)data->attack);
+        MoveEntityWithMapCollision((EntityBody *)self);
+        return 2;
+    }
+    return 0;
+}
+
+/* 0x8010A808 */
+void ReflectorArmShot_SpawnCommonUnit(Effect *self, PlayerWeaponData *data)
+{
+    Unit *unit;
+    unit = CreateCommonUnit();
+    if (unit != 0) {
+        unit->flags = 3;
+        unit->type = 0;
+        unit->variant = 0;
+        unit->spawnFlags |= 5;
+        unit->position.x = self->position.components.x.parts.units;
+        unit->position.y = self->position.components.y.parts.units;
+        unit->position.z = self->position.components.z.parts.units;
+        unit->spawn.values.spawnValue = data->level * 8 + 128;
+        unit->spawn.settings.spawnSetting3 = 1;
+    }
+}
+
+/* 0x8010A898 */
+void AddGraySprite(Effect *self, PlayerWeaponData *data)
+{
+    uint32_t *packet = g_nextEffectPacket;
+    packet[1] = 0xf0808080;
+    packet[3] = 0x22000000;
+    packet[2] = (uint16_t)self->position.components.x.parts.units | (uint32_t)self->position.components.y.parts.units
+                                                                        << 16;
+    packet[4] = 0x20000 | (uint16_t)self->position.components.z.parts.units;
+    packet[5] = (data->level * 8 + 0x10) * 0x10000u;
+    packet[0] = 0x4000;
+    packet += 6;
+    g_nextEffectPacket = packet;
+}
+
+/* 0x8010A078 */
+void CrusherShot_Init(Effect *self, CrusherShotData *data)
+{
+    LongVector launch;
+    Model *model;
+    WorldPoint *groundPosition;
+    WorldPoint *groundPreviousPosition;
+    int cost;
+    Player *player = &g_player;
+    self->flags |= (ENTITY_VISIBLE | ENTITY_MODEL_ATTACHED);
+    self->engineFlags |= (ENGINE_DRAW | 0x04 | ENGINE_KEEP_ON_AREA_CHANGE);
+    if (AttachEntityModelDefault(self) != 0 && (model = CreateCommonModel()) != 0) {
+        model->flags = 1;
+        model->type = 0x10;
+        model->spawnFlags |= 5;
+        model->variant = 0;
+        model->spawn.spawnSettings = 0;
+        data->link = (uint8_t *)model;
+    } else {
+        RemoveEffect(self);
+        return;
+    }
+    self->hit.flags = 0;
+    self->position.components.x.value = player->partPositions[4].x * 65536;
+    self->position.components.y.value = player->partPositions[4].y * 65536;
+    self->position.components.z.value = player->partPositions[4].z * 65536;
+    self->rotation.pitch = 0;
+    self->rotation.heading = player->rotation.heading;
+    self->rotation.roll = 0;
+    data->heading = player->rotation.heading;
+    BuildOrientationFromVector(&launch, 0, -256, -1536);
+    if ((signed char)player->onEntity == 0) {
+        self->velocity.x = 0;
+        self->velocity.z = launch.z;
+    } else {
+        groundPosition = (WorldPoint *)&player->groundEntity->position;
+        groundPreviousPosition = (WorldPoint *)&player->groundEntity->previousPosition;
+        self->velocity.x = (((groundPosition->x - groundPreviousPosition->x) >> 12) *
+                                *(rcossin_tbl + (player->rotation.heading & ANGLE_MASK) * 2 + 1) >>
+                            12) -
+                           (((groundPosition->z - groundPreviousPosition->z) >> 12) *
+                                rcossin_tbl[(player->rotation.heading & ANGLE_MASK) * 2] >>
+                            12);
+        self->velocity.z = launch.z +
+                           (((groundPosition->x - groundPreviousPosition->x) >> 12) *
+                                rcossin_tbl[(player->rotation.heading & ANGLE_MASK) * 2] >>
+                            12) -
+                           (((groundPosition->z - groundPreviousPosition->z) >> 12) *
+                                *(rcossin_tbl + (player->rotation.heading & ANGLE_MASK) * 2 + 1) >>
+                            12);
+    }
+    self->velocity.y = launch.y;
+    MovePositionAtHeading(&self->previousPosition, data->heading, 0, 0, -self->velocity.z * 2);
+    *(WorldPoint *)&((Model *)data->link)->position.coordinates = *(WorldPoint *)&self->position;
+    self->airborne = 0;
+    self->onEntity = 0;
+    self->collisionShape = &g_crusherShotCollisionShape;
+    self->entityCollision = 0;
+    MoveEntityWithMapCollision((EntityBody *)self);
+    cost = player->specialWeaponShotCost;
+    player->specialWeaponEnergy -= cost;
+    if (player->specialWeaponEnergy < cost) {
+        player->weaponFireFlags &= ~(PLAYER_SPECIAL_WEAPON_READY | PLAYER_QUEUED_SHOTS);
+    }
+    data->timer = 4;
+    self->state++;
+}
+
+/* 0x8010A3D4 */
+int ReflectorArmShot_FlyAndBounce(Effect *self, PlayerWeaponData *data)
+{
+    EntityRotation *angles;
+    Model *model;
+    uint32_t collision;
+    uint32_t initialCollision;
+    EffectSprite *packet;
+    int32_t z;
+    uint32_t level;
+    if ((self->hit.flags & HIT_BODY) != 0) {
+        self->position.components.x.value =
+            (self->position.components.x.value >> 1) + (self->previousPosition.x.value >> 1);
+        self->position.components.y.value =
+            (self->position.components.y.value >> 1) + (self->previousPosition.y.value >> 1);
+        self->position.components.z.value =
+            (self->position.components.z.value >> 1) + (self->previousPosition.z.value >> 1);
+        return 1;
+    }
+    initialCollision = self->entityCollision;
+    if (initialCollision != 0) {
+        if ((initialCollision & (COLLISION_FLOOR | COLLISION_CEILING)) != 0) {
+            self->entityCollision = initialCollision & 0xf0ff;
+        }
+        /* Japanese shots reflect both angles; US shots reverse their heading. */
+#if MML2_REGION_JP
+        ReflectAnglesBySideFlags(&self->rotation, self->entityCollision);
+#else
+        self->rotation.heading = (self->rotation.heading + ANGLE_180) & ANGLE_MASK;
+#endif
+        model = CreateCommonModel();
+        if (model != 0) {
+            model->flags = 1;
+            model->type = 0xf;
+            model->spawnFlags |= 5;
+            model->variant = 0;
+            *(WorldPoint *)&model->position = *(WorldPoint *)&self->position;
+            model->spawn.values.spawnValue = *(uint16_t *)&self->rotation.pitch;
+            model->spawn.values.spawnValue2 = *(uint16_t *)&self->rotation.heading;
+        }
+        PlaySoundAt(SOUND_REFLECTOR_ARM_SHOT_BOUNCE, &self->position.coordinates);
+    }
+    self->previousPosition = self->position.coordinates;
+    *(EntityFacing *)&self->previousRotation = *(EntityFacing *)&self->rotation;
+    if (data->counter == 0) {
+        if ((self->hit.flags & HIT_ARMOR) != 0) {
+            int dx;
+            int dz;
+            dx = self->position.components.x.parts.units - self->hitPoint.x;
+            dz = self->position.components.z.parts.units - self->hitPoint.z;
+            self->rotation.heading = -ratan2(dx, -dz) & ANGLE_MASK;
+            data->counter = 2;
+            PlaySoundAt(SOUND_SHOT_DEFLECTED, &self->position.coordinates);
+        }
+    } else {
+        data->counter--;
+    }
+    if (self->target != 0) {
+        SteerTowardTarget(self, (struct EntityBody *)self->target, 2, 0);
+    }
+    --data->range;
+    if (data->range != 0) {
+        angles = &self->rotation;
+        MovePositionByRotation(&self->position.coordinates, angles, self->velocity.x, 0, self->velocity.z);
+        if (TestEntityMapCollision((EntityBody *)self) < 0) {
+            collision = MoveEntityWithMapCollision((EntityBody *)self);
+            ReflectHeadingOnCollision(angles, collision);
+            if (data->work.trail.trailLength == 0 || (collision & (COLLISION_FLOOR | COLLISION_CEILING)) == 0 ||
+                (collision & COLLISION_WALL) != 0) {
+                if ((collision & (COLLISION_FLOOR | COLLISION_CEILING)) != 0 && (collision & COLLISION_WALL) == 0) {
+                    data->work.trail.trailLength = 4;
+                }
+                model = CreateCommonModel();
+                if (model != 0) {
+                    model->flags = 1;
+                    model->type = 0xf;
+                    model->spawnFlags |= 5;
+                    model->variant = 0;
+                    *(WorldPoint *)&model->position = *(WorldPoint *)&self->position;
+                    model->spawn.values.spawnValue = *(uint16_t *)&self->rotation.pitch;
+                    model->spawn.values.spawnValue2 = *(uint16_t *)&self->rotation.heading;
+                }
+                PlaySoundAt(SOUND_REFLECTOR_ARM_SHOT_BOUNCE, &self->position.coordinates);
+            }
+        }
+        if (data->work.trail.trailLength != 0) {
+            data->work.trail.trailLength--;
+        }
+        packet = (EffectSprite *)g_nextEffectPacket;
+        packet->colorCode = 0x2c808080;
+        packet->xy = (uint32_t) * (uint16_t *)&self->position.components.x.parts.units |
+                     ((uint32_t)(int32_t)self->position.components.y.parts.units << 16);
+        z = self->position.components.z.parts.units;
+        packet->uv2 = 0x9fe0;
+        packet->uv0Clut = 0x7d5080e0;
+        packet->uv1Tpage = 0xf80ff;
+        packet->uv3 = 0x9fff;
+        packet->z = z;
+        level = data->level;
+        g_nextEffectPacket = (uint32_t *)(packet + 1);
+        packet->x3y3 = 0;
+        packet->sizeAngle = level * 4 + 16;
+        self->airborne = 1;
+        self->onEntity = 0;
+        self->groundEntity = 0;
+        AddGraySprite(self, data);
+        return 0;
+    }
+    return 2;
+}
+
+/* 0x8010A0E4 */
+uint32_t ReflectorArmShot_Init(Effect *self, PlayerWeaponData *data)
+{
+    Player *player = &g_player;
+    EntityBody *lockTarget;
+    WorldPoint *groundPosition;
+    WorldPoint *groundPreviousPosition;
+    EntityPosition *oldPosition;
+    EntityRotation *rot;
+    int cost;
+
+    lockTarget = (EntityBody *)self->target;
+    self->flags &= ~ENTITY_VISIBLE;
+    self->engineFlags |= ENGINE_KEEP_ON_AREA_CHANGE;
+    if (lockTarget != 0) {
+        self->aimOffset.x = self->aimPoint.x - lockTarget->position.components.x.parts.units;
+        self->aimOffset.y = self->aimPoint.y - lockTarget->position.components.y.parts.units;
+        self->aimOffset.z = self->aimPoint.z - lockTarget->position.components.z.parts.units;
+    }
+    self->hit.flags = 0;
+    if ((signed char)player->onEntity == 0) {
+        self->velocity.x = 0;
+        self->velocity.z = -1536;
+    } else {
+        groundPosition = (WorldPoint *)&player->groundEntity->position;
+        groundPreviousPosition = (WorldPoint *)&player->groundEntity->previousPosition;
+        self->velocity.x = (((groundPosition->x - groundPreviousPosition->x) >> 12) *
+                                *(rcossin_tbl + (player->rotation.heading & ANGLE_MASK) * 2 + 1) >>
+                            12) -
+                           (((groundPosition->z - groundPreviousPosition->z) >> 12) *
+                                rcossin_tbl[(player->rotation.heading & ANGLE_MASK) * 2] >>
+                            12);
+        self->velocity.z = (((groundPosition->x - groundPreviousPosition->x) >> 12) *
+                                rcossin_tbl[(player->rotation.heading & ANGLE_MASK) * 2] >>
+                            12) -
+                           (((groundPosition->z - groundPreviousPosition->z) >> 12) *
+                                *(rcossin_tbl + (player->rotation.heading & ANGLE_MASK) * 2 + 1) >>
+                            12) -
+                           1536;
+    }
+    self->velocity.y = 0;
+    oldPosition = &self->previousPosition;
+    rot = &self->rotation;
+    self->position.components.x.value = self->previousPosition.x.value = (uint32_t)player->partPositions[4].x
+                                                                         << (16 - g_mapScaleShift);
+    self->position.components.y.value = self->previousPosition.y.value = (uint32_t)player->partPositions[4].y
+                                                                         << (16 - g_mapScaleShift);
+    self->position.components.z.value = self->previousPosition.z.value = (uint32_t)player->partPositions[4].z
+                                                                         << (16 - g_mapScaleShift);
+    rot->pitch = player->rotation.pitch;
+    self->rotation.heading = player->rotation.heading;
+    self->rotation.roll = 0;
+    MovePositionByRotation(oldPosition, rot, 0, 0, -self->velocity.z * 2);
+    data->range = GetWeaponRange(player, player->currentSpecialWeapon);
+    data->attack = GetWeaponAttack(player, player->currentSpecialWeapon);
+    data->level = (signed char)player->weaponLevels[player->currentSpecialWeapon][0];
+    data->counter = 0;
+    data->work.trail.trailLength = 0;
+    cost = player->specialWeaponShotCost;
+    player->specialWeaponEnergy -= cost;
+    if (player->specialWeaponEnergy < cost) {
+        player->weaponFireFlags &= ~(PLAYER_SPECIAL_WEAPON_READY | PLAYER_QUEUED_SHOTS);
+    }
+    self->collisionShape = &g_reflectorArmShotCollisionShape;
+    self->entityCollision = 0;
+    PlaySoundAt(SOUND_REFLECTOR_ARM_FIRE, &self->position.coordinates);
+    self->state++;
+    if (TestEntityMapCollision(self) < 0) {
+        ReflectHeadingOnCollision(rot, MoveEntityWithMapCollision((EntityBody *)self));
+    }
+    return 0;
 }

@@ -1,32 +1,32 @@
-#include "background_layer_data.h"
+#include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "distant_gatz_scenes.h"
 #include "entity.h"
 #include "entity_spawn.h"
+#include "face_animation.h"
 #include "forbidden_island_storm_states.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
+#include "main_disc.h"
+#include "map_render_settings.h"
+#include "player.h"
+#include "scalar_types.h"
 #include "stage_tables.h"
 #include "state_tables.h"
 #include "storm_lightning_states.h"
-#include "player.h"
-#include "area_camera.h"
-#include "face_animation.h"
-#include "map_render_settings.h"
-#include "scalar_types.h"
-#include "main_disc.h"
 
-void UpdateBluecher_GrampsShipScene(Actor *self);
-void UpdateBarrell_GrampsShipScene(Actor *self);
-void UpdateSulphurBottomSailor_GrampsShipScene(Actor *self);
-void UpdateTeisel_GrampsShipScene(Actor *self);
-void UpdateSulphurBottomShip_GrampsShipScene(Actor *self);
-void UpdateTron_GrampsShipScene(Actor *self);
-void UpdateYuna_GrampsShipScene(Actor *self);
-void UpdateRoll_GrampsShipScene(Actor *self);
-void UpdateGatz_GrampsShipScene(Actor *self);
-void UpdateBonneDrache_GrampsShipScene(Model *self);
+void UpdateBluecher_SulphurBottomScene(Actor *self);
+void UpdateBarrell_SulphurBottomScene(Actor *self);
+void UpdateSulphurBottomSailor_SulphurBottomScene(Actor *self);
+void UpdateTeisel_SulphurBottomScene(Actor *self);
+void UpdateSulphurBottomShip(Actor *self);
+void UpdateTron_SulphurBottomScene(Actor *self);
+void UpdateYuna_SulphurBottomScene(Actor *self);
+void UpdateRoll_SulphurBottomScene(Actor *self);
+void UpdateGatz_SulphurBottomScene(Actor *self);
+void UpdateBonneDrache_SulphurBottomScene(Model *self);
 void UpdateKtoxAirship_Stage3A(Model *self);
 void UpdateSulphurBottomCannon(Model *self);
 void UpdateDistantGatz_CarriedYuna(Model *self);
@@ -37,47 +37,47 @@ void UpdateCutsceneBattleEffect(Unit *self);
 
 /* 0x800F4878 */
 ActorFunc g_stage3ABluecherSubtypes[] = {
-    UpdateBluecher_GrampsShipScene,
+    UpdateBluecher_SulphurBottomScene,
 };
 
 /* 0x800F487C */
 ActorFunc g_stage3ABarrellSubtypes[] = {
-    UpdateBarrell_GrampsShipScene,
+    UpdateBarrell_SulphurBottomScene,
 };
 
 /* 0x800F4880 */
 ActorFunc g_stage3ASulphurBottomSailorSubtypes[] = {
-    UpdateSulphurBottomSailor_GrampsShipScene,
+    UpdateSulphurBottomSailor_SulphurBottomScene,
 };
 
 /* 0x800F4884 */
 ActorFunc g_stage3ATeiselSubtypes[] = {
-    UpdateTeisel_GrampsShipScene,
+    UpdateTeisel_SulphurBottomScene,
 };
 
 /* 0x800F4888 */
 ActorFunc g_stage3ASulphurBottomShipSubtypes[] = {
-    UpdateSulphurBottomShip_GrampsShipScene,
+    UpdateSulphurBottomShip,
 };
 
 /* 0x800F488C */
 ActorFunc g_stage3ATronSubtypes[] = {
-    UpdateTron_GrampsShipScene,
+    UpdateTron_SulphurBottomScene,
 };
 
 /* 0x800F4890 */
 ActorFunc g_stage3AYunaSubtypes[] = {
-    UpdateYuna_GrampsShipScene,
+    UpdateYuna_SulphurBottomScene,
 };
 
 /* 0x800F4894 */
 ActorFunc g_stage3ARollSubtypes[] = {
-    UpdateRoll_GrampsShipScene,
+    UpdateRoll_SulphurBottomScene,
 };
 
 /* 0x800F4898 */
 ActorFunc g_stage3AGatzSubtypes[] = {
-    UpdateGatz_GrampsShipScene,
+    UpdateGatz_SulphurBottomScene,
 };
 
 /* 0x800F489C */
@@ -87,7 +87,7 @@ ActorFunc g_stage3ADistantGatzSubtypes[] = {
 
 /* 0x800F4AA0 */
 ModelFunc g_stage3ABonneDracheSubtypes[] = {
-    UpdateBonneDrache_GrampsShipScene,
+    UpdateBonneDrache_SulphurBottomScene,
 };
 
 /* 0x800F4AA4 */
@@ -397,95 +397,11 @@ MapRenderSettings g_stage3AAreaDrawSettings[4] = {
 
 #if MML2_REGION_JP
 /* 0x800F5238 */
-MainDiscSegment g_stage3AStageVoiceClipList[30] = {
-    { 2, 0, 0, { { 0, 0, 21104 } } },       { 2, 0, 21104, { { 0, 0, 38288 } } },
-    { 2, 0, 38288, { { 0, 1, 5168 } } },    { 2, 0, 0, { { 0x1, 0, 7145 } } },
-    { 2, 0, 7144, { { 0x1, 0, 13545 } } },  { 2, 0, 13544, { { 0x1, 1, 6953 } } },
-    { 2, 1, 6952, { { 0x1, 1, 20305 } } },  { 2, 0, 0, { { 0x2, 0, 6250 } } },
-    { 2, 0, 6248, { { 0x2, 0, 23682 } } },  { 2, 0, 0, { { 0x3, 0, 11107 } } },
-    { 2, 0, 11104, { { 0x3, 0, 20291 } } }, { 2, 0, 0, { { 0x4, 0, 12948 } } },
-    { 2, 0, 12944, { { 0x4, 0, 15972 } } }, { 2, 0, 15968, { { 0x4, 0, 28628 } } },
-    { 2, 0, 0, { { 0x5, 0, 1805 } } },      { 2, 0, 1800, { { 0x5, 0, 5357 } } },
-    { 2, 0, 5352, { { 0x5, 0, 11853 } } },  { 2, 0, 11848, { { 0x5, 0, 37693 } } },
-    { 2, 0, 0, { { 0x6, 0, 24702 } } },     { 2, 0, 24696, { { 0x6, 0, 29974 } } },
-    { 2, 0, 29968, { { 0x6, 0, 34550 } } }, { 2, 0, 0, { { 0x7, 0, 2135 } } },
-    { 2, 0, 2128, { { 0x7, 0, 3527 } } },   { 2, 0, 3520, { { 0x7, 0, 4799 } } },
-    { 2, 0, 4792, { { 0x7, 0, 8351 } } },   { 2, 0, 8344, { { 0x7, 0, 39255 } } },
-    { 2, 0, 39248, { { 0x7, 0, 55871 } } }, { 2, 0, 55864, { { 0x7, 0, 58199 } } },
-    { 2, 0, 58192, { { 0x7, 0, 61591 } } }, { 2, 0, 61584, { { 0x7, 0, 63759 } } },
-};
+extern MainDiscSegment g_stageVoiceClipList[30];
 #else
 /* 0x800F5238 */
-MainDiscSegment g_stage3AStageVoiceClipList[30] = {
-    { 2, 0, 0, { { 0, 0, 21104 } } },       { 2, 0, 21104, { { 0, 0, 38288 } } },
-    { 2, 0, 38288, { { 0, 1, 5168 } } },    { 2, 0, 0, { { 0x1, 0, 7145 } } },
-    { 2, 0, 7144, { { 0x1, 0, 13721 } } },  { 2, 0, 13720, { { 0x1, 1, 7129 } } },
-    { 2, 1, 7128, { { 0x1, 1, 20481 } } },  { 2, 0, 0, { { 0x2, 0, 6250 } } },
-    { 2, 0, 6248, { { 0x2, 0, 23682 } } },  { 2, 0, 0, { { 0x3, 0, 11099 } } },
-    { 2, 0, 11096, { { 0x3, 0, 20283 } } }, { 2, 0, 0, { { 0x4, 0, 12948 } } },
-    { 2, 0, 12944, { { 0x4, 0, 15972 } } }, { 2, 0, 15968, { { 0x4, 0, 28628 } } },
-    { 2, 0, 0, { { 0x5, 0, 1805 } } },      { 2, 0, 1800, { { 0x5, 0, 5357 } } },
-    { 2, 0, 5352, { { 0x5, 0, 11853 } } },  { 2, 0, 11848, { { 0x5, 0, 37693 } } },
-    { 2, 0, 0, { { 0x6, 0, 24702 } } },     { 2, 0, 24696, { { 0x6, 0, 29974 } } },
-    { 2, 0, 29968, { { 0x6, 0, 34550 } } }, { 2, 0, 0, { { 0x7, 0, 2135 } } },
-    { 2, 0, 2128, { { 0x7, 0, 3607 } } },   { 2, 0, 3600, { { 0x7, 0, 4919 } } },
-    { 2, 0, 4912, { { 0x7, 0, 8471 } } },   { 2, 0, 8464, { { 0x7, 0, 39375 } } },
-    { 2, 0, 39368, { { 0x7, 0, 55991 } } }, { 2, 0, 55984, { { 0x7, 0, 58319 } } },
-    { 2, 0, 58312, { { 0x7, 0, 61711 } } }, { 2, 0, 61704, { { 0x7, 0, 63143 } } },
-};
+extern MainDiscSegment g_stageVoiceClipList[30];
 #endif
 
 /* 0x800F5328 */
-MainDiscSegment g_stage3AEmptyVoiceClipsHigh[1] = {
-    { 0, 0, 0, { { 0, 0, 0 } } },
-};
-
-/* 0x800F55F8 */
-FaceStep g_rollGrampsShipSceneEyeAnimation0[3] = {
-    FACE_SHOW(1, 4),
-    FACE_SHOW(2, 4),
-    FACE_SHOW_STOP(0, 1),
-};
-
-/* 0x800F5604 */
-FaceStep g_rollGrampsShipSceneEyeAnimation1[3] = {
-    FACE_SHOW(1, 4),
-    FACE_SHOW(2, 4),
-    FACE_SHOW_STOP(3, 1),
-};
-
-/* 0x800F5610 */
-FaceStep g_rollGrampsShipSceneEyeAnimation2[3] = {
-    FACE_SHOW(5, 3),
-    FACE_SHOW(4, 3),
-    FACE_SHOW_STOP(3, 1),
-};
-
-/* 0x800F5638 */
-FaceStep g_rollGrampsShipSceneMouthAnimation0[8] = {
-    FACE_SHOW(2, 4), FACE_SHOW(0, 4), FACE_SHOW(1, 4), FACE_SHOW(0, 4),
-    FACE_SHOW(2, 4), FACE_SHOW(1, 4), FACE_SHOW(2, 4), FACE_SHOW_LOOP(0, 4),
-};
-
-/* 0x800F5658 */
-FaceStep g_rollGrampsShipSceneMouthAnimation1[8] = {
-    FACE_SHOW(5, 4), FACE_SHOW(3, 4), FACE_SHOW(4, 4), FACE_SHOW(3, 4),
-    FACE_SHOW(5, 4), FACE_SHOW(4, 4), FACE_SHOW(5, 4), FACE_SHOW_LOOP(3, 4),
-};
-
-/* clang-format off */
-/* 0x800F5B3C */
-EntitySpawn g_stage3AEventPart1SulphurBottomShip[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE | ENTITY_DRAWN_OFF_SCREEN, 4, SPAWN_ACTOR, 0x00, 0x27, 0, 3, 0, { 0, 0, 0, 0 }, 0, 0, 0, 2048 },
-};
-/* clang-format on */
-
-/* 0x800F5B50 */
-EntitySpawn g_stage3AEventPart1ForbiddenIslandStorm[1] = {
-    { ENTITY_ACTIVE, 5, SPAWN_MODEL, 0x0C, 0x12, 0, 2, 0, { 1, 0, 0, 7 }, 0, 512, 2688, 0 },
-};
-
-/* 0x800F5B64 */
-EntitySpawn g_stage3AEventPart1Bluecher[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 6, SPAWN_ACTOR, 0x00, 0x16, 0, 2, 0, { 0, 0, 0, 0 }, 0, -256, 1696, 2048 },
-};
+extern MainDiscSegment g_emptyVoiceClipsHigh[1];

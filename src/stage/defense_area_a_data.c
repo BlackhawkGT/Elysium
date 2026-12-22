@@ -1,6 +1,6 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
 #include "collision_shape.h"
 #include "defense_area_stage.h"
@@ -37,7 +37,20 @@ void UpdateDefenseAreaBarrier(Model *self);
 void UpdateGanburiLimb(Model *self);
 void UpdateExtendingBeam(Model *self);
 void UpdateDefenseAreaSlidingDoor(Model *self);
+void UpdateExplosionBlast(SceneObject *self);
+void UpdateExplosionBlast_SulphurBottomDeck(SceneObject *self);
+void UpdateExplosionBlast_PokteVillage(SceneObject *self);
+void UpdateExplosionBlast_PokteCavernsB(SceneObject *self);
+void UpdateExplosionBlast_MotherZoneF(SceneObject *self);
+void UpdateExplosionBlast_MotherZoneD(SceneObject *self);
+void UpdateExplosionBlast_MotherZoneA(SceneObject *self);
+void UpdateExplosionBlast_MandaRuinsC(SceneObject *self);
+void UpdateExplosionBlast_MandaRuinsA(SceneObject *self);
+void UpdateExplosionBlast_KimotomaE(SceneObject *self);
+void UpdateExplosionBlast_KimotomaC(SceneObject *self);
+void UpdateExplosionBlast_DefenseAreaB(SceneObject *self);
 void UpdateExplosionBlast_DefenseAreaA(SceneObject *self);
+void UpdateExplosionBlast_AbandonedMine(SceneObject *self);
 void UpdateFingeriiEnergyBall(SceneObject *self);
 void UpdateLobbedShot(SceneObject *self);
 void UpdateHarinShot(SceneObject *self);
@@ -229,21 +242,6 @@ SmallEntityFunc g_defenseAreaASmallTypes[] = {
 EventSceneStepFunc g_defenseAreaAEventScenes[] = {
     0, 0, 0, 0, 0, 0, RunDoorScene6, 0, 0, 0, 0, 0, 0, 0, RunEventScene14,
 };
-
-extern ActorFunc g_defenseAreaAJumpingHorokkoSubtypes[];
-extern ActorFunc g_defenseAreaAFingeriiSubtypes[];
-extern ActorFunc g_defenseAreaAEngurbotSubtypes[];
-extern ActorFunc g_defenseAreaATreasureChestSubtypes[];
-extern ActorFunc g_defenseAreaAKuruguruSubtypes[];
-extern ActorFunc g_defenseAreaAShoebafunSubtypes[];
-extern ActorFunc g_defenseAreaAGanburiSubtypes[];
-extern ActorFunc g_defenseAreaAHarinSubtypes[];
-extern ModelFunc g_defenseAreaARuinsElevatorSubtypes[];
-extern ModelFunc g_defenseAreaAModelType1FSubtypes[];
-extern ModelFunc g_defenseAreaAModelType31Subtypes[];
-extern ModelFunc g_defenseAreaAModelType4FSubtypes[];
-extern ModelFunc g_defenseAreaAModelType56Subtypes[];
-extern ModelFunc g_defenseAreaAModelType58Subtypes[];
 
 /* 0x800FF254 */
 /* Unused actor type 0 has one null subtype. */
@@ -912,7 +910,7 @@ AreaDoor *g_defenseAreaAAreaDoors[15] = {
     g_defenseAreaAArea12Doors, g_defenseAreaAArea13Doors, g_defenseAreaAArea14Doors
 };
 
-extern const TreasureChestContents g_treasureChestContents0[];
+extern TreasureChestContents g_treasureChestContents0[];
 
 /* 0x801011DC */
 extern const TreasureChestContents *g_treasureChestContents[1];
@@ -1295,7 +1293,7 @@ CollisionShape g_engurbotCollisionShape[2] = {
 };
 
 /* 0x80100F7C */
-extern const TreasureChestContents g_treasureChestContents0[76];
+extern TreasureChestContents g_treasureChestContents0[76];
 
 /* 0x80101874 */
 extern signed char g_areaTransitionSceneDirections[8];
@@ -1356,3 +1354,38 @@ MapItemMarker g_defenseAreaRoom30MapMarkers[2] = {
 
 /* 0x80100D98 */
 int16_t g_defenseAreaCountingGroups[16] = { 0, -1, 2, -1, -1, -1, 6, 7, -1, -1, -1, -1, -1, -1, 1, 0 };
+
+void UpdateDefenseAreaA_Area0(StageEventState *state);
+void UpdateDefenseAreaA_Area1(StageEventState *state);
+void UpdateDefenseAreaA_Area2(StageEventState *state);
+void UpdateDefenseAreaA_Area3(StageEventState *state);
+void CheckEventSceneRequest2(StageEventState *state);
+void UpdateDefenseAreaA_Area5(StageEventState *state);
+void CheckEventSceneRequest3(StageEventState *state);
+void UpdateDefenseAreaA_Area7(StageEventState *state);
+void CheckEventSceneRequest4(StageEventState *state);
+void CheckEventSceneRequest5(StageEventState *state);
+void DefenseAreaA_CheckEventSceneRequest(StageEventState *state);
+void DefenseAreaA_CheckEventSceneRequest2(StageEventState *state);
+void UpdateDefenseAreaA_Area12(StageEventState *state);
+void DefenseAreaA_CheckEventSceneRequest3(StageEventState *state);
+void DefenseAreaA_CheckEventSceneRequest4(StageEventState *state);
+
+/* 0x80100CBC */
+StageAreaUpdate g_defenseAreaAAreaScripts[] = {
+    UpdateDefenseAreaA_Area0,
+    UpdateDefenseAreaA_Area1,
+    UpdateDefenseAreaA_Area2,
+    UpdateDefenseAreaA_Area3,
+    CheckEventSceneRequest2,
+    UpdateDefenseAreaA_Area5,
+    CheckEventSceneRequest3,
+    UpdateDefenseAreaA_Area7,
+    CheckEventSceneRequest4,
+    CheckEventSceneRequest5,
+    DefenseAreaA_CheckEventSceneRequest,
+    DefenseAreaA_CheckEventSceneRequest2,
+    UpdateDefenseAreaA_Area12,
+    DefenseAreaA_CheckEventSceneRequest3,
+    DefenseAreaA_CheckEventSceneRequest4,
+};

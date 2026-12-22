@@ -1,8 +1,10 @@
+#include "calbania_base_front_stage.h"
 #include "calbania_event_26_steps.h"
-#include "scene_event_steps.h"
-#include "state_tables.h"
+#include "player.h"
 #include "position_spot.h"
 #include "scalar_types.h"
+#include "scene_event_steps.h"
+#include "state_tables.h"
 
 void CalbaniaEvent26_StartByCardKey(EventScene *scene);
 void CalbaniaEvent26_RunSkippableTimeline(EventScene *scene);
@@ -28,4 +30,9 @@ PositionSpot g_calbaniaEvent26ExplosionSpots[15] = {
 int16_t g_calbaniaEvent26StageModelSpots[22] = {
     6912,  -1280, -3584, 7040,  -1408, -4864, 7680,  -1152, -2816, 7552,  -896,
     -4352, 7424,  -1408, -3328, 7424,  -1408, -3776, 7680,  -1152, -5248, 0,
+};
+
+/* 0x80108C50 */
+EntitySpawn g_calbaniaEvent26Entity[1] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x71, 0, 6, 0, { 0, 0, 0, 0 }, 768, -432, -3624, 1024 },
 };

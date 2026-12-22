@@ -1,59 +1,100 @@
-#include "frame_counter.h"
+#include "angles.h"
 #include "audio_state.h"
+#include "callbacks_entity.h"
+#include "common_unit_work.h"
+#include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_model_parts.h"
+#include "entity_sight_checks.h"
+#include "entity_stats.h"
 #include "entity_views.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
+#include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
-#include "giwan_kuruguru.h"
-#include "menu_data.h"
-#include "player_struct.h"
-#include "reaverbot_functions.h"
-#include "scalar_types.h"
-#include "stage_data.h"
-#include "state_tables.h"
-#include "weapon_functions.h"
-#include "world_functions.h"
-#include "giwan_phase_dispatch.h"
-#include "angles.h"
-#include "callbacks_entity.h"
-#include "fixed_point.h"
+#include "geetz_wingtip_trail_work.h"
+#include "giwan_action_steps.h"
+#include "giwan_attack.h"
+#include "giwan_children.h"
 #include "giwan_controller_steps.h"
+#include "giwan_kuruguru.h"
+#include "giwan_movement.h"
+#include "giwan_phase_dispatch.h"
+#include "giwan_sight.h"
+#include "giwan_update.h"
+#include "hit_record.h"
+#include "juraid.h"
+#include "libgte.h"
+#include "life_and_energy.h"
+#include "long_vector_views.h"
+#include "menu_data.h"
+#include "minimap_runtime_state.h"
+#include "model_part_transform_views.h"
+#include "models_misc.h"
 #include "models_props.h"
+#include "player.h"
 #include "player_position_words.h"
+#include "player_record.h"
+#include "player_struct.h"
 #include "player_views.h"
 #include "random.h"
-#include "struct_copies.h"
-#include "wrapped_weapon_updates.h"
-#include "drache_ships.h"
-#include "giwan_children.h"
-#include "minimap_runtime_state.h"
-#include "player.h"
+#include "reaverbot_functions.h"
 #include "rising_smoke_work_views.h"
+#include "scalar_types.h"
 #include "scene_event_helpers.h"
+#include "scene_objects.h"
 #include "sera.h"
 #include "shop_menu.h"
-#include "stage_spawn_record_views.h"
-#include "units.h"
-#include "giwan_sight.h"
-#include "long_vector_views.h"
-#include "zimmerman_glyde_gun.h"
-#include "giwan_movement.h"
-#include "hit_record.h"
-#include "player_record.h"
-#include "scene_objects.h"
-#include "giwan_action_steps.h"
-#include "giwan_update.h"
+#include "ps1_libc.h"
+#include "ps1_libgte.h"
 #include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_model_parts.h"
-#include "model_part_transform_views.h"
-int Giwan_PickOpenDirection();
-uint32_t Giwan_TakeDamage();
+#include "stage_data.h"
+#include "stage_spawn_record_views.h"
+#include "state_tables.h"
+#include "struct_copies.h"
+#include "units.h"
+#include "weapon_functions.h"
+#include "world_functions.h"
+#include "world_map_positions.h"
+#include "world_units.h"
+#include "wrapped_weapon_updates.h"
+#include "zimmerman_glyde_gun.h"
+#include <INLINE_C.H>
+int Giwan_PickOpenDirection(Actor *self, int angleStep, int playerTolerance);
 
+
+uint32_t Giwan_TakeDamage(Actor *self);
+
+/* 0x80100AA4 */
+uint8_t g_giwanChaseLoopCounts[8] = { 3, 4, 3, 5, 3, 5, 3, 4 };
+
+/* 0x80100AAC */
+uint8_t g_giwanPauseLoopCounts[8] = { 1, 2, 1, 2, 2, 1, 3, 1 };
+
+/* 0x80100AF8 */
+uint8_t g_giwanHitCooldowns[16] = { 30, 30, 30, 30, 60, 30, 60, 30, 60, 30, 60, 30, 30, 30, 30, 30 };
+
+/* 0x80100B38 */
+uint8_t g_giwanSmokeParts[4] = { 0, 1, 1, 0 };
+
+/* 0x80100A64 */
+CollisionShape g_giwanCollisionShape = { -250, 250, -300, 0, -250, 250 };
+
+signed char g_giwanOpenDirectionSteps[7][4] = {
+    /* 0 */ { 1, 1, 1, 1 },
+    /* 1 */ { 0, 0, 0, 0 },
+    /* 2 */ { 0, 1, 0, 1 },
+    /* 3 */ { -1, -1, -1, -1 },
+    /* 4 */ { -1, 1, -1, 1 },
+    /* 5 */ { 0, -1, 0, -1 },
+    /* 6 */ { 1, 0, -1, 0 },
+};
 
 /* 0x800EA44C */
 void Giwan_Init(Actor *self)
@@ -106,7 +147,7 @@ void Giwan_WakeAndTurnToOpenDirection(Actor *self)
                 break;
             }
             self->subPhase = 1;
-            openHeading = Giwan_PickOpenDirection((uintptr_t)self, 512, 0);
+            openHeading = Giwan_PickOpenDirection(self, 512, 0);
             *(volatile short *)&data->targetHeading = (short)openHeading;
             self->turnSpeed = 16;
             self->animation = 0;
@@ -581,7 +622,7 @@ void Giwan_TurnToOpenDirection(Actor *self)
     switch (self->subPhase) {
         case 0:
             self->subPhase = 1;
-            turnAngle = Giwan_PickOpenDirection((uintptr_t)self, (data->status & GIWAN_BLOCKED) != 0 ? 1024 : 512, 0);
+            turnAngle = Giwan_PickOpenDirection(self, (data->status & GIWAN_BLOCKED) != 0 ? 1024 : 512, 0);
             data->targetHeading = (short)turnAngle;
             self->turnSpeed = 24;
             self->animation = 1;
@@ -714,21 +755,6 @@ void Giwan_ResetScale(Actor *self)
     self->scale.x = 512;
 }
 
-/* 0x80100AA4 */
-uint8_t g_giwanChaseLoopCounts[8] = { 3, 4, 3, 5, 3, 5, 3, 4 };
-
-/* 0x80100AAC */
-uint8_t g_giwanPauseLoopCounts[8] = { 1, 2, 1, 2, 2, 1, 3, 1 };
-
-/* 0x80100AF8 */
-uint8_t g_giwanHitCooldowns[16] = { 30, 30, 30, 30, 60, 30, 60, 30, 60, 30, 60, 30, 30, 30, 30, 30 };
-
-/* 0x80100B38 */
-uint8_t g_giwanSmokeParts[4] = { 0, 1, 1, 0 };
-
-/* 0x80100A64 */
-CollisionShape g_giwanCollisionShape = { -250, 250, -300, 0, -250, 250 };
-
 /* 0x800ECAD8 */
 uint32_t Giwan_GetTurnTowardPlayer(Actor *self, uint32_t tolerance)
 {
@@ -768,4 +794,750 @@ int Giwan_MoveWithCollision(Actor *self)
 void Giwan_Attack(Actor *self)
 {
     g_giwanTurnTowardPlayerPhases[self->phase](self);
+}
+
+/* 0x800EAAEC */
+int Giwan_PickOpenDirection(Actor *self, int angleStep, int playerTolerance)
+{
+    signed char(*choices)[4];
+    int openMask;
+    int previousIndex;
+    uint32_t random;
+    uint32_t angle;
+    uint32_t testAngle;
+    uint32_t preferred;
+    uint32_t choice;
+    int i;
+    int angleToPlayer;
+    short pos[3];
+    openMask = 7;
+    angle = (uint16_t)self->rotation.heading & ANGLE_MASK;
+    pos[0] = self->position.components.x.parts.units;
+    pos[1] = self->position.components.y.parts.units - 100;
+    pos[2] = self->position.components.z.parts.units;
+    testAngle = angle - angleStep;
+    i = 2;
+    do {
+        if (TestMapLineAhead(self, pos, testAngle, 375) < 0) {
+            openMask ^= 1 << i;
+        }
+        testAngle += angleStep;
+        previousIndex = i;
+        i--;
+    } while (previousIndex != 0);
+    preferred = 0;
+    if (playerTolerance != 0) {
+        angleToPlayer = ShortestAngleDelta12(self->rotation.heading,
+                                             GetHeadingTo(&g_player.position.coordinates, &self->position.coordinates));
+        preferred = 2;
+        if (angleToPlayer < -playerTolerance) {
+            preferred = 4;
+        }
+        if (angleToPlayer > playerTolerance) {
+            preferred = 1;
+        }
+    }
+    if (openMask != 0) {
+        choice = preferred & openMask;
+        if (choice != 0) {
+            return angle + angleStep * (1 - (choice >> 1));
+        }
+        choices = g_giwanOpenDirectionSteps;
+        openMask--;
+        random = g_randomSeed = ((g_randomSeed << 1) + (g_randomSeed >> 31) + 1) ^ RANDOM_SEED_XOR;
+        return angle + angleStep * ((signed char *)choices)[(openMask << 2) + (random & 3)];
+    }
+    return angle + ANGLE_180;
+}
+
+/* 0x800ECED0 */
+void Giwan_SetChildUnitsMode(Actor *self, uint8_t mode)
+{
+    uint8_t *unitId;
+    Unit *unit;
+    int unitsLeft;
+    int previousCount;
+    unitId = GIWAN_CHILD_UNITS_DATA(self)->unitIds;
+    unitsLeft = 3;
+    do {
+        if (*unitId != 0) {
+            unit = g_units + (*unitId - UNIT_FIRST_INDEX);
+            if ((unit->flags & ENTITY_ACTIVE) != 0)
+                unit->subPhase = mode;
+        }
+        unitId++;
+        previousCount = unitsLeft;
+        unitsLeft--;
+    } while (previousCount != 0);
+}
+
+/* 0x800ECCD4 */
+void Giwan_SpawnChildUnits(Actor *self)
+{
+    int count;
+    Unit *unit;
+    int16_t *positions;
+    uint8_t *unitIds;
+    int previousIndex;
+    GiwanChildUnitsData *data;
+    data = GIWAN_CHILD_UNITS_DATA(self);
+    positions = g_giwanUnitPositions;
+    unitIds = data->unitIds;
+    count = 3;
+    do {
+        unit = CreateStageUnit();
+        if (unit != 0) {
+            unit->flags = 1;
+            unit->type = 6;
+            unit->variant = 1;
+            unit->spawnFlags |= 6;
+            unit->phase = 6;
+            unit->subPhase = 0;
+            unit->spawn.owner = (EntityBody *)self;
+            unit->position.x = positions[0];
+            unit->position.y = positions[1];
+            unit->position.z = positions[2];
+            unit->extra.part = 1;
+            *unitIds = unit->index;
+            unitIds++;
+            positions += 4;
+        } else {
+            data->unitIds[count] = 0;
+        }
+        previousIndex = count;
+        count--;
+    } while (previousIndex != 0);
+}
+
+/* 0x800EBBE4 */
+int Giwan_CheckSeesPlayer(Actor *self, int halfAngle)
+{
+    int result;
+    int flags;
+    int distance;
+    int sightState;
+    Player *player = &PLAYER_DATA(&g_player)->player;
+    flags = 0;
+    result = 1;
+    if ((uint32_t)(ShortestAngleDelta12(self->rotation.heading,
+                                        GetHeadingTo(&player->position.coordinates, &self->position.coordinates)) +
+                   halfAngle) <= (uint32_t)(halfAngle * 2)) {
+        result = 2;
+        distance = GetDistanceXZ(&self->position.coordinates, &player->position.coordinates);
+        if (distance < 5000) {
+            result = 0;
+            if (distance < 600) {
+                flags = GIWAN_PLAYER_NEAR;
+            }
+            sightState = (signed char)self->spawn.settings.spawnSetting;
+            if ((sightState & SIGHT_CHECK_STARTED) == 0) {
+                StartSightCheckToPlayer(self, 2, GetModelPartPosition(self, 1), 0x1000020,
+                                        &self->spawn.settings.spawnSetting, 8);
+                flags |= GIWAN_SIGHT_PENDING;
+            } else if ((sightState & SIGHT_CHECK_DONE) != 0) {
+                if ((sightState & SIGHT_CHECK_BLOCKED) != 0) {
+                    result = 3;
+                }
+                self->spawn.settings.spawnSetting = 0;
+            } else {
+                flags |= GIWAN_SIGHT_PENDING;
+            }
+        }
+    }
+    return result | flags;
+}
+
+/* 0x800EC318 */
+void Giwan_SetHitShapes(Actor *self)
+{
+    uint32_t armHitKind;
+    uint32_t armDamage;
+    ModelPartMatrixCopy matrix;
+    LongVector rotated;
+    PaddedShortVector point;
+    EntityStats *stats;
+    GiwanData *data;
+    uint32_t bodyDamage;
+    uint32_t bodyHitKind;
+    PartPosition *cur;
+    PartPosition *partPosition;
+    int i;
+    bodyHitKind = HIT_BODY;
+    stats = &g_entityStats[self->type][self->statsRow];
+    data = GIWAN_DATA(self);
+    data->hit.flags = 0;
+    g_giwanFrontHit = 0;
+    bodyDamage = stats->contactDamage;
+    if (data->status & GIWAN_STRIKING) {
+        armHitKind = HIT_ATTACK | HIT_KNOCKDOWN;
+        armDamage = stats->attackDamage;
+    } else {
+        armHitKind = HIT_BODY;
+        armDamage = bodyDamage;
+    }
+    if (self->life < 0) {
+        bodyHitKind = armHitKind = HIT_TOUCH;
+    }
+    partPosition = GetModelPartPosition(self, 0);
+    AddHitSphere(&partPosition->x, &data->hit, self->index << 24 | 0x40002d, bodyHitKind | bodyDamage);
+    partPosition = GetModelPartPosition(self, 0xc);
+    AddHitSphere(&partPosition->x, &data->hit, self->index << 24 | (HIT_NO_LOCK_ON | 0x400014),
+                 bodyHitKind | HIT_NO_DANGER_WARNING | bodyDamage);
+    partPosition = GetModelPartPosition(self, 0xf);
+    AddHitSphere(&partPosition->x, &data->hit, self->index << 24 | (HIT_NO_LOCK_ON | 0x400014),
+                 bodyHitKind | HIT_NO_DANGER_WARNING | bodyDamage);
+    cur = GetModelPartPosition(self, 2);
+    for (i = 3; i < 5; i++) {
+        partPosition = cur;
+        cur = GetModelPartPosition(self, i);
+        AddHitCapsule(&partPosition->x, 18, &cur->x, 18, &data->hit, self->index << 24 | (HIT_NO_LOCK_ON | 0x401000),
+                      bodyHitKind | HIT_NO_DANGER_WARNING | bodyDamage);
+    }
+    partPosition = cur;
+    cur = GetModelPartPosition(self, i);
+    AddHitCapsule(&partPosition->x, 18, &cur->x, 18, &data->hit, self->index << 24 | (HIT_NO_LOCK_ON | 0x401000),
+                  HIT_NO_DANGER_WARNING | armHitKind | armDamage);
+    cur = GetModelPartPosition(self, 6);
+    for (i = 7; i < 9; i++) {
+        partPosition = cur;
+        cur = GetModelPartPosition(self, i);
+        AddHitCapsule(&partPosition->x, 18, &cur->x, 18, &data->hit, self->index << 24 | (HIT_NO_LOCK_ON | 0x401000),
+                      bodyHitKind | HIT_NO_DANGER_WARNING | bodyDamage);
+    }
+    partPosition = cur;
+    cur = GetModelPartPosition(self, i);
+    AddHitCapsule(&partPosition->x, 18, &cur->x, 18, &data->hit, self->index << 24 | (HIT_NO_LOCK_ON | 0x401000),
+                  HIT_NO_DANGER_WARNING | armHitKind | armDamage);
+    data->status &= ~GIWAN_STRIKING;
+    partPosition = GetModelPartPosition(self, 0);
+    data->hit.x = partPosition->x;
+    data->hit.z = partPosition->z;
+    partPosition = GetModelPartPosition(self, 0);
+    matrix.copy.v[0] = 4096;
+    matrix.copy.v[1] = 0;
+    matrix.copy.v[2] = 4096;
+    matrix.copy.v[3] = 0;
+    matrix.copy.v[4] = 4096;
+    matrix.copy.v[5] = 0;
+    matrix.copy.v[6] = 0;
+    matrix.copy.v[7] = 0;
+    RotMatrixY(self->rotation.heading, &matrix.matrix);
+    gte_SetRotMatrix(&matrix.matrix);
+    gte_SetTransMatrix(&matrix.matrix);
+    point.x = 0;
+    point.y = 128;
+    point.z = 100;
+    gte_ldv0(&point);
+    gte_rt();
+    gte_stlvnl(&rotated);
+    point.x = partPosition->x + (short)rotated.x;
+    point.y = partPosition->y + (short)rotated.y;
+    point.z = partPosition->z + (short)rotated.z;
+    AddHitSphere(&point.x, &g_giwanFrontHitRecord.record,
+                 self->index << 24 | (HIT_NO_LOCK_ON | HIT_RECORD_ATTACKER_DIRECTION | 0x400014),
+                 bodyHitKind | HIT_NO_DANGER_WARNING | bodyDamage);
+    g_giwanFrontHitX = point.x;
+    g_giwanFrontHitZ = point.z;
+}
+
+/* 0x800EBEA0 */
+void Giwan_CollapseAndExplode(Actor *self)
+{
+    GiwanData *data = GIWAN_DATA(self);
+    int rem;
+    uint32_t random;
+    PartPosition *partPosition;
+    Model *explosion;
+    EntityStats *stats;
+    self->tint = ENTITY_TINT_NORMAL;
+    switch (self->step) {
+        case 0:
+            self->step = 1;
+        case 1:
+            self->step = 2;
+            self->animation = 13;
+            GIWAN_DATA(self)->modeData.mode = 0;
+            Giwan_ClearVelocity(self);
+            MoveEntityLocal((struct EntityBody *)self, (int)self->velocity.x, (int)self->velocity.y,
+                            (int)self->velocity.z);
+            Giwan_MoveWithCollision(self);
+            Giwan_SetChildUnitsMode(self, 0);
+            CountEnemyDefeat();
+            return;
+        case 2:
+            if ((signed char)self->animationEvents != 0) {
+                PlaySoundAt(SOUND_GIWAN_COLLAPSE, &self->position.coordinates);
+                StartCameraShakeAt(7680, 768, 512, 4096, &self->position.coordinates);
+            }
+            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
+                self->step = 3;
+                return;
+            }
+            break;
+        case 3:
+            self->step = 4;
+            data->targetHeading = 14;
+            data->extra.timer = 0;
+        case 4:
+            if (data->extra.timer++ % 3 == 0) {
+                NEXT_RANDOM2();
+                partPosition = GetModelPartPosition(self, g_randomSeed & 0xf);
+                explosion = CreateCommonModel();
+                if (explosion != 0) {
+                    explosion->flags = 1;
+                    explosion->type = 7;
+                    explosion->variant = 0;
+                    explosion->spawnFlags |= 2;
+                    explosion->position.components.x.parts.units = partPosition->x;
+                    explosion->position.components.y.parts.units = partPosition->y;
+                    explosion->position.components.z.parts.units = partPosition->z;
+                    random = NEXT_RANDOM2();
+                    explosion->spawn.values.spawnValue = ((random & 3) << 4) + 0x80;
+                    explosion->spawn.values.spawnValue2 = 1;
+                    self->tint = 0x421f;
+                }
+                data->targetHeading--;
+                if (data->targetHeading == 0) {
+                    self->step = 5;
+                    return;
+                }
+            }
+            break;
+        case 5:
+            explosion = CreateCommonModel();
+            if (explosion != 0) {
+                explosion->flags = 1;
+                explosion->type = 7;
+                explosion->spawnFlags |= 2;
+                explosion->variant = 1;
+                explosion->position = self->position;
+                explosion->spawn.values.spawnValue = 0x180;
+                explosion->spawn.values.spawnValue2 = 4;
+            }
+            stats = g_entityStats[self->type];
+            stats += self->statsRow;
+            DropPickups(&self->position.coordinates, stats->dropTable);
+            RemoveActor(self);
+    }
+}
+
+/* 0x800EAF84 */
+void Giwan_RecallUnits(Actor *self)
+{
+    if (self->subPhase == 0) {
+        self->subPhase = 1;
+        self->animation = 12;
+        Giwan_ClearVelocity(self);
+        GIWAN_DATA(self)->status |= GIWAN_ALERTED;
+        return;
+    }
+    if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
+        if (GIWAN_DATA(self)->units != 0) {
+            Giwan_RemoveChildUnits(self);
+        }
+        self->step = 0;
+        ENTITY_RESET_PHASE(self);
+    }
+}
+
+/* 0x800EB9BC */
+uint32_t Giwan_SmashMapPieceWithShake(Actor *self, short *spot, int strikeLine)
+{
+    int smashed;
+    smashed = Giwan_StrikeMapPiece(self, spot, 128, strikeLine);
+    if ((0 < smashed) && ((self->animationEvents & 8) != 0)) {
+        GIWAN_DATA(self)->status |= GIWAN_HOLD_ANIMATION;
+        StartCameraShakeAtShortPosition(7680, 768, 512, 4096, spot);
+        return 1;
+    }
+    return 0;
+}
+
+/* 0x800EC96C */
+uint32_t Giwan_TakeDamage(Actor *self)
+{
+    GiwanData *data = GIWAN_DATA(self);
+    uint32_t hit;
+    uint32_t frontHit;
+    int result;
+    uint32_t damage;
+    hit = data->hit.flags;
+    frontHit = g_giwanFrontHit;
+    damage = 0;
+    if (self->moveHeading == 0) {
+        if ((hit & (HIT_FROM_PLAYER | HIT_KNOCKDOWN)) != 0) {
+            if ((hit & HIT_DAMAGE) != 0) {
+                PlaySoundAt(SOUND_ENEMY_HIT, &self->position.coordinates);
+                damage = 1;
+            }
+            if ((data->status & (GIWAN_ALERTED | GIWAN_TURNING_TO_PLAYER)) == 0) {
+                self->step = 2;
+                ENTITY_START_PHASE(self, 2);
+                Giwan_ScaleParts(self, 64);
+            }
+        }
+        if ((frontHit & 0xc0000) != 0) {
+            result = ShortestAngleDelta12((int)self->rotation.heading, (int)g_giwanFrontHitRecord.heading);
+            if (result + 1024U < 2048) {
+                damage += frontHit & HIT_DAMAGE;
+                PlaySoundAt(SOUND_ENEMY_HIT_HARD, &self->position.coordinates);
+                self->step = 6;
+                ENTITY_RESET_PHASE(self);
+            }
+        }
+        if (damage != 0) {
+            self->tint = ENTITY_TINT_FLASH;
+            result = AddEntityLife(self, -damage);
+            if (result != 0) {
+                ENTITY_START_STATE(self, 3);
+                return 0xffffffff;
+            }
+            if (((hit | frontHit) & 0x400000) != 0) {
+                self->moveHeading = 20;
+            }
+        }
+    }
+    return 0;
+}
+
+/* 0x800EAE90 */
+void Giwan_CallOrRecallUnits(Actor *self)
+{
+    if (self->phase == 0) {
+        Giwan_CallUnits(self);
+        return;
+    }
+    Giwan_RecallUnits(self);
+}
+
+/* 0x800EB638 */
+void Giwan_StrikeWithAnimation7(Actor *self)
+{
+    GiwanData *data = GIWAN_DATA(self);
+    int cues;
+    PartPosition *modelPartPosition;
+    uint32_t smashed;
+    ShortVector strikePoint;
+    cues = (signed char)self->animationEvents;
+    if (self->subPhase == 0) {
+        self->subPhase = 1;
+        self->animation = 7;
+    }
+    modelPartPosition = GetModelPartPosition(self, 5);
+    strikePoint.x = modelPartPosition->x;
+    strikePoint.y = modelPartPosition->y + 150;
+    strikePoint.z = modelPartPosition->z;
+    if ((cues & 1) != 0) {
+        Giwan_AddAttackHitSphere(self, &strikePoint.x, 180);
+    }
+    if ((cues & 2) != 0) {
+        Giwan_SpawnExplosionBlast(0x81, modelPartPosition->x, self->position.components.y.parts.units + 16,
+                                  modelPartPosition->z);
+        PlaySoundAt(SOUND_GIWAN_STRIKE7_BLAST, &self->position.coordinates);
+        StartCameraShakeAtShortPosition(7680, 768, 512, 4096, &strikePoint.x);
+    }
+    if ((cues & 4) != 0) {
+        smashed = Giwan_SmashMapPieceWithShake(self, &strikePoint.x, 1);
+        if (smashed != 0) {
+            ENTITY_START_PHASE(self, 5);
+            self->animation = 15;
+            data->animationFrame = 65 - self->animationPose;
+        }
+    }
+    Giwan_ReactToHit(self);
+}
+
+/* 0x800EB76C */
+void Giwan_StrikeWithAnimation17(Actor *self)
+{
+    GiwanData *data = GIWAN_DATA(self);
+    int cues;
+    PartPosition *part5Position;
+    PartPosition *part9Position;
+    uint32_t smashedToo;
+    uint32_t smashed;
+    cues = (signed char)self->animationEvents;
+    if (self->subPhase == 0) {
+        self->subPhase = 1;
+        data->targetHeading = 0;
+        self->animation = 17;
+    }
+    part5Position = GetModelPartPosition(self, 5);
+    part9Position = GetModelPartPosition(self, 9);
+    if ((cues & 1) != 0) {
+        Giwan_AddAttackHitSphere(self, &part9Position->x, 180);
+        data->status |= GIWAN_STRIKING;
+        if (data->targetHeading == 0) {
+            PlaySoundAt(SOUND_GIWAN_STRIKE17, &self->position.coordinates);
+            data->targetHeading = 1;
+        }
+    }
+    if ((cues & 0x10) != 0) {
+        Giwan_AddAttackHitSphere(self, &part5Position->x, 180);
+    }
+    if ((cues & 2) != 0) {
+        Giwan_SpawnExplosionBlast(0x81, part9Position->x, self->position.components.y.parts.units + 16,
+                                  part9Position->z);
+        StartCameraShakeAtShortPosition(7680, 768, 512, 4096, &part9Position->x);
+    }
+    smashed = 0;
+    if ((cues & 4) != 0) {
+        smashed = Giwan_SmashMapPieceWithShake(self, &part9Position->x, 1);
+    }
+    if ((cues & 0x20) != 0) {
+        smashedToo = Giwan_SmashMapPieceWithShake(self, &part5Position->x, 1);
+        smashed |= smashedToo;
+    }
+    if (smashed != 0) {
+        ENTITY_START_PHASE(self, 5);
+        self->animation = 19;
+        data->animationFrame = 36 - self->animationPose;
+    }
+    Giwan_ReactToHit(self);
+}
+
+/* 0x800EB2A8 */
+void Giwan_ScalePartsAndPause(Actor *self)
+{
+    GiwanData *data = GIWAN_DATA(self);
+    if (self->subPhase == 0) {
+        if ((data->status & GIWAN_SKIP_ATTACK_PAUSE) == 0) {
+            self->subPhase = 1;
+            self->animation = 0;
+            Giwan_ScaleParts(self, 64);
+            Giwan_ClearVelocity(self);
+            data->extra.timer = 30;
+        } else {
+            ENTITY_START_PHASE(self, 1);
+            Giwan_PickTurnTowardPlayer(self);
+            data->status &= ~GIWAN_SKIP_ATTACK_PAUSE;
+            return;
+        }
+    }
+    Giwan_ScaleParts(self, (data->extra.timer & 1) * 4 + 64);
+    data->extra.timer--;
+    if (data->extra.timer == 0) {
+        Giwan_SetChildUnitsMode(self, 0);
+        Giwan_ScaleParts(self, 64);
+        ENTITY_START_PHASE(self, 1);
+    }
+}
+
+/* 0x800EB00C */
+void Giwan_AttackOrTurnFromWall(Actor *self)
+{
+    int flags;
+    uint32_t actionChances;
+    EntityPosition goal;
+    GiwanData *data = GIWAN_DATA(self);
+    if (self->phase == 0) {
+        data->status |= GIWAN_ALERTED;
+        flags = Giwan_CheckSeesPlayer(self, 768) & 0xf;
+        if (flags != 0) {
+            actionChances = 0xfd77;
+            if ((unsigned)GetDistance3D(&self->position.coordinates, &g_player.position.coordinates) > 1000 ||
+                flags < 2) {
+                actionChances = 0x288;
+            }
+            if ((actionChances & 1u << (NEXT_RANDOM2() & 0xf)) == 0)
+                goto turnAway;
+        }
+        if (data->hitCooldown == 0) {
+            self->step = 5;
+            ENTITY_RESET_PHASE(self);
+            data->status |= GIWAN_SKIP_ATTACK_PAUSE;
+            goto checkSight;
+        }
+    turnAway:
+        flags = self->entityCollision;
+        ENTITY_START_PHASE(self, 1);
+        self->animation = 3;
+        if (flags == 0) {
+            flags = self->mapCollision;
+        }
+        goal.z.value = 0;
+        goal.x.value = 0;
+        if ((flags & 0x100) != 0) {
+            goal.x.value = -0x1000000;
+        }
+        if ((flags & 0x200) != 0) {
+            goal.x.value = 0x1000000;
+        }
+        if ((flags & 0x400) != 0) {
+            goal.z.value = -0x1000000;
+        }
+        if ((flags & 0x800) != 0) {
+            goal.z.value = 0x1000000;
+        }
+        goal.x.value += self->position.components.x.value;
+        goal.z.value += self->position.components.z.value;
+        if (ShortestAngleDelta12((int)self->rotation.heading, GetHeadingTo(&goal, &self->position.coordinates)) < 0) {
+            self->turnSpeed = -32;
+        } else {
+            self->turnSpeed = 32;
+        }
+        data->modeData.mode = 2;
+        data->lostSightTimer += 15;
+    } else {
+        self->rotation.heading += self->turnSpeed;
+        if ((data->wallHits & GIWAN_HIT_WALL) == 0) {
+            self->step = 1;
+            ENTITY_RESET_PHASE(self);
+        }
+    }
+checkSight:
+    Giwan_CheckSightWhileChasing(self, 768);
+}
+
+/* 0x800EB430 */
+void Giwan_StrikeWithAnimation6(Actor *self)
+{
+    PartPosition *part5Position;
+    PartPosition *part9Position;
+    int flags;
+    struct {
+        union {
+            MATRIX matrix;
+            struct {
+                uint32_t firstRowXY;
+                uint32_t firstRowZSecondRowX;
+                uint32_t secondRowYZ;
+                uint32_t thirdRowXY;
+                uint32_t thirdRowZSpare;
+            } rotationPairs;
+        } transform;
+        short strikePoint[4];
+        int reach[4];
+    } work;
+    flags = (signed char)self->animationEvents;
+    if (self->subPhase == 0) {
+        self->subPhase = 1;
+        self->animation = 6;
+        flags = 0;
+    }
+    work.transform.rotationPairs.firstRowXY = 4096;
+    work.transform.rotationPairs.firstRowZSecondRowX = 0;
+    work.transform.rotationPairs.secondRowYZ = 4096;
+    work.transform.rotationPairs.thirdRowXY = 0;
+    work.transform.rotationPairs.thirdRowZSpare = 4096;
+    work.transform.matrix.translation[0] = 0;
+    work.transform.matrix.translation[1] = 0;
+    work.transform.matrix.translation[2] = 0;
+    RotMatrixY(self->rotation.heading, &work.transform.matrix);
+    gte_SetRotMatrix(&work.transform.matrix);
+    gte_SetTransMatrix(&work.transform.matrix);
+    *(int *)work.strikePoint = 0;
+    work.strikePoint[2] = -100;
+    gte_ldv0(work.strikePoint);
+    gte_rt();
+    gte_stlvnl(work.reach);
+    part5Position = GetModelPartPosition(self, 5);
+    part9Position = GetModelPartPosition(self, 9);
+    work.strikePoint[0] = (part5Position->x + part9Position->x) >> 1;
+    work.strikePoint[1] = part5Position->y;
+    work.strikePoint[2] = (part5Position->z + part9Position->z) >> 1;
+    work.strikePoint[0] += (short)work.reach[0];
+    work.strikePoint[1] += (short)work.reach[1];
+    work.strikePoint[2] += (short)work.reach[2];
+    if ((flags & 1) != 0) {
+        Giwan_AddAttackHitSphere(self, work.strikePoint, 256);
+    }
+    if ((flags & 2) != 0) {
+        Giwan_SpawnExplosionBlast(0x80, work.strikePoint[0], self->position.components.y.parts.units,
+                                  work.strikePoint[2]);
+        PlaySoundAt(SOUND_GIWAN_STRIKE6_BLAST, &self->position.coordinates);
+        StartCameraShakeAtShortPosition(7680, 768, 512, 4096, work.strikePoint);
+    }
+    if ((flags & 4) != 0) {
+        if (Giwan_SmashMapPieceWithShake(self, work.strikePoint, 0) != 0) {
+            ENTITY_START_PHASE(self, 5);
+            self->animation = 14;
+        }
+    }
+    Giwan_ReactToHit(self);
+}
+
+/* 0x800EBA3C */
+void Giwan_RecoilFromFrontHit(Actor *self)
+{
+    int turnLeft;
+    uint32_t turnTowardPlayer;
+    int turnRate;
+    GiwanData *data = GIWAN_DATA(self);
+    switch (self->phase) {
+        case 0:
+            ENTITY_START_PHASE(self, 1);
+            data->status |= GIWAN_NO_DAMAGE;
+            if ((data->status & GIWAN_ALERTED) == 0) {
+                self->animation = 9;
+            } else {
+                self->animation = 10;
+            }
+            Giwan_ClearVelocity(self);
+            data->modeData.mode = 0;
+            Giwan_ScaleParts(self, 64);
+            if (data->units == 0) {
+                Giwan_SpawnChildUnits(self);
+            }
+            Giwan_SetChildUnitsMode(self, 0);
+            return;
+        case 1:
+            if ((signed char)self->animationEvents != 0) {
+                self->velocity.z = -96;
+            } else {
+                self->velocity.z = 0;
+            }
+            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
+                ENTITY_START_PHASE(self, 2);
+                data->status &= ~GIWAN_NO_DAMAGE;
+                return;
+            }
+            break;
+        case 2:
+            ENTITY_START_PHASE(self, 3);
+            self->animation = 3;
+            data->modeData.mode = 2;
+            data->status |= GIWAN_ALERTED | GIWAN_RESET_LOST_SIGHT;
+            data->targetHeading = GetHeadingTo(&g_player.position.coordinates, &self->position.coordinates);
+            self->turnSpeed = 64;
+        case 3:
+            turnRate = (int)self->turnSpeed;
+            turnLeft = TurnEntityToward((struct EntityBody *)self, (int)data->targetHeading, turnRate);
+            if (((uint32_t)(turnLeft + turnRate) <= (uint32_t)(turnRate * 2)) ||
+                (turnTowardPlayer = Giwan_GetTurnTowardPlayer(self, 768), turnTowardPlayer == 0)) {
+                self->step = 1;
+                ENTITY_RESET_PHASE(self);
+            }
+    }
+}
+
+/* 0x800ECDD0 */
+void Giwan_UpdateChildUnitPositions(Actor *self)
+{
+    GiwanData *data;
+    uint8_t *unitId;
+    int16_t *position;
+    Unit *unit;
+    unsigned unitsLeft;
+    unsigned previousCount;
+    LongVector rotated;
+    data = GIWAN_DATA(self);
+    position = g_giwanUnitPositions;
+    unitId = GIWAN_CHILD_UNITS_DATA(self)->unitIds;
+    unitsLeft = 3;
+    do {
+        if (*unitId != 0) {
+            unit = g_units + (*unitId - UNIT_FIRST_INDEX);
+            if ((unit->flags & ENTITY_ACTIVE) != 0) {
+                RotateVectorY(&rotated, data->trackAngle * 16, position[0] * 16, position[1] * 16, position[2] * 16);
+                unit->position.x = rotated.x >> 16;
+                unit->position.y = rotated.y >> 16;
+                unit->position.z = rotated.z >> 16;
+            }
+        }
+        position += 4;
+        unitId++;
+        previousCount = unitsLeft;
+        unitsLeft--;
+    } while (previousCount != 0);
 }

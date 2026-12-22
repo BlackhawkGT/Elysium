@@ -4,6 +4,7 @@
 #include "dialogue_event.h"
 #include "effect_functions.h"
 #include "entity.h"
+#include "entity_dispatch.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
@@ -13,6 +14,7 @@
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
 #include "hit_record.h"
+#include "main_resource_updates.h"
 #include "map_piece.h"
 #include "models_props.h"
 #include "packet_tags.h"
@@ -22,8 +24,6 @@
 #include "scalar_types.h"
 #include "state_tables.h"
 #include "struct_copies.h"
-#include "entity_dispatch.h"
-#include "main_resource_updates.h"
 
 /* 0x800EF6A0 */
 FlameTexture g_flutterFireFlameTextures[4] = {
@@ -439,4 +439,19 @@ extern ModelFunc g_ruinsItemPickupStates[];
 void UpdateRuinsItemPickup(Model *self)
 {
     ENTITY_HANDLER(self, g_ruinsItemPickupStates, state)(self);
+}
+
+/* 0x800EB400 */
+void FlutterFireFlames_EmitParticlesBlinking(Model *self)
+{
+    FlutterFlameWork *flames = MODEL_FLUTTER_FLAMES(self);
+    self->spawn.settings.spawnSetting2++;
+    if (++flames->blinkTimer >= 32) {
+        flames->blinkTimer = 0;
+        self->spawn.settings.spawnSetting3 ^= 1;
+    }
+    FlutterFireFlames_UpdateParticles(self);
+    if ((signed char)self->spawn.settings.spawnSetting != 0) {
+        ENTITY_START_STATE(self, 2);
+    }
 }

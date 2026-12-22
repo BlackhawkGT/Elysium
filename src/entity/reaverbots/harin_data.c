@@ -1,5 +1,6 @@
 #include "entity_helpers.h"
 #include "harin_states.h"
+#include "scalar_types.h"
 #include "state_tables.h"
 
 void Harin_Init(Actor *self);
@@ -29,4 +30,9 @@ ActorFunc g_harinSteps[] = {
     Harin_WaitAndChooseMove, Harin_CrawlOnCeiling,   Harin_WalkTowardPlayer, Harin_JumpToCeiling,
     Harin_KnockedOffCeiling, Harin_KnockedDown,      Harin_FireShot,         Harin_FireThreeShots,
     Harin_FireShotStream,    Harin_TurnAwayFromWall,
+};
+
+/* 0x80101378 in DAT/ST41T.BIN */
+int16_t g_harinHeadings[8] = {
+    0, 1024, 3072, 0, 2048, 0, 0, 0,
 };

@@ -3,12 +3,12 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "gameplay_state.h"
-#include "scene_data.h"
-#include "stage_1c.h"
 #include "message_data.h"
 #include "scalar_types.h"
-#include "stage_39.h"
+#include "scene_data.h"
 #include "sound_names.h"
+#include "stage_1c.h"
+#include "stage_39.h"
 
 /* 0x800E713C */
 void EnterStage1CArea(int mode)
@@ -53,7 +53,7 @@ void SetupStage1C(void)
     g_cellZones = 0;
     ResetSpawners(0);
     g_stageEventScenes = g_stage1CEmptyEventScenes;
-    g_stageVoiceClips = g_stage1CStageVoiceClipList;
-    g_stageVoiceClipsHigh = g_stage1CEmptyVoiceClipsHigh;
+    g_stageVoiceClips = g_stageVoiceClipList;
+    g_stageVoiceClipsHigh = g_emptyVoiceClipsHigh;
     SetupStageAudio(MUSIC_NONE, 0);
 }

@@ -1,5 +1,5 @@
-#include "state_tables.h"
 #include "collision_shape.h"
+#include "state_tables.h"
 
 void MegaManKitchenOutfit_RunSceneWithProp(Actor *self, EventScene *scene);
 void MegaManKitchenOutfit_RunScene(Actor *self, EventScene *scene);

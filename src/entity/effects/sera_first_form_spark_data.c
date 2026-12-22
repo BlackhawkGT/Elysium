@@ -1,5 +1,5 @@
-#include "state_tables.h"
 #include "sera_first_form_sparks.h"
+#include "state_tables.h"
 
 void SeraFirstFormSpark_Init(Model *self, uint8_t *sparks);
 void SeraFirstFormSpark_DrawUntilDone(Model *self, uint8_t *sparks);

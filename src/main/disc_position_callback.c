@@ -1,5 +1,5 @@
-#include "ps1_libcd.h"
 #include "main_disc_position_callback.h"
+#include "ps1_libcd.h"
 
 /* 0x80017CC0 */
 void DiscPositionCallback(uint8_t interrupt, uint8_t *result)

@@ -1,55 +1,65 @@
-#include "area_transition.h"
-#include "dialogue_event.h"
-#include "manda_ruins_stage.h"
-#include "stage_loading.h"
-#include "gameplay_state.h"
-#include "area_camera.h"
-#include "background_layers.h"
-#include "background_layer_sources.h"
-#include "entity_descriptor_creation.h"
-#include "trigger_spawner.h"
 #include "angles.h"
+#include "area_camera.h"
+#include "area_transition.h"
+#include "background_layer_sources.h"
+#include "background_layers.h"
 #include "callbacks.h"
 #include "camera.h"
 #include "controller.h"
+#include "dialogue_event.h"
 #include "effect_sprite.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_descriptor_creation.h"
+#include "entity_dispatch.h"
 #include "entity_spawn.h"
+#include "entity_variant_dispatch.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "gameplay_state.h"
 #include "item_ids.h"
 #include "items.h"
 #include "main_disc.h"
+#include "main_resource_bits.h"
+#include "manda_ruins_stage.h"
+#include "map_piece.h"
+#include "menu_data.h"
 #include "menu_functions.h"
 #include "message_functions.h"
+#include "minimap_runtime_state.h"
 #include "player.h"
 #include "player_functions.h"
+#include "player_position_words.h"
 #include "player_views.h"
 #include "random.h"
 #include "render_functions.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "sound_names.h"
+#include "spawn_group_queries.h"
+#include "stage_area_preparation.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
+#include "stage_loading.h"
 #include "state_tables.h"
 #include "struct_copies.h"
+#include "trigger_spawner.h"
 #include "units.h"
-#include "world_units.h"
-#include "minimap_runtime_state.h"
-#include "player_position_words.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "entity_dispatch.h"
-#include "stage_area_preparation.h"
-#include "sound_names.h"
-#include "main_resource_bits.h"
+#include "world_units.h"
+
+extern SmallEntityFunc g_mandaRuinsASpawnerVariant3Steps[];
+
+extern SmallEntityFunc g_mandaRuinsASpawnerStates[];
+
+extern SmallEntityFunc g_mandaRuinsASpawnerVariants[];
 
 /* 0x800FFF5C */
 void MandaRuinsASpawner_SpawnGroupByAmbushFlag(SmallEntity *self)
@@ -61,85 +71,6 @@ void MandaRuinsASpawner_SpawnGroupByAmbushFlag(SmallEntity *self)
     }
     SpawnTriggerGroup(3);
     RemoveSmallEntity(self);
-}
-
-/* 0x800E7B08 */
-void UpdateMandaRuinsA_Area4_Story4(StageEventState *state)
-{
-    unsigned step = state->step;
-    switch (step) {
-        case 0:
-            SetGameFlag(FLAG_DOOR_LOCKED(2));
-            state->step++;
-        case 1:
-            if (IsGameFlagSet(FLAG_MANDA_RUINS_A_DOOR_2_UNLOCKED)) {
-                ClearGameFlag(FLAG_DOOR_LOCKED(2));
-                state->step++;
-            }
-            break;
-    }
-    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
-        StartEventScene(EVENT_SCENE_STAGE_SCENE);
-}
-
-/* 0x800E7F24 */
-void UpdateMandaRuinsA_Area4_Story5To20(StageEventState *state)
-{
-    if (state->step == 0) {
-        ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
-        ClearGameFlag(FLAG_DOOR_LOCKED(1));
-        ClearGameFlag(FLAG_DOOR_LOCKED(2));
-        state->step++;
-    }
-    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
-        StartEventScene(EVENT_SCENE_STAGE_SCENE);
-}
-
-/* 0x800E7F94 */
-void UpdateMandaRuinsA_Area5_Story5To20(StageEventState *state)
-{
-    if (state->step == 0) {
-        ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
-        ClearGameFlag(FLAG_DOOR_LOCKED(1));
-        state->step++;
-    }
-    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
-        StartEventScene(EVENT_SCENE_STAGE_SCENE);
-}
-
-/* 0x800E7BA0 */
-void UpdateMandaRuinsA_Area5_Story4(StageEventState *state)
-{
-    unsigned step = state->step;
-
-    switch (step) {
-        case 0:
-            if (IsGameFlagSet(FLAG_MANDA_RUINS_A_SCENE_0B_SEEN)) {
-                state->step = 2;
-            } else {
-                if (IsGameFlagSet(ITEM_FLAG_BASE + ITEM_BLUE_CARD_KEY) && g_dialogueEvent.active == 0) {
-                    ClearGameFlag(FLAG_STAGE_SCENE_REQUESTED);
-                    ClearGameFlag(FLAG_ARRIVING_THROUGH_DOOR);
-                    SetGameFlag(FLAG_MANDA_RUINS_A_SCENE_0B_SEEN);
-                    SetGameFlag(FLAG_ALL_DOORS_LOCKED);
-                    StartEventScene(EVENT_SCENE_MANDA_RUINS_0B);
-                    state->step = 1;
-                    return;
-                }
-            }
-            break;
-        case 1:
-            if (IsGameFlagSet(FLAG_MANDA_RUINS_A_BOLA_DEFEATED)) {
-                StartEventScene(EVENT_SCENE_MANDA_RUINS_0C);
-                ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
-                state->step = 2;
-                return;
-            }
-            break;
-    }
-
-    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
-        StartEventScene(EVENT_SCENE_STAGE_SCENE);
 }
 
 /* 0x800FF904 */
@@ -405,18 +336,283 @@ void MandaRuinsASpawner_DropMirumijeesAroundPlayer(SmallEntity *self)
     }
 }
 
-extern SmallEntityFunc g_mandaRuinsASpawnerVariant3Steps[];
-
 /* 0x800FFF20 */
 void MandaRuinsASpawner_Variant3(SmallEntity *self)
 {
     ENTITY_HANDLER(self, g_mandaRuinsASpawnerVariant3Steps, step)(self);
 }
 
-extern SmallEntityFunc g_mandaRuinsASpawnerStates[];
-
 /* 0x800FF814 */
 void UpdateMandaRuinsASpawner(SmallEntity *self)
 {
     g_mandaRuinsASpawnerStates[self->state](self);
+}
+
+/* 0x800FF850 */
+void MandaRuinsASpawner_Init(SmallEntity *self)
+{
+    ZeroWordRange(&self->data, &self->data.words[1]);
+    ENTITY_START_STATE(self, 1);
+    MandaRuinsASpawner_RunVariant(self);
+}
+
+/* 0x800FF9C8 */
+void MandaRuinsASpawner_WaitForFirstWaveDefeated(SmallEntity *self)
+{
+    if (GetTriggerGroupAlive() == 0) {
+        SetGameFlag(FLAG_MANDA_RUINS_A_FIRST_WAVE_DEFEATED);
+        RemoveSmallEntity(self);
+    }
+}
+
+/* 0x800FFA04 */
+void SpawnJakkoKind2AtRandomSpots(SmallEntity *self)
+{
+    int flagSet;
+    SmallSpawnerData *data = SMALL_SPAWNER_DATA(self);
+    if (g_eventSceneFlags != 0) {
+        return;
+    }
+    if (g_dialogueEvent.active != 0) {
+        return;
+    }
+    flagSet = IsStageFlagSet(STAGE_FLAG_MANDA_RUINS_A_JAKKO_1_DEFEATED);
+    if (flagSet != 0) {
+        g_randomSeed = ((g_randomSeed * 2 + (g_randomSeed >> 31) + 1) ^ RANDOM_SEED_XOR);
+        SpawnCountedJakkoKind2(&g_jakkoKind2SpawnSpots[g_randomSeed & 3], STAGE_FLAG_MANDA_RUINS_A_JAKKO_1_DEFEATED);
+        if (--data->extra.actors.waveRow == 0) {
+            RemoveSmallEntity(self);
+            return;
+        }
+    }
+    flagSet = IsStageFlagSet(STAGE_FLAG_MANDA_RUINS_A_JAKKO_2_DEFEATED);
+    if (flagSet != 0) {
+        g_randomSeed = ((g_randomSeed * 2 + (g_randomSeed >> 31) + 1) ^ RANDOM_SEED_XOR);
+        SpawnCountedJakkoKind2(&g_jakkoKind2SpawnSpots[g_randomSeed & 3], STAGE_FLAG_MANDA_RUINS_A_JAKKO_2_DEFEATED);
+        if (--data->extra.actors.waveRow == 0) {
+            RemoveSmallEntity(self);
+            return;
+        }
+    }
+    flagSet = IsStageFlagSet(STAGE_FLAG_MANDA_RUINS_A_JAKKO_3_DEFEATED);
+    if (flagSet == 0) {
+        return;
+    }
+    g_randomSeed = ((g_randomSeed * 2 + (g_randomSeed >> 31) + 1) ^ RANDOM_SEED_XOR);
+    SpawnCountedJakkoKind2(&g_jakkoKind2SpawnSpots[g_randomSeed & 3], STAGE_FLAG_MANDA_RUINS_A_JAKKO_3_DEFEATED);
+    if (--data->extra.actors.waveRow != 0) {
+        return;
+    }
+    RemoveSmallEntity(self);
+}
+
+/* 0x800FF88C */
+void MandaRuinsASpawner_RunVariant(SmallEntity *self)
+{
+    ENTITY_HANDLER(self, g_mandaRuinsASpawnerVariants, variant)(self);
+}
+
+/* 0x800E7B08 */
+void UpdateMandaRuinsA_Area4_Story4(StageEventState *state)
+{
+    unsigned step = state->step;
+    switch (step) {
+        case 0:
+            SetGameFlag(FLAG_DOOR_LOCKED(2));
+            state->step++;
+        case 1:
+            if (IsGameFlagSet(FLAG_MANDA_RUINS_A_DOOR_2_UNLOCKED)) {
+                ClearGameFlag(FLAG_DOOR_LOCKED(2));
+                state->step++;
+            }
+            break;
+    }
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E7F24 */
+void UpdateMandaRuinsA_Area4_Story5To20(StageEventState *state)
+{
+    if (state->step == 0) {
+        ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
+        ClearGameFlag(FLAG_DOOR_LOCKED(1));
+        ClearGameFlag(FLAG_DOOR_LOCKED(2));
+        state->step++;
+    }
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E7F94 */
+void UpdateMandaRuinsA_Area5_Story5To20(StageEventState *state)
+{
+    if (state->step == 0) {
+        ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
+        ClearGameFlag(FLAG_DOOR_LOCKED(1));
+        state->step++;
+    }
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E7BA0 */
+void UpdateMandaRuinsA_Area5_Story4(StageEventState *state)
+{
+    unsigned step = state->step;
+
+    switch (step) {
+        case 0:
+            if (IsGameFlagSet(FLAG_MANDA_RUINS_A_SCENE_0B_SEEN)) {
+                state->step = 2;
+            } else {
+                if (IsGameFlagSet(ITEM_FLAG_BASE + ITEM_BLUE_CARD_KEY) && g_dialogueEvent.active == 0) {
+                    ClearGameFlag(FLAG_STAGE_SCENE_REQUESTED);
+                    ClearGameFlag(FLAG_ARRIVING_THROUGH_DOOR);
+                    SetGameFlag(FLAG_MANDA_RUINS_A_SCENE_0B_SEEN);
+                    SetGameFlag(FLAG_ALL_DOORS_LOCKED);
+                    StartEventScene(EVENT_SCENE_MANDA_RUINS_0B);
+                    state->step = 1;
+                    return;
+                }
+            }
+            break;
+        case 1:
+            if (IsGameFlagSet(FLAG_MANDA_RUINS_A_BOLA_DEFEATED)) {
+                StartEventScene(EVENT_SCENE_MANDA_RUINS_0C);
+                ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
+                state->step = 2;
+                return;
+            }
+            break;
+    }
+
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E7C98 */
+void UpdateMandaRuinsA_Area0_Story5To20(StageEventState *state)
+{
+    if (state->step == 0) {
+        ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
+        ClearGameFlag(FLAG_DOOR_LOCKED(1));
+        ClearGameFlag(FLAG_DOOR_LOCKED(2));
+        SetMapPieceState(g_mapCells[g_mapCellCountX * (63 - g_mapCellMinZ) + (59 - g_mapCellMinX)].attribute, 2);
+        SetMapPieceState(g_mapCells[g_mapCellCountX * (63 - g_mapCellMinZ) + (61 - g_mapCellMinX)].attribute, 2);
+        SetMapPieceState(g_mapCells[g_mapCellCountX * (63 - g_mapCellMinZ) + (63 - g_mapCellMinX)].attribute, 2);
+        SetMapPieceState(g_mapCells[g_mapCellCountX * (63 - g_mapCellMinZ) + (65 - g_mapCellMinX)].attribute, 2);
+        SetMapPieceState(g_mapCells[g_mapCellCountX * (63 - g_mapCellMinZ) + (67 - g_mapCellMinX)].attribute, 2);
+        ++state->step;
+    }
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E779C */
+void UpdateMandaRuinsA_Area0_Story4(StageEventState *state)
+{
+    unsigned step = state->step;
+
+    switch (step) {
+        case 0:
+            ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
+            SetGameFlag(FLAG_DOOR_LOCKED(1));
+            SetGameFlag(FLAG_DOOR_LOCKED(2));
+            if (!IsGameFlagSet(FLAG_MANDA_RUINS_MAIN_SYSTEM_ACTIVATED))
+                SpawnStageEntities(g_mandaRuinsAFirstMessageTrigger, 1);
+            else
+                SpawnStageEntities(g_mandaRuinsASecondMessageTrigger, 1);
+
+            if (IsGameFlagSet(FLAG_MANDA_RUINS_MAIN_SYSTEM_ACTIVATED)) {
+                SetMapPieceState(g_mapCells[g_mapCellCountX * (63 - g_mapCellMinZ) + (59 - g_mapCellMinX)].attribute,
+                                 2);
+                SetMapPieceState(g_mapCells[g_mapCellCountX * (63 - g_mapCellMinZ) + (61 - g_mapCellMinX)].attribute,
+                                 2);
+                SetMapPieceState(g_mapCells[g_mapCellCountX * (63 - g_mapCellMinZ) + (63 - g_mapCellMinX)].attribute,
+                                 2);
+                SetMapPieceState(g_mapCells[g_mapCellCountX * (63 - g_mapCellMinZ) + (65 - g_mapCellMinX)].attribute,
+                                 2);
+                SetMapPieceState(g_mapCells[g_mapCellCountX * (63 - g_mapCellMinZ) + (67 - g_mapCellMinX)].attribute,
+                                 2);
+                state->step = 2;
+            } else {
+                state->step = 1;
+            }
+            break;
+        case 1:
+            if (g_dialogueEvent.active == 0 && IsGameFlagSet(FLAG_MANDA_RUINS_MAIN_SYSTEM_ACTIVATED)) {
+                StartEventScene(EVENT_SCENE_MANDA_RUINS_0F);
+                state->phase = 3;
+            }
+            break;
+    }
+
+    if (state->subStep == 0 && IsGameFlagSet(FLAG_MANDA_RUINS_A_DOOR_1_UNLOCKED)) {
+        ClearGameFlag(FLAG_DOOR_LOCKED(1));
+        state->subStep = 1;
+    }
+    if (state->phase == 0 && IsGameFlagSet(FLAG_MANDA_RUINS_A_DOOR_2_UNLOCKED)) {
+        ClearGameFlag(FLAG_DOOR_LOCKED(2));
+        state->phase = 1;
+    }
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E7EC4 */
+void MandaRuinsA_CheckEventSceneRequest2(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E7EF4 */
+void MandaRuinsA_CheckEventSceneRequest3(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E7E94 */
+void MandaRuinsA_CheckEventSceneRequest(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E7C90 */
+void MandaRuinsA_DoNothing(StageEventState *state)
+{
+}
+
+/* 0x800E7FFC */
+void MandaRuinsA_DoNothing2(StageEventState *state)
+{
+}
+
+/* 0x800FFF18 */
+void MandaRuinsA_DoNothing4(SmallEntity *self)
+{
+}
+
+/* 0x800E7A78 */
+void MandaRuins_CheckEventSceneRequest(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E7AA8 */
+void MandaRuins_CheckEventSceneRequest2(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E7AD8 */
+void MandaRuins_CheckEventSceneRequest3(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
 }

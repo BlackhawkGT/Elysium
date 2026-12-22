@@ -1,5 +1,5 @@
-#include "state_tables.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void Roll_CalincaTundra_Init(Actor *self);
 void Roll_CalincaTundra_RunFollowStep(Actor *self);

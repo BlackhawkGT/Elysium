@@ -1,6 +1,6 @@
+#include "entity_spawn.h"
 #include "game_functions.h"
 #include "handler_tables.h"
-#include "entity_spawn.h"
 #include "player.h"
 #include "scene_event_steps.h"
 

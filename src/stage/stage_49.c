@@ -3,13 +3,13 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "gameplay_state.h"
-#include "scene_data.h"
-#include "stage_49.h"
 #include "message_data.h"
 #include "scalar_types.h"
-#include "state_tables.h"
-#include "stage_39.h"
+#include "scene_data.h"
 #include "sound_names.h"
+#include "stage_39.h"
+#include "stage_49.h"
+#include "state_tables.h"
 
 /* 0x800E7270 */
 void UpdateStage49(void)

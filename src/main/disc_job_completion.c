@@ -1,13 +1,13 @@
-#include "ps1_libspu.h"
-#include "main_disc_sound_jobs.h"
-#include "main_disc_music_jobs.h"
-#include "main_tables.h"
 #include "audio_sample_records.h"
 #include "audio_shutdown.h"
-#include "game_globals.h"
 #include "game_functions.h"
+#include "game_globals.h"
 #include "main_disc_buffers.h"
+#include "main_disc_music_jobs.h"
+#include "main_disc_sound_jobs.h"
 #include "main_resource_tables.h"
+#include "main_tables.h"
+#include "ps1_libspu.h"
 
 /* 0x8001BD14 */
 void FinishAudioResourceTransfers(void)

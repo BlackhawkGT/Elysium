@@ -1,9 +1,12 @@
-#include "ps1_libc.h"
+#include "attached_flame_work.h"
+#include "audio_listener.h"
 #include "boss_functions.h"
 #include "callbacks_entity.h"
 #include "common_unit_work.h"
+#include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_stats.h"
 #include "fixed_point.h"
 #include "flag_names.h"
@@ -12,18 +15,9 @@
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
 #include "gemeinschaft_janfoden.h"
-#include "player_struct.h"
-#include "random.h"
-#include "scalar_types.h"
-#include "scene_objects.h"
-#include "state_tables.h"
-#include "weapon_functions.h"
-#include "audio_listener.h"
-#include "janfoden_combat.h"
-#include "player_record.h"
-#include "attached_flame_work.h"
-#include "drache_ships.h"
 #include "hit_record.h"
+#include "janfoden_combat.h"
+#include "libgte.h"
 #include "life_and_energy.h"
 #include "map_render_state.h"
 #include "menu_data.h"
@@ -31,18 +25,24 @@
 #include "model_part_transform_views.h"
 #include "player.h"
 #include "player_position_words.h"
+#include "player_record.h"
+#include "player_struct.h"
 #include "player_views.h"
+#include "pose.h"
+#include "random.h"
 #include "rising_smoke_work_views.h"
+#include "scalar_types.h"
 #include "scene_data.h"
+#include "scene_objects.h"
 #include "sera.h"
 #include "shop_menu.h"
-#include "stage_data.h"
-#include "struct_copies.h"
-#include "world_functions.h"
-#include "libgte.h"
+#include "ps1_libc.h"
 #include "sound_names.h"
-#include "entity_allocators.h"
-#include "pose.h"
+#include "stage_data.h"
+#include "state_tables.h"
+#include "struct_copies.h"
+#include "weapon_functions.h"
+#include "world_functions.h"
 
 /* 0x800F5084 */
 void Janfoden_ChargeAtPlayer(Actor *self)
@@ -454,3 +454,46 @@ void Janfoden_Init(Actor *self)
     } while (result < 6);
     ENTITY_START_STATE(self, 1);
 }
+
+/* 0x800F49EC */
+void Janfoden_RunStep(Actor *self)
+{
+    uint16_t entityFloorHeight;
+    JanfodenData *data = JANFODEN_DATA(self);
+    self->tint = ENTITY_TINT_NORMAL;
+    g_janfodenSteps[self->step](self);
+    entityFloorHeight = GetEntityFloorHeight((EntityBody *)self);
+    self->position.components.y.parts.units = entityFloorHeight;
+    if ((data->status & 2) == 0) {
+        Janfoden_TakeHit(self);
+    }
+}
+
+/* 0x800F53C0 */
+uint32_t Janfoden_TakeHit(Actor *self)
+{
+    int lifeLost;
+    int died;
+    uint32_t damage;
+    damage = JANFODEN_DATA(self)->hit.flags & HIT_DAMAGE;
+    if (damage != 0) {
+        lifeLost = 0;
+        if ((JANFODEN_DATA(self)->hit.flags & (HIT_FROM_PLAYER | HIT_KNOCKDOWN | HIT_ATTACK | HIT_STRENGTH_RESULT)) !=
+            0) {
+            self->tint = ENTITY_TINT_FLASH;
+            lifeLost = damage;
+        }
+        died = AddEntityLife(self, -lifeLost);
+        if (died != 0) {
+            ENTITY_START_STATE(self, 2);
+            return 0xffffffff;
+        }
+    }
+    return 0;
+}
+
+/* 0x80106CD4 */
+ActorFunc g_janfodenSteps[5] = {
+    Janfoden_WaitForPlayer,    Janfoden_AimAtPlayer,    Janfoden_FireAtPlayer,
+    Janfoden_WalkTowardPlayer, Janfoden_ChargeAtPlayer,
+};

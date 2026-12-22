@@ -1,20 +1,19 @@
-#include "background_layer_data.h"
+#include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
 #include "entity.h"
 #include "entity_pool_updates.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
+#include "map_render_settings.h"
+#include "player.h"
 #include "race_course_callbacks.h"
+#include "scalar_types.h"
 #include "stage_59.h"
 #include "stage_tables.h"
 #include "state_tables.h"
-#include "scalar_types.h"
-
-#include "player.h"
-#include "area_camera.h"
-#include "map_render_settings.h"
 void UpdateWeatherParticles(Model *self);
 
 

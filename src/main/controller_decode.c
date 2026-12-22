@@ -1,7 +1,7 @@
-#include "ps1_libpad.h"
+#include "main_controller_decode.h"
 #include "main_controller_poll.h"
 #include "runtime_startup.h"
-#include "main_controller_decode.h"
+#include "ps1_libpad.h"
 
 uint8_t g_controllerActuatorAlignment[6] = { 0x0, 0x1, 0xff, 0xff, 0xff, 0xff };
 

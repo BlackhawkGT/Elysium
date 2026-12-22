@@ -2,8 +2,8 @@
 #include "event_scene.h"
 #include "flag_names.h"
 #include "game_functions.h"
-#include "scene_functions.h"
 #include "game_player_animation.h"
+#include "scene_functions.h"
 
 /* 0x800EEC54 */
 void StartPlayerAnimation53AtCue(EventScene *scene)

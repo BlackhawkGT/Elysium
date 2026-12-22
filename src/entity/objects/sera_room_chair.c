@@ -1,9 +1,9 @@
+#include "after_forbidden_props_states.h"
+#include "barrell_scene.h"
 #include "entity.h"
 #include "game_functions.h"
 #include "player.h"
 #include "sera_room_chair.h"
-#include "after_forbidden_props_states.h"
-#include "barrell_scene.h"
 #include "struct_copies.h"
 
 /* 0x800ED8C8 */

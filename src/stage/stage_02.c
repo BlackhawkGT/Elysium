@@ -6,9 +6,9 @@
 #include "game_globals.h"
 #include "gameplay_state.h"
 #include "scene_event_runners.h"
+#include "sound_names.h"
 #include "stage_02.h"
 #include "trigger_spawner.h"
-#include "sound_names.h"
 
 /* 0x800E712C */
 void SetupStage02(void)

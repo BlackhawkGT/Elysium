@@ -24,15 +24,15 @@
 #include "player_turn.h"
 #include "player_views.h"
 #include "scalar_types.h"
+#include "scene_data.h"
 #include "scene_functions.h"
+#include "sound_names.h"
+#include "stage_39.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
 #include "units.h"
 #include "world_units.h"
-#include "scene_data.h"
-#include "stage_39.h"
-#include "sound_names.h"
 
 /* 0x800E72D8 */
 void UpdateStage39(void)

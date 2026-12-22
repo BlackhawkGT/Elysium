@@ -1,8 +1,8 @@
 #include "collision_shape.h"
-#include "pl00r01.h"
-#include "struct_copies.h"
 #include "flag_names.h"
+#include "pl00r01.h"
 #include "sound_names.h"
+#include "struct_copies.h"
 
 /* 0x8010D004 */
 void UpdateUnusedThrownShot(UnusedThrownShot *self)

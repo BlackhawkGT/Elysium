@@ -1,8 +1,8 @@
-#include "ps1_libspu.h"
-#include "audio_sequence_timer.h"
 #include "audio_data.h"
 #include "audio_initialize_data.h"
+#include "audio_sequence_timer.h"
 #include "main_resource_selection.h"
+#include "ps1_libspu.h"
 
 /* 0x80021ED8 */
 int ReadSequenceMetaEvent(AudioState *context, struct StreamCommandVoice *voice, int status)

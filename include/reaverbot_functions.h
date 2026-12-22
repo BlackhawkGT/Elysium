@@ -177,7 +177,7 @@ void Fingerii_TurnToDirectionAndMove(struct Actor *self, struct FingeriiRisingDa
 unsigned int Frongel_Variant1_MoveWithCollision(struct Actor *self);
 unsigned int Frongel_Variant1_ReadCollisionFlags(struct Actor *self);
 void Golbesh_BounceAfterThrow(struct Actor *self);
-void Golbesh_SpawnAttachedFlame(struct Actor *self, int part, int size);
+void Horokko_SpawnAttachedFlame(struct Actor *self, int part, int size);
 void Golbesh_RunDefeatStep(struct Actor *self);
 unsigned int Golbesh_TakeDamage(struct Actor *self);
 void Hangekal_MoveWithWallBounce(struct Actor *self, struct HangekalData *data);
@@ -285,9 +285,9 @@ extern void (*g_sharukurusuSteps[])(Actor *);
 #define RUSH_MAMMOO_LIFE_LOW 0x00002000
 #define SHARUKURUSU_IGNORES_HITS 0x40
 
-signed char MatchListedMapPieceSide_Engurbot(void *self, struct MapPiece *mapPiece);
+signed char MatchListedMapPieceSide_DarkEngurbot(void *self, struct MapPiece *mapPiece);
 
-extern char *g_engurbotLavaSmokeMapPieceLists[4];
+extern char *g_darkEngurbotLavaSmokeMapPieceLists[4];
 
 void Jakko_Die(Actor *self);
 uint32_t Jakko_MoveWithCollision(Actor *self);

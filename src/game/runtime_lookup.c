@@ -1,5 +1,5 @@
-#include "auto_nav_functions.h"
 #include "auto_nav.h"
+#include "auto_nav_functions.h"
 #include "game_bin_flags.h"
 #include "game_functions.h"
 #include "game_runtime_records.h"

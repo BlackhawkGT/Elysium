@@ -1,9 +1,10 @@
-#include "event_timeline.h"
-#include "scene_script.h"
 #include "entity_spawn.h"
-#include "player.h"
+#include "event_timeline.h"
 #include "game_functions.h"
+#include "player.h"
 #include "scalar_types.h"
+#include "scene_event_steps.h"
+#include "scene_script.h"
 #include "state_tables.h"
 extern Model *g_calbaniaEvent22StageModels[];
 
@@ -204,6 +205,17 @@ int16_t g_calbaniaEvent22StageModelSpots[112] = {
 /* 0x801033E8 */
 Model *g_calbaniaEvent22StageModels[] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+};
+
+void CalbaniaEvent22_StartAndHidePlayer(EventScene *scene);
+void RunEventTimelineFastFadeOnSkip_NoCueCheck(EventScene *scene);
+void CalbaniaEvent22_ChangeMapPiecesAndFinish(EventScene *scene);
+
+/* 0x80102F44 in DAT/ST3001T.BIN */
+EventSceneStepFunc g_calbaniaEvent22Steps[] = {
+    CalbaniaEvent22_StartAndHidePlayer,
+    RunEventTimelineFastFadeOnSkip_NoCueCheck,
+    CalbaniaEvent22_ChangeMapPiecesAndFinish,
 };
 
 /* The tables a load of their file puts back */

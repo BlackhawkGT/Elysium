@@ -1,23 +1,23 @@
-#include "pose.h"
-#include "model_matrix_work.h"
-#include "ps1_libgte.h"
-#include <INLINE_C.H>
 #include "blast_ring_work.h"
+#include "camera_orbit.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_views.h"
 #include "explosion_blast.h"
 #include "flag_names.h"
 #include "game_functions.h"
+#include "game_globals.h"
 #include "game_macros.h"
+#include "gpu_primitives.h"
 #include "libgpu.h"
 #include "map_trigger_search.h"
-#include "camera_orbit.h"
-#include "game_globals.h"
-#include "gpu_primitives.h"
+#include "model_matrix_work.h"
 #include "packet_tags.h"
+#include "pose.h"
 #include "random.h"
+#include "ps1_libgte.h"
 #include "struct_copies.h"
-#include "entity_views.h"
-#include "entity_allocators.h"
+#include <INLINE_C.H>
 
 /* 0x801010CC */
 ExplosionBlastSettings g_explosionBlastSettings[18] = {

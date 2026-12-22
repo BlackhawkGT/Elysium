@@ -5,6 +5,7 @@
 #include "entity.h"
 #include "event_scene.h"
 #include "face_animation.h"
+#include "handler_tables.h"
 #include "state_tables.h"
 
 typedef struct RollNinoArrivalData {
@@ -17,7 +18,7 @@ extern ActorFunc g_rollNinoArrivalStates[];
 extern ActorFunc g_rollFlyingShipDockSceneStates[];
 extern ActorSceneFunc g_rollAfterGeetzBattleVariants[];
 extern ActorSceneFunc g_rollFlutterBeforeElysiumVariants[];
-extern ActorSceneFunc g_rollSulphurBottomStates[];
+extern Handler g_rollSulphurBottomStates[];
 extern ActorDataFunc g_rollEndingStates[];
 extern CollisionShape g_rollAfterGeetzBattleCollisionShape;
 extern FaceAnimation g_rollAfterGeetzBattleEyeAnimations[];

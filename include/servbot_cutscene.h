@@ -3,9 +3,10 @@
 
 #include "entity.h"
 #include "event_scene_views.h"
+#include "handler_tables.h"
 #include "state_tables.h"
 
-extern ActorSceneFunc g_servbotCutsceneStates[3];
+extern Handler g_servbotCutsceneStates[3];
 
 void UpdateServbot_Cutscene(Actor *self);
 void Servbot_Cutscene_Init(Actor *self);

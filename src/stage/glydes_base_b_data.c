@@ -1,22 +1,22 @@
-#include "background_layer_data.h"
-#include "map_render_settings.h"
+#include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
+#include "callbacks.h"
 #include "entity.h"
 #include "entity_spawn.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
+#include "main_disc.h"
+#include "map_render_settings.h"
+#include "message_ids.h"
 #include "message_trigger_controllers.h"
+#include "player.h"
+#include "scalar_types.h"
 #include "stage_tables.h"
 #include "state_tables.h"
 
-#include "player.h"
-#include "scalar_types.h"
-#include "area_camera.h"
-#include "main_disc.h"
-#include "callbacks.h"
-#include "message_ids.h"
 void UpdateExplosionFlash(Unit *self);
 void UpdateBirdbot_Variant0(Actor *self);
 void UpdateBirdbot_Variant1(Actor *self);
@@ -28,7 +28,6 @@ void UpdateCrate(Model *self);
 void UpdateStraightBullet(SceneObject *self);
 void UpdateBazookaRocket(SceneObject *self);
 void UpdateRollingBomb_GlydesBase(SceneObject *self);
-void UpdateColorBurstUnit(Unit *unit);
 void UpdateCrumbleDust(SmallEntity *self);
 void WatchLinkedEntityCollision(SmallEntity *watcher);
 void UpdateGlydesBaseAlarm_GlydesBaseB(SmallEntity *self);
@@ -593,34 +592,6 @@ uint8_t g_glydesBaseArea1Visited = 0;
 int16_t g_glydesBasePilotSpots[10] = {
     -260, 102, 536, 200, 124, 2880, -35, -85, 2048, 0,
 };
-
-/* clang-format off */
-/* 0x800FA770 */
-EntitySpawn g_calbaniaEvent23Slot0Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x2D, 2, 0, 0, { 0, 0, 0, 0 }, 236, 0, 70, 248 },
-};
-/* clang-format on */
-
-/* clang-format off */
-/* 0x800FA784 */
-EntitySpawn g_calbaniaEvent23Slot1Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_ACTOR, 0x02, 0x2D, 2, 1, 0, { 0, 0, 0, 0 }, -424, 0, 436, 2880 },
-};
-/* clang-format on */
-
-/* clang-format off */
-/* 0x800FA798 */
-EntitySpawn g_calbaniaEvent23Slot2Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 2, SPAWN_ACTOR, 0x02, 0x2D, 2, 2, 0, { 0, 0, 0, 0 }, -35, 0, -85, 2048 },
-};
-/* clang-format on */
-
-/* clang-format off */
-/* 0x800FA7AC */
-EntitySpawn g_calbaniaEvent23Slot3Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 3, SPAWN_ACTOR, 0x02, 0x71, 0, 0, 0, { 0, 0, 0, 0 }, 0, 0, 0, 0 },
-};
-/* clang-format on */
 
 /* 0x800FAA58 */
 Actor *g_quailbons[3] = {

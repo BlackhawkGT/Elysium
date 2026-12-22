@@ -1,19 +1,19 @@
-#include "background_layer_data.h"
+#include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "entity.h"
 #include "entity_pool_updates.h"
 #include "entity_spawn.h"
 #include "game_functions.h"
 #include "game_globals.h"
+#include "map_render_settings.h"
+#include "message_ids.h"
+#include "player.h"
+#include "scalar_types.h"
+#include "scene_script.h"
 #include "stage_tables.h"
 #include "state_tables.h"
 
-#include "player.h"
-#include "area_camera.h"
-#include "map_render_settings.h"
-#include "message_ids.h"
-#include "scalar_types.h"
-#include "scene_script.h"
 void UpdateTownsperson_FixedMessageNpc(Actor *self);
 void UpdateRuinsElevator(Model *self);
 

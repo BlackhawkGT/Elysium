@@ -552,11 +552,11 @@ if (ELYSIUM_GAME)
         src/audio/audio_sequence_levels.c
         src/audio/audio_sequence_lookup.c
         src/audio/audio_sequence_meta.c
+        src/audio/audio_sequence_meta_data.c
         src/audio/audio_stream_start.c
         src/audio/audio_timer.c
-        src/audio/other_data.c
-        src/main/audio_stream_2.c
         src/main/audio_stream_requests.c
+        src/main/audio_stream_sector_reads.c
         src/main/disc_buffered_sectors.c
         src/main/disc_callbacks.c
         src/main/disc_command_wrappers.c
@@ -571,8 +571,8 @@ if (ELYSIUM_GAME)
         src/main/disc_initialization.c
         src/main/disc_job_completion.c
         src/main/disc_music_copy.c
+        src/main/disc_music_job_sectors.c
         src/main/disc_music_jobs.c
-        src/main/disc_music_jobs_2.c
         src/main/disc_music_sectors.c
         src/main/disc_payload_copy.c
         src/main/disc_position.c
@@ -580,11 +580,11 @@ if (ELYSIUM_GAME)
         src/main/disc_queue.c
         src/main/disc_queue_dispatch.c
         src/main/disc_queue_maintenance.c
-        src/main/disc_queue_maintenance_2.c
         src/main/disc_queue_state.c
         src/main/disc_read_callback.c
         src/main/disc_read_error.c
         src/main/disc_read_state.c
+        src/main/disc_request_queue_shift.c
         src/main/disc_request_resume.c
         src/main/disc_requests.c
         src/main/disc_restart_loop.c
@@ -622,8 +622,8 @@ if (ELYSIUM_GAME)
         src/main/memory_card_status.c
         src/main/runtime_helpers.c
         src/main/state_words.c
+        src/main/task_executable_loading.c
         src/main/thread_images.c
-        src/main/thread_images_2.c
         src/system/main_thread_initialization.c
         src/entity/effects/pl00r01_projectiles.c
         src/entity/effects/pl00r01_projectiles_data.c

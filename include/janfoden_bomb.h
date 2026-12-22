@@ -5,7 +5,7 @@
 #include "entity.h"
 #include "scalar_types.h"
 
-uint32_t HoverGustaffLockOn_MoveWithShadow(SceneObject *self);
+uint32_t JanfodenBomb_MoveWithShadow(SceneObject *self);
 extern CollisionShape g_janfodenBombCollisionShapes[4];
 extern void (*g_janfodenBombFlightSteps[])(SceneObject *self);
 

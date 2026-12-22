@@ -1,11 +1,11 @@
-#include "ps1_libc.h"
-#include "machine_state_steps.h"
 #include "angles.h"
 #include "callbacks_entity.h"
 #include "common_unit_work.h"
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
 #include "entity_stats.h"
 #include "event_scene.h"
 #include "event_scene_views.h"
@@ -18,6 +18,7 @@
 #include "hit_record.h"
 #include "kalmare.h"
 #include "machine_functions.h"
+#include "machine_state_steps.h"
 #include "machines_small.h"
 #include "menu_data.h"
 #include "model_state_views.h"
@@ -26,19 +27,18 @@
 #include "player_hit_views.h"
 #include "player_record.h"
 #include "player_views.h"
+#include "position_math_functions.h"
 #include "random.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "shop_menu.h"
+#include "ps1_libc.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
-#include "position_math_functions.h"
 
 /* 0x800EE7B4 */
 void Kalmare_SpawnGasCloud(Actor *self, KalmareData *data)
@@ -400,4 +400,141 @@ void Kalmare_TurnRelativeToPlayer(Actor *self, void *unusedStateData)
         return;
     }
     self->rotation.heading = headingToPlayer;
+}
+
+/* 0x800EDCC8 */
+void Kalmare_Explode(Actor *self, KalmareData *data)
+{
+    Model *explosion;
+    int spawnFlag;
+    switch (self->phase) {
+        case 0:
+            DropPickups(&self->position.coordinates, g_entityStats[self->type][self->variant].dropTable);
+            spawnFlag = 2;
+            break;
+        case 1:
+            spawnFlag = 2;
+            break;
+        case 2:
+            spawnFlag = 1;
+            break;
+        default:
+            RemoveActor(self);
+            return;
+    }
+    explosion = CreateCommonModel();
+    if (explosion != 0) {
+        explosion->flags = 1;
+        explosion->type = 7;
+        explosion->spawnFlags |= spawnFlag;
+        explosion->variant = 0;
+        explosion->position = self->position;
+        explosion->spawn.values.spawnValue = 256;
+        explosion->spawn.values.spawnValue2 = 8;
+    }
+    explosion = CreateCommonModel();
+    if (explosion != 0) {
+        explosion->flags = 1;
+        explosion->spawnFlags |= spawnFlag;
+        explosion->type = 7;
+        explosion->variant = 1;
+        explosion->position = self->position;
+        explosion->spawn.values.spawnValue = 512;
+        explosion->spawn.values.spawnValue2 = 16;
+    }
+    RemoveActor(self);
+}
+
+/* 0x800EE650 */
+void Kalmare_HoverAboveFloor(Actor *self, KalmareData *state)
+{
+    int height;
+    int wave;
+    int gap;
+    state->hoverAngle = (state->hoverAngle + 1U) & 0x3f;
+    height = GetEntityFloorHeight((EntityBody *)self);
+    wave = (int32_t)((uint32_t)(int32_t)g_cosTable64[state->hoverAngle] << 7) >> 12;
+    height = (uint32_t)height + (uint32_t)wave - 224U;
+    gap = (uint32_t)height - (uint32_t)self->position.components.y.parts.units;
+    if (gap < 0 ? (int)(0U - (uint32_t)gap) > 16 : gap > 16) {
+        if (gap > 0) {
+            self->position.components.y.value += 0x100000;
+        } else {
+            self->position.components.y.value -= 0x100000;
+        }
+    } else {
+        self->position.components.y.value = (uint32_t)height << 16;
+    }
+    MoveEntityWithMapCollision((EntityBody *)self);
+}
+
+/* 0x800EDE98 */
+void Kalmare_FollowPlayer(Actor *self, KalmareData *data)
+{
+    int distance;
+    int damageResult;
+    Kalmare_TurnRelativeToPlayer(self, data);
+    switch (self->phase) {
+        case 0:
+            data->timer = 384;
+            self->animation = 0;
+            self->animationPose = 0;
+            self->phase++;
+        case 1:
+            MoveEntityLocal((struct EntityBody *)self, 0, 0, self->velocity.z);
+            MoveEntityWithMapCollision((struct EntityBody *)self);
+    }
+    distance = Kalmare_UpdateSpeedByDistance(self, data);
+    Kalmare_HoverAboveFloor(self, data);
+    if (Kalmare_TickCountdown(self, data) == 0) {
+        if (TryPlayerLiftEntity(self, 0) != 0) {
+            self->step = 3;
+            ENTITY_RESET_PHASE(self);
+            return;
+        }
+        damageResult = Kalmare_ApplyDamage(self, &data->hit.flags);
+        if (damageResult != 0) {
+            if (damageResult > 0) {
+                if (data->countdown == 0 && distance < 1024) {
+                    self->step = 2;
+                    ENTITY_RESET_PHASE(self);
+                    return;
+                }
+            } else {
+                ENTITY_START_STATE(self, 2);
+                return;
+            }
+        } else {
+            if (data->countdown == 0 && distance < 1024) {
+                data->timer--;
+                if (data->timer == 0) {
+                    self->animation = 3;
+                    self->animationPose = 0;
+                    data->countdown = 1;
+                    data->tickTimerData.tickTimer = 96;
+                    return;
+                }
+            } else {
+                data->timer = 384;
+            }
+        }
+    }
+}
+
+/* 0x800EE4C8 */
+int Kalmare_ApplyDamage(Actor *self, uint32_t *hit)
+{
+    int result;
+    int damage = *hit & HIT_DAMAGE;
+    if ((*hit & HIT_FROM_PLAYER) != 0 && damage != 0) {
+        result = 1;
+        self->tint = ENTITY_TINT_FLASH;
+        PlaySoundAt(SOUND_ENEMY_HIT, &self->position.coordinates);
+        if (AddEntityLife(self, -damage)) {
+            result = -1;
+        }
+    } else {
+        result = 0;
+    }
+    return result;
 }

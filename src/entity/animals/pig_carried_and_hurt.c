@@ -12,15 +12,15 @@
 #include "game_macros.h"
 #include "game_records.h"
 #include "geetz_wingtip_trail_work.h"
+#include "pig_carried.h"
 #include "player.h"
+#include "player_struct.h"
 #include "player_views.h"
 #include "random.h"
 #include "scalar_types.h"
+#include "sound_names.h"
 #include "struct_copies.h"
 #include "world_functions.h"
-#include "pig_carried.h"
-#include "player_struct.h"
-#include "sound_names.h"
 
 /* 0x800ED344 */
 void Pig_Variant1_InitFacingPlayer(Actor *self)

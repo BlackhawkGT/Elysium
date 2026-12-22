@@ -1,43 +1,46 @@
 #include "angles.h"
+#include "area_transition.h"
+#include "audio_functions.h"
 #include "camera.h"
 #include "controller.h"
 #include "effect_sprite.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
 #include "item_ids.h"
 #include "items.h"
 #include "main_disc.h"
+#include "main_state_words.h"
+#include "manda_ruins_event_0f.h"
+#include "manda_ruins_later_scenes.h"
 #include "map_piece.h"
 #include "menu_functions.h"
 #include "message_functions.h"
 #include "player.h"
 #include "player_functions.h"
+#include "player_struct.h"
 #include "player_views.h"
 #include "render_functions.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "screen_fade_state.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
 #include "units.h"
 #include "world_units.h"
-#include "manda_ruins_event_0f.h"
-#include "player_struct.h"
-#include "area_transition.h"
-#include "screen_fade_state.h"
-#include "entity_allocators.h"
-#include "game_bin_functions.h"
-#include "game_player_animation.h"
-#include "game_player_status.h"
-#include "main_state_words.h"
 
 /* 0x80104374 */
 void MandaRuinsEvent0F_StartAndPlayVoice(EventScene *scene)
@@ -170,6 +173,54 @@ void MandaRuinsEvent0F_SetMapPiecesAndClearEntities(EventScene *scene)
     }
 }
 
+/* 0x801046E8 */
+void MandaRuinsEvent0F_ShakeAndWalkPlayerForward(EventScene *scene)
+{
+    AreaTransition *transition = &g_areaTransition;
+    Player *player = &g_player;
+    uint8_t sceneFlags;
+    switch (scene->cueTime) {
+        case 0:
+            sceneFlags = scene->flags;
+            scene->actorTimeData.data.mandaRuins0F.playerSpeed = 0;
+            scene->flags = sceneFlags & ~EVENT_SKIP_LOCKED;
+            break;
+        case 60:
+            StartCameraShake(CAMERA_SHAKE_FORCE, 256, 0);
+            StartVibration(0, 0x1000050);
+            break;
+        case 100:
+            RequestPlayerAnimation(3, 0, PLAYER_ANIMATION_RESTART);
+            scene->actorTimeData.data.mandaRuins0F.playerSpeed = 64;
+            break;
+        case 104:
+        case 118:
+        case 132:
+            scene->actorTimeData.data.mandaRuins0F.playerSpeed = 80;
+            break;
+        case 110:
+        case 124:
+        case 140:
+            scene->actorTimeData.data.mandaRuins0F.playerSpeed = 64;
+            break;
+        case 150:
+            g_areaTransition.state = -1;
+            transition->placement = 0;
+            transition->doorId = 0;
+            transition->doorParam = 0;
+            transition->stage = 0x12;
+            transition->area = 6;
+            transition->posX = 256;
+            transition->posY = -1;
+            transition->posZ = -760;
+            transition->angle = 2048;
+            transition->fadeIn = 0xff;
+            transition->fadeOut = 0xff;
+            AdvanceEventSceneCue(1);
+    }
+    MoveEntityLocalWithoutExtraTurn(player, 0, 0, scene->actorTimeData.data.mandaRuins0F.playerSpeed);
+}
+
 /* 0x80108A1C */
 EventStep g_mandaRuinsEvent0FTimeline[7] = {
     EVENT_STEP(0, 0, EVENT_UNTIL_TOLD, MandaRuinsEvent0F_ShakeAndWalkPlayerForward),
@@ -208,4 +259,30 @@ void SpawnEffectRing(EventScene *scene)
         }
     }
     scene->actorTimeData.data.mandaRuins0F.ringCount++;
+}
+
+/* 0x80104944 */
+void MandaRuinsEvent0F_ShowPlayerAndChangeStage(EventScene *scene)
+{
+    AreaTransition *transition = &g_areaTransition;
+    Player *player;
+    if (scene->cueTime == 80) {
+        g_areaTransition.state = -1;
+        transition->placement = 0;
+        transition->doorId = 0;
+        transition->doorParam = 0;
+        transition->stage = 0x12;
+        transition->area = 0;
+        transition->posX = 0;
+        transition->posY = -272;
+        transition->posZ = -1952;
+        transition->angle = 2048;
+        transition->fadeIn = 0xff;
+        transition->fadeOut = 0xff;
+        player = &g_player;
+        player->flags |= ENTITY_ACTIVE | ENTITY_VISIBLE;
+        player->airborne = 0;
+        RequestPlayerAnimation(PLAYER_ANIMATION_STAND, 0, PLAYER_ANIMATION_RESTART);
+        AdvanceEventSceneCue(1);
+    }
 }

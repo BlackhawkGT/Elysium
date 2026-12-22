@@ -1,6 +1,6 @@
-#include "player_struct.h"
 #include "gameplay_state.h"
 #include "life_and_energy.h"
+#include "player_struct.h"
 
 /* 0x8004401C */
 int AddEntityLife(void *object, int delta)

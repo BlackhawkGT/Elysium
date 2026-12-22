@@ -1,4 +1,3 @@
-#include "ps1_libc.h"
 #include "angles.h"
 #include "area_transition.h"
 #include "audio_functions.h"
@@ -29,6 +28,7 @@
 #include "model_animation.h"
 #include "packet_tags.h"
 #include "player.h"
+#include "player_animation_weapon_tables.h"
 #include "player_functions.h"
 #include "player_position_words.h"
 #include "player_struct.h"
@@ -38,6 +38,7 @@
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "ps1_libc.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
@@ -46,7 +47,6 @@
 #include "world_functions.h"
 #include "world_units.h"
 #include "yosyonke_gallery.h"
-#include "player_animation_weapon_tables.h"
 
 /* 0x800CCF64 */
 uint32_t ApplyPlayerPitchSpeed(Player *player, int acceleration, int maxSpeed, int direction)
@@ -445,4 +445,18 @@ void SetPlayerMotionSequences(Player *player, uint8_t firstSequence, uint8_t sec
         player->mouthSequence.length = player->mouthSequence.current->duration + extraFrames;
         player->mouthSequence.timer = 0;
     }
+}
+
+/* 0x800CD78C */
+uint32_t CheckPlayerFellBelowHeightAndFreeze(Player *self, int height)
+{
+    if (((self->position.components.y.parts.units < GetEntityFloorHeight((EntityBody *)self))
+             ? self->position.components.y.parts.units
+             : GetEntityFloorHeight((EntityBody *)self)) > height &&
+        (((signed char)self->airborne == 0 || (signed char)self->wasAirborne == 0) && g_eventSceneFlags == 0)) {
+        self->status |= PLAYER_FREEZING | PLAYER_ON_FREEZING_FLOOR;
+        self->statusTimers[0] = 512;
+        return 1;
+    }
+    return 0;
 }

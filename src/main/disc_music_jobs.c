@@ -1,8 +1,8 @@
+#include "game_globals.h"
+#include "main_disc_buffers.h"
 #include "main_disc_music_jobs.h"
 #include "main_disc_music_sectors.h"
 #include "main_disc_sector_copy.h"
-#include "game_globals.h"
-#include "main_disc_buffers.h"
 
 /* 0x80019E94 */
 void FinishDiscMusicJobSector(DiscReadState *state, const void *source)

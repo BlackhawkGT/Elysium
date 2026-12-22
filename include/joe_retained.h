@@ -4,6 +4,7 @@
 #include "collision_shape.h"
 #include "entity.h"
 #include "event_scene.h"
+#include "handler_tables.h"
 
 typedef struct JoeRetainedData {
     FaceMotion face;
@@ -14,6 +15,6 @@ typedef struct JoeRetainedData {
 } JoeRetainedData;
 
 extern CollisionShape g_joeUnusedCollisionShape;
-extern void (*g_joeUnusedStates[1])(Actor *self, uint8_t *track, uint8_t *scene);
+extern Handler g_joeUnusedStates[1];
 
 #endif

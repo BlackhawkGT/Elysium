@@ -1,15 +1,15 @@
+#include "collision_shape.h"
 #include "ending_bird.h"
-#include "entity_helpers.h"
-#include "state_tables.h"
 #include "entity.h"
+#include "entity_helpers.h"
 #include "face_animation.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "golbesh_controllers.h"
 #include "golbesh_steps.h"
 #include "model_variant_data.h"
-#include "collision_shape.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void EndingBird_Init(Actor *self);
 void EndingBird_RunStep(Actor *self);

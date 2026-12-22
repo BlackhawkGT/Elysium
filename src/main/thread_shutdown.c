@@ -1,5 +1,5 @@
-#include "ps1_libapi.h"
 #include "main_thread_shutdown.h"
+#include "ps1_libapi.h"
 
 /* 0x80012838 */
 void EndCurrentTask(void)

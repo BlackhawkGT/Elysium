@@ -1,35 +1,26 @@
-#include "entity.h"
-#include "game_functions.h"
-#include "homing_spark_ball.h"
-#include "random.h"
-#include "scene_objects.h"
-#include "scalar_types.h"
 #include "angles.h"
+#include "effect_functions.h"
 #include "electric_ball.h"
+#include "entity.h"
+#include "entity_allocators.h"
+#include "entity_helpers.h"
+#include "entity_views.h"
 #include "flag_names.h"
+#include "game_functions.h"
 #include "game_globals.h"
 #include "hit_record.h"
+#include "homing_spark_ball.h"
 #include "object_functions.h"
 #include "player_struct.h"
+#include "random.h"
+#include "scalar_types.h"
+#include "scene_entity_functions.h"
+#include "scene_objects.h"
+#include "state_tables.h"
 #include "struct_copies.h"
 #include "weapon_functions.h"
-#include "entity_allocators.h"
 
-/* 0x800F54E8 */
-void HomingSparkBall_NinoRuins_Init(SceneObject *self)
-{
-    EnergyShotData *data = ENERGY_SHOT_DATA(self);
-    uint32_t random;
-    ENTITY_START_STATE(self, 1);
-    self->collisionShape = &g_homingSparkBallCollisionShape;
-    self->engineFlags |= ENGINE_KEEP_ON_AREA_CHANGE;
-    data->hit.x = self->position.components.x.parts.units;
-    data->hit.z = self->position.components.z.parts.units;
-    random = NEXT_RANDOM_SEED2(g_randomSeed);
-    data->hit.flags = 0;
-    g_randomSeed = random;
-    data->spin = (random & 0x1f) << 7;
-}
+extern SceneObjectFunc g_homingSparkBallNinoRuinsStates[];
 
 /* 0x800F5A30 */
 void HomingSparkBall_SpawnElectricBall(SceneObject *self)
@@ -70,6 +61,22 @@ void GetHomingSparkBallPulseColor(uint32_t *color, uint32_t pulseStep)
     brightness = (brightness << 8) - brightness;
     intensity = brightness >> 8;
     *color = (brightness >> 9) | ((intensity & 0xfe) << 7) | ((intensity & 0xff) << 16);
+}
+
+/* 0x800F54E8 */
+void HomingSparkBall_NinoRuins_Init(SceneObject *self)
+{
+    EnergyShotData *data = ENERGY_SHOT_DATA(self);
+    uint32_t random;
+    ENTITY_START_STATE(self, 1);
+    self->collisionShape = &g_homingSparkBallCollisionShape;
+    self->engineFlags |= ENGINE_KEEP_ON_AREA_CHANGE;
+    data->hit.x = self->position.components.x.parts.units;
+    data->hit.z = self->position.components.z.parts.units;
+    random = NEXT_RANDOM_SEED2(g_randomSeed);
+    data->hit.flags = 0;
+    g_randomSeed = random;
+    data->spin = (random & 0x1f) << 7;
 }
 
 /* 0x800F5558 */
@@ -178,4 +185,19 @@ void HomingSparkBall_NinoRuins_HomeOnPlayer(SceneObject *self)
     packet->tag = 0x4000;
     packet++;
     g_nextEffectPacket = (uint32_t *)packet;
+}
+
+/* 0x800F546C */
+void UpdateHomingSparkBall_NinoRuins(SceneObject *self)
+{
+    self->previousPosition = self->position.coordinates;
+    SAVE_PREVIOUS_FACING(self);
+    self->wasAirborne = self->airborne;
+    g_homingSparkBallNinoRuinsStates[self->state](self);
+}
+
+/* 0x800F9904 */
+void HomingSparkBall_Remove(SceneObject *self)
+{
+    RemoveObject(self);
 }

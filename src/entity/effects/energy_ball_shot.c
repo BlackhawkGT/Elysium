@@ -2,6 +2,8 @@
 #include "effect_functions.h"
 #include "effect_sprite.h"
 #include "entity.h"
+#include "entity_helpers.h"
+#include "entity_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
@@ -13,12 +15,13 @@
 #include "packet_tags.h"
 #include "random.h"
 #include "scalar_types.h"
+#include "scene_entity_functions.h"
 #include "scene_objects.h"
-#include "struct_copies.h"
-#include "world_functions.h"
 #include "sound_names.h"
+#include "state_tables.h"
+#include "struct_copies.h"
 #include "weapon_functions.h"
-
+#include "world_functions.h"
 
 /* 0x800FD824 */
 CollisionShape g_energyBallShotCollisionShape = { -8, 8, -8, 8, -8, 8 };
@@ -90,4 +93,15 @@ void EnergyBallShot_Init(SceneObject *self)
     g_randomSeed = seed;
     data->spin = (short)((seed & 0x1f) << 7);
     PlaySoundAt(SOUND_ENERGY_BALL_SHOT, &self->position.coordinates);
+}
+
+extern SceneObjectFunc g_energyBallShotStates[];
+
+/* 0x800F4CA0 */
+void UpdateEnergyBallShot(SceneObject *self)
+{
+    self->previousPosition = self->position.coordinates;
+    SCENE_OBJECT_DATA(self)->facing.previous = SCENE_OBJECT_DATA(self)->facing.current;
+    self->wasAirborne = self->airborne;
+    g_energyBallShotStates[self->state](self);
 }

@@ -6,6 +6,7 @@
 #include "game_macros.h"
 #include "gameplay_render_list.h"
 #include "libgpu.h"
+#include "main_draw_commands.h"
 #include "map_render_state.h"
 #include "map_tile_work.h"
 #include "packet_tags.h"
@@ -15,7 +16,6 @@
 #include "shadow_queue.h"
 #include "sine_cosine_table.h"
 #include <INLINE_C.H>
-#include "main_draw_commands.h"
 
 /* 0x8003B264 */
 void AddShadow(EntityBody *entity, int radius, int scale, int mode)

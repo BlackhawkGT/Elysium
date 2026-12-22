@@ -4,6 +4,7 @@
 #include "background_layer_data.h"
 #include "entity_spawn.h"
 #include "event_scene_10.h"
+#include "game_functions.h"
 #include "glyde_missile_nino_roof_states.h"
 #include "main_disc.h"
 #include "map_render_settings.h"
@@ -41,10 +42,7 @@ void UpdateNinoProtectedStructure(Model *self);
 void UpdateNinoRoofFloorGrate(Model *self);
 void UpdateGlydeMissileLauncher(Model *self);
 void UpdateStraightBullet(SceneObject *self);
-void NinoRoof_UpdateColorBurstUnit(void *state);
-void NinoRoof_UpdateColorBurstUnit2(void *state);
 void UpdateAttachedFlame(Unit *self);
-void UpdateCandleFlame_Yosyonke(Unit *self);
 void UpdateSunLensFlare(SmallEntity *self);
 void UpdateNinoRoofSpawner(SmallEntity *self);
 void UpdateGunTurretDamageSmoke(SmallEntity *self);
@@ -454,8 +452,6 @@ ActorFunc *g_stage1802NinoRoofActorTypes[] = {
     g_ninoRoofGlydeSubtypes,
 };
 
-void UpdateRisingSmoke(Model *self);
-
 /* 0x800FE9D8 */
 ModelFunc g_ninoRoofRisingSmokeSubtypes[] = {
     UpdateRisingSmoke,
@@ -779,4 +775,65 @@ uint16_t g_ninoRoofCounterDigitXs[4] = {
     224,
     236,
     244,
+};
+
+void UpdateNinoRoofArea0_Story6(StageEventState *state);
+void NinoRoof_DoNothing(StageEventState *state);
+void UpdateNinoRoof_Hangar_Story6To8(StageEventState *state);
+void NinoRoof_DoNothing2(StageEventState *state);
+void UpdateNinoRoofArea0_Story7To8(StageEventState *state);
+void UpdateNinoRoofArea0_Story9To10(StageEventState *state);
+void UpdateNinoRoofArea1(StageEventState *state);
+void UpdateNinoRoof_Hangar_Story9To10(StageEventState *state);
+
+/* 0x800FF758 in DAT/ST1802T.BIN */
+StageAreaUpdate g_ninoRoofAreaUpdatesStory6[] = {
+    UpdateNinoRoofArea0_Story6, NinoRoof_DoNothing,  UpdateNinoRoof_Hangar_Story6To8,
+    NinoRoof_DoNothing2,        NinoRoof_DoNothing2, NinoRoof_DoNothing2,
+};
+
+/* 0x800FF770 in DAT/ST1802T.BIN */
+StageAreaUpdate g_ninoRoofAreaUpdatesStory7To8[] = {
+    UpdateNinoRoofArea0_Story7To8, NinoRoof_DoNothing,  UpdateNinoRoof_Hangar_Story6To8,
+    NinoRoof_DoNothing2,           NinoRoof_DoNothing2, NinoRoof_DoNothing2,
+};
+
+/* 0x800FF788 in DAT/ST1802T.BIN */
+StageAreaUpdate g_ninoRoofAreaUpdatesStory9To10[] = {
+    UpdateNinoRoofArea0_Story9To10,
+    UpdateNinoRoofArea1,
+    UpdateNinoRoof_Hangar_Story9To10,
+    NinoRoof_DoNothing2,
+    NinoRoof_DoNothing2,
+    NinoRoof_DoNothing2,
+};
+
+/* 0x800FF7A0 in DAT/ST1802T.BIN */
+StageAreaUpdate g_ninoRoofAreaUpdatesStory0To5And11To20[] = {
+    DoNothing, DoNothing, DoNothing, DoNothing, DoNothing, DoNothing,
+};
+
+/* 0x800FF7B8 in DAT/ST1802T.BIN, DAT/ST1804T.BIN and DAT/ST18T.BIN */
+StageAreaUpdate *g_ninoRoofAreaUpdates[21] = {
+    g_ninoRoofAreaUpdatesStory0To5And11To20,
+    g_ninoRoofAreaUpdatesStory0To5And11To20,
+    g_ninoRoofAreaUpdatesStory0To5And11To20,
+    g_ninoRoofAreaUpdatesStory0To5And11To20,
+    g_ninoRoofAreaUpdatesStory0To5And11To20,
+    g_ninoRoofAreaUpdatesStory0To5And11To20,
+    g_ninoRoofAreaUpdatesStory6,
+    g_ninoRoofAreaUpdatesStory7To8,
+    g_ninoRoofAreaUpdatesStory7To8,
+    g_ninoRoofAreaUpdatesStory9To10,
+    g_ninoRoofAreaUpdatesStory9To10,
+    g_ninoRoofAreaUpdatesStory0To5And11To20,
+    g_ninoRoofAreaUpdatesStory0To5And11To20,
+    g_ninoRoofAreaUpdatesStory0To5And11To20,
+    g_ninoRoofAreaUpdatesStory0To5And11To20,
+    g_ninoRoofAreaUpdatesStory0To5And11To20,
+    g_ninoRoofAreaUpdatesStory0To5And11To20,
+    g_ninoRoofAreaUpdatesStory0To5And11To20,
+    g_ninoRoofAreaUpdatesStory0To5And11To20,
+    g_ninoRoofAreaUpdatesStory0To5And11To20,
+    g_ninoRoofAreaUpdatesStory0To5And11To20,
 };

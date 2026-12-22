@@ -1,10 +1,11 @@
+#include "collision_shape.h"
 #include "effects_small.h"
 #include "entity.h"
-#include "wrapped_weapon_updates.h"
 #include "hyper_shell_updates.h"
-#include "scaled_sprite.h"
-#include "collision_shape.h"
 #include "scalar_types.h"
+#include "scaled_sprite.h"
+#include "state_tables.h"
+#include "wrapped_weapon_updates.h"
 
 void StartBusterShot(Effect *self);
 void KickHit_TrackFootAndHit(Effect *self);
@@ -86,3 +87,32 @@ struct CollisionShape g_groundCrawlerShotCollisionShape = { -32, 32, -48, 48, -3
 
 /* 0x8010ABD4 */
 struct CollisionShape g_hyperShellShotCollisionShape = { -8, 8, -8, 8, -8, 8 };
+
+uint32_t BusterCannonShot_Init(Effect *self, PlayerWeaponData *data);
+
+/* 0x8010B7E8 in COMMON/PL00R03.BIN */
+uint32_t (*g_busterCannonShotStates[3])(Effect *, PlayerWeaponData *) = {
+    BusterCannonShot_Init,
+    BusterCannonShot_Fly,
+    DespawnEffect,
+};
+
+/* 0x8010B7DC */
+CollisionShape g_busterCannonBox = { -32, 32, -32, 32, -32, 32 };
+
+/* 0x8010BDF8 */
+struct CollisionShape g_crusherShotCollisionShape = { -32, 32, -32, 32, -32, 32 };
+
+/* 0x8010BE04 */
+CollisionCylinder g_crusherShotExtraCollisionShapes[1] = {
+    { 0, 0, 0, 32, -64, 64 },
+};
+
+/* 0x8010AD08 */
+CollisionShape g_reflectorArmShotCollisionShape = { -32, 32, -32, 32, -32, 32 };
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_entity_effects_effects_data[] = {
+    {"COMMON/PL00R03.BIN", &g_busterCannonBox, sizeof(g_busterCannonBox)},
+    {0},
+};

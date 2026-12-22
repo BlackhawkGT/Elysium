@@ -1,61 +1,32 @@
 #include "angles.h"
 #include "audio_functions.h"
+#include "audio_listener.h"
 #include "dialogue_event.h"
 #include "effect_sprite.h"
+#include "entity.h"
 #include "entity_allocators.h"
 #include "entity_pool_updates.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
-#include "item_ids.h"
-#include "items.h"
-#include "player.h"
-#include "player_position_words.h"
-#include "player_struct.h"
-#include "scalar_types.h"
-#include "stage_event_state.h"
-#include "state_tables.h"
-#include "units.h"
-#include "world_units.h"
-#include "audio_listener.h"
-#include "spawn_group_triggers.h"
-#include "entity.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "game_records.h"
-#include "message_trigger_controllers.h"
+#include "item_ids.h"
+#include "items.h"
 #include "main_video_task.h"
-
-/* 0x800ED2E4 */
-void UpdateTutorialHints(SmallEntity *self)
-{
-    if (self->variant == 0xff) {
-        g_player.life = g_player.maxLife;
-        return;
-    }
-    switch (self->state) {
-        case 0:
-            if ((g_storyProgress & 0xFF) > (signed char)self->spawn.settings.spawnSetting3) {
-                RemoveSmallEntity(self);
-                return;
-            }
-            ++self->state;
-        case 1:
-            if (g_eventSceneFlags || g_dialogueEvent.active)
-                return;
-            if (self->extra.heading != -1 && IsGameFlagSet(*(uint16_t *)&self->extra.heading)) {
-                RemoveSmallEntity(self);
-                return;
-            }
-            g_tutorialHintVariants[self->variant](self);
-            return;
-        case 2:
-            RemoveSmallEntity(self);
-            return;
-    }
-}
+#include "message_trigger_controllers.h"
+#include "player.h"
+#include "player_position_words.h"
+#include "player_struct.h"
+#include "scalar_types.h"
+#include "spawn_group_triggers.h"
+#include "stage_event_state.h"
+#include "state_tables.h"
+#include "units.h"
+#include "world_units.h"
 
 /* 0x801000BC */
 void TriggerSpawnGroupWhenPlayerCrosses(SmallEntity *trigger)
@@ -137,4 +108,28 @@ void MotherZoneC_WhiteOutAfterWojigairon(SmallEntity *self)
         case 5:
             return;
     }
+}
+
+/* 0x801001A0 */
+void TriggerSpawnGroupByKind(SmallEntity *trigger)
+{
+    Spawner *spawner;
+    switch ((signed char)trigger->spawn.settings.spawnSetting) {
+        case 0:
+            break;
+        case 1:
+            if ((signed char)g_spawnerByKind.kind.trigger >= 0) {
+                spawner = g_spawners.groups + g_spawnerByKind.kind.trigger;
+                if (spawner->flagData.bytes.flags == 1)
+                    SpawnTriggerGroup((signed char)trigger->spawn.settings.spawnSetting2);
+                else
+                    SpawnGroup(spawner, 0, (signed char)trigger->spawn.settings.spawnSetting2);
+            }
+            break;
+        case 2:
+            if ((signed char)g_spawnerByKind.kind.counting >= 0)
+                SpawnCountingGroup((signed char)trigger->spawn.settings.spawnSetting2);
+            break;
+    }
+    RemoveSmallEntity(trigger);
 }

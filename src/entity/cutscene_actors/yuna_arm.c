@@ -1,6 +1,7 @@
-#include "struct_copies.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_animation_functions.h"
+#include "entity_model_parts.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
@@ -14,10 +15,9 @@
 #include "player_views.h"
 #include "scalar_types.h"
 #include "stage_data.h"
+#include "struct_copies.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "entity_animation_functions.h"
-#include "entity_model_parts.h"
 
 /* 0x800ED3B0 */
 void UpdateYunaArm(Actor *self)

@@ -1,19 +1,19 @@
-#include "background_layer_data.h"
-#include "race_course_callbacks.h"
-#include "state_tables.h"
-#include "stage_tables.h"
-#include "scalar_types.h"
-#include "handler_tables.h"
-#include "stage_palette_fades.h"
-
-#include "callback_adapters.h"
-#include "game_globals.h"
-#include "game_functions.h"
-#include "entity.h"
-#include "area_signal.h"
-#include "player.h"
 #include "area_camera.h"
+#include "area_signal.h"
+#include "background_layer_data.h"
+#include "callback_adapters.h"
+#include "entity.h"
+#include "game_functions.h"
+#include "game_globals.h"
+#include "handler_tables.h"
 #include "map_render_settings.h"
+#include "player.h"
+#include "race_course_callbacks.h"
+#include "scalar_types.h"
+#include "stage_palette_fades.h"
+#include "stage_tables.h"
+#include "state_tables.h"
+
 void UpdateSunLensFlare(SmallEntity *self);
 void AnimateDesertTexture(SmallEntity *animator);
 void UpdateQuicksandPit(SmallEntity *self);

@@ -1,16 +1,16 @@
-#include "main_disc_sector_ring.h"
-#include "main_disc_sector_destinations.h"
 #include "main_disc_image_header.h"
 #include "main_disc_image_sectors.h"
-#include "main_disc_sector_memory.h"
-#include "main_disc_music_sectors.h"
 #include "main_disc_music_jobs.h"
+#include "main_disc_music_sectors.h"
 #include "main_disc_payload_copy.h"
 #include "main_disc_resource_completion.h"
+#include "main_disc_sector_destinations.h"
+#include "main_disc_sector_memory.h"
+#include "main_disc_sector_ring.h"
 #include "main_disc_sound_jobs.h"
 #include "main_disc_stream_buffers.h"
-#include "state_tables.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 struct MainDiscSoundTransfer;
 

@@ -1,8 +1,8 @@
-#include "save_game_menu_status.h"
+#include "card_menu_status.h"
 #include "game_functions.h"
 #include "message_data.h"
 #include "message_ids.h"
-#include "card_menu_status.h"
+#include "save_game_menu_status.h"
 
 /* 0x800E8758 */
 void RunSaveGameCardPrompt(SaveGameMenu *menu, MainMemoryCardState *card)

@@ -1,56 +1,56 @@
 #include "angles.h"
 #include "area_transition.h"
+#include "audio_functions.h"
 #include "camera.h"
 #include "controller.h"
+#include "dialogue_event.h"
 #include "effect_sprite.h"
 #include "entity.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
 #include "item_ids.h"
 #include "items.h"
+#include "long_vector_views.h"
 #include "main_disc.h"
+#include "main_video_task.h"
+#include "menu_data.h"
 #include "menu_functions.h"
+#include "message_data.h"
 #include "message_functions.h"
+#include "minimap_runtime_state.h"
+#include "packet_tags.h"
 #include "player.h"
 #include "player_functions.h"
+#include "player_position_words.h"
+#include "player_struct.h"
 #include "player_views.h"
 #include "render_functions.h"
+#include "save_state_views.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "scene_script.h"
+#include "staff_roll.h"
+#include "staff_roll_steps.h"
+#include "stage57_scene.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
-#include "units.h"
-#include "world_units.h"
-#include "player_struct.h"
-#include "audio_functions.h"
-#include "dialogue_event.h"
-#include "event_scene_views.h"
-#include "long_vector_views.h"
-#include "menu_data.h"
-#include "message_data.h"
-#include "minimap_runtime_state.h"
-#include "packet_tags.h"
-#include "player_position_words.h"
-#include "save_state_views.h"
-#include "stage57_scene.h"
 #include "townsperson.h"
+#include "units.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "staff_roll.h"
-#include "staff_roll_steps.h"
-#include "scene_script.h"
-#include "game_bin_functions.h"
-#include "game_player_animation.h"
-#include "game_player_status.h"
-#include "main_video_task.h"
+#include "world_units.h"
 
 /* 0x800F91AC */
 void CalbaniaEvent24_SignalBirdbot(EventScene *scene)
@@ -211,5 +211,41 @@ void CalbaniaEvent24_PlayerTalksWithShu(EventScene *scene)
         case 2:
             MoveEntityLocal((EntityBody *)&g_player, 0, 0, -80);
             break;
+    }
+}
+
+/* 0x800F9308 */
+void CalbaniaEvent24_TurnAroundAndLeaveWithShu(EventScene *scene)
+{
+    Player *player;
+    switch (scene->cueTime) {
+        case 0:
+            scene->cuePhase = 0;
+            scene->entitiesData.headers[2]->spawn.settings.spawnSetting = 2;
+            scene->entitiesData.bodies[2]->rotation.heading = ANGLE_90;
+            player = &g_player;
+            player->rotation.heading ^= ANGLE_180;
+            player->animationStatus = 0;
+            break;
+        case 15:
+            scene->cuePhase = 1;
+            scene->entitiesData.headers[2]->spawn.settings.spawnSetting = 3;
+            break;
+    }
+    switch (scene->cuePhase) {
+        case 0:
+            break;
+        case 1:
+            scene->cuePhase++;
+            RequestPlayerAnimation(8, 0, PLAYER_ANIMATION_RESTART);
+            return;
+        case 2:
+            if (*(signed char *)&g_playerAnimationStatus < 0) {
+                scene->cuePhase++;
+                RequestPlayerAnimation(1, 0, PLAYER_ANIMATION_RESTART);
+            }
+        case 3:
+            MoveEntityLocal((struct EntityBody *)&g_player, 0, 0, -304);
+            return;
     }
 }

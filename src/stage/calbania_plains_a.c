@@ -3,6 +3,7 @@
 #include "area_transition.h"
 #include "background_layer_sources.h"
 #include "background_layers.h"
+#include "calbania_island_map.h"
 #include "calbania_plains_stage.h"
 #include "entity.h"
 #include "entity_descriptor_creation.h"
@@ -12,11 +13,13 @@
 #include "game_globals.h"
 #include "game_macros.h"
 #include "gameplay_state.h"
+#include "manda_ruins_stage.h"
 #include "map_streams.h"
 #include "menu_data.h"
 #include "random.h"
 #include "scalar_types.h"
 #include "scene_data.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_functions.h"
 #include "stage_loading.h"
@@ -24,9 +27,20 @@
 #include "trigger_spawner.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "sound_names.h"
-#include "calbania_island_map.h"
-#include "manda_ruins_stage.h"
+
+/* 0x800F5768 */
+/* Three pairs of x, y, z and heading spots. */
+SpawnSpot g_calbaniaPlainsAJuraidSpots[6] = {
+    /* 0 */ { 4414, -396, 4147, 2034 },
+    /* 1 */ { -2034, -340, 2683, 3074 },
+    /* 2 */ { 5380, -440, 6368, 1623 },
+    /* 3 */ { 1637, -185, 1888, 31 },
+    /* 4 */ { 1765, -369, 5120, 3725 },
+    /* 5 */ { 5057, -308, 3567, 2102 },
+};
+
+extern SmallEntityFunc g_mapPieceLifeWatcherStates[];
+extern SmallEntityFunc g_calbaniaPlainsBMapPieceLifeWatcherStates[];
 
 /* 0x800EE184 */
 void CalbaniaPlainsASpawner_SpawnTwinsAndJuraids(SmallEntity *self)
@@ -96,20 +110,6 @@ void UpdateCalbaniaPlainsASpawner(SmallEntity *self)
     g_calbaniaPlainsASpawnerStates[self->state](self);
 }
 
-/* 0x800F5768 */
-/* Three pairs of x, y, z and heading spots. */
-SpawnSpot g_calbaniaPlainsAJuraidSpots[6] = {
-    /* 0 */ { 4414, -396, 4147, 2034 },
-    /* 1 */ { -2034, -340, 2683, 3074 },
-    /* 2 */ { 5380, -440, 6368, 1623 },
-    /* 3 */ { 1637, -185, 1888, 31 },
-    /* 4 */ { 1765, -369, 5120, 3725 },
-    /* 5 */ { 5057, -308, 3567, 2102 },
-};
-
-extern SmallEntityFunc g_mapPieceLifeWatcherStates[];
-extern SmallEntityFunc g_calbaniaPlainsBMapPieceLifeWatcherStates[];
-
 /* 0x800EDDB8 */
 void UpdateMapPieceLifeWatcher(SmallEntity *self)
 {
@@ -137,4 +137,16 @@ void EnterCalbaniaPlainsA_Area(int mode)
     g_areaZones = 0;
     g_areaDoors = g_calbaniaPlainsAAreaDoors[g_gameplayState.location.bytes.area];
     SelectSpecialWeaponMode(1);
+}
+
+/* 0x800EE128 */
+void CalbaniaPlainsA_DespawnSmallEntity(SmallEntity *self)
+{
+    RemoveSmallEntity(self);
+}
+
+/* 0x800EE2C0 */
+void CalbaniaPlainsA_DespawnSmallEntity2(SmallEntity *self)
+{
+    RemoveSmallEntity(self);
 }

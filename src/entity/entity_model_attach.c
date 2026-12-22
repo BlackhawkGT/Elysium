@@ -1,8 +1,8 @@
-#include "game_functions.h"
 #include "entity_model_attach.h"
 #include "entity_model_parts.h"
-#include "model_resource_views.h"
+#include "game_functions.h"
 #include "model_animation.h"
+#include "model_resource_views.h"
 
 #define MOUTH_TEXTURE_COORD_MASK 0x007F0000
 

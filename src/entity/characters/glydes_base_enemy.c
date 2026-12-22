@@ -1,15 +1,16 @@
-#include "ps1_libc.h"
 #include "birdbot.h"
 #include "character_functions.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "game_functions.h"
 #include "game_globals.h"
-#include "stage_data.h"
+#include "model_part_transform_views.h"
+#include "ps1_libc.h"
 #include "sound_names.h"
-#include "entity_allocators.h"
+#include "stage_data.h"
 
 /* 0x800ECBEC */
-void GlydesBaseEnemy_CreateAndHoldModel(Actor *self)
+void Birdbot_Variant3_CreateAndHoldModel(Actor *self)
 {
     /* Dead code - this stack space is never used. */
     uint8_t unused[8];
@@ -18,13 +19,13 @@ void GlydesBaseEnemy_CreateAndHoldModel(Actor *self)
     EntityPosition *position;
     int distance;
     int limit;
-    GlydesBaseEnemyData *data = GLYDES_BASE_ENEMY_DATA(self);
+    BirdbotVariant3Data *data = BIRDBOT_VARIANT3_DATA(self);
 
     switch (self->phase) {
         case 0:
             if (self->variant == 0 && g_glydesBaseEnemiesLeft <= 2) {
                 self->step = 3;
-                GlydesBaseEnemy_TurnAround(self);
+                Birdbot_Variant3_TurnAround(self);
                 return;
             }
             data->status = 0;
@@ -38,7 +39,7 @@ void GlydesBaseEnemy_CreateAndHoldModel(Actor *self)
                 heldModel->subtype = 0;
                 heldModel->variant = 1;
                 heldModel->spawnFlags |= 2;
-                GlydesBaseEnemy_HoldLinkedEntity(self);
+                Birdbot_Variant3_HoldLinkedEntity(self);
                 position = &self->position.components;
                 PlaySoundAt(SOUND_GLYDE_BOMB_APPEAR, position);
                 if (rand() & 1) {
@@ -50,7 +51,7 @@ void GlydesBaseEnemy_CreateAndHoldModel(Actor *self)
             }
             goto releaseCarried;
         case 1:
-            GlydesBaseEnemy_HoldLinkedEntity(self);
+            Birdbot_Variant3_HoldLinkedEntity(self);
             if ((signed char)self->animationStatus < 0) {
                 ENTITY_START_PHASE(self, 2);
                 self->animation = 29;
@@ -72,7 +73,7 @@ void GlydesBaseEnemy_CreateAndHoldModel(Actor *self)
             }
             break;
         case 2:
-            GlydesBaseEnemy_HoldLinkedEntity(self);
+            Birdbot_Variant3_HoldLinkedEntity(self);
             limit = 64;
             if (self->variant == 0) {
                 limit = 32;
@@ -97,7 +98,7 @@ void GlydesBaseEnemy_CreateAndHoldModel(Actor *self)
             break;
         case 3:
             if (self->subPhase == 0) {
-                GlydesBaseEnemy_HoldLinkedEntity(self);
+                Birdbot_Variant3_HoldLinkedEntity(self);
                 if (--data->timer == 0) {
                     self->subPhase = 1;
                     heldModel = data->heldEntity;
@@ -121,4 +122,78 @@ void GlydesBaseEnemy_CreateAndHoldModel(Actor *self)
             }
             break;
     }
+}
+
+/* 0x800ECF80 */
+void Birdbot_Variant3_RemoveHeldModel(Actor *self)
+{
+    Model *held;
+    BirdbotVariant3Data *data = BIRDBOT_VARIANT3_DATA(self);
+    switch (self->phase) {
+        case 0:
+            ENTITY_START_PHASE(self, 1);
+            self->animation = 24;
+            held = data->heldEntity;
+            if (held != 0) {
+                if ((data->status & 2) != 0) {
+                    held->spawn.settings.spawnSetting = 1;
+                    held->rotation.heading = self->rotation.heading;
+                    held->velocity.y = -256;
+                    held->velocity.z = -256;
+                } else {
+                    RemoveModel(held);
+                }
+                data->heldEntity = 0;
+            }
+            data->status = 0x20;
+            PlaySoundAt(SOUND_BIRDBOT_DASH, &self->position.coordinates);
+            break;
+        case 1:
+            if ((signed char)self->animationStatus < 0) {
+                if (self->variant != 0) {
+                    self->step = 3;
+                } else {
+                    self->step = 1;
+                }
+                ENTITY_RESET_PHASE(self);
+            }
+            break;
+    }
+}
+
+/* 0x800ED070 */
+void Birdbot_Variant3_TurnAround(Actor *self)
+{
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[8];
+    uint16_t *spotValues;
+    BirdbotVariant3Data *data = BIRDBOT_VARIANT3_DATA(self);
+    switch (self->phase) {
+        case 0:
+            data->status = 0x28;
+            self->phase++;
+            self->rotation.heading ^= 0x800;
+            self->animation = 28;
+            data->timer = 5;
+            break;
+        case 1:
+            break;
+        default:
+            return;
+    }
+    if (--data->timer == 0) {
+        if (self->variant == 0) {
+            ENTITY_START_STATE(self, 2);
+            return;
+        }
+        self->step = 0;
+        ENTITY_RESET_PHASE(self);
+        spotValues = &g_birdbotVariant3ReturnSpots[rand() % 6].x;
+        self->position.components.x.parts.units = *spotValues++;
+        self->position.components.z.parts.units = *spotValues++;
+        self->rotation.heading = *spotValues;
+        MoveEntityLocal((EntityBody *)self, 0, 0, 2240);
+        return;
+    }
+    MoveEntityLocal((EntityBody *)self, 0, 0, -192);
 }

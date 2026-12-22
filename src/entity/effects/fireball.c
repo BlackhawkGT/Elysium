@@ -1,14 +1,24 @@
-#include "ps1_libgte.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
+#include "colored_stage_unit.h"
 #include "common_unit_work.h"
 #include "drache_ships.h"
+#include "effect_functions.h"
 #include "effect_sprite.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_helpers.h"
+#include "entity_variant_dispatch.h"
+#include "entity_views.h"
 #include "event_scene.h"
+#include "fireball.h"
+#include "fireball_collision.h"
+#include "fireball_render.h"
+#include "fireball_steering.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
@@ -16,37 +26,30 @@
 #include "hit_record.h"
 #include "map_piece.h"
 #include "menu_data.h"
-#include "models_misc.h"
+#include "minimap_runtime_state.h"
 #include "model_state_views.h"
+#include "models_misc.h"
 #include "packet_tags.h"
+#include "player_position_words.h"
+#include "player_struct.h"
 #include "player_views.h"
+#include "random.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_entity_functions.h"
 #include "scene_objects.h"
-#include "stage_data.h"
-#include "state_tables.h"
-#include "weapon_functions.h"
-#include "world_functions.h"
-#include "fireball_render.h"
-#include "colored_stage_unit.h"
-#include "fireball_steering.h"
-#include "fireball_collision.h"
-#include "struct_copies.h"
-#include "minimap_runtime_state.h"
-#include "player_position_words.h"
 #include "scene_spawn_helpers.h"
 #include "sera.h"
+#include "ps1_libgte.h"
+#include "sound_names.h"
+#include "stage_data.h"
 #include "stage_spawn_record_views.h"
+#include "state_tables.h"
+#include "struct_copies.h"
+#include "weapon_functions.h"
+#include "world_functions.h"
 #include "wrapped_weapon_updates.h"
 #include "zimmerman_variant1_steps.h"
-#include "fireball.h"
-#include "player_struct.h"
-#include "effect_functions.h"
-#include "entity_helpers.h"
-#include "entity_views.h"
-#include "entity_variant_dispatch.h"
-#include "entity_allocators.h"
 
 /* 0x80100270 */
 int16_t g_fireballBounceSpeeds[3][2] = {
@@ -353,4 +356,237 @@ extern SceneObjectFunc g_fireballVariantUpdates[];
 void Fireball_RunVariant(SceneObject *self)
 {
     ENTITY_HANDLER(self, g_fireballVariantUpdates, variant)(self);
+}
+
+/* 0x800F07AC */
+void Fireball_Burst(SceneObject *self)
+{
+    SceneObject *shard;
+    int i;
+    uint16_t spawnAt[3];
+
+    switch (self->variant) {
+        case 0:
+        case 4:
+            spawnAt[0] = self->position.components.x.parts.units;
+            spawnAt[1] = self->position.components.y.parts.units;
+            spawnAt[2] = self->position.components.z.parts.units;
+            Fireball_SpawnBurstSprite(spawnAt);
+            break;
+        case 1:
+            PlaySoundAt(SOUND_LARGE_EXPLOSION, &self->position.coordinates);
+            for (i = 0; i < 8; i++) {
+                shard = CreateStageObject();
+                if (shard != 0) {
+                    shard->flags = 1;
+                    shard->type = 1;
+                    shard->variant = 2;
+                    shard->spawnFlags |= 2;
+                    shard->position.components.x.value = self->position.components.x.value;
+                    shard->position.components.y.value = self->position.components.y.value;
+                    shard->position.components.z.value = self->position.components.z.value;
+                }
+                NEXT_RANDOM2();
+                spawnAt[0] = ((g_randomSeed & 0x1f) - 15) * 32 + self->position.components.x.parts.units;
+                spawnAt[1] = self->position.components.y.parts.units;
+                NEXT_RANDOM2();
+                spawnAt[2] = ((g_randomSeed & 0x1f) - 15) * 32 + self->position.components.z.parts.units;
+                Fireball_SpawnBurstSprite(spawnAt);
+            }
+            break;
+        case 3:
+            spawnAt[0] = self->position.components.x.parts.units;
+            spawnAt[1] = self->position.components.y.parts.units;
+            spawnAt[2] = self->position.components.z.parts.units;
+            Fireball_SpawnBurstSprite(spawnAt);
+            for (i = 0; i < 16; i++) {
+                shard = CreateStageObject();
+                if (shard != 0) {
+                    shard->flags = 1;
+                    shard->type = 1;
+                    shard->variant = 4;
+                    shard->spawnFlags |= 2;
+                    shard->position.components.x.value = self->position.components.x.value;
+                    shard->position.components.y.value = self->position.components.y.value;
+                    shard->position.components.z.value = self->position.components.z.value;
+                    COPY_FACING(shard->rotation, self->rotation);
+                }
+            }
+            break;
+    }
+    RemoveObject(self);
+}
+
+/* 0x800F063C */
+void Fireball_FallWithRandomDrift(SceneObject *self)
+{
+    ShotHitData *data = (ShotHitData *)&self->data;
+    uint32_t mapHits;
+    int bounced;
+    ShortVector position;
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[16];
+
+    if (self->step == 0) {
+        self->step = 1;
+        self->spawn.settings.spawnSetting = 0;
+        self->velocity.x = 0;
+        self->velocity.y = 1024;
+        self->velocity.z = -((NEXT_RANDOM2() & 0xf) << 7);
+        self->rotation.heading += ((NEXT_RANDOM2() & 0xf) - 7) * 64;
+    }
+    MoveEntityLocal((EntityBody *)self, self->velocity.x, self->velocity.y, self->velocity.z);
+    mapHits = MoveEntityWithMapCollision((EntityBody *)self);
+    bounced = ReflectAnglesOnCollision(&self->rotation, mapHits);
+    if (bounced != 0) {
+        ENTITY_START_STATE(self, 2);
+        return;
+    }
+    if ((data->hit.flags & HIT_TOUCH) != 0) {
+        ENTITY_START_STATE(self, 2);
+        return;
+    }
+    position.x = self->position.components.x.parts.units;
+    position.y = self->position.components.y.parts.units;
+    position.z = self->position.components.z.parts.units;
+    AddHitSphere(&position.x, &data->hit, (uint32_t)self->index << 24 | (HIT_RECORD_CONTACT_POINT | 0xc00008),
+                 (HIT_BODY | 1));
+    data->hit.flags = 0;
+    data->hit.x = self->position.components.x.parts.units;
+    data->hit.z = self->position.components.z.parts.units;
+    AddFireballSprite(&position.x, 0x2e0000ff, 32, 0);
+}
+
+/* 0x800F02F0 */
+void Fireball_ScatterEmber(SceneObject *self)
+{
+    ShotHitData *data = SHOT_HIT_DATA(self);
+    PaddedShortVector position;
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[16];
+
+    if (self->step == 0) {
+        self->step = 1;
+        self->velocity.x = 0;
+        self->acceleration.y = 32;
+        self->velocity.y = -((NEXT_RANDOM2() & 7) + 32) * 16;
+        self->velocity.z = -(NEXT_RANDOM2() & 0xf) * 16;
+        self->rotation.heading = (NEXT_RANDOM2() & 0xf) << 8;
+        self->spawn.settings.spawnSetting = NEXT_RANDOM2() & 0x1f;
+        self->spawn.settings.spawnSetting2 = 0;
+    }
+    position.x = self->position.components.x.parts.units;
+    position.y = self->position.components.y.parts.units;
+    position.z = self->position.components.z.parts.units;
+    AddFireballSprite(&position.x, 0x2e40c0ff, (signed char)self->spawn.settings.spawnSetting + 24, 1);
+    MoveEntityLocal((EntityBody *)self, self->velocity.x, self->velocity.y, self->velocity.z);
+    self->velocity.y += self->acceleration.y;
+    if (ReflectAnglesOnCollision(&self->rotation, MoveEntityWithMapCollision((EntityBody *)self)) != 0) {
+        ENTITY_START_STATE(self, 2);
+        return;
+    }
+    data->hit.flags = 0;
+    data->hit.x = self->position.components.x.parts.units;
+    data->hit.z = self->position.components.z.parts.units;
+    AddFireballSprite(&position.x, 0x2e4040ff, (signed char)self->spawn.settings.spawnSetting + 48, 1);
+}
+
+extern uint32_t g_pulseColors[6];
+
+/* 0x800F1B08 */
+uint32_t GetPulsingColor(uint32_t phase, int brightness)
+{
+    uint32_t blend;
+    int from;
+    int to;
+    uint32_t step;
+    uint32_t colorIndex;
+    uint32_t red;
+    uint32_t green;
+    uint32_t blue;
+    step = g_frameCounter >> 4;
+    blend = (g_frameCounter * 2) & 0x1f;
+    colorIndex = step + phase;
+    from = (colorIndex & 1) * 3;
+    to = ((colorIndex + 1) & 1) * 3;
+    red = (g_pulseColors[from] + ((g_pulseColors[to] - g_pulseColors[from]) * blend >> 5)) * brightness;
+    green = (g_pulseColors[from + 1] + ((g_pulseColors[to + 1] - g_pulseColors[from + 1]) * blend >> 5)) * brightness;
+    blue = (g_pulseColors[from + 2] + ((g_pulseColors[to + 2] - g_pulseColors[from + 2]) * blend >> 5)) * brightness;
+    return ((red >> 4) & 0xff) | ((green << 4) & 0xff00) | (((blue >> 4) & 0xff) << 16);
+}
+
+/* 0x800EFFCC */
+void Fireball_LobAtPlayer(SceneObject *self)
+{
+    ShotHitData *hitSphere = SHOT_HIT_DATA(self);
+    ShotHitData *hit = SHOT_HIT_DATA(self);
+    Player *player;
+    PaddedShortVector point;
+    PaddedShortVector previousPoint;
+    int flightTime;
+    int rise;
+    int result;
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[16];
+
+    player = &g_player;
+    if (self->step == 0) {
+        self->step = 1;
+        self->spawn.settings.spawnSetting = 0;
+        self->velocity.x = 0;
+        result = GetDistanceXZ(&player->position.coordinates, &self->position.coordinates);
+        flightTime = result / 512;
+        rise = (player->position.coordinates.y.parts.units - self->position.coordinates.y.parts.units) * 16;
+        if (flightTime == 0)
+            flightTime = 1;
+        self->velocity.z = -8192;
+        self->acceleration.y = 32;
+        self->velocity.y = (rise - (((flightTime * 32) * flightTime) >> 1)) / flightTime;
+    }
+    MoveLoopingSound(hitSphere->loopSound, &self->position.coordinates, 0);
+    Fireball_TurnTowardPlayer(self, 0, 1);
+    MoveEntityLocal((EntityBody *)self, self->velocity.x, self->velocity.y, self->velocity.z);
+    self->velocity.y += self->acceleration.y;
+    result = TestEntityMapCollision((EntityBody *)self);
+    if (result < 0) {
+        QueueMapPieceHit(result, 0x81);
+        if (MoveEntityWithMapCollision((EntityBody *)self) != 0) {
+            ENTITY_START_STATE(self, 2);
+            return;
+        }
+    }
+    if (hit->hit.flags & HIT_TOUCH) {
+        ENTITY_START_STATE(self, 2);
+        return;
+    }
+    point.x = self->position.coordinates.x.parts.units;
+    point.y = self->position.coordinates.y.parts.units;
+    point.z = self->position.coordinates.z.parts.units;
+    previousPoint.x = self->previousPosition.x.parts.units;
+    previousPoint.y = self->previousPosition.y.parts.units;
+    previousPoint.z = self->previousPosition.z.parts.units;
+    AddHitCapsule(&point.x, 96, &previousPoint.x, 96, &hit->hit, (uint32_t)self->index << 24 | 0xc05000,
+                  HIT_ATTACK | 0x40);
+    hit->hit.flags = 0;
+    hit->hit.x = self->position.coordinates.x.parts.units;
+    hit->hit.z = self->position.coordinates.z.parts.units;
+    AddFireballSprite(&point.x, 0x2e0000ff, 384, 0);
+    point.x = self->position.coordinates.x.parts.units +
+              ((g_sinTable64[(signed char)self->spawn.settings.spawnSetting] * 256) >> 12);
+    point.y = self->position.coordinates.y.parts.units +
+              ((g_sinTable64[(signed char)self->spawn.settings.spawnSetting] * 256) >> 12);
+    point.z = self->position.coordinates.z.parts.units;
+    AddFireballSprite(&point.x, 0x2e0080ff, 96, 1);
+    point.x = self->position.coordinates.x.parts.units;
+    point.y = self->position.coordinates.y.parts.units -
+              ((g_sinTable64[(signed char)self->spawn.settings.spawnSetting] * 256) >> 12);
+    point.z = self->position.coordinates.z.parts.units +
+              ((g_sinTable64[(signed char)self->spawn.settings.spawnSetting] * 256) >> 12);
+    AddFireballSprite(&point.x, 0x2e0080ff, 96, 1);
+    self->spawn.settings.spawnSetting = (self->spawn.settings.spawnSetting + 4) & 0x3f;
+    point.x = self->position.coordinates.x.parts.units;
+    point.y = GetEntityFloorHeight((EntityBody *)self);
+    point.z = self->position.coordinates.z.parts.units - 80;
+    GetMapCellZone(&self->position.coordinates);
+    Fireball_SpawnColoredStageUnit(self, (uint16_t *)&point, 0xff4040);
 }

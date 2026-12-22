@@ -1,8 +1,8 @@
+#include "calbania_event_1d.h"
+#include "entity.h"
 #include "entity_spawn.h"
 #include "player.h"
 #include "scene_script.h"
-#include "entity.h"
-#include "calbania_event_1d.h"
 
 /* Entities the camera script spawns. */
 /* 0x80108544 in DAT/ST1F01T.BIN, DAT/ST1F02T.BIN and DAT/ST1FT.BIN */

@@ -1,25 +1,23 @@
-#include "background_layer_data.h"
+#include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "entity.h"
+#include "entity_spawn.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
+#include "main_disc.h"
+#include "map_render_settings.h"
+#include "player.h"
+#include "scalar_types.h"
+#include "scene_actors.h"
 #include "stage_tables.h"
 #include "state_tables.h"
-
-#include "player.h"
-#include "scene_actors.h"
 #include "tron_story.h"
-#include "area_camera.h"
-#include "entity_spawn.h"
-#include "map_render_settings.h"
-#include "scalar_types.h"
-#include "main_disc.h"
 
 void UpdateGemeinschaftGlydeCar_TrainScenes(Actor *self);
 void UpdateTron_TrainScenes_Variant1(Actor *self);
 void UpdateTron_TrainScenes(Actor *self);
-void UpdateTron_Stage5301_TrainScenes(Actor *self);
 void UpdateTron_TrainScenes_Variant2(Actor *self);
 void UpdateBola_TrainScenes(Actor *self);
 void UpdateBirdbot_TrainScenes(Actor *self);
@@ -37,12 +35,6 @@ void UpdateCalincaTrain_TrainScenes(Model *self);
 /* 0x800EDBFC */
 ActorFunc g_stage53TronSubtypes[] = {
     UpdateTron_TrainScenes,
-    UpdateTron_TrainScenes_Variant1,
-    UpdateTron_TrainScenes_Variant2,
-};
-
-ActorFunc g_stage5301Stage53TronSubtypes[] = {
-    UpdateTron_Stage5301_TrainScenes,
     UpdateTron_TrainScenes_Variant1,
     UpdateTron_TrainScenes_Variant2,
 };
@@ -109,133 +101,6 @@ ActorFunc *g_stage53ActorTypes[124] = {
     0,
     /* 0x08 */ 0,
     g_stage53TronSubtypes,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    /* 0x10 */ 0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    /* 0x18 */ 0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    /* 0x20 */ 0,
-    0,
-    0,
-    0,
-    g_stage53BolaSubtypes,
-    0,
-    0,
-    0,
-    /* 0x28 */ 0,
-    0,
-    0,
-    0,
-    0,
-    g_stage53BirdbotSubtypes,
-    0,
-    0,
-    /* 0x30 */ 0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    /* 0x38 */ 0,
-    0,
-    g_stage53KlaymoorSubtypes,
-    0,
-    0,
-    0,
-    0,
-    0,
-    /* 0x40 */ 0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    /* 0x48 */ 0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    /* 0x50 */ 0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    /* 0x58 */ 0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    /* 0x60 */ 0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    /* 0x68 */ 0,
-    g_stage53GlydeSubtypes,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    /* 0x70 */ 0,
-    0,
-    g_stage53TeiselSubtypes,
-    0,
-    0,
-    0,
-    0,
-    0,
-    /* 0x78 */ 0,
-    0,
-    g_stage53GemeinschaftSubtypes,
-    g_stage53GemeinschaftGlydeCarSubtypes
-};
-
-ActorFunc *g_stage5301Stage53ActorTypes[124] = {
-    /* 0x00 */ 0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    /* 0x08 */ 0,
-    g_stage5301Stage53TronSubtypes,
     0,
     0,
     0,
@@ -718,38 +583,3 @@ MainDiscSegment g_stage53StageVoiceClipList[23] = {
 
 /* 0x800EE6DC */
 extern MainDiscSegment g_emptyVoiceClipsHigh[1];
-
-/* 0x800EF140 */
-EntitySpawn g_stage53Event61Slot0Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x09, 1, 0, 0, { 0, 0, 0, 0 }, 0, 0, 87, 0 },
-};
-
-/* 0x800EF154 */
-EntitySpawn g_stage53Event61Slot1Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_ACTOR, 0x02, 0x72, 1, 0, 0, { 0, 0, 0, 0 }, -56, 0, 149, 0 },
-};
-
-/* 0x800EF168 */
-EntitySpawn g_stage53Event61Slot2Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 2, SPAWN_ACTOR, 0x02, 0x69, 1, 0, 0, { 0, 0, 0, 0 }, 0, 0, 212, 0 },
-};
-
-/* 0x800EF17C */
-EntitySpawn g_stage53Event61Slot3Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 3, SPAWN_ACTOR, 0x02, 0x2D, 0, 0, 0, { 0, 0, 0, 0 }, -102, 0, -102, 0 },
-};
-
-/* 0x800EF2BC */
-EntitySpawn g_stage53Event62Slot0Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x09, 2, 0, 0, { 0, 0, 0, 0 }, 0, 0, 87, 0 },
-};
-
-/* 0x800EF2D0 */
-EntitySpawn g_stage53Event62Slot1Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_ACTOR, 0x02, 0x72, 2, 0, 0, { 0, 0, 0, 0 }, -56, 0, 149, 0 },
-};
-
-/* 0x800EF2E4 */
-EntitySpawn g_stage53Event62Slot2Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 2, SPAWN_MODEL, 0x0A, 0x4E, 0, 0, 0, { 0, 0, 0, 0 }, 0, -1152, 768, 3072 },
-};

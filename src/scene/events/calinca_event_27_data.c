@@ -1,7 +1,8 @@
 #include "scalar_types.h"
-#include "state_tables.h"
 #include "scene_data.h"
+#include "scene_event_steps.h"
 #include "scene_script.h"
+#include "state_tables.h"
 
 void CalincaEvent27_StandPlayer(EventScene *scene);
 void CalincaEvent27_SkatePlayerForward(EventScene *scene);
@@ -58,4 +59,15 @@ SceneWord g_calincaEvent27Area1CameraScript[19] = {
     SCENE_FOCUS_DRIFT(0, 0, 0),
     SCENE_ANGLE_DRIFT(0, 0, 0),
     SCENE_END,
+};
+
+void CalincaEvent27_StartDoorScene(EventScene *scene);
+void CalincaEvent27_RunTimelineAndTurnPair(EventScene *scene);
+void CalincaEvent27_ChangeAreaAndFinish(EventScene *scene);
+
+/* 0x800EF2C4 */
+EventSceneStepFunc g_calincaEvent27Steps[] = {
+    CalincaEvent27_StartDoorScene,
+    CalincaEvent27_RunTimelineAndTurnPair,
+    CalincaEvent27_ChangeAreaAndFinish,
 };

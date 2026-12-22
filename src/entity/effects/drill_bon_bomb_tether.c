@@ -1,7 +1,7 @@
-#include "entity.h"
 #include "beam_strip.h"
 #include "camera_orbit.h"
 #include "drill_bon_bomb_tether.h"
+#include "entity.h"
 #include "game_globals.h"
 #include "packet_tags.h"
 #include "scalar_types.h"
@@ -103,4 +103,12 @@ void DrawBeamBetweenTwoUnits(Unit *self)
         g_orderingTable[work->depth] = PACKET_ADDRESS(packet);
     } while (i < 2);
     self->spawn.settings.spawnSetting2++;
+}
+
+extern UnitFunc g_drillBonBombTetherSaulKadaRuinsCStates[];
+
+/* 0x800FF094 */
+void UpdateDrillBonBombTether_SaulKadaRuinsC(Unit *self)
+{
+    g_drillBonBombTetherSaulKadaRuinsCStates[self->state](self);
 }

@@ -1,31 +1,32 @@
+#include "angles.h"
+#include "callbacks_entity.h"
+#include "camera.h"
 #include "collision_shape.h"
+#include "common_unit_work.h"
+#include "dialogue_event.h"
+#include "drache_ships.h"
+#include "effects_small.h"
 #include "entity.h"
+#include "entity_views.h"
+#include "event_scene.h"
 #include "fixed_point.h"
+#include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "geetz_wingtip_trail_work.h"
+#include "hit_record.h"
+#include "kickable_can_states.h"
 #include "message_ids.h"
 #include "models_props.h"
-#include "scalar_types.h"
-#include "struct_copies.h"
-#include "state_tables.h"
-#include "scene_objects.h"
-#include "random.h"
-#include "player_views.h"
 #include "player.h"
-#include "hit_record.h"
-#include "geetz_wingtip_trail_work.h"
-#include "flag_names.h"
-#include "event_scene.h"
-#include "entity_views.h"
-#include "effects_small.h"
-#include "drache_ships.h"
-#include "dialogue_event.h"
-#include "common_unit_work.h"
-#include "callbacks_entity.h"
-#include "angles.h"
-#include "camera.h"
+#include "player_views.h"
+#include "random.h"
+#include "scalar_types.h"
+#include "scene_objects.h"
 #include "sound_names.h"
+#include "state_tables.h"
+#include "struct_copies.h"
 #include "collision_angles.h"
 
 
@@ -231,5 +232,14 @@ void KickableCan_ShowLandingMessage(Model *self)
         }
     } else {
         data->riderHeightData.timer--;
+    }
+}
+
+/* 0x800EDB84 */
+void UpdateKickableCan(Model *self)
+{
+    g_kickableCanStates[self->state](self);
+    if (self->flags & ENTITY_VISIBLE) {
+        AddShadow((struct EntityBody *)self, 32, 256, 0);
     }
 }

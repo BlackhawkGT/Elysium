@@ -1,6 +1,7 @@
 #include "area_camera.h"
 #include "area_door.h"
 #include "area_signal.h"
+#include "auto_nav.h"
 #include "background_layer_data.h"
 #include "callback_adapters.h"
 #include "callbacks.h"
@@ -580,15 +581,6 @@ extern ActorFunc g_birdbotVariant0States[];
 /* 0x80106F9C */
 uint8_t g_ninoShipDockUnusedBirdbotBytes[4] = { 1, 9, 10, 11 };
 
-void FlyingShipDockProps_Init(Model *self);
-void FlyingShipDockProps_RunVariant(Model *self);
-
-/* 0x8010752C */
-ModelFunc g_flyingShipDockPropsStates[] = {
-    FlyingShipDockProps_Init,
-    FlyingShipDockProps_RunVariant,
-};
-
 /* 0x80107534 */
 uint8_t g_flyingShipDockPropsUnusedModels[4] = { 0, 1, 2, 3 };
 
@@ -726,12 +718,6 @@ CollisionShape g_loopingAnimatedModelCollisionShape = {
     -32, 32, -32, 32, -32, 32,
 };
 
-/* 0x801077CC */
-MuttiGunSpot g_muttiGunCollisionTables[6] = {
-    { 104, 0, -192, -1024 }, { 104, 0, -32, -1024 }, { 104, 0, 128, -1024 },
-    { -104, 0, -192, 1024 }, { -104, 0, -32, 1024 }, { -104, 0, 128, 1024 },
-};
-
 /* 0x80107734 */
 extern NinoProtectedStructureSetting g_ninoProtectedStructureSettings[4];
 
@@ -748,114 +734,6 @@ extern signed char g_quadrantDirections[5];
 extern uint8_t g_quadrantDirectionsPadding;
 /* 0x80107BC2 */
 extern uint16_t g_quadrantDirectionsPadding2;
-
-/* clang-format off */
-/* 0x80107D60 */
-EntitySpawn g_ninoEvent39Slot1Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_ACTOR, 0x02, 0x54, 0, 0, 0, { 0, 0, 0, 0 }, 0, -2048, 0, 0 },
-};
-/* clang-format on */
-
-/* clang-format off */
-/* 0x80107D74 */
-EntitySpawn g_ninoEvent39GlydesAirship[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 2, SPAWN_ACTOR, 0x02, 0x54, 0, 1, 0, { 0, 0, 0, 0 }, 0, -2048, 0, 0 },
-};
-/* clang-format on */
-
-/* clang-format off */
-/* 0x80107D88 */
-EntitySpawn g_ninoEvent39GlydeTalking[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 3, SPAWN_ACTOR, 0x02, 0x69, 0, 0, 0, { 0, 0, 0, 0 }, 0, -16, 192, 0 },
-};
-/* clang-format on */
-
-/* clang-format off */
-/* 0x80107D9C */
-EntitySpawn g_ninoEvent39GlydeStanding[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 4, SPAWN_ACTOR, 0x02, 0x69, 0, 1, 0, { 0, 0, 0, 0 }, 0, -16, 192, 0 },
-};
-/* clang-format on */
-
-/* clang-format off */
-/* 0x80107DB0 */
-EntitySpawn g_ninoEvent39Variant3Birdbot[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 5, SPAWN_ACTOR, 0x02, 0x2D, 2, 3, 0, { 0, 0, 0, 0 }, 96, 0, -96, 1664 },
-};
-/* clang-format on */
-
-/* clang-format off */
-/* 0x80107DC4 */
-EntitySpawn g_ninoEvent39BlinkingBirdbot[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 6, SPAWN_ACTOR, 0x02, 0x2D, 2, 4, 0, { 0, 0, 0, 0 }, 0, 0, -96, 2048 },
-};
-/* clang-format on */
-
-/* clang-format off */
-/* 0x80107DD8 */
-EntitySpawn g_ninoEvent39Variant2Birdbot[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 7, SPAWN_ACTOR, 0x02, 0x2D, 2, 2, 0, { 0, 0, 0, 0 }, -96, 0, -96, 2304 },
-};
-/* clang-format on */
-
-/* clang-format off */
-/* 0x80107DEC */
-EntitySpawn g_ninoEvent39Variant1Birdbot[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 8, SPAWN_ACTOR, 0x02, 0x2D, 2, 1, 0, { 0, 0, 0, 0 }, 0, 48, -256, 0 },
-};
-/* clang-format on */
-
-/* clang-format off */
-/* 0x80107E00 */
-EntitySpawn g_ninoEvent39LoopingAnimatedModel[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 9, SPAWN_ACTOR, 0x02, 0x6A, 0, 0, 0, { 1, 0, 0, 0 }, 0, 48, -256, 0 },
-};
-/* clang-format on */
-
-/* clang-format off */
-/* 0x80107E14 */
-EntitySpawn g_ninoEvent39Variant0Birdbot1[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 10, SPAWN_ACTOR, 0x02, 0x2D, 2, 0, 0, { 0, 0, 0, 0 }, 128, 32, 80, 3072 },
-};
-/* clang-format on */
-
-/* clang-format off */
-/* 0x80107E28 */
-EntitySpawn g_ninoEvent39Variant0Birdbot2[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 11, SPAWN_ACTOR, 0x02, 0x2D, 2, 0, 0, { 0, 0, 0, 0 }, -128, 32, 80, 1024 },
-};
-/* clang-format on */
-
-/* clang-format off */
-/* 0x80107E3C */
-EntitySpawn g_ninoEvent39Birdbots[2] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 12, SPAWN_ACTOR, 0x02, 0x2D, 2, 0, 0, { 0, 0, 0, 0 }, -128, 96, -224, 256 },
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 13, SPAWN_ACTOR, 0x02, 0x2D, 2, 0, 0, { 0, 0, 0, 0 },    0,  0,    0,   0 },
-};
-/* clang-format on */
-
-/* clang-format off */
-/* 0x80107E64 */
-EntitySpawn g_ninoEvent39Johnny[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 14, SPAWN_ACTOR, 0x02, 0x5C, 0, 1, 0, { 0, 0, 0, 0 }, -2816, -2049, -1920, 1024 },
-};
-/* clang-format on */
-
-/* clang-format off */
-/* 0x80107E78 */
-EntitySpawn g_ninoEvent39Guildmaster[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 15, SPAWN_ACTOR, 0x02, 0x5B, 0, 1, 0, { 0, 0, 0, 0 }, -2834, -2049, -1983, 1024 },
-};
-/* clang-format on */
-
-/* clang-format off */
-/* 0x80107E8C */
-EntitySpawn g_ninoEvent39Entities[3] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 16, SPAWN_ACTOR, 0x02, 0x02, 0,  1, 0, { 0, 0, 0, 0 },    -2816, -2049, -1850,  1024 },
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 17, SPAWN_ACTOR, 0x02, 0x00, 0, 29, 0, { 0, 129, 1, MESSAGE_NINO_SHIP_DOCK_DONE_FOR_WORKER_TALK }, -2816, -2048,  -896, 63744 },
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 18, SPAWN_ACTOR, 0x02, 0x00, 0, 30, 0, { 1, 129, 0, MESSAGE_NINO_SHIP_DOCK_WORRIED_WORKER_TALK }, -2816, -2048,  -640, 65216 },
-};
-/* clang-format on */
 
 /* 0x80108408 */
 extern MapSpriteEntry g_ninoIslandRoom0MapSprites[13];
@@ -874,6 +752,144 @@ extern MapSpriteEntry g_ninoIslandRoom6MapSprites[5];
 
 /* 0x801085F8 */
 extern MapSpriteEntry g_ninoIslandRoom7To14MapSprites[5];
+
+/* 0x800FEC54 */
+AutoNavMarker g_ninoShipDockAutoNavExits[32] = {
+    { 0x79ED0017, 0, 0 },
+    { 0xF6E50119, 528, 304 },
+    { 0x8E50119, 448, 0 },
+    { 0xE200011B, 0, 0 },
+    { 281, 0, 0 },
+    { 0xE5000119, -80, -704 },
+    { 539, 704, -384 },
+    { 77, -384, 680 },
+    { 0xE50C011B, -448, 0 },
+    { 24, -800, 128 },
+    { 25, -512, 880 },
+    { 25, -1664, 1824 },
+    { 25, 1600, -1424 },
+    { 260, -1472, -768 },
+    { 25, -2448, 3168 },
+    { 536, -512, 128 },
+    { 21, 2016, 400 },
+    { 22, -2016, -1424 },
+    { 23, -624, -2016 },
+    { 536, 768, 1928 },
+    { 281, -768, 1928 },
+    { 25, -768, 1444 },
+    { 26, 1472, 272 },
+    { 282, -1600, -720 },
+    { 27, -1600, 720 },
+    { 283, 80, 1472 },
+    { 795, -720, -1600 },
+    { 1051, 720, -1600 },
+    { 53, 0, 0 },
+    { 281, -832, -80 },
+    { 281, 96, 448 },
+    { 281, -224, 448 },
+};
+
+/* 0x800FED54 */
+uint32_t g_ninoShipDockAutoNavAreas[18] = {
+    0x1000104, 0x101001B, 0x102011A, 0x103004D, 0x1040035, 0x305011B, 0x108021B, 0x2090218, 0x10B1015,
+    0x10C1016, 0x20D1017, 0x10F1018, 0x5101019, 0x8151119, 0x11D101A, 0x11E131B, 0x11F141B, 0x7B8FFFF,
+};
+
+/* 0x801079B0 */
+ShipDockPoint g_ninoShipDockTargetSpot[10] = {
+    { -2464, 3040 }, { 2176, -2688 }, { 1152, 2560 },  { -1280, 2560 },  { -2048, -768 },
+    { -2560, -768 }, { 0, -2560 },    { -2432, 1280 }, { -2432, -2304 }, { -3072, -2304 },
+};
+
+/* 0x801079D8 */
+ShipDockRoutePoint g_ninoShipDockRoute0[5] = {
+    /* 0 */ { 1, 0xC0, 0, 0 },
+    /* 1 */ { 2, 0x40, 0, 0 },
+    /* 2 */ { 3, 0xC0, 0, 0 },
+    /* 3 */ { 0, 0x40, 0, 0 },
+    /* 4 */ { 0, 0, 2, 0 },
+};
+
+/* 0x801079EC */
+ShipDockRoutePoint g_ninoShipDockRoute1[5] = {
+    /* 0 */ { 1, 0xC0, 0, 0 },
+    /* 1 */ { 2, 0x40, 0, 0 },
+    /* 2 */ { 1, 0x40, 0, 0 },
+    /* 3 */ { 6, 0xC0, 0, 0 },
+    /* 4 */ { 6, 0xC0, 2, 0 },
+};
+
+/* 0x80107A00 */
+ShipDockRoutePoint g_ninoShipDockRoute2[2] = {
+    /* 0 */ { 5, 0xC0, 0, 0 },
+    /* 1 */ { 0, 0, 2, 0 },
+};
+
+/* 0x80107A08 */
+ShipDockRoutePoint g_ninoShipDockRoute3[2] = {
+    /* 0 */ { 7, 0xC0, 0, 0xD0 },
+    /* 1 */ { 0, 0, 2, 0 },
+};
+
+/* 0x80107A10 */
+ShipDockRoutePoint g_ninoShipDockRoute4[6] = {
+    /* 0 */ { 1, 0xC0, 0, 0 },
+    /* 1 */ { 2, 0x40, 0, 0 },
+    /* 2 */ { 3, 0xC0, 0, 0 },
+    /* 3 */ { 0, 0x40, 0, 0 },
+    /* 4 */ { 8, 0x40, 0, 0 },
+    /* 5 */ { 9, 0, 1, 0 },
+};
+
+/* 0x80107A28 */
+ShipDockRoutePoint g_ninoShipDockRoute6[3] = {
+    /* 0 */ { 5, 0xC0, 0, 0 },
+    /* 1 */ { 8, 0x40, 0, 0 },
+    /* 2 */ { 9, 0, 1, 0 },
+};
+
+/* 0x80107A34 */
+ShipDockRoutePoint g_ninoShipDockRoute7[3] = {
+    /* 0 */ { 7, 0xC0, 0, 0xD0 },
+    /* 1 */ { 8, 0x40, 0, 0 },
+    /* 2 */ { 9, 0, 1, 0 },
+};
+
+/* 0x80107A40 */
+ShipDockRoutePoint g_ninoShipDockRoute8[4] = {
+    /* 0 */ { 1, 0xC0, 0, 0 },
+    /* 1 */ { 2, 0x40, 0, 0 },
+    /* 2 */ { 3, 0xC0, 0, 0 },
+    /* 3 */ { 0, 0, 1, 0 },
+};
+
+/* 0x80107A50 */
+ShipDockRoutePoint g_ninoShipDockRoute9[4] = {
+    /* 0 */ { 1, 0xC0, 0, 0 },
+    /* 1 */ { 2, 0x40, 0, 0 },
+    /* 2 */ { 1, 0x40, 0, 0 },
+    /* 3 */ { 6, 0xC0, 1, 0 },
+};
+
+/* 0x80107A60 */
+ShipDockRoutePoint g_ninoShipDockRoute10[2] = {
+    /* 0 */ { 5, 0xC0, 0, 0 },
+    /* 1 */ { 0, 0, 1, 0 },
+};
+
+/* 0x80107A68 */
+ShipDockRoutePoint g_ninoShipDockRoute11[2] = {
+    /* 0 */ { 7, 0xC0, 0, 0xD0 },
+    /* 1 */ { 0, 0, 1, 0 },
+};
+
+/* 0x80107A70 */
+ShipDockRoutePoint *g_ninoShipDockRoutes[16] = {
+    g_ninoShipDockRoute0, g_ninoShipDockRoute1, g_ninoShipDockRoute2,  g_ninoShipDockRoute3,
+    g_ninoShipDockRoute4, g_ninoShipDockRoute1, g_ninoShipDockRoute6,  g_ninoShipDockRoute7,
+    g_ninoShipDockRoute8, g_ninoShipDockRoute9, g_ninoShipDockRoute10, g_ninoShipDockRoute11,
+    g_ninoShipDockRoute4, g_ninoShipDockRoute1, g_ninoShipDockRoute6,  g_ninoShipDockRoute7,
+};
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_nino_ship_dock_data[] = {

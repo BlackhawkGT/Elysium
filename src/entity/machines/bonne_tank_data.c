@@ -1,8 +1,8 @@
-#include "state_tables.h"
-#include "townsperson_kimotoma_states.h"
 #include "bonne_tank_scene_steps.h"
 #include "game_functions.h"
 #include "scalar_types.h"
+#include "state_tables.h"
+#include "townsperson_kimotoma_states.h"
 
 void BonneTank_Init(Actor *self);
 void BonneTank_RunVariant(Actor *self);
@@ -53,11 +53,6 @@ ActorSceneFunc g_bonneTankVariant5SceneSteps[] = {
 };
 
 /* 0x800F9424 in DAT/ST2901T.BIN */
-uint8_t g_bonneTankTurnDelays[16] = {
+uint8_t g_leopordoTurnDelays[16] = {
     60, 45, 60, 75, 60, 45, 60, 75, 45, 60, 30, 60, 75, 60, 30, 60,
-};
-
-/* 0x800F9444 in DAT/ST2901T.BIN */
-uint8_t g_leopordoSightDelays[24] = {
-    90, 120, 90, 60, 90, 120, 90, 60, 90, 60, 90, 120, 90, 30, 90, 120, 241, 22, 241, 21, 239, 22, 0, 0,
 };

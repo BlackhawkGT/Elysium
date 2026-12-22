@@ -1,6 +1,6 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
 #include "effect_functions.h"
 #include "entity.h"
@@ -13,13 +13,14 @@
 #include "message_ids.h"
 #include "message_trigger_controllers.h"
 #include "player.h"
+#include "saul_kada_group_triggers.h"
+#include "saul_kada_ruins_map.h"
 #include "scalar_types.h"
 #include "staff_roll_steps.h"
 #include "stage_palette_fades.h"
 #include "stage_tables.h"
 #include "state_tables.h"
 #include "treasure_chest_contents.h"
-#include "saul_kada_ruins_map.h"
 
 void UpdateWojigaironShot(SceneObject *self);
 void UpdateLobbedShot(SceneObject *self);
@@ -33,18 +34,14 @@ void UpdateNakel(Actor *self);
 void UpdateShoebafun(Actor *self);
 void UpdateKoni(Actor *self);
 void UpdateBalKacche_SaulKada(Actor *self);
-void UpdateBalKacche_Sleeper(Actor *self);
-void UpdateRaceHourglass(Model *self);
 void UpdateFlameTrail(Model *self);
-void SaulKadaRuinsE_UpdateBazookaRocket(SceneObject *self);
 void UpdateFlameSpray(SceneObject *self);
-void SaulKadaRuinsE_UpdateBazookaRocket2(SceneObject *self);
-void UpdateDrillBonChasingBomb_SaulKadaRuins(SceneObject *self);
 void UpdateEnergyBallBurst(Unit *self);
 void UpdateScreenWave(Unit *self);
 void UpdateShoebafunSparkle(Unit *self);
 void UpdateSightCheck(SmallEntity *self);
 void UpdateSaulKadaRuinsEGroupTrigger(SmallEntity *self);
+void UpdateSaulKadaRuinsLavaSmoke(SmallEntity *self);
 void UpdateSaulKadaRuinsLavaSmoke_SaulKadaRuinsB(SmallEntity *self);
 
 /* 0x800F97B8 */
@@ -141,13 +138,6 @@ ModelFunc g_saulKadaRuinsEModelType32Subtypes[] = {
 ModelFunc g_saulKadaRuinsEModelType4CSubtypes[] = {
     UpdateMothSporeCloud,
 };
-
-extern ActorFunc g_saulKadaRuinsEGolbeshSubtypes[];
-extern ActorFunc g_saulKadaRuinsETreasureChestSubtypes[];
-extern ActorFunc g_saulKadaRuinsENakelSubtypes[];
-extern ActorFunc g_saulKadaRuinsEShoebafunSubtypes[];
-extern ActorFunc g_saulKadaRuinsEKoniSubtypes[];
-extern ActorFunc g_saulKadaRuinsEBalKaccheSubtypes[];
 
 /* 0x800F97D8 */
 ActorFunc *g_saulKadaRuinsEActorTypes[104] = {
@@ -662,7 +652,7 @@ StageAreaUpdate *g_saulKadaRuinsEStageAreaUpdates[] = {
     g_saulKadaRuinsEAreaUpdatesStory14To20,
 };
 
-extern const TreasureChestContents g_treasureChestContents0[];
+extern TreasureChestContents g_treasureChestContents0[];
 
 /* 0x800FAE80 */
 extern const TreasureChestContents *g_treasureChestContents[1];
@@ -678,9 +668,12 @@ extern ModelFunc g_risingSmokePuffsStates[3];
    it), then eight halfwords. The smoke puffs start from fixed values and read none of this. */
 extern uint32_t g_unusedRisingSmokePuffData[7];
 
+extern uint8_t g_noLavaSmokeMapPieces[];
 extern uint8_t g_saulKadaRuinsBNoLavaSmokeMapPieces[];
 extern uint8_t g_lavaSmokeMapPieces1Copy[];
+extern uint8_t g_lavaSmokeMapPieces2[];
 extern uint8_t g_saulKadaRuinsBLavaSmokeMapPieces2[];
+extern uint8_t g_lavaSmokeMapPieces3[];
 extern uint8_t g_saulKadaRuinsBLavaSmokeMapPieces3[];
 
 /* 0x800FB4E0 */
@@ -918,7 +911,7 @@ EntitySpawn g_saulKadaRuinsESaulKadaRuinsMessageTrigger[1] = {
 /* clang-format on */
 
 /* 0x800FAC20 */
-extern const TreasureChestContents g_treasureChestContents0[76];
+extern TreasureChestContents g_treasureChestContents0[76];
 
 /* 0x800FAF00 */
 extern uint8_t g_mimicWakeSteps[8];
@@ -952,6 +945,33 @@ extern MapItemMarker g_saulKadaRuinsRoom17MapMarkers[4];
 
 /* 0x800FB6B8 */
 extern MapItemMarker g_saulKadaRuinsRoom26MapMarkers[3];
+
+void RunSaulKadaRuinsEGroupTrigger(SmallEntity *self);
+void InitializeSaulKadaRuinsEGroupTrigger(SmallEntity *trigger);
+void SaulKadaRuinsE_RunSpawnerKind(SmallEntity *self);
+
+/* 0x800FB44C in DAT/ST34T.BIN */
+SmallEntityFunc g_saulKadaRuinsEGroupTriggerStates[] = {
+    InitializeSaulKadaRuinsEGroupTrigger,
+    RunSaulKadaRuinsEGroupTrigger,
+    SaulKadaRuinsE_RunSpawnerKind,
+};
+
+/* 0x800FB458 */
+SmallEntityFunc g_saulKadaRuinsEGroupTriggerVariants[] = {
+    SaulKadaRuinsE_StartGroupsByX,
+    SaulKadaRuinsE_SpawnGroup4Once,
+    SpawnTriggerGroup5Once,
+    SaulKadaRuinsE_StartGroup6Or7,
+};
+
+/* 0x800FB468 */
+SmallEntityFunc g_saulKadaRuinsESpawnerVariants[] = {
+    SaulKadaRuinsE_StartGroup0Or1ByX,
+    SaulKadaRuinsE_SpawnGroup4Once,
+    SpawnTriggerGroup5Once,
+    SpawnTriggerGroup6Once,
+};
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_saul_kada_ruins_e_data[] = {

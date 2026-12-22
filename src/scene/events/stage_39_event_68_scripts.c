@@ -1,8 +1,8 @@
+#include "entity.h"
 #include "entity_spawn.h"
 #include "late_scene_entry_steps.h"
 #include "player.h"
 #include "scene_script.h"
-#include "entity.h"
 
 /* Entities the camera script spawns and removes. */
 /* 0x800F1FC0 */

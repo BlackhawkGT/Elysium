@@ -39,7 +39,7 @@ typedef char MainTaskModeBlockSizeCheck[sizeof(MainTaskModeBlock) == 20 ? 1 : -1
 extern DiscScreenRestoreState g_discScreenRestoreState;
 extern MainTaskModeBlock g_savedMainTaskModes;
 #define g_mainTaskModes (*(MainTaskModeBlock *)&g_screenFadeState)
-extern const MainDiscStateCallback g_discRestartSteps[3];
+extern MainDiscStateCallback g_discRestartSteps[3];
 extern DrawArea g_discScreenDrawAreas[3][2];
 extern uint8_t g_discSavedScreenMode;
 

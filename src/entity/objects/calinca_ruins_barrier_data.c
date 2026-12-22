@@ -1,7 +1,7 @@
 #include "calinca_barrier_states.h"
-#include "state_tables.h"
 #include "collision_shape.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void CalincaRuinsBarrier_Init(Actor *self);
 void CalincaRuinsBarrier_BlockOrVanish(Actor *self);

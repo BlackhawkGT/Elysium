@@ -1,10 +1,19 @@
 #include "angles.h"
+#include "area_camera.h"
 #include "area_transition.h"
 #include "audio_functions.h"
+#include "audio_listener.h"
+#include "background_layer_sources.h"
+#include "background_layers.h"
+#include "callbacks.h"
+#include "callbacks_entity.h"
+#include "common_map.h"
 #include "controller.h"
 #include "dialogue_event.h"
+#include "drache_ships.h"
 #include "effect_sprite.h"
 #include "entity.h"
+#include "entity_descriptor_creation.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
 #include "event_scene_views.h"
@@ -16,48 +25,43 @@
 #include "gameplay_state.h"
 #include "item_ids.h"
 #include "items.h"
-#include "map_piece.h"
-#include "menu_functions.h"
-#include "player.h"
-#include "player_functions.h"
-#include "player_position_words.h"
-#include "player_struct.h"
-#include "player_views.h"
-#include "scalar_types.h"
-#include "scene_data.h"
-#include "scene_functions.h"
-#include "spawn_group_queries.h"
-#include "stage_data.h"
-#include "stage_event_state.h"
-#include "stage_functions.h"
-#include "state_tables.h"
-#include "title_screen.h"
-#include "units.h"
-#include "world_functions.h"
-#include "world_units.h"
-#include "area_camera.h"
-#include "background_layer_sources.h"
-#include "background_layers.h"
-#include "drache_ships.h"
-#include "entity_descriptor_creation.h"
-#include "player_input_views.h"
-#include "save_state_views.h"
-#include "stage_55.h"
-#include "stage_loading.h"
-#include "sulphur_bottom_stage.h"
-#include "trigger_spawner.h"
-#include "weapon_functions.h"
-#include "callbacks.h"
-#include "callbacks_entity.h"
 #include "main_controller_poll.h"
-#include "message_functions.h"
-#include "wrapped_weapon_updates.h"
-#include "zimmerman_variant1_steps.h"
-#include "common_map.h"
 #include "main_resource_bits.h"
 #include "main_resource_updates.h"
 #include "main_task_switch.h"
+#include "map_piece.h"
+#include "menu_functions.h"
+#include "message_functions.h"
+#include "message_trigger_controllers.h"
+#include "message_triggers_near_player.h"
+#include "player.h"
+#include "player_functions.h"
+#include "player_input_views.h"
+#include "player_position_words.h"
+#include "player_struct.h"
+#include "player_views.h"
+#include "save_state_views.h"
+#include "scalar_types.h"
+#include "scene_data.h"
+#include "scene_functions.h"
+#include "scene_message_triggers.h"
 #include "sound_names.h"
+#include "spawn_group_queries.h"
+#include "stage_55.h"
+#include "stage_data.h"
+#include "stage_event_state.h"
+#include "stage_functions.h"
+#include "stage_loading.h"
+#include "state_tables.h"
+#include "sulphur_bottom_stage.h"
+#include "title_screen.h"
+#include "trigger_spawner.h"
+#include "units.h"
+#include "weapon_functions.h"
+#include "world_functions.h"
+#include "world_units.h"
+#include "wrapped_weapon_updates.h"
+#include "zimmerman_variant1_steps.h"
 
 /* 0x800E7570 */
 void UpdateTutorialArea2(StageEventState *state)
@@ -271,4 +275,174 @@ void UpdateTutorialArea0(StageEventState *state)
         g_mainFlowStateAll = 2;
         RestartCurrentTask(MainFlowTaskLoop);
     }
+}
+
+/* 0x800ED540 */
+void TutorialHints_StartDialogueOnCrossingXForward(SmallEntity *trigger)
+{
+    Player *player = &g_player;
+    uint8_t type = trigger->variant;
+    int requirement = trigger->position.y;
+    switch (type) {
+        case 3:
+            if (requirement != -1 && !IsGameFlagSet(requirement))
+                return;
+            break;
+        case 8:
+            if (player->equippedSpecialWeapon != requirement)
+                return;
+            break;
+    }
+    if (player->position.components.x.parts.units >= trigger->position.x &&
+        player->previousPosition.x.parts.units < trigger->position.x)
+        StartDialogueAndSetFlag(trigger);
+}
+
+/* 0x800ED5FC */
+void TutorialHints_StartDialogueOnCrossingXBack(SmallEntity *trigger)
+{
+    Player *player = &g_player;
+    uint8_t type = trigger->variant;
+    int requirement = trigger->position.y;
+    switch (type) {
+        case 4:
+            if (requirement != -1 && !IsGameFlagSet(requirement))
+                return;
+            break;
+        case 9:
+            if (player->equippedSpecialWeapon != requirement)
+                return;
+            break;
+    }
+    if (player->position.components.x.parts.units <= trigger->position.x &&
+        player->previousPosition.x.parts.units > trigger->position.x)
+        StartDialogueAndSetFlag(trigger);
+}
+
+/* 0x800ED6B8 */
+void TutorialHints_StartDialogueOnCrossingZForward(SmallEntity *trigger)
+{
+    Player *player = &g_player;
+    uint8_t type = trigger->variant;
+    int requirement = trigger->position.y;
+    switch (type) {
+        case 5:
+            if (requirement != -1 && !IsGameFlagSet(requirement))
+                return;
+            break;
+        case 10:
+            if (player->equippedSpecialWeapon != requirement)
+                return;
+            break;
+    }
+    if (player->position.components.z.parts.units >= trigger->position.z &&
+        player->previousPosition.z.parts.units < trigger->position.z)
+        StartDialogueAndSetFlag(trigger);
+}
+
+/* 0x800ED774 */
+void TutorialHints_StartDialogueOnCrossingZBack(SmallEntity *trigger)
+{
+    Player *player = &g_player;
+    uint8_t type = trigger->variant;
+    int requirement = trigger->position.y;
+    switch (type) {
+        case 6:
+            if (requirement != -1 && !IsGameFlagSet(requirement))
+                return;
+            break;
+        case 11:
+            if (player->equippedSpecialWeapon != requirement)
+                return;
+            break;
+    }
+    /* Like the forward check, this tests the previous Z with <, unlike the X version. */
+    if (player->position.components.z.parts.units <= trigger->position.z &&
+        player->previousPosition.z.parts.units < trigger->position.z)
+        StartDialogueAndSetFlag(trigger);
+}
+
+/* 0x800ED8C8 */
+void TutorialHints_StartDialogueForEquippedWeapon(SmallEntity *trigger)
+{
+    if (g_player.equippedSpecialWeapon == trigger->position.x)
+        StartDialogueAndSetFlag(trigger);
+}
+
+/* 0x800ED830 */
+void TutorialHints_StartDialogueWhenAllFlagsSet(SmallEntity *self)
+{
+    int setCount = 0;
+    short *flag = (short *)&self->position;
+    unsigned int count = 2;
+    do {
+        if (*flag != -1)
+            setCount += IsGameFlagSet(*flag);
+        else
+            ++setCount;
+        ++flag;
+    } while (count-- > 0);
+    if (setCount == 3)
+        StartDialogueAndSetFlag(self);
+}
+
+/* 0x800ED2E4 */
+void UpdateTutorialHints(SmallEntity *self)
+{
+    if (self->variant == 0xff) {
+        g_player.life = g_player.maxLife;
+        return;
+    }
+    switch (self->state) {
+        case 0:
+            if ((g_storyProgress & 0xFF) > (signed char)self->spawn.settings.spawnSetting3) {
+                RemoveSmallEntity(self);
+                return;
+            }
+            ++self->state;
+        case 1:
+            if (g_eventSceneFlags || g_dialogueEvent.active)
+                return;
+            if (self->extra.heading != -1 && IsGameFlagSet(*(uint16_t *)&self->extra.heading)) {
+                RemoveSmallEntity(self);
+                return;
+            }
+            g_tutorialHintVariants[self->variant](self);
+            return;
+        case 2:
+            RemoveSmallEntity(self);
+            return;
+    }
+}
+
+/* 0x800ED3F8 */
+void TutorialHints_StartDialogueNow(SmallEntity *trigger)
+{
+    StartDialogueAndSetFlag(trigger);
+}
+
+/* 0x800ED418 */
+void TutorialHints_StartDialogueIfPlayerNearXZ(SmallEntity *self)
+{
+    VECTOR_DECL;
+    if (!self->step) {
+        self->step = 1;
+        return;
+    }
+    VECTOR_FILL(self);
+    if (GetDistanceXZ(g_playerPos, &position) <= radius * 256)
+        StartDialogueAndSetFlag(self);
+    else
+        RemoveSmallEntity(self);
+}
+
+/* 0x800ED4B8 */
+void TutorialHints_StartDialogueIfPlayerNear3D(SmallEntity *self)
+{
+    VECTOR_DECL;
+    VECTOR_FILL(self);
+    if (GetDistance3D(g_playerPos, &position) <= radius * 256)
+        StartDialogueAndSetFlag(self);
+    else
+        RemoveSmallEntity(self);
 }

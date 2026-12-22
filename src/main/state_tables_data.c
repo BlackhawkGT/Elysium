@@ -11,7 +11,7 @@ DiscFileRecord *g_discFileTables[2] = {
 
 #if MML2_REGION_JP
 /* 0x80068280 */
-DiscFileRecord g_discFileRecords[349] = {
+DiscFileRecord g_discFileRecords[350] = {
     { 23, 68, 0x544F4F42 },
     { 24, 0x69800, 0x582D5350 },
     { 237, 28672, 1 },
@@ -361,10 +361,11 @@ DiscFileRecord g_discFileRecords[349] = {
     { 0x35DD1, 0x97B400, 0x4640001 },
     { 0x36E71, 0xBD5800, 0x4640001 },
     { 0x38331, 0x56B000, 0x4640001 },
+    { 0x38CB1, 0x475C400, 0x1640001 },
 };
 #else
 /* 0x80068280 */
-DiscFileRecord g_discFileRecords[349] = {
+DiscFileRecord g_discFileRecords[350] = {
     { 23, 68, 0x544F4F42 },
     { 24, 0x69800, 0x582D5350 },
     { 237, 28672, 1 },
@@ -714,14 +715,8 @@ DiscFileRecord g_discFileRecords[349] = {
     { 0x35591, 0x87BC00, 0x4640001 },
     { 0x36471, 0xA68800, 0x4640001 },
     { 0x376B1, 0x5C6400, 0x4640001 },
+    { 0x380D1, 0x475C400, 0x1640001 },
 };
-#endif
-
-/* 0x800692DC - the first sector of XA/ST40_37.XA, the file after the last one g_discFileRecords lists */
-#if MML2_REGION_JP
-uint32_t g_lastXaFileSector = 232625;
-#else
-uint32_t g_lastXaFileSector = 229585;
 #endif
 
 /* 0x80069464 - what GetDiscFileName returns for every file in this build; the prototype's disc debug display

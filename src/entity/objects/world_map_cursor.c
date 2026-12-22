@@ -1,27 +1,27 @@
-#include "world_map_cursor_tables.h"
-#include "zimmerman_glyde_gun.h"
-#include "world_functions.h"
-#include "struct_copies.h"
-#include "scalar_types.h"
-#include "save_data.h"
-#include "player_views.h"
-#include "player.h"
-#include "models_misc.h"
-#include "main_resource_sound_dispatch.h"
-#include "indexed_entity_records.h"
-#include "game_macros.h"
-#include "game_globals.h"
-#include "game_functions.h"
-#include "fixed_point.h"
-#include "entity_views.h"
-#include "entity.h"
-#include "effects_small.h"
-#include "drill_bon.h"
-#include "callbacks_entity.h"
 #include "angles.h"
-#include "world_map_cursor.h"
+#include "callbacks_entity.h"
+#include "drill_bon.h"
+#include "effects_small.h"
+#include "entity.h"
 #include "entity_allocators.h"
 #include "entity_animation_functions.h"
+#include "entity_views.h"
+#include "fixed_point.h"
+#include "game_functions.h"
+#include "game_globals.h"
+#include "game_macros.h"
+#include "indexed_entity_records.h"
+#include "main_resource_sound_dispatch.h"
+#include "models_misc.h"
+#include "player.h"
+#include "player_views.h"
+#include "save_data.h"
+#include "scalar_types.h"
+#include "struct_copies.h"
+#include "world_functions.h"
+#include "world_map_cursor.h"
+#include "world_map_cursor_tables.h"
+#include "zimmerman_glyde_gun.h"
 
 /* 0x800E9258 */
 WorldMapCursorData g_worldMapCursorData = {
@@ -144,4 +144,24 @@ void WorldMapCursor_UpdateCursor(Model *self)
         }
         self->step++;
     }
+}
+
+/* 0x800E7338 */
+void WorldMapCursor_UpdateCursorOrFollower(Model *self)
+{
+    if (*(signed char *)&self->spawn.settings.spawnSetting4 == 0) {
+        WorldMapCursor_UpdateCursor(self);
+        return;
+    }
+    WorldMapCursor_FollowCursor(self);
+}
+
+/* 0x800E77C4 */
+void WorldMapCursor_UpdateLinkedIconOrFollower(Model *self)
+{
+    if (*(signed char *)&self->spawn.settings.spawnSetting4 == 0) {
+        WorldMapCursor_UpdateLinkedIcon(self);
+        return;
+    }
+    WorldMapCursor_FollowLinkedIcon(self);
 }

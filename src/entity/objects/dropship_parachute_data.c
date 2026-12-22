@@ -1,13 +1,13 @@
-#include "dropship_parachute.h"
-#include "state_tables.h"
-#include "common_entity_dispatchers.h"
-#include "entity_pool_updates.h"
-#include "palette_fade.h"
 #include "blade_arm_wall_flash.h"
-#include "handler_tables.h"
-#include "parachute_cord.h"
+#include "common_entity_dispatchers.h"
 #include "drill_bon_bomb_tether.h"
+#include "dropship_parachute.h"
+#include "entity_pool_updates.h"
+#include "handler_tables.h"
+#include "palette_fade.h"
+#include "parachute_cord.h"
 #include "rising_puff_sprites.h"
+#include "state_tables.h"
 
 /* 0x800EC9B8 */
 DropshipParachuteAction g_dropshipParachuteStates[] = {

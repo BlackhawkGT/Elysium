@@ -349,3 +349,128 @@ FaceAnimation g_bluecherOpeningPart1MouthAnimations[] = {
     /* 5 */ g_bluecherOpeningPart1MouthAnimation5,
     /* 6 */ g_bluecherOpeningPart1MouthAnimation6,
 };
+
+/* 0x800F57B0 */
+FaceStep g_bluecherOpeningPart2EyeAnimation0[] = {
+    FACE_SHOW_STOP(8, 1),
+};
+
+/* 0x800F57B4 */
+FaceStep g_bluecherOpeningPart2EyeAnimation1[] = {
+    FACE_SHOW_STOP(9, 1),
+};
+
+/* 0x800F57B8 */
+FaceStep g_bluecherOpeningPart2EyeAnimation2[] = {
+    FACE_SHOW_STOP(11, 1),
+};
+
+/* 0x800F57BC */
+FaceStep g_bluecherOpeningPart2EyeAnimation3[] = {
+    FACE_SHOW_STOP(12, 1),
+};
+
+/* 0x800F57C0 */
+FaceStep g_bluecherOpeningPart2EyeAnimation4[] = {
+    FACE_SHOW(13, 1),
+    FACE_SHOW_STOP(12, 1),
+};
+
+/* 0x800F57C8 */
+FaceStep g_bluecherOpeningPart2EyeAnimation5[] = {
+    FACE_SHOW_STOP(13, 1),
+};
+
+/* 0x800F57CC */
+FaceStep g_bluecherOpeningPart2EyeAnimation6[] = {
+    FACE_SHOW(10, 3),
+    FACE_SHOW(9, 3),
+    FACE_SHOW_STOP(8, 1),
+};
+
+/* 0x800F57D8 */
+FaceStep g_bluecherOpeningPart2EyeAnimation7[] = {
+    FACE_SHOW(10, 3),
+    FACE_SHOW(9, 3),
+    FACE_SHOW_STOP(11, 1),
+};
+
+/* 0x800F57E4 */
+FaceStep g_bluecherOpeningPart2EyeAnimation8[3] = {
+    /* 0 */ FACE_SHOW(10, 3),
+    /* 1 */ FACE_SHOW(9, 3),
+    /* 2 */ FACE_SHOW_STOP(12, 1),
+};
+
+/* 0x800F57F0 */
+FaceAnimation g_bluecherOpeningPart2EyeAnimations[9] = {
+    g_bluecherOpeningPart2EyeAnimation0, g_bluecherOpeningPart2EyeAnimation1, g_bluecherOpeningPart2EyeAnimation2,
+    g_bluecherOpeningPart2EyeAnimation3, g_bluecherOpeningPart2EyeAnimation4, g_bluecherOpeningPart2EyeAnimation5,
+    g_bluecherOpeningPart2EyeAnimation6, g_bluecherOpeningPart2EyeAnimation7, g_bluecherOpeningPart2EyeAnimation8,
+};
+
+/* 0x800F534C */
+FaceStep g_bluecherSulphurBottomSceneEyeAnimation0[] = {
+    FACE_SHOW(1, 3),
+    FACE_SHOW(2, 3),
+    FACE_SHOW_STOP(0, 1),
+};
+
+/* 0x800F5358 */
+FaceStep g_bluecherSulphurBottomSceneEyeAnimation1[] = {
+    FACE_SHOW(2, 3),
+    FACE_SHOW_STOP(1, 1),
+};
+
+/* 0x800F5360 */
+FaceStep g_bluecherSulphurBottomSceneEyeAnimation2[2] = {
+    /* 0 */ FACE_SHOW(2, 3),
+    /* 1 */ FACE_SHOW_STOP(0, 1),
+};
+
+/* 0x800F5368 in DAT/ST3AT.BIN */
+FaceAnimation g_bluecherSulphurBottomSceneEyeAnimations[3] = {
+    g_bluecherSulphurBottomSceneEyeAnimation0,
+    g_bluecherSulphurBottomSceneEyeAnimation1,
+    g_bluecherSulphurBottomSceneEyeAnimation2,
+};
+
+/* 0x800F5374 */
+FaceStep g_bluecherSulphurBottomSceneMouthAnimation0[8] = {
+    /* 0 */ FACE_SHOW(2, 4),
+    /* 1 */ FACE_SHOW(0, 4),
+    /* 2 */ FACE_SHOW(1, 4),
+    /* 3 */ FACE_SHOW(0, 4),
+    /* 4 */ FACE_SHOW(2, 4),
+    /* 5 */ FACE_SHOW(1, 4),
+    /* 6 */ FACE_SHOW(2, 4),
+    /* 7 */ FACE_SHOW_LOOP(0, 4),
+};
+
+/* 0x800F5394 in DAT/ST3AT.BIN */
+FaceAnimation g_bluecherSulphurBottomSceneMouthAnimations[1] = {
+    g_bluecherSulphurBottomSceneMouthAnimation0,
+};
+
+/* 0x800F5814 */
+FaceStep g_bluecherOpeningPart2MouthAnimation0[] = {
+    FACE_SHOW_STOP(8, 1),
+};
+
+/* 0x800F5818 */
+FaceStep g_bluecherOpeningPart2MouthAnimation1[] = {
+    FACE_SHOW_STOP(11, 1),
+};
+
+/* 0x800F581C */
+FaceStep g_bluecherOpeningPart2MouthAnimation2[] = {
+    FACE_SHOW(9, 4), FACE_SHOW(8, 4),  FACE_SHOW(10, 4), FACE_SHOW(8, 4),
+    FACE_SHOW(9, 4), FACE_SHOW(10, 4), FACE_SHOW(9, 4),  FACE_SHOW_LOOP(8, 4),
+};
+
+/* 0x800F583C */
+FaceAnimation g_bluecherOpeningPart2MouthAnimations[3] = {
+    /* 0 */ g_bluecherOpeningPart2MouthAnimation0,
+    /* 1 */ g_bluecherOpeningPart2MouthAnimation1,
+    /* 2 */ g_bluecherOpeningPart2MouthAnimation2,
+};

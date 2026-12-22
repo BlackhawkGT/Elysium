@@ -9,9 +9,10 @@
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
 #include "player.h"
+#include "position_math_functions.h"
 #include "scalar_types.h"
 #include "state_tables.h"
-#include "position_math_functions.h"
+#include "struct_copies.h"
 
 /* 0x800EBA54 */
 void PaperAirplane_Glide(Model *self)
@@ -79,4 +80,16 @@ void PaperAirplane_Init(Model *self)
     self->rotation.roll = 0;
     self->maxLife = life;
     self->life = life;
+}
+
+extern void (*g_paperAirplaneStates[])(Model *self);
+
+/* 0x800EB930 */
+void UpdatePaperAirplane(Model *self)
+{
+    self->previousPosition = self->position.coordinates;
+    SAVE_PREVIOUS_FACING(self);
+    self->wasAirborne = self->airborne;
+    self->wasOnEntity = self->onEntity;
+    g_paperAirplaneStates[self->state](self);
 }

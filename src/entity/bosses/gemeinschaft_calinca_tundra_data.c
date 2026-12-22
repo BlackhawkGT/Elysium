@@ -1,8 +1,8 @@
+#include "collision_shape.h"
 #include "entity_helpers.h"
 #include "gemeinschaft_janfoden.h"
-#include "state_tables.h"
 #include "scalar_types.h"
-#include "collision_shape.h"
+#include "state_tables.h"
 
 void Gemeinschaft_CalincaTundra_Init(Actor *self);
 void Gemeinschaft_CalincaTundra_SpawnGlydeCar(Actor *self);
@@ -63,4 +63,25 @@ CollisionShape g_gemeinschaftTrainScenesCollisionShape = { -32, 32, -192, 0, -32
 /* 0x80101270 */
 uint32_t g_servbotMoleVoices[8] = {
     0, 1, 2, 0, 1, 2, 0, 1,
+};
+
+/* 0x800FD698 */
+PaddedShortVector g_gemeinschaftBreakSpots[2] = {
+    { 204, -495, 8, 0 },
+    { -95, -708, -399, 0 },
+};
+
+/* 0x800FD6A8 */
+uint8_t g_gemeinschaftDamageThresholds[8] = {
+    5, 5, 4, 4, 3, 3, 0, 0,
+};
+
+/* 0x800FD6B0 - zero bytes nothing reads */
+uint8_t g_unusedGemeinschaftBytes[24] = {
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+};
+
+/* 0x800FD678 */
+uint16_t g_servbotExtraTumbleSpeeds[16] = {
+    0, 8, 16, 24, 0, 8, 16, 24, 0, 8, 16, 24, 0, 8, 16, 24,
 };

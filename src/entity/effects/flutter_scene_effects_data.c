@@ -1,3 +1,4 @@
+#include "collision_shape.h"
 #include "effect_sprite.h"
 #include "scalar_types.h"
 #include "state_tables.h"
@@ -69,4 +70,45 @@ SpriteKeyframe g_arcUntilCollisionKeyframes[3][16] = {
 CollisionShape g_arcAndSpawnCollisionShape[2] = {
     { -32, 32, -32, 32, -32, 32 },
     { -48, 48, -48, 48, -48, 48 },
+};
+
+/* 0x800F0B9C */
+CollisionShape g_arcAndBounceCollisionShape = { -24, 24, -24, 24, -24, 24 };
+
+/* 0x800F0858 */
+uint8_t g_arcUntilCollisionKeyframeSettings[24] = {
+    44, 0, 192, 61, 0, 0, 0, 0, 44, 0, 192, 61, 0, 0, 0, 0, 44, 0, 192, 61, 0, 0, 0, 0,
+};
+
+/* 0x800F0774 */
+uint16_t g_flutterTintStartValues[6] = {
+    32, 64, 96, 48, 36, 0,
+};
+
+/* 0x800F0794 */
+SpriteKeyframe g_arcAndSpawnKeyframes[1][16] = {
+    {
+        { 0x2C808080, 0, 64, 31, 95, 4, 0, 4, 19 },
+        { 0x2C707070, 32, 64, 63, 95, 2, 0, 4, 19 },
+        { 0x2C606060, 64, 64, 95, 95, 2, 0, 4, 19 },
+        { 0x2C505050, 96, 64, 127, 95, 2, 0, 4, 19 },
+        { 0x2C404040, 128, 64, 159, 95, 2, 0, 4, 19 },
+        { 0x2C303030, 160, 64, 191, 95, 2, 0, 4, 19 },
+        { 0x2C202020, 192, 64, 223, 95, 2, 0, 4, 19 },
+        { 0x2C101010, 224, 64, 255, 95, 2, 255, 4, 19 },
+        { 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+        { 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+        { 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+        { 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+        { 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+        { 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+        { 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+        { 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+    },
+};
+
+/* 0x800F0854 */
+uint16_t g_arcAndSpawnStartValues[2] = {
+    96,
+    0,
 };

@@ -1,5 +1,6 @@
-#include "background_layer_data.h"
+#include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
 #include "entity.h"
 #include "entity_pool_updates.h"
@@ -7,15 +8,14 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
-#include "player.h"
-#include "stage_tables.h"
-#include "state_tables.h"
-#include "sulphur_bottom_stage.h"
-#include "scalar_types.h"
-#include "area_camera.h"
 #include "map_render_settings.h"
 #include "map_rooms.h"
 #include "message_ids.h"
+#include "player.h"
+#include "scalar_types.h"
+#include "stage_tables.h"
+#include "state_tables.h"
+#include "sulphur_bottom_stage.h"
 
 void UpdateTownsperson(Actor *self);
 void RunDoorScene0(EventScene *scene);

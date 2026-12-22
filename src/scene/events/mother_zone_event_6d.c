@@ -1,46 +1,52 @@
 #include "angles.h"
+#include "area_transition.h"
+#include "audio_functions.h"
+#include "callbacks.h"
 #include "camera.h"
 #include "controller.h"
+#include "effect_functions.h"
 #include "effect_sprite.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
 #include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
 #include "item_ids.h"
 #include "items.h"
 #include "main_disc.h"
+#include "main_resource_updates.h"
+#include "main_state_words.h"
+#include "main_video_task.h"
 #include "menu_functions.h"
+#include "menus.h"
 #include "message_functions.h"
+#include "mother_zone_scene_steps.h"
 #include "player.h"
 #include "player_functions.h"
+#include "player_struct.h"
 #include "player_views.h"
 #include "random.h"
 #include "render_functions.h"
 #include "scalar_types.h"
 #include "scene_data.h"
+#include "scene_event_control.h"
 #include "scene_functions.h"
+#include "screen_fade_state.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
+#include "struct_copies.h"
 #include "units.h"
 #include "world_units.h"
-#include "player_struct.h"
-#include "area_transition.h"
-#include "audio_functions.h"
-#include "screen_fade_state.h"
-#include "effect_functions.h"
-#include "entity_allocators.h"
-#include "scene_event_control.h"
-#include "struct_copies.h"
-#include "mother_zone_scene_steps.h"
-#include "game_player_animation.h"
-#include "main_resource_updates.h"
 
 /* 0x800F7D08 */
 void MotherZoneEvent6D_HideSera(EventScene *scene)
@@ -367,5 +373,196 @@ void MotherZoneEvent6D_SpawnSeraAndExplosions(EventScene *scene)
     }
     if (scene->actorTimeData.data.motherZone6D.playerSpeed != 0) {
         MoveEntityLocal((EntityBody *)player, 0, 0, scene->actorTimeData.data.motherZone6D.playerSpeed);
+    }
+}
+
+/* 0x800F757C */
+void MotherZoneEvent6D_ChangeToStaffRollAndFinish(EventScene *scene)
+{
+    Player *player = &g_player;
+    AreaTransition *transition = &g_areaTransition;
+    switch (scene->phase) {
+        case 0:
+            StartVibration(0, VIBRATION_STOP);
+            RequestPlayerAnimation(PLAYER_ANIMATION_STAND, 0, PLAYER_ANIMATION_RESTART);
+            ControlEntityPools(POOLS_ALL_BUT_PLAYER, POOLS_REMOVE);
+            ResetAllMessageBoxes(0);
+            if (IsCurrentStreamPlaying() != 0) {
+                BeginCurrentStreamFade(8);
+            }
+            scene->phase++;
+        case 1:
+            if (IsCurrentStreamStopped() != 0 && g_screenFadeState.direction == 0) {
+                scene->phase++;
+                transition->state = 2;
+                transition->placement = 0;
+                transition->doorId = 0;
+                transition->doorParam = 0;
+                transition->stage = 0x57;
+                transition->area = 0;
+                transition->posX = 0;
+                transition->posY = -1;
+                transition->posZ = 0;
+                transition->angle = 0;
+                transition->fadeIn = 0xff;
+                transition->fadeOut = 0xc;
+            }
+            break;
+        case 2:
+            if (transition->state != 0) {
+                return;
+            }
+            ReleasePlayerFromEvent();
+            RestoreSceneControlLock();
+            player->airborne = 0;
+            player->flags |= ENTITY_VISIBLE;
+            player->handMesh = 0;
+            player->otherHandMesh = 0;
+            g_randomSeed = NEXT_RANDOM_SEED2(scene->actorTimeData.data.motherZone6D.savedSeed);
+            SetPendingVoiceClipSeek(-1);
+            FinishEventScene();
+            return;
+    }
+}
+
+/* 0x800F7B58 */
+void MotherZoneEvent6D_WalkPlayerInAndPose(EventScene *scene)
+{
+    Player *player = &g_player;
+    short speed;
+    if (scene->cueTime == 0) {
+        EVENT_RESET_CUE_PHASES(scene);
+        FIObjectPlaced(&g_player); /* frame interpolation */
+        player->position.components.x.value = WORLD_UNITS(128);
+        player->position.components.y.value = 0;
+        player->position.components.z.value = WORLD_UNITS(151);
+        player->rotation.heading = 0;
+    }
+    switch (scene->cueTime) {
+        case 0:
+            RequestPlayerAnimation(0x83, 0, PLAYER_ANIMATION_RESTART);
+            scene->actorTimeData.data.motherZone6D.playerSpeed = -81;
+            break;
+        case 66:
+            scene->actorTimeData.data.motherZone6D.playerSpeed = -98;
+            break;
+        case 71:
+            scene->actorTimeData.data.motherZone6D.playerSpeed = -32;
+            break;
+        case 77:
+            scene->actorTimeData.data.motherZone6D.playerSpeed = 0;
+            FIObjectPlaced(&g_player); /* frame interpolation */
+            player->position.components.z.value = -0xe00000;
+            break;
+        case 120:
+            RequestPlayerAnimation(0x85, 0, PLAYER_ANIMATION_RESTART);
+            break;
+        case 65:
+            RequestPlayerAnimation(0x84, 0, PLAYER_ANIMATION_RESTART);
+            break;
+        case 1540:
+            RequestPlayerAnimation(0x86, 0, PLAYER_ANIMATION_RESTART);
+            HoldPlayerEyes(&scene->playerFace, 0x17);
+            HoldPlayerMouth(&scene->playerFace, 0x16);
+            break;
+        /* Any two numbers from 0x79 to 0x603 compile the same here. */
+        case 256:
+        case 512:
+        case 1550:
+            break;
+        case 1680:
+            RequestPlayerAnimation(0x87, 0, PLAYER_ANIMATION_RESTART);
+            HoldPlayerEyes(&scene->playerFace, 0x17);
+            HoldPlayerMouth(&scene->playerFace, 0x14);
+            break;
+    }
+    speed = scene->actorTimeData.data.motherZone6D.playerSpeed;
+    if (speed != 0) {
+        MoveEntityLocal((EntityBody *)player, 0, 0, speed);
+    }
+}
+
+/* 0x800F7F78 */
+void MotherZoneEvent6D_ShowPlayerAndPlaceYuna(EventScene *scene)
+{
+    EntityBody *actor;
+    if (scene->cueTime == 0) {
+        EVENT_RESET_CUE_PHASES(scene);
+        g_player.flags |= ENTITY_VISIBLE;
+        actor = scene->entitiesData.bodies[1];
+        FIObjectPlaced(actor); /* frame interpolation */
+        actor->position.components.x.value = 0xffd00000;
+        actor->position.components.y.value = 0;
+        actor->position.components.z.value = 0xff680000;
+        actor->rotation.heading = 3072;
+        actor = scene->entitiesData.bodies[2];
+        FIObjectPlaced(actor); /* frame interpolation */
+        actor->position.components.x.value = 0x200000;
+        actor->position.components.y.value = 0;
+        actor->position.components.z.value = 0xff700000;
+        actor->rotation.heading = 3072;
+    }
+}
+
+/* 0x800F7F4C */
+void MotherZoneEvent6D_HidePlayer(EventScene *scene)
+{
+    if (scene->cueTime == 0) {
+        EVENT_RESET_CUE_PHASES(scene);
+        g_playerFlags &= ~ENTITY_VISIBLE;
+    }
+}
+
+/* 0x800F7FE0 */
+void MotherZoneEvent6D_PlayerTalksAndFadeToWhite(EventScene *scene)
+{
+    if (scene->cueTime == 0) {
+        EVENT_RESET_CUE_PHASES(scene);
+    }
+    switch (scene->cuePhase) {
+        case 0:
+            switch (scene->cueTime) {
+                case 0:
+                    RequestPlayerAnimation(0x8c, 0, PLAYER_ANIMATION_RESTART);
+                    HoldPlayerEyes(&scene->playerFace, 0x21);
+                    HoldPlayerMouth(&scene->playerFace, 0x1e);
+                    return;
+                case 40:
+                    SetMouthAnimation(&scene->playerFace, 2, 0);
+                    return;
+                case 130:
+                    SetEyeAnimation(&scene->playerFace, 5, 0);
+                    SetMouthAnimation(&scene->playerFace, 2, 0);
+                    return;
+                case 200:
+                    RequestPlayerAnimation(0x8d, 0, PLAYER_ANIMATION_RESTART);
+                    SetEyeAnimation(&scene->playerFace, 4, 0);
+                    SetMouthAnimation(&scene->playerFace, 3, 0);
+                    return;
+                case 260:
+                    SetMouthAnimation(&scene->playerFace, 3, 0);
+                    return;
+                case 67:
+                case 142:
+                case 240:
+                case 290:
+                    HoldPlayerMouth(&scene->playerFace, 0x1e);
+                    return;
+                case 320:
+                    HoldPlayerEyes(&scene->playerFace, 0x1e);
+                    HoldPlayerMouth(&scene->playerFace, 0x21);
+                    return;
+                case 350:
+                    StartScreenFade(FADE_OUT_TO_WHITE_SLOWER, 0);
+                    scene->flags |= EVENT_SKIP_LOCKED;
+                    scene->cuePhase++;
+                    break;
+            }
+            break;
+        case 1:
+            if (g_screenFadeDirection == 0) {
+                EVENT_START_STEP(scene, 2);
+            }
+            break;
     }
 }

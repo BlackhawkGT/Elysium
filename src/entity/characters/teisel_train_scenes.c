@@ -1,59 +1,143 @@
-#include "frame_counter.h"
 #include "blitzkrieg.h"
 #include "boss_functions.h"
 #include "callbacks_entity.h"
+#include "character_functions.h"
 #include "collision_shape.h"
 #include "drache_ships.h"
+#include "drill_bon.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
 #include "entity_helpers.h"
+#include "entity_model_parts.h"
 #include "event_scene.h"
+#include "face_animation.h"
 #include "fixed_point.h"
+#include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "jagd_krabbe.h"
+#include "libgte.h"
+#include "menu_data.h"
+#include "minimap_runtime_state.h"
+#include "model_part_transform_views.h"
 #include "models_misc.h"
+#include "player.h"
+#include "player_position_words.h"
+#include "player_record.h"
 #include "player_struct.h"
 #include "player_views.h"
 #include "random.h"
+#include "reaverbot_functions.h"
+#include "roll_ending.h"
 #include "scalar_types.h"
 #include "scene_actors.h"
 #include "scene_entity_functions.h"
+#include "scene_spawn_helpers.h"
+#include "sera.h"
+#include "shop_menu.h"
 #include "stage_data.h"
+#include "stage_spawn_record_views.h"
 #include "state_tables.h"
 #include "struct_copies.h"
+#include "tanks.h"
+#include "teisel_ending.h"
+#include "teisel_kimotoma.h"
+#include "teisel_sulphur_bottom.h"
+#include "teisel_train_scenes.h"
 #include "townsperson.h"
+#include "tron_story.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
 #include "wrapped_weapon_updates.h"
-#include "menu_data.h"
-#include "tanks.h"
-#include "minimap_runtime_state.h"
-#include "stage_spawn_record_views.h"
-#include "teisel_kimotoma.h"
-#include "player_position_words.h"
-#include "scene_spawn_helpers.h"
-#include "sera.h"
-#include "shop_menu.h"
-#include "player_record.h"
-#include "teisel_train_scenes.h"
-#include "teisel_sulphur_bottom.h"
-#include "teisel_ending.h"
-#include "libgte.h"
-#include "player.h"
-#include "character_functions.h"
-#include "face_animation.h"
-#include "flag_names.h"
-#include "tron_story.h"
-#include "reaverbot_functions.h"
-#include "roll_ending.h"
-#include "drill_bon.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
-#include "entity_model_parts.h"
-#include "model_part_transform_views.h"
+
+/* 0x800EE748 */
+CollisionShape g_teiselTrainScenesCollisionShape = { -32, 32, -192, 0, -32, 32 };
+
+/* 0x800EEB30 */
+CollisionShape g_teiselTrainScenesVariant1CollisionShape = { -32, 32, -192, 0, -32, 32 };
+
+/* 0x800F9630 */
+FaceCue g_teiselSulphurBottomApplyCuesEyeCues[3] = {
+    /* 0 */ { 0, 1, 0 },
+    /* 1 */ { 437, 1, 0 },
+    /* 2 */ { FACE_CUES_END, 0, 0 },
+};
+
+/* 0x800F963C */
+FaceCue g_teiselSulphurBottomApplyCuesMouthCues[8] = {
+    /* 0 */ { 0, 0, 0 },
+    /* 1 */ { 10, 1, 0 },
+    /* 2 */ { 84, 0, 0 },
+    /* 3 */ { 123, 1, 0 },
+    /* 4 */ { 275, 0, 0 },
+    /* 5 */ { 437, 2, 0 },
+    /* 6 */ { 650, 0, 0 },
+    /* 7 */ { FACE_CUES_END, 0, 0 },
+};
+
+/* 0x800F965C */
+FaceCue g_teiselApplyMotionCuesEyeCues[7] = {
+    /* 0 */ { 0, 0, 0 },
+    /* 1 */ { 260, 2, 0 },
+    /* 2 */ { 494, 4, 0 },
+    /* 3 */ { 715, 6, 0 },
+    /* 4 */ { 1007, 7, 0 },
+    /* 5 */ { 1077, 6, 0 },
+    /* 6 */ { FACE_CUES_END, 0, 0 },
+};
+
+/* 0x800F9678 */
+FaceCue g_teiselApplyMotionCuesMouthCues[21] = {
+    /* 0 */ { 0, 0, 0 },
+    /* 1 */ { 10, 1, 0 },
+    /* 2 */ { 117, 0, 0 },
+    /* 3 */ { 129, 1, 0 },
+    /* 4 */ { 191, 0, 0 },
+    /* 5 */ { 260, 2, 0 },
+    /* 6 */ { 387, 0, 0 },
+    /* 7 */ { 447, 2, 0 },
+    /* 8 */ { 485, 0, 0 },
+    /* 9 */ { 494, 4, 0 },
+    /* 10 */ { 710, 5, 0 },
+    /* 11 */ { 715, 0, 0 },
+    /* 12 */ { 1007, 6, 0 },
+    /* 13 */ { 1027, 1, 0 },
+    /* 14 */ { 1053, 0, 0 },
+    /* 15 */ { 1077, 2, 0 },
+    /* 16 */ { 1215, 0, 0 },
+    /* 17 */ { 1239, 2, 0 },
+    /* 18 */ { 1319, 3, 0 },
+    /* 19 */ { 1339, 7, 0 },
+    /* 20 */ { FACE_CUES_END, 0, 0 },
+};
+
+extern ActorFunc g_teiselKimotomaStates[2];
+
+extern ActorSceneFunc g_teiselKimotomaBlitzkriegDefeatedSceneSteps[];
+
+extern Handler g_teiselSulphurBottomStates[];
+
+extern ActorDataSceneFunc g_teiselTrainScenesVariant2Actions[];
+
+extern FaceAnimation g_teiselEndingEyeAnimations[];
+extern FaceAnimation g_teiselEndingMouthAnimations[];
+
+extern CollisionShape g_teiselEndingCollisionShape;
+
+extern FaceAnimation g_teiselTrainScenesVariant2EyeAnimations[];
+extern FaceAnimation g_teiselTrainScenesVariant2MouthAnimations[];
+extern CollisionShape g_teiselTrainScenesVariant2CollisionShape;
+
+extern ActorDataSceneFunc g_teiselTrainScenesVariant2States[];
+
+extern ActorDataSceneFunc g_teiselTrainScenesVariant1Actions[];
+
+extern ActorDataSceneFunc g_teiselTrainScenesVariant1States[];
 
 /* 0x800EE970 */
 void Teisel_Kimotoma_Init(Actor *self)
@@ -142,42 +226,6 @@ void Teisel_ApplyMotionCues(Actor *self, EventScene *scene)
             break;
     }
     AdvanceMotionTrackCues(self, g_teiselApplyMotionCuesEyeCues, g_teiselApplyMotionCuesMouthCues);
-}
-
-/* 0x800F298C */
-void Blitzkrieg_ChargeUnderground(Actor *self)
-{
-    self->position.components.y.value = WORLD_UNITS(155);
-    switch (self->phase) {
-        case 0:
-            g_blitzkriegData->soundTimer = 0;
-            g_blitzkriegData->extra.timer = (NEXT_RANDOM2() & 0x1f) + 48;
-            g_blitzkriegData->statusData.status &= ~BLITZKRIEG_HIT;
-            self->headPitchData.speedLimit = -640;
-            self->acceleration.z = -72;
-            self->velocity.y = 0;
-            self->acceleration.y = 0;
-            self->turnSpeed = 128;
-            self->phase++;
-        case 1:
-            TurnEntityToward((EntityBody *)self, (uint32_t)g_blitzkriegData->headingToPlayer, (int)self->turnSpeed);
-            MoveEntityLocal((EntityBody *)self, 0, 0, (int)self->velocity.z);
-            if (g_blitzkriegData->playerDistance < 1024) {
-                self->phase++;
-            }
-            break;
-        case 2:
-            MoveEntityLocal((EntityBody *)self, 0, 0, (int)self->velocity.z);
-            if (0x400000 < self->position.components.x.parts.units * self->position.components.x.parts.units +
-                               self->position.components.z.parts.units * self->position.components.z.parts.units) {
-                Blitzkrieg_SetupSharedMotion(self, 3);
-                self->step = 6;
-                ENTITY_RESET_PHASE(self);
-                break;
-            }
-            break;
-    }
-    Blitzkrieg_MoveWithSharedLevel(self);
 }
 
 /* 0x800EEAC0 */
@@ -923,69 +971,6 @@ void UpdateTeisel_Ending(Actor *self)
     AdvanceFaceAnimation(self, &track->faceData.face);
 }
 
-/* 0x800EE748 */
-CollisionShape g_teiselTrainScenesCollisionShape = { -32, 32, -192, 0, -32, 32 };
-
-/* 0x800EEB30 */
-CollisionShape g_teiselTrainScenesVariant1CollisionShape = { -32, 32, -192, 0, -32, 32 };
-
-/* 0x800F9630 */
-FaceCue g_teiselSulphurBottomApplyCuesEyeCues[3] = {
-    /* 0 */ { 0, 1, 0 },
-    /* 1 */ { 437, 1, 0 },
-    /* 2 */ { FACE_CUES_END, 0, 0 },
-};
-
-/* 0x800F963C */
-FaceCue g_teiselSulphurBottomApplyCuesMouthCues[8] = {
-    /* 0 */ { 0, 0, 0 },
-    /* 1 */ { 10, 1, 0 },
-    /* 2 */ { 84, 0, 0 },
-    /* 3 */ { 123, 1, 0 },
-    /* 4 */ { 275, 0, 0 },
-    /* 5 */ { 437, 2, 0 },
-    /* 6 */ { 650, 0, 0 },
-    /* 7 */ { FACE_CUES_END, 0, 0 },
-};
-
-/* 0x800F965C */
-FaceCue g_teiselApplyMotionCuesEyeCues[7] = {
-    /* 0 */ { 0, 0, 0 },
-    /* 1 */ { 260, 2, 0 },
-    /* 2 */ { 494, 4, 0 },
-    /* 3 */ { 715, 6, 0 },
-    /* 4 */ { 1007, 7, 0 },
-    /* 5 */ { 1077, 6, 0 },
-    /* 6 */ { FACE_CUES_END, 0, 0 },
-};
-
-/* 0x800F9678 */
-FaceCue g_teiselApplyMotionCuesMouthCues[21] = {
-    /* 0 */ { 0, 0, 0 },
-    /* 1 */ { 10, 1, 0 },
-    /* 2 */ { 117, 0, 0 },
-    /* 3 */ { 129, 1, 0 },
-    /* 4 */ { 191, 0, 0 },
-    /* 5 */ { 260, 2, 0 },
-    /* 6 */ { 387, 0, 0 },
-    /* 7 */ { 447, 2, 0 },
-    /* 8 */ { 485, 0, 0 },
-    /* 9 */ { 494, 4, 0 },
-    /* 10 */ { 710, 5, 0 },
-    /* 11 */ { 715, 0, 0 },
-    /* 12 */ { 1007, 6, 0 },
-    /* 13 */ { 1027, 1, 0 },
-    /* 14 */ { 1053, 0, 0 },
-    /* 15 */ { 1077, 2, 0 },
-    /* 16 */ { 1215, 0, 0 },
-    /* 17 */ { 1239, 2, 0 },
-    /* 18 */ { 1319, 3, 0 },
-    /* 19 */ { 1339, 7, 0 },
-    /* 20 */ { FACE_CUES_END, 0, 0 },
-};
-
-extern ActorFunc g_teiselKimotomaStates[2];
-
 /* 0x800EE83C */
 void UpdateTeisel_Kimotoma(Actor *self)
 {
@@ -1144,15 +1129,11 @@ void Teisel_TrainScenes_TalkOnCue6(Actor *self, void *track, EventScene *scene)
     }
 }
 
-extern ActorSceneFunc g_teiselKimotomaBlitzkriegDefeatedSceneSteps[];
-
 /* 0x800EF314 */
 void Teisel_Kimotoma_RunBlitzkriegDefeatedSceneSteps(Actor *self)
 {
     g_teiselKimotomaBlitzkriegDefeatedSceneSteps[self->step](self, &g_eventScene);
 }
-
-extern ActorSceneFunc g_teiselSulphurBottomStates[];
 
 /* 0x800EE1CC */
 void UpdateTeisel_SulphurBottom(Actor *self)
@@ -1177,8 +1158,6 @@ void UpdateTeisel_SulphurBottom(Actor *self)
     AdvanceFaceAnimation(self, &track->faceData.face);
 }
 
-extern ActorDataSceneFunc g_teiselTrainScenesVariant2Actions[];
-
 /* 0x800EA8FC */
 void Teisel_RunQueuedAction(Actor *self, void *track, EventScene *scene)
 {
@@ -1187,11 +1166,6 @@ void Teisel_RunQueuedAction(Actor *self, void *track, EventScene *scene)
         g_teiselTrainScenesVariant2Actions[scene->actorTimeData.actor.actorCue](self, track, scene);
     }
 }
-
-extern FaceAnimation g_teiselEndingEyeAnimations[];
-extern FaceAnimation g_teiselEndingMouthAnimations[];
-
-extern CollisionShape g_teiselEndingCollisionShape;
 
 /* 0x800E9AD4 */
 void Teisel_Ending_Init(Actor *self, void *scene)
@@ -1226,10 +1200,6 @@ void Teisel_Ending_Init(Actor *self, void *scene)
     Teisel_Ending_RunStep(self, scene);
 }
 
-extern FaceAnimation g_teiselTrainScenesVariant2EyeAnimations[];
-extern FaceAnimation g_teiselTrainScenesVariant2MouthAnimations[];
-extern CollisionShape g_teiselTrainScenesVariant2CollisionShape;
-
 /* 0x800EA830 */
 void Teisel_TrainScenes_Variant2_Init(Actor *self, void *track, EventScene *scene)
 {
@@ -1251,8 +1221,6 @@ void Teisel_TrainScenes_Variant2_Init(Actor *self, void *track, EventScene *scen
     ENTITY_START_STATE(self, 1);
     Teisel_RunQueuedAction(self, track, scene);
 }
-
-extern ActorDataSceneFunc g_teiselTrainScenesVariant2States[];
 
 /* 0x800EA714 */
 void UpdateTeisel_TrainScenes_Variant2(Actor *self)
@@ -1278,8 +1246,6 @@ void UpdateTeisel_TrainScenes_Variant2(Actor *self)
     }
 }
 
-extern ActorDataSceneFunc g_teiselTrainScenesVariant1Actions[];
-
 /* 0x800EA38C */
 void Teisel_TrainScenes_Variant1_RunAction(Actor *self, void *track, EventScene *scene)
 {
@@ -1288,8 +1254,6 @@ void Teisel_TrainScenes_Variant1_RunAction(Actor *self, void *track, EventScene 
         g_teiselTrainScenesVariant1Actions[scene->actorTimeData.actor.actorCue](self, track, scene);
     }
 }
-
-extern ActorDataSceneFunc g_teiselTrainScenesVariant1States[];
 
 /* 0x800EA1A0 */
 void UpdateTeisel_TrainScenes_Variant1(Actor *self)

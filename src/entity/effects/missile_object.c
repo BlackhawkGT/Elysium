@@ -1,7 +1,14 @@
 #include "angles.h"
 #include "audio_state.h"
+#include "common_model_functions.h"
 #include "common_unit_work.h"
+#include "effect_functions.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
+#include "entity_model_parts.h"
+#include "entity_stats.h"
+#include "explosion_particles.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
@@ -10,24 +17,26 @@
 #include "geetz_wingtip_trail_work.h"
 #include "hit_record.h"
 #include "items.h"
+#include "machine_gun_shell_casing_states.h"
+#include "missile_object_functions.h"
+#include "models_misc.h"
+#include "object_removed_at_floor.h"
+#include "pickup_states.h"
+#include "player.h"
 #include "player_record.h"
 #include "player_struct.h"
+#include "position_math_functions.h"
 #include "random.h"
+#include "rotating_ice_blade_functions.h"
 #include "scalar_types.h"
 #include "scene_entity_functions.h"
+#include "small_actors.h"
+#include "ps1_libc.h"
+#include "sound_names.h"
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "world_units.h"
-#include "entity_stats.h"
-#include "missile_object_functions.h"
-#include "player.h"
-#include "small_actors.h"
-#include "object_removed_at_floor.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
-#include "entity_model_parts.h"
-#include "position_math_functions.h"
+#include <INLINE_C.H>
 #include "weapon_functions.h"
 
 
@@ -81,7 +90,7 @@ void MissileObject_FlyAndExplode(SceneObject *missile, struct LinkedMissileData 
 }
 
 /* 0x800F2CEC */
-uint32_t MissileObject_AimFromModelPart(SceneObject *missile, struct SpinningMissileData *missileData)
+uint32_t SpinningMissile_AimFromModelPart(SceneObject *missile, struct SpinningMissileData *missileData)
 {
     int heading;
     uint32_t nextSeed;
@@ -185,7 +194,7 @@ void MissileObject_LaunchAtPlayer(SceneObject *missile, struct LinkedMissileData
 }
 
 /* 0x800F2E94 */
-uint32_t MissileObject_FlySpinning(SceneObject *missile, struct SpinningMissileData *missileData)
+uint32_t SpinningMissile_FlySpinning(SceneObject *missile, struct SpinningMissileData *missileData)
 {
     PaddedShortVector from;
     PaddedShortVector to;
@@ -220,4 +229,28 @@ uint32_t MissileObject_FlySpinning(SceneObject *missile, struct SpinningMissileD
         }
     }
     return 1;
+}
+
+/* 0x800F3040 */
+void *GetModelPartXZ(void *out, SceneObject *object, struct SpinningMissileData *work)
+{
+    EffectPosition pos;
+    PartPosition *slot;
+    if (object->variant >> 4)
+        slot = GetModelPartPosition(*(void **)&work->owner, 3);
+    else
+        slot = GetModelPartPosition(*(void **)&work->owner, 6);
+    pos.x = (uint32_t)(int)slot->x << 16;
+    pos.y = 0;
+    pos.z = (uint32_t)(int)slot->z << 16;
+    *(EffectPosition *)out = pos;
+    return out;
+}
+
+extern MissileObjectFunc g_missileObjectStates[];
+
+/* 0x800F30C8 */
+void UpdateMissileObject(SceneObject *self)
+{
+    g_missileObjectStates[self->state](self, &self->data.linkedMissile);
 }

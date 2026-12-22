@@ -1,11 +1,13 @@
+#include "effect_functions.h"
 #include "entity.h"
+#include "entity_dispatch.h"
 #include "flickering_barrier.h"
 #include "game_functions.h"
-#include "map_piece.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "gpu_primitives.h"
 #include "libgte.h"
+#include "map_piece.h"
 #include "map_render_state.h"
 #include "packet_tags.h"
 #include "random.h"
@@ -146,4 +148,12 @@ void FlickeringBarrier_Draw(Model *self)
             }
         }
     }
+}
+
+extern ModelFunc g_flickeringBarrierStates[];
+
+/* 0x800EFBE8 */
+void UpdateFlickeringBarrier(Model *self)
+{
+    ENTITY_HANDLER(self, g_flickeringBarrierStates, state)(self);
 }

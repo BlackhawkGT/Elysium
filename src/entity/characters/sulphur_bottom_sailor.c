@@ -3,7 +3,10 @@
 #include "collision_shape.h"
 #include "common_unit_work.h"
 #include "drache_ships.h"
+#include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
 #include "entity_shadows.h"
 #include "event_scene.h"
 #include "event_scene_views.h"
@@ -16,6 +19,8 @@
 #include "jagd_krabbe.h"
 #include "menu_data.h"
 #include "minimap_runtime_state.h"
+#include "opening_character_calls.h"
+#include "player.h"
 #include "player_position_words.h"
 #include "player_views.h"
 #include "scalar_types.h"
@@ -27,21 +32,16 @@
 #include "stage_data.h"
 #include "state_tables.h"
 #include "struct_copies.h"
+#include "sukaritt.h"
+#include "sulphur_bottom_sailor_motion.h"
 #include "sulphur_bottom_sailor_scene.h"
 #include "sulphur_bottom_sailor_states.h"
-#include "sulphur_bottom_sailor_motion.h"
-#include "sukaritt.h"
 #include "tanks.h"
 #include "townsperson.h"
 #include "unit_spatial_views.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "zimmerman_glyde_gun.h"
-#include "effects_small.h"
-#include "player.h"
-#include "opening_character_calls.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
 
 /* 0x800E9410 */
 void SulphurBottomSailor_InitWithAnimationFromVariant(Actor *self)
@@ -572,10 +572,10 @@ void UpdateSulphurBottomSailor_AfterForbiddenIsland(Actor *self)
     g_sulphurBottomSailorAfterForbiddenIslandStates[self->state](self);
 }
 
-extern ActorSceneFunc g_sulphurBottomSailorGrampsShipSceneVariants[];
+extern ActorSceneFunc g_sulphurBottomSailorSulphurBottomSceneVariants[];
 
 /* 0x800E8534 */
-void UpdateSulphurBottomSailor_GrampsShipScene(Actor *self)
+void UpdateSulphurBottomSailor_SulphurBottomScene(Actor *self)
 {
     EventScene *scene = &g_eventScene;
     SceneActorData *motion = SCENE_ACTOR_DATA(self);
@@ -584,7 +584,7 @@ void UpdateSulphurBottomSailor_GrampsShipScene(Actor *self)
     self->previousPosition = self->position.coordinates;
     SAVE_PREVIOUS_FACING(self);
     self->previousAnimation = self->animation;
-    g_sulphurBottomSailorGrampsShipSceneVariants[self->variant](self, scene);
+    g_sulphurBottomSailorSulphurBottomSceneVariants[self->variant](self, scene);
     if ((self->flags & ENTITY_ACTIVE) != 0) {
         if ((motion->motionCueIndicesData.animation.animationFlags & SCENE_ACTOR_ON_FLOOR) != 0) {
             floorHeight = GetEntityFloorHeight((EntityBody *)self);

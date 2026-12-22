@@ -27,7 +27,7 @@ void TurnTowardTargetAngles(Actor *self);
 int Leopordo_GetGroundPitch(Actor *self, int searchFloor);
 int Leopordo_GetGroundRoll(Actor *self, int searchFloor);
 
-void BonneTank_IdleUntilPlayerNear(Actor *self);
+void Leopordo_IdleUntilPlayerNear(Actor *self);
 void SpawnTankTreadEffectsAt(int x, int y, int z);
 
 #endif

@@ -5,9 +5,11 @@
 #include "message_frame_data.h"
 #include "player.h"
 #include "player_animation_weapon_tables.h"
+#include "scene_event_steps.h"
 #include "scene_script.h"
 #include "state_tables.h"
 #include "weapon.h"
+#include "weapon_development_scene.h"
 #include "weapon_development_weapon_list.h"
 
 void WeaponDevelopmentMenu_BrowseCombineItems(struct EventScene *scene, WeaponDevelopmentMenu *menu);
@@ -98,4 +100,13 @@ WeaponMaximumLevels g_weaponMaxLevels[15] = {
     { 3, 3, 3, 3, 0, { 0, 0, 0 } }, { 0, 3, 0, 0, 0, { 0, 0, 0 } }, { 3, 3, 3, 0, 0, { 0, 0, 0 } },
     { 3, 3, 3, 0, 0, { 0, 0, 0 } }, { 3, 3, 3, 3, 0, { 0, 0, 0 } }, { 3, 3, 3, 3, 1, { 0, 0, 0 } },
     { 0, 0, 0, 0, 0, { 0, 0, 0 } }, { 3, 3, 0, 0, 3, { 0, 0, 0 } }, { 3, 3, 0, 0, 0, { 0, 0, 0 } },
+};
+
+void RunSkippableEventTimeline(EventScene *scene);
+
+/* 0x800F3B30 */
+EventSceneStepFunc g_flutterWeaponDevelopmentEventSteps[] = {
+    StartFlutterWeaponDevelopmentEvent,
+    RunSkippableEventTimeline,
+    FinishFlutterWeaponDevelopmentEvent,
 };

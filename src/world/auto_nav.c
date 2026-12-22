@@ -1,15 +1,15 @@
 #include "auto_nav.h"
 #include "auto_nav_functions.h"
 #include "auto_nav_routes.h"
+#include "flag_names.h"
+#include "game_flag_load.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "gameplay_state.h"
+#include "main_video_task.h"
 #include "minimap_runtime_state.h"
 #include "save_data.h"
-#include "game_flag_load.h"
 #include "sound_names.h"
-#include "flag_names.h"
-#include "main_video_task.h"
 
 /* 0x800C24A4 */
 void ResetAutoNav(int defaults)

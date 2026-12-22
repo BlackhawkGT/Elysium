@@ -2,9 +2,9 @@
 #include "audio_initialize_data.h"
 #include "audio_reverb.h"
 #include "audio_voice_commands.h"
+#include "audio_voice_parameters.h"
 #include "game_functions.h"
 #include "main_commands.h"
-#include "audio_voice_parameters.h"
 
 /* 0x8001D4D4 */
 void InitializeAudioState(void)

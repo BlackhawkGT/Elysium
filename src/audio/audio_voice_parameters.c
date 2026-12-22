@@ -1,6 +1,6 @@
-#include "ps1_libspu.h"
-#include "audio_voice_parameters.h"
 #include "audio_data.h"
+#include "audio_voice_parameters.h"
+#include "ps1_libspu.h"
 
 /* 0x8001F04C */
 uint8_t ApplySoundVoiceParameters(SoundVoice *voice, int32_t channel)

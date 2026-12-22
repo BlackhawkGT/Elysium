@@ -1,8 +1,8 @@
-#include "ps1_libetc.h"
-#include "ps1_libapi.h"
 #include "libapi.h"
 #include "libetc.h"
 #include "main_memory_card_transfer.h"
+#include "ps1_libapi.h"
+#include "ps1_libetc.h"
 
 /* 0x80047AA0 */
 long BeginMemoryCardFileRead(MainMemoryCardState *state, char *name, void *buffer, long size)

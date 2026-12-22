@@ -1,15 +1,15 @@
+#include "collision_shape.h"
 #include "entity.h"
 #include "entity_helpers.h"
 #include "face_animation.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
+#include "scalar_types.h"
 #include "scene_actors.h"
 #include "state_tables.h"
 #include "sulphur_bottom_sailor_scene.h"
 #include "sulphur_bottom_sailor_states.h"
-#include "collision_shape.h"
-#include "scalar_types.h"
 
 void SulphurBottomSailor_SceneAnimation1(Actor *self, SceneActorAnimationData *motion, EventScene *scene);
 void SulphurBottomSailor_SceneWalkAnimation2(Actor *self, SceneActorAnimationData *motion, EventScene *scene);
@@ -109,7 +109,7 @@ FaceAnimation g_sulphurBottomSailorUnusedMouth[1] = {
 void SulphurBottomSailor_InitSecondScript(Actor *self, EventScene *scene);
 
 /* 0x800F53C0 */
-ActorSceneFunc g_sulphurBottomSailorGrampsShipSceneVariants[] = {
+ActorSceneFunc g_sulphurBottomSailorSulphurBottomSceneVariants[] = {
     SulphurBottomSailor_InitSecondScript,
 };
 

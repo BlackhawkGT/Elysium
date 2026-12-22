@@ -27,3 +27,10 @@ Handler g_screenWaveStates2[3] = {
     ScreenWave_Run,
     DespawnUnit,
 };
+
+/* 0x800EF994 in DAT/ST00T.BIN */
+Handler g_screenWaveStates[] = {
+    ScreenWave_Init,
+    ScreenWave_Run,
+    DespawnUnit,
+};

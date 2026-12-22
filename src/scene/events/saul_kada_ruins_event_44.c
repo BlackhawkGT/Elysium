@@ -5,39 +5,39 @@
 #include "entity.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
 #include "item_ids.h"
 #include "items.h"
 #include "main_disc.h"
+#include "main_state_words.h"
+#include "main_video_task.h"
 #include "menu_functions.h"
 #include "message_functions.h"
 #include "message_ids.h"
 #include "player.h"
 #include "player_functions.h"
+#include "player_struct.h"
 #include "player_views.h"
 #include "render_functions.h"
+#include "saul_kada_ruins_scene_steps.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
 #include "units.h"
 #include "world_units.h"
-#include "player_struct.h"
-#include "saul_kada_ruins_scene_steps.h"
-#include "event_scene_views.h"
-#include "sound_names.h"
-#include "game_bin_functions.h"
-#include "game_player_animation.h"
-#include "game_player_status.h"
-#include "main_state_words.h"
-#include "main_video_task.h"
 
 /* 0x80102D44 */
 void SaulKadaRuinsEvent44_RespawnEntitiesAndFinish(EventScene *scene)
@@ -257,6 +257,30 @@ void SaulKadaRuinsEvent44_StartAndPlayVoice(EventScene *scene)
                 scene->step = 1;
                 scene->phase = 0;
             }
+    }
+}
+
+/* 0x8010306C */
+void SaulKadaRuinsEvent44_DoNothing(void *unused)
+{
+}
+
+/* 0x80103218 */
+void SaulKadaRuinsEvent44_DoNothing2(void *unused)
+{
+}
+
+/* 0x801031B0 */
+void SaulKadaRuinsEvent44_TurnPlayerAndWait(EventScene *scene)
+{
+    Player *player = &g_player;
+    if (scene->phase == 0) {
+        player->rotation.heading = 2304;
+        scene->phase++;
+    }
+    if (scene->cueTime == 92) {
+        AdvanceEventSceneCue(1);
+        scene->phase = 0;
     }
 }
 

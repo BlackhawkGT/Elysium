@@ -1,7 +1,7 @@
-#include "main_disc.h"
-#include "main_tables.h"
 #include "game_globals.h"
+#include "main_disc.h"
 #include "main_disc_segment.h"
+#include "main_tables.h"
 
 /* 0x8001B86C */
 void QueueDiscVoiceClip(int clipAndVolume)

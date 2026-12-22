@@ -5,23 +5,33 @@
 #include "effect_sprite.h"
 #include "entity.h"
 #include "entity_spawn.h"
+#include "entity_stats.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
 #include "item_ids.h"
 #include "items.h"
 #include "main_disc.h"
+#include "main_state_words.h"
+#include "main_video_task.h"
 #include "menu_functions.h"
 #include "message_functions.h"
+#include "nino_zimmerman_scene.h"
 #include "player.h"
 #include "player_functions.h"
+#include "player_struct.h"
 #include "player_views.h"
 #include "render_functions.h"
 #include "scalar_types.h"
 #include "scene_data.h"
+#include "scene_event_control.h"
 #include "scene_functions.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
@@ -29,11 +39,6 @@
 #include "state_tables.h"
 #include "units.h"
 #include "world_units.h"
-#include "game_bin_functions.h"
-#include "game_player_animation.h"
-#include "game_player_status.h"
-#include "main_state_words.h"
-#include "main_video_task.h"
 
 /* 0x800FCB04 */
 void NinoEvent3A_ShowPlayerTalkingAndFadeOut(EventScene *scene)
@@ -222,5 +227,30 @@ void NinoEvent3A_FireStreaksAndChangeArea(EventScene *scene)
             transition->fadeIn = 0xFF;
             transition->fadeOut = 0xFF;
             EVENT_RESET_CUE_PHASES(scene);
+    }
+}
+
+/* 0x800FC8D0 */
+void NinoEvent3A_HidePlayerAndChangeArea(EventScene *scene)
+{
+    AreaTransition *transition = &g_areaTransition;
+    switch (scene->cueTime) {
+        case 0:
+            g_player.flags &= ~ENTITY_VISIBLE;
+            break;
+        case 189:
+            transition->state = -1;
+            transition->stage = 0x18;
+            transition->area = 3;
+            transition->placement = 0;
+            transition->doorId = 0;
+            transition->doorParam = 0;
+            transition->posX = 0;
+            transition->posY = 0;
+            transition->posZ = 0;
+            transition->angle = 0;
+            transition->fadeIn = 0xff;
+            transition->fadeOut = 0xff;
+            break;
     }
 }

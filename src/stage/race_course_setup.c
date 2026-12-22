@@ -1,3 +1,5 @@
+#include "area_door.h"
+#include "area_transition.h"
 #include "entity.h"
 #include "flag_names.h"
 #include "game_functions.h"
@@ -6,12 +8,10 @@
 #include "message_functions.h"
 #include "player_views.h"
 #include "race_state.h"
+#include "scalar_types.h"
 #include "scene_data.h"
 #include "stage_data.h"
 #include "stage_functions.h"
-#include "scalar_types.h"
-#include "area_transition.h"
-#include "area_door.h"
 
 /* 0x800E7768 */
 void ResetPlayerAndGaugesForStages59To5B(SmallEntity *self)

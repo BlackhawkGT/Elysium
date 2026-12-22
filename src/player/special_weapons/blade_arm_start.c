@@ -2,16 +2,16 @@
 #include "blade_arm_beam.h"
 #include "common_unit_work.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "player.h"
 #include "player_struct.h"
+#include "sound_names.h"
 #include "weapon.h"
 #include "weapon_functions.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
 
 /* 0x8010B464 */
 CollisionShape g_laserCollisionShape = { -64, 64, -64, 64, -64, 64 };

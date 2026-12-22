@@ -13,9 +13,11 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
 #include "item_ids.h"
 #include "items.h"
 #include "long_vector_views.h"
+#include "main_resource_updates.h"
 #include "menu_data.h"
 #include "menu_functions.h"
 #include "message_data.h"
@@ -31,6 +33,9 @@
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "scene_script.h"
+#include "staff_roll.h"
+#include "staff_roll_steps.h"
 #include "stage57_scene.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
@@ -41,11 +46,6 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "staff_roll.h"
-#include "staff_roll_steps.h"
-#include "scene_script.h"
-#include "game_player_animation.h"
-#include "main_resource_updates.h"
 
 /* 0x800E73F0 */
 void Stage57Event_RunStaffRoll(EventScene *scene)

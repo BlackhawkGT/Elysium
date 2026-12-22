@@ -1,13 +1,13 @@
-#include "geetz_flight_points.h"
-#include "entity.h"
-#include "event_scene.h"
-#include "balfura_geetz_gatz_data.h"
-#include "game_functions.h"
 #include "angles.h"
-#include "random.h"
-#include "machine_functions.h"
-#include "geetz_sulphur_update.h"
+#include "balfura_geetz_gatz_data.h"
+#include "entity.h"
 #include "entity_allocators.h"
+#include "event_scene.h"
+#include "game_functions.h"
+#include "geetz_flight_points.h"
+#include "geetz_sulphur_update.h"
+#include "machine_functions.h"
+#include "random.h"
 void Geetz_SpawnPartSmoke();
 
 

@@ -7,38 +7,38 @@
 #include "entity.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
+#include "game_bin_gameplay.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
 #include "item_ids.h"
 #include "items.h"
 #include "main_disc.h"
+#include "main_video_task.h"
 #include "menu_functions.h"
 #include "message_functions.h"
 #include "message_ids.h"
 #include "player.h"
 #include "player_functions.h"
 #include "player_scene_state.h"
+#include "player_struct.h"
 #include "player_views.h"
 #include "render_functions.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
-#include "event_scene_views.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
 #include "units.h"
 #include "world_units.h"
-#include "player_struct.h"
-#include "game_bin_functions.h"
-#include "game_bin_gameplay.h"
-#include "game_player_animation.h"
-#include "game_player_status.h"
-#include "main_video_task.h"
 
 /* 0x800EBEFC */
 void SulphurBottomEvent67_WalkInAndHearThreeKeysDown(EventScene *scene)
@@ -185,4 +185,31 @@ void SulphurBottomEvent67_StartTimeline(EventScene *scene)
             break;
     }
     AdvanceEventSceneTimeline();
+}
+
+/* 0x800EC16C */
+void SulphurBottomEvent67_ProtectCityFirstAndFade(EventScene *scene)
+{
+    switch (scene->cuePhase) {
+        case 0:
+            OpenMessageBox(0, g_loadedMessages, MESSAGE_SULPHUR_BOTTOM_B_PROTECT_YOSYONKE);
+            scene->cuePhase++;
+            return;
+        case 1:
+            scene->entitiesData.bodies[1]->spawn.settings.spawnSetting = 3;
+            scene->cuePhase++;
+            return;
+        case 2:
+            if (GetMessageBoxStatus(0) == 0) {
+                StartScreenFade(0x12, 0);
+                scene->cuePhase++;
+                return;
+            }
+            break;
+        case 3:
+            if (g_screenFadeDirection == 0) {
+                EVENT_RESET_CUE_PHASES(scene);
+                AdvanceEventSceneCue(1);
+            }
+    }
 }

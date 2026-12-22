@@ -1,4 +1,3 @@
-#include "ps1_libc.h"
 #include "angles.h"
 #include "callbacks_entity.h"
 #include "common_unit_work.h"
@@ -6,6 +5,9 @@
 #include "drill_bon.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
+#include "entity_stats.h"
 #include "entity_views.h"
 #include "event_scene.h"
 #include "fixed_point.h"
@@ -26,6 +28,7 @@
 #include "player.h"
 #include "player_position_words.h"
 #include "player_record.h"
+#include "player_struct.h"
 #include "player_views.h"
 #include "reaverbot_functions.h"
 #include "render_data.h"
@@ -34,25 +37,39 @@
 #include "scene_spawn_helpers.h"
 #include "sera.h"
 #include "shop_menu.h"
+#include "ps1_libc.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "tanks.h"
 #include "townsperson.h"
+#include "units.h"
 #include "weapon_functions.h"
 #include "wolfon.h"
+#include "wolfon_lunge.h"
 #include "wolfon_sides.h"
 #include "wolfon_states.h"
 #include "world_functions.h"
 #include "wrapped_weapon_updates.h"
 #include "zimmerman_variant1_steps.h"
-#include "player_struct.h"
-#include "units.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
 void SpawnExplosionClusterAtEntity();
 
+
+/* 0x800F2E50 */
+CollisionShape g_wolfonCollisionShape = { -64, 64, -180, 0, -128, 128 };
+
+/* 0x800FB1FC */
+CollisionShape g_wolfonSaulKadaCollisionShape = { -64, 64, -128, 0, -32, 96 };
+
+/* 0x800F2E98 */
+CollisionShape g_wolfonSceneCollisionShape = { -32, 32, -64, 0, -64, 64 };
+
+extern ActorFunc g_wolfonStates[3];
+extern Handler g_wolfonSceneStates[3];
+extern ActorFunc g_wolfonSaulKadaStates[3];
+
+extern ActorFunc g_wolfonCirclePlayerPhases[];
 
 /* 0x800EB820 */
 void Wolfon_RunStep(Actor *self)
@@ -1033,19 +1050,6 @@ void Wolfon_SaulKada_ReturnToGuardSpot(Actor *self)
     }
 }
 
-/* 0x800F2E50 */
-CollisionShape g_wolfonCollisionShape = { -64, 64, -180, 0, -128, 128 };
-
-/* 0x800FB1FC */
-CollisionShape g_wolfonSaulKadaCollisionShape = { -64, 64, -128, 0, -32, 96 };
-
-/* 0x800F2E98 */
-CollisionShape g_wolfonSceneCollisionShape = { -32, 32, -64, 0, -64, 64 };
-
-extern ActorFunc g_wolfonStates[3];
-extern Handler g_wolfonSceneStates[3];
-extern ActorFunc g_wolfonSaulKadaStates[3];
-
 /* 0x800EB5A4 */
 void UpdateWolfon(Actor *self)
 {
@@ -1193,10 +1197,267 @@ uint32_t GetPlayerSideAlongFacing(Actor *self)
     return 0;
 }
 
-extern ActorFunc g_wolfonCirclePlayerPhases[];
-
 /* 0x800EBA54 */
 void Wolfon_RunCirclePhases(Actor *self)
 {
     g_wolfonCirclePlayerPhases[(uint32_t)self->phase](self);
+}
+
+/* 0x800EBA90 */
+void Wolfon_LeapAsideAndCircle(Actor *self)
+{
+    WolfonData *data = WOLFON_DATA(self);
+    switch (self->subPhase) {
+        case 0:
+            if (ShortestAngleDelta12(self->rotation.heading,
+                                     GetHeadingTo(&g_player.position.coordinates, &self->position.coordinates)) > 0) {
+                data->leapSide = 0;
+                self->rotation.heading -= ANGLE_90;
+            } else {
+                data->leapSide = 1;
+                self->rotation.heading += ANGLE_90;
+            }
+            self->velocity.x = 0;
+            self->velocity.y = -640;
+            self->velocity.z = -1024;
+            self->acceleration.y = 256;
+            self->subPhase++;
+            data->sequenceStep = 0;
+            return;
+        case 1:
+            if (Wolfon_RunMoveSequence(self, 0) != 0) {
+                ShortestAngleDelta12(self->rotation.heading,
+                                     GetHeadingTo(&g_player.position.coordinates, &self->position.coordinates));
+                if (data->leapSide != 0) {
+                    self->animation = 9;
+                } else {
+                    self->animation = 6;
+                }
+                self->velocity.z = -1024;
+                self->subPhase++;
+                return;
+            }
+            break;
+        case 2:
+            MovePositionAtHeading(&self->position.coordinates, self->rotation.heading, 0, 0, self->velocity.z);
+            if (data->leapSide != 0) {
+                self->rotation.heading -= 32;
+            } else {
+                self->rotation.heading += 32;
+            }
+            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
+                if (data->leapSide != 0) {
+                    self->animation = 7;
+                } else {
+                    self->animation = 10;
+                }
+                data->timer = 120;
+                data->lungeTimer = 300;
+                self->subPhase++;
+                return;
+            }
+            break;
+        case 3:
+            MovePositionAtHeading(&self->position.coordinates, self->rotation.heading, 0, 0, self->velocity.z);
+            if (data->leapSide != 0) {
+                self->rotation.heading -= 32;
+            } else {
+                self->rotation.heading += 32;
+            }
+            if (IsOffScreenAndFar(&self->position.coordinates, 0) == 0) {
+                if (data->playerDistance <= 2048) {
+                    self->step = 6;
+                    ENTITY_RESET_PHASE(self);
+                    data->timer = 0;
+                    data->lungeTimer = 0;
+                }
+                data->lungeTimer--;
+                if (data->lungeTimer == 0) {
+                    self->step = 7;
+                    ENTITY_RESET_PHASE(self);
+                    data->timer = 0;
+                    data->lungeTimer = 0;
+                    return;
+                }
+            } else {
+                data->timer--;
+                if (data->timer == 0) {
+                    self->subPhase++;
+                    return;
+                }
+            }
+            break;
+        case 4:
+            MovePositionAtHeading(&self->position.coordinates, self->rotation.heading, 0, 0, self->velocity.z);
+            if (data->leapSide != 0) {
+                self->rotation.heading -= 8;
+            } else {
+                self->rotation.heading += 8;
+            }
+            if (IsOffScreenAndFar(&self->position.coordinates, 0) == 0) {
+                data->timer = 120;
+                data->lungeTimer = 300;
+                self->subPhase = 3;
+            }
+    }
+}
+
+/* 0x800EEE34 */
+int Wolfon_ApplyDamage(Actor *self)
+{
+    int damage;
+    WolfonSaulKadaData *data = WOLFON_SAUL_KADA_DATA(self);
+    damage = data->hit.flags & HIT_DAMAGE;
+    if ((data->hit.flags & HIT_FROM_PLAYER) != 0) {
+        self->tint = ENTITY_TINT_FLASH;
+        if (AddEntityLife(self, -damage) != 0) {
+            if ((data->status & 1) == 0) {
+                self->step = 7;
+                ENTITY_RESET_PHASE(self);
+                data->status |= 1;
+                return -1;
+            }
+        } else if (damage >= g_entityStats[self->type][self->statsRow].stunDamage) {
+            PlaySoundAt(SOUND_ENEMY_HIT_HARD, &self->position.coordinates);
+            data->savedHeading = data->hitHeading;
+            self->step = 6;
+            ENTITY_RESET_PHASE(self);
+            return 0;
+        } else {
+            PlaySoundAt(SOUND_ENEMY_HIT, &self->position.coordinates);
+        }
+    }
+    return 0;
+}
+
+/* 0x800EC5FC */
+void Wolfon_SetHitCapsules(Actor *self)
+{
+    /* The last byte of the Wolfon's data turns off contact hits. */
+    EntityStats *stats;
+    WolfonData *data;
+    ResidualVector frontPoint;
+    ResidualVector backPoint;
+    uint32_t immuneClasses;
+    uint32_t extraFlags;
+    uint32_t hitKind;
+    short attack;
+    stats = g_entityStats[self->type] + self->statsRow;
+    data = WOLFON_DATA(self);
+    data->hit.x = self->previousPosition.x.parts.units;
+    data->hit.z = self->previousPosition.z.parts.units;
+    data->hit.flags = 0;
+    if (data->defeated == 0) {
+        hitKind = HIT_KNOCKDOWN | HIT_BODY;
+        immuneClasses = 0x80000000;
+        attack = stats->contactDamage;
+        extraFlags = HIT_COMPARE_STRENGTH;
+    } else {
+        hitKind = HIT_TOUCH;
+        immuneClasses = 0xff000000;
+        attack = 0;
+        extraFlags = 0;
+    }
+    frontPoint = MakeHeadingVectorXZ(self->rotation.heading, 64);
+    frontPoint.x += self->position.components.x.parts.units;
+    frontPoint.y = self->position.components.y.parts.units - 64;
+    frontPoint.z += self->position.components.z.parts.units;
+    backPoint = MakeHeadingVectorXZ(self->rotation.heading, -64);
+    backPoint.x += self->position.components.x.parts.units;
+    backPoint.y = self->position.components.y.parts.units - 64;
+    backPoint.z += self->position.components.z.parts.units;
+    AddHitCapsule(&frontPoint.x, 16, &backPoint.x, 16, &data->hit,
+                  (((uint32_t)self->index << 24) | ((extraFlags | HIT_CLASS_ENEMY) & 0x00ffffffu)) |
+                      ((((uint32_t)stats->hitStrength << 9) | 0x9000u) & 0x0001ffffu),
+                  attack | (immuneClasses | hitKind));
+}
+
+/* 0x800EECB8 */
+void Wolfon_UpdateHitCapsules(Actor *self)
+{
+    EntityStats *stats;
+    WolfonSaulKadaData *data;
+    ResidualVector frontPoint;
+    ResidualVector backPoint;
+    uint32_t immuneClasses;
+    uint32_t hitKind;
+    uint32_t extraFlags;
+    short attack;
+    stats = g_entityStats[self->type] + self->statsRow;
+    data = WOLFON_SAUL_KADA_DATA(self);
+    data->hit.x = self->previousPosition.x.parts.units;
+    data->hit.z = self->previousPosition.z.parts.units;
+    data->hit.flags = 0;
+    if (data->defeated == 0) {
+        hitKind = HIT_KNOCKDOWN | HIT_BODY;
+        immuneClasses = 0x80000000;
+        attack = stats->contactDamage;
+        extraFlags = HIT_COMPARE_STRENGTH;
+    } else {
+        hitKind = HIT_TOUCH;
+        immuneClasses = 0xff000000;
+        attack = 0;
+        extraFlags = 0;
+    }
+    frontPoint = MakeHeadingVectorXZ(self->rotation.heading, 64);
+    frontPoint.x += self->position.components.x.parts.units;
+    frontPoint.y = self->position.components.y.parts.units - 96;
+    frontPoint.z += self->position.components.z.parts.units;
+    backPoint = MakeHeadingVectorXZ(self->rotation.heading, -64);
+    backPoint.x += self->position.components.x.parts.units;
+    backPoint.y = self->position.components.y.parts.units - 96;
+    backPoint.z += self->position.components.z.parts.units;
+    AddHitCapsule(&frontPoint.x, 12, &backPoint.x, 12, &data->hit,
+                  ((uint32_t)self->index << 24) | ((extraFlags | HIT_CLASS_ENEMY) & 0x00ffffffu) | 0x9000u,
+                  attack | (immuneClasses | hitKind));
+}
+
+/* 0x800EC78C */
+int Wolfon_TakeDamage(Actor *self)
+{
+    uint32_t hit;
+    uint32_t damage;
+    WolfonData *data = WOLFON_DATA(self);
+    hit = data->hit.flags;
+    if ((hit & (HIT_FROM_PLAYER | HIT_KNOCKDOWN | HIT_ATTACK)) != 0) {
+        self->tint = ENTITY_TINT_FLASH;
+        damage = hit & HIT_DAMAGE;
+        if (AddEntityLife(self, -damage) != 0) {
+            if ((data->status & WOLFON_DEFEATED) == 0) {
+                self->step = 8;
+                ENTITY_RESET_PHASE(self);
+                data->status |= WOLFON_DEFEATED;
+                return -1;
+            }
+        } else if (damage >= g_entityStats[self->type][self->statsRow].stunDamage) {
+            PlaySoundAt(SOUND_ENEMY_HIT_HARD, &self->position.coordinates);
+            data->savedHeading = data->hitHeading;
+            self->step = 4;
+            ENTITY_RESET_PHASE(self);
+            return 0;
+        } else {
+            PlaySoundAt(SOUND_ENEMY_HIT, &self->position.coordinates);
+        }
+    }
+    if ((data->status & WOLFON_TAKES_HITS) != 0 && (hit & HIT_STRENGTH_RESULT) != 0 && (hit & 0x4000000) != 0) {
+        if (AddEntityLife(self, -(hit & HIT_DAMAGE)) != 0) {
+            if ((data->status & 4) == 0) {
+                if ((data->status & WOLFON_DEFEATED) == 0) {
+                    self->step = 8;
+                    ENTITY_RESET_PHASE(self);
+                    data->status |= WOLFON_DEFEATED;
+                }
+            }
+            return 0;
+        }
+        self->step = 4;
+        ENTITY_RESET_PHASE(self);
+    }
+    return 0;
+}
+
+/* 0x800ECFA8 */
+void Wolfon_RemoveActorState(Actor *self)
+{
+    RemoveActor(self);
 }

@@ -1,7 +1,7 @@
-#include "game_functions.h"
-#include "main_calls.h"
 #include "audio_tagged_music.h"
 #include "audio_voice_parameters.h"
+#include "game_functions.h"
+#include "main_calls.h"
 
 /* 0x8001E05C */
 int StartLoadedMusicAtFullVolume(AudioState *unused, const SoundDescription *request)

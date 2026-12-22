@@ -1,8 +1,9 @@
+#include "collision_shape.h"
 #include "entity_helpers.h"
+#include "game_functions.h"
 #include "handler_tables.h"
 #include "sera_sulphur_scene.h"
 #include "state_tables.h"
-#include "collision_shape.h"
 
 void Sera_SulphurBottom_Init(Actor *self, EventScene *scene);
 
@@ -22,3 +23,11 @@ ActorSceneFunc g_seraAfterGeetzBattleVariants[] = {
 
 /* 0x800F2114 */
 CollisionShape g_seraAfterGeetzBattleCollisionShape = { -32, 32, -160, 0, -32, 32 };
+
+void Sera_SulphurBottom_ApplyMotionCues(Actor *self, EventScene *scene);
+
+/* 0x800F978C */
+ActorSceneFunc g_seraSulphurBottomVariants[] = {
+    Sera_SulphurBottom_ApplyMotionCues,
+    DoNothing,
+};

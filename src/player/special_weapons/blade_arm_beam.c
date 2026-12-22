@@ -1,13 +1,15 @@
-#include "game_functions.h"
 #include "angles.h"
 #include "camera.h"
+#include "common_unit_work.h"
 #include "controller.h"
 #include "effect_sprite.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "gpu_primitives.h"
@@ -34,7 +36,11 @@
 #include "state_tables.h"
 #include "units.h"
 #include "world_units.h"
-#include "entity_allocators.h"
+void DrawZetsabreBeam();
+
+
+#define TS(a) rcossin_tbl[((a) & ANGLE_MASK) * 2]
+#define TC(a) *(rcossin_tbl + ((a) & ANGLE_MASK) * 2 + 1)
 
 /* 0x8010A274 */
 void UpdatePlayerWeaponHitCapsule(Effect *self, BladeArmBeamData *data)
@@ -106,9 +112,6 @@ void UpdatePlayerWeaponHitCapsule(Effect *self, BladeArmBeamData *data)
         self->hit.z = data->end.z;
     }
 }
-
-#define TS(a) rcossin_tbl[((a) & ANGLE_MASK) * 2]
-#define TC(a) *(rcossin_tbl + ((a) & ANGLE_MASK) * 2 + 1)
 
 /* 0x8010AA78 */
 void DrawSpreadBusterSpark(Model *self, uint32_t *sparks)
@@ -209,4 +212,30 @@ void DrawSpreadBusterSpark(Model *self, uint32_t *sparks)
     polygon[-9] = *layer | 0x8000000;
     *layer = PACKET_ADDRESS(packet);
     g_nextPacket = polygon;
+}
+
+/* 0x8010A738 */
+void BladeArmBeam_Init(Unit *unit)
+{
+    unit->engineFlags |= ENGINE_KEEP_ON_AREA_CHANGE;
+    ++unit->state;
+}
+
+/* 0x8010A754 */
+void BladeArmBeam_DrawWhileFiring(Unit *self, void *data)
+{
+    Player *player = &g_player;
+    if ((player->weaponFireFlags & PLAYER_FIRING_SPECIAL) && player->specialWeaponFiring) {
+        DrawZetsabreBeam(self, data);
+        return;
+    }
+    RemoveUnit(self);
+}
+
+extern Handler g_bladeArmBeamStates[];
+
+/* 0x8010A6F8 */
+void UpdateBladeArmBeam(Unit *self)
+{
+    g_bladeArmBeamStates[self->state](self, WEAPON_UNIT_DATA(self)->trail);
 }

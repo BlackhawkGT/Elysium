@@ -1,10 +1,15 @@
-#include "ps1_libc.h"
-#include "player.h"
+#include "actor_animation_status.h"
+#include "angles.h"
+#include "callbacks_entity.h"
+#include "camera_orbit.h"
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
-#include "entity_views.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
+#include "entity_model_parts.h"
 #include "entity_stats.h"
+#include "entity_views.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
@@ -12,33 +17,32 @@
 #include "game_globals.h"
 #include "game_macros.h"
 #include "giwan_kuruguru.h"
-#include "menu_data.h"
-#include "models_misc.h"
-#include "player_views.h"
-#include "reaverbot_functions.h"
-#include "scalar_types.h"
-#include "stage_data.h"
-#include "weapon_functions.h"
-#include "world_functions.h"
-#include "angles.h"
-#include "callbacks_entity.h"
-#include "kuruguru_steps.h"
 #include "kuruguru_helpers.h"
+#include "kuruguru_steps.h"
+#include "life_and_energy.h"
+#include "math_macros.h"
+#include "menu_data.h"
+#include "minimap_runtime_state.h"
+#include "models_misc.h"
+#include "player.h"
 #include "player_position_words.h"
 #include "player_record.h"
+#include "player_struct.h"
+#include "player_views.h"
 #include "random.h"
+#include "reaverbot_functions.h"
+#include "scalar_types.h"
+#include "scene_objects.h"
+#include "sera.h"
+#include "ps1_libc.h"
+#include "sound_names.h"
+#include "stage_data.h"
+#include "stage_spawn_record_views.h"
 #include "state_tables.h"
 #include "struct_copies.h"
+#include "weapon_functions.h"
+#include "world_functions.h"
 #include "wrapped_weapon_updates.h"
-#include "stage_spawn_record_views.h"
-#include "actor_animation_status.h"
-#include "math_macros.h"
-#include "player_struct.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
-#include "entity_model_parts.h"
-#include "life_and_energy.h"
 
 /* 0x800ED9A8 */
 void Kuruguru_Flinch(Actor *self)
@@ -923,4 +927,261 @@ void Kuruguru_RollOntoFeet(Actor *self)
     self->position.components.y.parts.units -= 24;
     Kuruguru_MoveWithCollision(self);
     self->position.components.y.parts.units += 24;
+}
+
+/* 0x800EE948 */
+int Kuruguru_TakeDamage(Actor *self)
+{
+    uint32_t hit;
+    uint32_t damage;
+    uint32_t damageTaken;
+    KuruguruData *data = KURUGURU_DATA(self);
+    hit = data->hit.flags;
+    damage = hit & HIT_DAMAGE;
+    if (damage != 0) {
+        if ((data->status & KURUGURU_ATTACKING) != 0) {
+            if ((hit & HIT_HEAVY) == 0) {
+                return 0;
+            }
+            data->status &= ~KURUGURU_ATTACKING;
+        } else if ((data->status & KURUGURU_IGNORES_DAMAGE) != 0) {
+            return 0;
+        }
+        if ((data->flags & KURUGURU_ROLLED_UP) != 0) {
+            data->moveHeading = data->hitHeading;
+            self->tint = ENTITY_TINT_FLASH;
+            if (AddEntityLife(self, -damage) != 0) {
+                ENTITY_START_STATE(self, 3);
+                return -1;
+            }
+            data->armor -= damage;
+            if (data->armor > 0 && (hit & HIT_HEAVY) == 0) {
+                return 0;
+            }
+            self->step = 10;
+            ENTITY_RESET_PHASE(self);
+            data->flags &= ~KURUGURU_ROLLED_UP;
+            data->armor = 0x43;
+            if ((hit & HIT_HEAVY) != 0) {
+                data->hurt |= KURUGURU_HEAVY_HIT;
+            } else {
+                data->hurt &= ~KURUGURU_HEAVY_HIT;
+            }
+        } else {
+            damageTaken = 0;
+            if ((data->hurt & KURUGURU_FLINCHED) != 0) {
+                if ((hit & (HIT_FROM_PLAYER | HIT_KNOCKDOWN | HIT_ATTACK)) != 0) {
+                    data->moveHeading = data->hitHeading;
+                    self->tint = ENTITY_TINT_FLASH;
+                    self->step = 12;
+                    ENTITY_RESET_PHASE(self);
+                    damageTaken = damage;
+                }
+                if ((hit & HIT_STRENGTH_RESULT) != 0) {
+                    data->moveHeading = data->hitHeading;
+                    self->tint = ENTITY_TINT_FLASH;
+                    if ((hit & 0x4000000) != 0) {
+                        self->step = 13;
+                        ENTITY_RESET_PHASE(self);
+                    } else if ((hit & 0x2000000) != 0) {
+                        self->step = 14;
+                        ENTITY_RESET_PHASE(self);
+                    }
+                    damageTaken = damage;
+                }
+            } else {
+                self->step = 4;
+                ENTITY_RESET_PHASE(self);
+                data->hurt |= KURUGURU_FLINCHED;
+                damageTaken = damage;
+            }
+            data->armor -= damageTaken;
+            if (data->armor > 0 && (hit & HIT_HEAVY) == 0) {
+                return 0;
+            }
+            self->step = 9;
+            ENTITY_RESET_PHASE(self);
+            data->flags |= KURUGURU_ROLLED_UP;
+            data->armor = 0x43;
+            if ((hit & HIT_HEAVY) != 0) {
+                data->hurt |= KURUGURU_HEAVY_HIT;
+            } else {
+                data->hurt &= ~KURUGURU_HEAVY_HIT;
+            }
+        }
+    }
+    return 0;
+}
+
+/* 0x800EB70C */
+int Kuruguru_MoveWithCollision(Actor *self)
+{
+    KuruguruData *data = KURUGURU_DATA(self);
+    uint32_t collision;
+    int floorHeight;
+    uint32_t value;
+    short sineOffset;
+    short cosineOffset;
+    data->contactData.contact = 0;
+    if (TestEntityMapCollision(self) < 0) {
+        collision = MoveEntityWithMapCollision((struct EntityBody *)self);
+        if ((int)collision < 0) {
+            self->position.coordinates = self->previousPosition;
+        }
+        if ((collision & COLLISION_WALL_X) != 0) {
+            data->contactData.contact |= KURUGURU_CONTACT_WALL_X;
+        }
+        if ((collision & COLLISION_WALL_Z) != 0) {
+            data->contactData.contact |= KURUGURU_CONTACT_WALL_Z;
+        }
+        if ((collision & (COLLISION_FLOOR | COLLISION_CEILING)) != 0) {
+            data->contactData.contact |= KURUGURU_HIT_FLOOR_OR_CEILING;
+        }
+        if ((data->status & KURUGURU_BOUNCES) != 0) {
+            if (ReflectAnglesOnCollision(&self->rotation, collision) != 0) {
+                data->contactData.contact |= KURUGURU_LANDED;
+            }
+        }
+    } else {
+        collision = FindAreaZone(&self->position.coordinates);
+        if (collision != 0) {
+            collision = CollideEntityWithAreaZone((struct EntityBody *)self, collision);
+            if ((collision & COLLISION_WALL_X) != 0) {
+                data->contactData.contact |= KURUGURU_CONTACT_WALL_X;
+            }
+            if ((collision & COLLISION_WALL_Z) != 0) {
+                data->contactData.contact |= KURUGURU_CONTACT_WALL_Z;
+            }
+        }
+    }
+    floorHeight = GetEntityFloorHeight(self);
+    data->floorHeightData.floorHeight = floorHeight;
+    if ((signed char)self->airborne == 0) {
+        if (floorHeight - self->position.components.y.parts.units > 16) {
+            data->contactData.contact |= KURUGURU_OFF_LEDGE;
+            return 1;
+        }
+        self->position.components.y.parts.units = data->floorHeightData.floorHeightLow;
+    } else if ((data->status & KURUGURU_BOUNCES) == 0) {
+        if ((collision & (COLLISION_FLOOR | COLLISION_CEILING)) != 0) {
+            self->airborne = 0;
+            self->position.components.y.parts.units = data->floorHeightData.floorHeightLow;
+            data->contactData.contact |= KURUGURU_LANDED;
+        }
+    } else {
+        value = rcossin_tbl[(self->rotation.pitch & ANGLE_MASK) * 2] * 80;
+        sineOffset = ((int)value < 0 ? -value : value) >> 12;
+        if ((uint16_t)((self->rotation.pitch & ANGLE_MASK) - ANGLE_90) < ANGLE_180) {
+            value = COS_AT((self->rotation.pitch & ANGLE_MASK) * 4) * 104;
+            cosineOffset = ((int)value < 0 ? -value : value) >> 12;
+        } else {
+            value = COS_AT((self->rotation.pitch & ANGLE_MASK) * 4) * 24;
+            cosineOffset = ((int)value < 0 ? value : -value) >> 12;
+        }
+        if (data->floorHeightData.floorHeight < self->position.components.y.parts.units + sineOffset + cosineOffset) {
+            self->position.components.y.parts.units = data->floorHeightData.floorHeightLow - sineOffset - cosineOffset;
+            data->contactData.contact |= KURUGURU_LANDED;
+        }
+    }
+    return 0;
+}
+
+/* 0x800EDCF4 */
+void Kuruguru_Held(Actor *self)
+{
+    int release;
+    LongVector throwVelocity;
+    KuruguruData *data = KURUGURU_DATA(self);
+    if (self->phase == 0) {
+        self->tint = ENTITY_TINT_NORMAL;
+        data->status = 0x41;
+        self->phase = 1;
+        self->animation = 6;
+        ResetScale(self);
+        data->flags = 0;
+        self->rotation.pitch = 0;
+        if ((signed char)g_player.underwater != 1) {
+            self->spawn.settings.spawnSetting = 3;
+        } else {
+            self->spawn.settings.spawnSetting = 1;
+        }
+    }
+    PlaceLiftedEntity((EntityBody *)self, 0, 0, 0);
+    release = GetLiftedEntityRelease(self);
+    if (release != 0) {
+        data->status &= ~KURUGURU_NO_HIT_SPHERE;
+        self->engineFlags &= ~ENGINE_ALWAYS_IN_VIEW;
+        data->moveHeading = g_player.rotation.heading;
+        if (release == 1) {
+            if ((signed char)g_player.underwater != 1) {
+                BuildOrientationFromVector(&throwVelocity, 0, -512, -640);
+            } else {
+                BuildOrientationFromVector(&throwVelocity, 0, -256, -320);
+            }
+            self->velocity.x = 0;
+            self->velocity.y = (short)throwVelocity.y;
+            self->velocity.z = (short)throwVelocity.z;
+            data->status |= KURUGURU_HURTS_ON_TOUCH;
+        } else if ((signed char)g_player.underwater != 1) {
+            self->velocity.y = -768;
+            self->velocity.z = -64;
+        } else {
+            self->velocity.y = -384;
+            self->velocity.z = -32;
+        }
+        if ((signed char)g_player.underwater != 1) {
+            self->acceleration.y = 64;
+            self->pitchSpeed = 112;
+        } else {
+            self->acceleration.y = 32;
+            self->pitchSpeed = 56;
+        }
+        self->rotation.heading = data->moveHeading;
+        self->pitchAcceleration = 0;
+        self->airborne = 1;
+        SetEntityPrevPositionToPlayer((EntityBody *)self);
+        self->step = 1;
+        ENTITY_RESET_PHASE(self);
+        Kuruguru_TumbleAfterThrow(self);
+    }
+}
+
+/* 0x800ED170 */
+void Kuruguru_TurnAround(Actor *self)
+{
+    int turnLeft;
+    KuruguruData *data = KURUGURU_DATA(self);
+    if (self->phase == 0) {
+        data->status = 4;
+        self->animation = 2;
+        ENTITY_START_PHASE(self, 1);
+        *(uint32_t *)&self->velocity = 0;
+        *(uint32_t *)&self->acceleration = 0;
+        data->moveHeading = self->rotation.heading + ANGLE_180 & ANGLE_MASK;
+    }
+    turnLeft = TurnEntityToward((struct EntityBody *)self, (int)data->moveHeading, 128);
+    if (turnLeft == 0) {
+        self->step = 1;
+        ENTITY_RESET_PHASE(self);
+    }
+}
+
+/* 0x800EEE78 */
+uint32_t Kuruguru_SetWallAndFloorHitFlags(Actor *self)
+{
+    uint32_t collision;
+    KuruguruData *data = KURUGURU_DATA(self);
+    collision = self->entityCollision;
+    if (collision != 0) {
+        if ((collision & ENTITY_CONTACT_Z) != 0) {
+            data->contactData.contact |= KURUGURU_CONTACT_WALL_X;
+        }
+        if ((collision & ENTITY_CONTACT_X) != 0) {
+            data->contactData.contact |= KURUGURU_CONTACT_WALL_Z;
+        }
+        if ((collision & (COLLISION_FLOOR | COLLISION_CEILING)) != 0) {
+            data->contactData.contact |= KURUGURU_LANDED;
+        }
+    }
+    return 0;
 }

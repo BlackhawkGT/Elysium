@@ -1,5 +1,6 @@
 #include "entity_spawn.h"
 #include "player.h"
+#include "scene_event_steps.h"
 #include "state_tables.h"
 
 /* 0x801013FC */
@@ -22,4 +23,15 @@ EntitySpawn g_saulKadaRuinsEvent40Entities[6] = {
 /* 0x801014B0 */
 EntitySpawn g_saulKadaRuinsEvent40PaletteFade[1] = {
     { ENTITY_ACTIVE, 6, SPAWN_UNIT, 0x00, 0x02, 0, 0, 0, { 12, 0, 0, 0 }, 0, 0, 0, 0 },
+};
+
+void SaulKadaRuinsEvent40_StartAndSpawnStalactites(EventScene *scene);
+void SaulKadaRuinsEvent40_RunSkippableTimeline(EventScene *scene);
+void SaulKadaRuinsEvent40_RespawnEntitiesAndFinish(EventScene *scene);
+
+/* 0x801017AC */
+EventSceneStepFunc g_saulKadaRuinsEvent40Steps[] = {
+    SaulKadaRuinsEvent40_StartAndSpawnStalactites,
+    SaulKadaRuinsEvent40_RunSkippableTimeline,
+    SaulKadaRuinsEvent40_RespawnEntitiesAndFinish,
 };

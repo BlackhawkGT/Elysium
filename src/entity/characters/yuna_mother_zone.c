@@ -1,12 +1,19 @@
-#include "ps1_libgte.h"
 #include "angles.h"
 #include "audio_state.h"
-#include "entity_shadows.h"
 #include "callbacks_entity.h"
+#include "character_functions.h"
+#include "collision_shape.h"
 #include "common_unit_work.h"
+#include "drache_ships.h"
+#include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
+#include "entity_model_parts.h"
+#include "entity_shadows.h"
 #include "event_scene.h"
 #include "event_scene_views.h"
+#include "face_animation.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
@@ -15,44 +22,36 @@
 #include "geetz_wingtip_trail_work.h"
 #include "jagd_krabbe.h"
 #include "libgte.h"
+#include "menu_data.h"
+#include "minimap_runtime_state.h"
 #include "model_part_group.h"
+#include "opening_character_calls.h"
+#include "player.h"
+#include "player_position_words.h"
 #include "player_record.h"
+#include "player_views.h"
 #include "scalar_types.h"
 #include "scene_actors.h"
 #include "scene_entity_functions.h"
 #include "scene_objects.h"
+#include "sera.h"
+#include "ps1_libgte.h"
+#include "stage_data.h"
+#include "stage_spawn_record_views.h"
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "tanks.h"
-#include "zimmerman_glyde_gun.h"
-#include "drache_ships.h"
-#include "effects_small.h"
-#include "menu_data.h"
-#include "minimap_runtime_state.h"
-#include "player.h"
-#include "player_position_words.h"
-#include "player_views.h"
-#include "sera.h"
-#include "stage_data.h"
-#include "stage_spawn_record_views.h"
 #include "townsperson.h"
 #include "unit_spatial_views.h"
-#include "wrapped_weapon_updates.h"
-#include "yuna_mother_zone.h"
-#include "yuna_opening.h"
-#include "yuna_after_forbidden_island_scene.h"
-#include "yuna_sulphur_scene.h"
-#include "yuna_after_geetz_scene.h"
-#include "yuna_gramps_ship.h"
-#include "face_animation.h"
-#include "collision_shape.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "opening_character_calls.h"
-#include "character_functions.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
-#include "entity_model_parts.h"
+#include "wrapped_weapon_updates.h"
+#include "yuna_after_forbidden_island_scene.h"
+#include "yuna_after_geetz_scene.h"
+#include "yuna_mother_zone.h"
+#include "yuna_opening.h"
+#include "yuna_sulphur_scene.h"
+#include "zimmerman_glyde_gun.h"
 void Yuna_PickMotionTracks();
 
 
@@ -966,7 +965,7 @@ void Yuna_AfterGeetzBattle_Variant0(Actor *self, EventScene *scene)
 }
 
 /* 0x800E9BF4 */
-void Yuna_GrampsShipScene_PlayCue6Motion(Actor *self, EventScene *scene)
+void Yuna_SulphurBottomScene_PlayCue6Motion(Actor *self, EventScene *scene)
 {
     SceneActorData *motion = SCENE_ACTOR_DATA(self);
     int attached;
@@ -977,13 +976,14 @@ void Yuna_GrampsShipScene_PlayCue6Motion(Actor *self, EventScene *scene)
                 RemoveActor(self);
                 return;
             }
-            self->collisionShape = &g_yunaGrampsShipSceneCollisionShape;
+            self->collisionShape = &g_yunaSulphurBottomSceneCollisionShape;
             ZeroWordRange(motion, &self->data.words[7]);
             ENTITY_START_STATE(self, 1);
             self->animation = 0;
             self->previousAnimation = ANIMATION_NONE;
             motion->motionCueIndicesData.animation.animationFrame = 0;
-            InitializeDualMotionTrack(motion, g_yunaGrampsShipSceneEyeAnimations, g_yunaGrampsShipSceneMouthAnimations);
+            InitializeDualMotionTrack(motion, g_yunaSulphurBottomSceneEyeAnimations,
+                                      g_yunaSulphurBottomSceneMouthAnimations);
             HoldEyes(self, motion, 0);
             HoldMouth(self, motion, 0);
             return;
@@ -1046,7 +1046,7 @@ void Yuna_GrampsShipScene_PlayCue6Motion(Actor *self, EventScene *scene)
 }
 
 /* 0x800E9E5C */
-void Yuna_GrampsShipScene_HoldPoseUntilCue2(Actor *self, EventScene *scene)
+void Yuna_SulphurBottomScene_HoldPoseUntilCue2(Actor *self, EventScene *scene)
 {
     SceneActorData *motion = SCENE_ACTOR_DATA(self);
     int attached;
@@ -1057,13 +1057,14 @@ void Yuna_GrampsShipScene_HoldPoseUntilCue2(Actor *self, EventScene *scene)
                 RemoveActor(self);
                 return;
             }
-            self->collisionShape = &g_yunaGrampsShipSceneCollisionShape;
+            self->collisionShape = &g_yunaSulphurBottomSceneCollisionShape;
             ZeroWordRange(motion, &self->data.words[7]);
             self->animation = 5;
             ENTITY_START_STATE(self, 1);
             self->previousAnimation = ANIMATION_NONE;
             motion->motionCueIndicesData.animation.animationFrame = 0;
-            InitializeDualMotionTrack(motion, g_yunaGrampsShipSceneEyeAnimations, g_yunaGrampsShipSceneMouthAnimations);
+            InitializeDualMotionTrack(motion, g_yunaSulphurBottomSceneEyeAnimations,
+                                      g_yunaSulphurBottomSceneMouthAnimations);
             HoldEyes(self, motion, 3);
             HoldMouth(self, motion, 0);
             break;
@@ -1079,7 +1080,7 @@ void Yuna_GrampsShipScene_HoldPoseUntilCue2(Actor *self, EventScene *scene)
 }
 
 /* 0x800E9F50 */
-void Yuna_GrampsShipScene_HoldPose(Actor *self, struct EventScene *context)
+void Yuna_SulphurBottomScene_HoldPose(Actor *self, struct EventScene *context)
 {
     SceneActorData *motion = SCENE_ACTOR_DATA(self);
     int attached;
@@ -1089,20 +1090,21 @@ void Yuna_GrampsShipScene_HoldPose(Actor *self, struct EventScene *context)
             RemoveActor(self);
             return;
         }
-        self->collisionShape = &g_yunaGrampsShipSceneCollisionShape;
+        self->collisionShape = &g_yunaSulphurBottomSceneCollisionShape;
         ZeroWordRange(motion, &self->data.words[7]);
         ENTITY_START_STATE(self, 1);
         self->animation = 5;
         self->previousAnimation = ANIMATION_NONE;
         motion->motionCueIndicesData.animation.animationFrame = 0;
-        InitializeDualMotionTrack(motion, g_yunaGrampsShipSceneEyeAnimations, g_yunaGrampsShipSceneMouthAnimations);
+        InitializeDualMotionTrack(motion, g_yunaSulphurBottomSceneEyeAnimations,
+                                  g_yunaSulphurBottomSceneMouthAnimations);
         HoldEyes(self, motion, 3);
         HoldMouth(self, motion, 0);
     }
 }
 
 /* 0x800EA010 */
-void Yuna_GrampsShipScene_ChangeFaceAtTime21(Actor *self, EventScene *scene)
+void Yuna_SulphurBottomScene_ChangeFaceAtTime21(Actor *self, EventScene *scene)
 {
     SceneActorData *motion = SCENE_ACTOR_DATA(self);
     int attached;
@@ -1113,13 +1115,14 @@ void Yuna_GrampsShipScene_ChangeFaceAtTime21(Actor *self, EventScene *scene)
                 RemoveActor(self);
                 return;
             }
-            self->collisionShape = &g_yunaGrampsShipSceneCollisionShape;
+            self->collisionShape = &g_yunaSulphurBottomSceneCollisionShape;
             ZeroWordRange(motion, &self->data.words[7]);
             ENTITY_START_STATE(self, 1);
             self->animation = 6;
             self->previousAnimation = ANIMATION_NONE;
             motion->motionCueIndicesData.animation.animationFrame = 0;
-            InitializeDualMotionTrack(motion, g_yunaGrampsShipSceneEyeAnimations, g_yunaGrampsShipSceneMouthAnimations);
+            InitializeDualMotionTrack(motion, g_yunaSulphurBottomSceneEyeAnimations,
+                                      g_yunaSulphurBottomSceneMouthAnimations);
             HoldEyes(self, motion, 0);
             HoldMouth(self, motion, 0);
         case 1:
@@ -1132,7 +1135,7 @@ void Yuna_GrampsShipScene_ChangeFaceAtTime21(Actor *self, EventScene *scene)
 }
 
 /* 0x800EA11C */
-void Yuna_GrampsShipScene_PlayCuedMotion(Actor *self, EventScene *scene)
+void Yuna_SulphurBottomScene_PlayCuedMotion(Actor *self, EventScene *scene)
 {
     SceneActorData *motion = SCENE_ACTOR_DATA(self);
     int attached;
@@ -1143,13 +1146,14 @@ void Yuna_GrampsShipScene_PlayCuedMotion(Actor *self, EventScene *scene)
                 RemoveActor(self);
                 return;
             }
-            self->collisionShape = &g_yunaGrampsShipSceneCollisionShape;
+            self->collisionShape = &g_yunaSulphurBottomSceneCollisionShape;
             ZeroWordRange(motion, &self->data.words[7]);
             ENTITY_START_STATE(self, 1);
             self->animation = 7;
             self->previousAnimation = ANIMATION_NONE;
             motion->motionCueIndicesData.animation.animationFrame = 0;
-            InitializeDualMotionTrack(motion, g_yunaGrampsShipSceneEyeAnimations, g_yunaGrampsShipSceneMouthAnimations);
+            InitializeDualMotionTrack(motion, g_yunaSulphurBottomSceneEyeAnimations,
+                                      g_yunaSulphurBottomSceneMouthAnimations);
             break;
         case 1:
             break;
@@ -1204,7 +1208,7 @@ void Yuna_GrampsShipScene_PlayCuedMotion(Actor *self, EventScene *scene)
 CollisionShape g_yunaAfterGeetzBattleCollisionShape = { -32, 32, -160, 0, -32, 32 };
 
 /* 0x800F5520 */
-CollisionShape g_yunaGrampsShipSceneCollisionShape = { -32, 32, -160, 0, -32, 32 };
+CollisionShape g_yunaSulphurBottomSceneCollisionShape = { -32, 32, -160, 0, -32, 32 };
 
 /* 0x800F924C */
 FaceCue g_yunaSulphurBottomCue0EyeCues[3] = {
@@ -1702,7 +1706,7 @@ void UpdateYuna_OpeningPart2(Actor *self)
     }
 }
 
-extern ActorSceneFunc g_yunaSulphurBottomStates[];
+extern Handler g_yunaSulphurBottomStates[];
 
 /* 0x800E93DC */
 void UpdateYuna_SulphurBottom(Actor *self)
@@ -1728,4 +1732,48 @@ void UpdateYuna_SulphurBottom(Actor *self)
         AddShadow((struct EntityBody *)self, 48, 352, 0);
     }
     AdvanceFaceAnimation(self, &motion->faceData.face);
+}
+
+/* 0x800E99BC */
+void UpdateYuna_SulphurBottomScene(Actor *self)
+{
+    Actor *owner;
+    ModelPartGroup *ownerPart;
+    SceneActorData *motion = SCENE_ACTOR_DATA(self);
+    int scale[4];
+    self->previousPosition = self->position.coordinates;
+    SAVE_PREVIOUS_FACING(self);
+    self->previousAnimation = self->animation;
+    g_yunaSulphurBottomSceneVariants[self->variant](self, &g_eventScene);
+    if ((self->flags & ENTITY_ACTIVE) != 0) {
+        owner = GetEntityByHandle((signed char)self->spawn.settings.spawnSetting);
+        if ((owner->flags & ENTITY_ACTIVE) == 0) {
+            RemoveActor(self);
+            return;
+        }
+        self->scale.x = owner->scale.x;
+        self->scale.y = owner->scale.y;
+        self->scale.z = owner->scale.z;
+        ownerPart = GetModelPartGroup(owner, 0);
+        *(MatrixCopy *)&self->matrix = *(MatrixCopy *)&ownerPart->matrices;
+        scale[0] = 4096 << (3 - g_mapScaleShift);
+        scale[1] = 4096 << (3 - g_mapScaleShift);
+        scale[2] = 4096 << (3 - g_mapScaleShift);
+        ScaleMatrix(&self->matrix, (VECTOR *)scale);
+        FIObjectCarried(self, owner); /* frame interpolation */
+        self->position.components.x.parts.units = ownerPart->positions[0].x >> g_mapScaleShift;
+        self->position.components.y.parts.units = ownerPart->positions[0].y >> g_mapScaleShift;
+        self->position.components.z.parts.units = ownerPart->positions[0].z >> g_mapScaleShift;
+        AdvanceFaceAnimation(self, &motion->faceData.face);
+        if (self->animation != self->previousAnimation) {
+            SetPrimaryAnimationFrameAndUpdate(self, self->animation,
+                                              motion->motionCueIndicesData.animation.animationFrame);
+        } else if (motion->motionCueIndicesData.animation.animationFlags &
+                   (SCENE_ACTOR_HOLD_ANIMATION | SCENE_ACTOR_HOLD_FRAME)) {
+            ProcessPrimaryAnimationFrame(self);
+            UpdateAnimationRootTransform(self);
+        } else {
+            StepPrimaryAnimation(self);
+        }
+    }
 }

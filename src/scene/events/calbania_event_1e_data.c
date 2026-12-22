@@ -1,9 +1,10 @@
+#include "entity_spawn.h"
 #include "event_timeline.h"
 #include "game_functions.h"
-#include "entity_spawn.h"
 #include "scene_data.h"
-#include "state_tables.h"
+#include "scene_event_steps.h"
 #include "scene_script.h"
+#include "state_tables.h"
 
 void CalbaniaEvent1E_PlacePlayer(EventScene *scene);
 void CalbaniaEvent1E_WalkPlayerForward(EventScene *scene);
@@ -43,4 +44,15 @@ SceneWord g_calbaniaEvent1ECameraScript[37] = {
     SCENE_FOCUS_AT(5361, -568, 380),
     SCENE_CAMERA_ANGLE(228, 4021, 0),
     TIMELINE_STEP_WORD(0, 0, EVENT_UNTIL_TOLD), /* g_calbaniaEvent1ETimeline follows on the PS1 */
+};
+
+void CalbaniaEvent1E_StartAndPlayTwinVoice(EventScene *scene);
+void RunEventTimelineAndAnimatePlayerFace(EventScene *scene);
+void CalbaniaEvent1E_RemoveTwinAndFinish(EventScene *scene);
+
+/* 0x80108858 in DAT/ST1F01T.BIN */
+EventSceneStepFunc g_calbaniaEvent1ESteps[] = {
+    CalbaniaEvent1E_StartAndPlayTwinVoice,
+    RunEventTimelineAndAnimatePlayerFace,
+    CalbaniaEvent1E_RemoveTwinAndFinish,
 };

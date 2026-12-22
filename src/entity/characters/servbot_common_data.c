@@ -1,10 +1,10 @@
+#include "collision_shape.h"
 #include "entity_helpers.h"
 #include "golbesh_steps.h"
-#include "state_tables.h"
 #include "servbot_carried_callbacks.h"
-#include "servbot_shooter_steps.h"
-#include "collision_shape.h"
 #include "servbot_common_callbacks.h"
+#include "servbot_shooter_steps.h"
+#include "state_tables.h"
 
 void Servbot_Common_RunCarriedStep(Actor *self);
 void Servbot_Common_Init(Actor *self);

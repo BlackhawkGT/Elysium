@@ -11,6 +11,7 @@
 #include "effect_sprite.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_descriptor_creation.h"
 #include "entity_pool_allocation_views.h"
 #include "entity_spawn.h"
@@ -18,6 +19,7 @@
 #include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "flutter_map.h"
 #include "flutter_stages.h"
 #include "game_functions.h"
 #include "game_globals.h"
@@ -36,6 +38,7 @@
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
@@ -44,9 +47,6 @@
 #include "trigger_spawner.h"
 #include "units.h"
 #include "world_units.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "flutter_map.h"
 
 /* 0x800E75CC */
 void UpdateFlutterC_Bathroom(void)
@@ -170,4 +170,25 @@ void EnterFlutterC_Area(int mode)
     g_areaZones = 0;
     g_areaDoors = g_flutterCAreaDoors[g_gameplayState.location.bytes.area];
     SelectSpecialWeaponMode(0);
+}
+
+/* 0x800E7314 */
+void FlutterC_CheckEventSceneRequest(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E7344 */
+void FlutterC_CheckEventSceneRequest2(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E7374 */
+void FlutterC_CheckEventSceneRequest3(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
 }

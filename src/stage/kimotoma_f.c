@@ -1,6 +1,7 @@
 #include "angles.h"
 #include "area_transition.h"
 #include "audio_functions.h"
+#include "background_layer_sources.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
 #include "camera.h"
@@ -8,17 +9,23 @@
 #include "dialogue_event.h"
 #include "effect_sprite.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_descriptor_creation.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
 #include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_gameplay.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "gameplay_state.h"
 #include "item_ids.h"
 #include "items.h"
 #include "kimotoma_f_spawns.h"
+#include "kimotoma_f_stage.h"
+#include "kimotoma_stage_loading.h"
 #include "main_disc.h"
 #include "map_piece.h"
 #include "menu_functions.h"
@@ -34,21 +41,21 @@
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
+#include "stage_loading.h"
 #include "state_tables.h"
+#include "trigger_spawner.h"
 #include "units.h"
 #include "world_units.h"
-#include "background_layer_sources.h"
-#include "entity_descriptor_creation.h"
-#include "gameplay_state.h"
-#include "kimotoma_f_stage.h"
-#include "stage_loading.h"
-#include "trigger_spawner.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "kimotoma_stage_loading.h"
+
+extern EntitySpawn g_kimotomaFLandingPadNpcs[2];
+
+/* 0x801014FC */
+/* A grid rectangle given as x, z, width and depth. */
+CellArea g_kimotomaFMoleArea = { -4, -3, 7, 5 };
 
 /* 0x800FA9BC */
 void UpdateServbotMoleSpawner(SmallEntity *self)
@@ -158,27 +165,6 @@ int ServbotMoleSpawner_SpawnMole(void *self, short *position)
     return 0;
 }
 
-/* 0x800E8468 */
-void UpdateKimotomaF_Area1_Story12(StageEventState *state)
-{
-    KimotomaFArea1Spawns *spawns;
-    int isGameFlagSet;
-    if (state->step == 0) {
-        ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
-        ClearGameFlag(FLAG_DOOR_LOCKED(1));
-        isGameFlagSet = IsGameFlagSet(ITEM_FLAG_BASE + ITEM_RED_BONNE_KEY);
-        if (isGameFlagSet == 0) {
-            SetGameFlag(FLAG_DOOR_LOCKED(2));
-        } else {
-            ClearGameFlag(FLAG_DOOR_LOCKED(2));
-        }
-        spawns = &g_kimotomaFArea1Spawns;
-        SpawnStageEntities(spawns->townspeople, 2);
-        SpawnStageEntities(spawns->story12Npc, 2);
-        state->step++;
-    }
-}
-
 /* 0x800E7334 */
 void SetupKimotomaF(void)
 {
@@ -285,40 +271,26 @@ void KimotomaF_UnlockDoor1(StageEventState *state)
     }
 }
 
-/* 0x800E89E4 */
-void KimotomaF_UnlockDoor1_2(StageEventState *state)
+/* 0x800E8468 */
+void UpdateKimotomaF_Area1_Story12(StageEventState *state)
 {
+    KimotomaFArea1Spawns *spawns;
+    int isGameFlagSet;
     if (state->step == 0) {
+        ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
         ClearGameFlag(FLAG_DOOR_LOCKED(1));
+        isGameFlagSet = IsGameFlagSet(ITEM_FLAG_BASE + ITEM_RED_BONNE_KEY);
+        if (isGameFlagSet == 0) {
+            SetGameFlag(FLAG_DOOR_LOCKED(2));
+        } else {
+            ClearGameFlag(FLAG_DOOR_LOCKED(2));
+        }
+        spawns = &g_kimotomaFArea1Spawns;
+        SpawnStageEntities(spawns->townspeople, 2);
+        SpawnStageEntities(spawns->story12Npc, 2);
         state->step++;
     }
 }
-
-/* 0x800E8934 */
-void UpdateKimotomaF_RuinGate_Story13To20(StageEventState *state)
-{
-    if (state->step == 0) {
-        SpawnStageEntities(g_kimotomaRuinGateStory12Entities, 2);
-        ClearGameFlag(FLAG_DOOR_LOCKED(1));
-        state->step++;
-    }
-}
-
-extern EntitySpawn g_kimotomaFLandingPadNpcs[2];
-
-/* 0x800E898C */
-void UpdateKimotomaF_LandingPad(StageEventState *state)
-{
-    if (state->step == 0) {
-        SpawnStageEntities(g_kimotomaFLandingPadNpcs, 2);
-        ClearGameFlag(FLAG_DOOR_LOCKED(1));
-        state->step++;
-    }
-}
-
-/* 0x801014FC */
-/* A grid rectangle given as x, z, width and depth. */
-CellArea g_kimotomaFMoleArea = { -4, -3, 7, 5 };
 
 /* 0x800E87E8 */
 void UpdateKimotomaF_Area1_Story13To20(StageEventState *state)
@@ -355,6 +327,73 @@ void UpdateKimotomaF_Area1_Story13To20(StageEventState *state)
             }
             state->step++;
             break;
+    }
+}
+
+/* 0x800E89E4 */
+void KimotomaF_UnlockDoor1_2(StageEventState *state)
+{
+    if (state->step == 0) {
+        ClearGameFlag(FLAG_DOOR_LOCKED(1));
+        state->step++;
+    }
+}
+
+/* 0x800E8934 */
+void UpdateKimotomaF_RuinGate_Story13To20(StageEventState *state)
+{
+    if (state->step == 0) {
+        SpawnStageEntities(g_kimotomaRuinGateStory12Entities, 2);
+        ClearGameFlag(FLAG_DOOR_LOCKED(1));
+        state->step++;
+    }
+}
+
+/* 0x800E8508 */
+void UpdateKimotomaF_RuinGate_Story12(StageEventState *state)
+{
+    int flagSet;
+    switch (state->step) {
+        case 0:
+            SetGameFlag(FLAG_ALL_DOORS_LOCKED);
+            flagSet = IsGameFlagSet(FLAG_KIMOTOMA_RUIN_GATE_SCENE_SEEN);
+            if (flagSet == 0) {
+                StartEventScene(EVENT_SCENE_SAUL_KADA_5D);
+                SetGameFlag(FLAG_KIMOTOMA_RUIN_GATE_SCENE_SEEN);
+            }
+            state->step++;
+            break;
+        case 1:
+            flagSet = IsGameFlagSet(FLAG_BLITZKRIEG_DEFEATED);
+            if (flagSet != 0) {
+                IncrementSceneCommandCounter();
+                StartEventScene(EVENT_SCENE_SAUL_KADA_5E);
+                SetGameFlag(FLAG_BLITZKRIEG_DEFEATED);
+                state->step++;
+            }
+            break;
+        case 2:
+            SetAreaAutoNav(6, g_kimotomaRuinGateAutoNavTargets, &g_kimotomaRuinGateAutoNavExits);
+            ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
+            SetGameFlag(FLAG_DOOR_LOCKED(1));
+            ClearGameFlag(FLAG_DOOR_LOCKED(2));
+            SpawnStageEntities(g_kimotomaRuinGateStory12Entities, 3);
+            SetMapPieceState(g_mapCells[g_mapCellCountX * (63 - g_mapCellMinZ) + (63 - g_mapCellMinX)].attribute, 1);
+            SetMapPieceState(g_mapCells[g_mapCellCountX * (64 - g_mapCellMinZ) + (63 - g_mapCellMinX)].attribute, 1);
+            SetMapPieceState(g_mapCells[g_mapCellCountX * (63 - g_mapCellMinZ) + (64 - g_mapCellMinX)].attribute, 1);
+            SetMapPieceState(g_mapCells[g_mapCellCountX * (64 - g_mapCellMinZ) + (64 - g_mapCellMinX)].attribute, 1);
+            state->step++;
+            break;
+    }
+}
+
+/* 0x800E898C */
+void UpdateKimotomaF_LandingPad(StageEventState *state)
+{
+    if (state->step == 0) {
+        SpawnStageEntities(g_kimotomaFLandingPadNpcs, 2);
+        ClearGameFlag(FLAG_DOOR_LOCKED(1));
+        state->step++;
     }
 }
 

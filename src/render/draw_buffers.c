@@ -1,11 +1,11 @@
-#include "ps1_libgte.h"
-#include "ps1_libgpu.h"
+#include "draw_buffer_setup.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "main_draw_commands.h"
 #include "main_video.h"
 #include "menu_drawing_data.h"
-#include "draw_buffer_setup.h"
-#include "main_draw_commands.h"
+#include "ps1_libgpu.h"
+#include "ps1_libgte.h"
 
 /* 0x8006C544 */
 DrawArea g_screenModeDrawAreas[3][2] = {

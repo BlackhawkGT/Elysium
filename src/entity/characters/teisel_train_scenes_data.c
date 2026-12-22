@@ -1,33 +1,17 @@
+#include "barrell_scene.h"
+#include "collision_shape.h"
+#include "entity_helpers.h"
+#include "face_animation.h"
+#include "game_functions.h"
+#include "handler_tables.h"
 #include "state_tables.h"
 #include "teisel_kimotoma.h"
-#include "barrell_scene.h"
-#include "entity_helpers.h"
-#include "handler_tables.h"
-#include "tron_story.h"
 #include "teisel_sulphur_bottom.h"
 #include "teisel_train_scenes.h"
-#include "face_animation.h"
-#include "collision_shape.h"
-
-void Townsperson_KimotomaE_AnimateByCueTime(Actor *self, EventScene *scene);
-void Townsperson_KimotomaE_HideAndWaitForCue(Actor *self, EventScene *scene);
-void Townsperson_LeapWithPartner(Actor *self, EventScene *scene);
-
-/* 0x800FE28C */
-ActorSceneFunc g_townspersonKimotomaESteps[] = {
-    Townsperson_KimotomaE_AnimateByCueTime,
-    Townsperson_KimotomaE_HideAndWaitForCue,
-    Townsperson_LeapWithPartner,
-};
+#include "tron_story.h"
 
 void Teisel_Kimotoma_Init(Actor *self);
 void Teisel_Kimotoma_RunVariant(Actor *self);
-
-/* 0x800F200C */
-ActorSceneFunc g_barrellEndingSteps[] = {
-    Barrell_Ending_CloseMouth,
-    Barrell_Ending_TalkOnCues,
-};
 
 /* 0x80100CAC in DAT/ST3C01T.BIN */
 ActorFunc g_teiselKimotomaStates[] = {
@@ -165,4 +149,47 @@ CollisionShape g_teiselEndingCollisionShape = { 0, 0, 0, 0, 0, 0 };
 /* 0x800F20B0 */
 CollisionCylinder g_teiselEndingExtraCollisionShapes[1] = {
     { 0, 0, 0, 0, 0, 0 },
+};
+
+void Teisel_Ending_StartAnimationWhenSignaled(Actor *self);
+void Teisel_Ending_TalkFromFrame40(Actor *self);
+void Teisel_Ending_TalkUntilAnimationEnds(Actor *self);
+void Teisel_SulphurBottom_ApplyCues(Actor *self, EventScene *scene);
+void Teisel_ApplyMotionCues(Actor *self, EventScene *scene);
+
+/* 0x800F2130 */
+Handler g_teiselEndingSteps[] = {
+    Teisel_Ending_StartAnimationWhenSignaled,
+    Teisel_Ending_TalkFromFrame40,
+    Teisel_Ending_TalkUntilAnimationEnds,
+};
+
+/* 0x800F96D8 */
+ActorSceneFunc g_teiselSulphurBottomVariants[] = {
+    Teisel_SulphurBottom_ApplyCues,
+    Teisel_ApplyMotionCues,
+};
+
+void Teisel_Kimotoma_WaitForCue1(Actor *self, EventScene *scene);
+void Teisel_Kimotoma_TalkUntilCue2(Actor *self, EventScene *scene);
+void Teisel_Kimotoma_TalkUntilCue3(Actor *self, EventScene *scene);
+void Teisel_Kimotoma_TalkUntilCue4(Actor *self, EventScene *scene);
+
+/* 0x80100CB4 */
+ActorSceneFunc g_teiselKimotomaRuinGateSceneSteps[] = {
+    Teisel_Kimotoma_WaitForCue1,
+    Teisel_Kimotoma_TalkUntilCue2,
+    Teisel_Kimotoma_TalkUntilCue3,
+    Teisel_Kimotoma_TalkUntilCue4,
+    DoNothing,
+};
+
+void Teisel_Ending_Init(Actor *self, void *scene);
+void Teisel_Ending_RunStep(Actor *self, void *context);
+
+/* 0x800F2124 */
+Handler g_teiselEndingStates[] = {
+    Teisel_Ending_Init,
+    Teisel_Ending_RunStep,
+    RemoveActorState,
 };

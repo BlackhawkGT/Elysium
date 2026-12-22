@@ -1,9 +1,9 @@
-#include "game_globals.h"
 #include "effect_functions.h"
 #include "flying_ship_dock_elevator.h"
 #include "flying_ship_dock_elevator_spawning.h"
-#include "state_tables.h"
+#include "game_globals.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void FlyingShipDockElevator_Init(Model *self);
 void FlyingShipDockElevator_RunStep(Model *self);

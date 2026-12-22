@@ -1,5 +1,6 @@
-#include "background_layer_data.h"
+#include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "calinca_ruins_stage.h"
 #include "callback_adapters.h"
 #include "entity.h"
@@ -8,20 +9,19 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
+#include "main_disc.h"
+#include "map_render_settings.h"
+#include "message_ids.h"
 #include "message_trigger_controllers.h"
+#include "player.h"
+#include "scalar_types.h"
+#include "scene_script.h"
 #include "spawn_group_triggers.h"
 #include "stage_functions.h"
 #include "stage_tables.h"
 #include "state_tables.h"
-#include "scalar_types.h"
-
-#include "player.h"
 #include "treasure_chest_contents.h"
-#include "area_camera.h"
-#include "map_render_settings.h"
-#include "scene_script.h"
-#include "main_disc.h"
-#include "message_ids.h"
+
 void UpdateGolbesh(Actor *self);
 void UpdateJumpingHorokko(Actor *self);
 void UpdateFingerii(Actor *self);
@@ -147,18 +147,6 @@ EventSceneStepFunc g_calincaRuinsBEventScenes[] = {
     0, 0, 0, 0, 0, 0, RunDoorScene6, 0, RunEventScene8, 0, 0, 0, 0, 0, RunEventScene14,
 };
 
-extern ActorFunc g_calincaRuinsBGolbeshSubtypes[];
-extern ActorFunc g_calincaRuinsBJumpingHorokkoSubtypes[];
-extern ActorFunc g_calincaRuinsBFingeriiSubtypes[];
-extern ActorFunc g_calincaRuinsBTreasureChestSubtypes[];
-extern ActorFunc g_calincaRuinsBSukarittSubtypes[];
-extern ActorFunc g_calincaRuinsBAmistalSubtypes[];
-extern ActorFunc g_calincaRuinsBBarrierSubtypes[];
-extern ActorFunc g_calincaRuinsBSharukurusuSubtypes[];
-extern ActorFunc g_calincaRuinsBMirocSubtypes[];
-extern ModelFunc g_calincaRuinsBRisingSmokeSubtypes[];
-extern ModelFunc g_calincaRuinsBRuinsElevatorSubtypes[];
-extern ModelFunc g_calincaRuinsBBreakableFloorSubtypes[];
 extern ModelFunc g_calincaRuinsBModelType2BSubtypes[];
 extern ModelFunc g_calincaRuinsBModelType30Subtypes[];
 
@@ -676,7 +664,7 @@ AreaDoor *g_calincaRuinsBAreaDoors[12] = {
 
 /* clang-format on */
 
-extern const TreasureChestContents g_treasureChestContents0[];
+extern TreasureChestContents g_treasureChestContents0[];
 
 /* 0x80103780 */
 extern const TreasureChestContents *g_treasureChestContents[1];
@@ -1136,7 +1124,7 @@ MainDiscSegment g_calincaRuinsBVoiceClipsHigh[61] = {
 #endif
 
 /* 0x80103520 */
-extern const TreasureChestContents g_treasureChestContents0[76];
+extern TreasureChestContents g_treasureChestContents0[76];
 
 /* 0x80103800 */
 extern uint8_t g_mimicWakeSteps[8];
@@ -1155,6 +1143,12 @@ extern SceneWord g_eventScene14CameraScript2[10];
 
 /* 0x80103F94 */
 extern SceneWord g_eventScene14CameraScript3[10];
+
+/* 0x801032D4 */
+signed char g_calincaRuinsBAreaCountingGroups[12][2] = {
+    { -1, -1 }, { 2, 2 },   { 3, 3 }, { -1, -1 }, { 1, -1 },  { -1, -1 },
+    { 4, 4 },   { 11, 11 }, { 5, 5 }, { -1, -1 }, { -1, -1 }, { -1, -1 },
+};
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_calinca_ruins_b_data[] = {

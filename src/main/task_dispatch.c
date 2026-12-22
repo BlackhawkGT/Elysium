@@ -1,6 +1,6 @@
-#include "ps1_libapi.h"
 #include "main_task_dispatch.h"
 #include "render_data.h"
+#include "ps1_libapi.h"
 
 /* 0x80012804 */
 void WaitTaskFrames(int frames)

@@ -1,8 +1,8 @@
-#include "ps1_libgte.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "fixed_point.h"
 #include "game_functions.h"
 #include "game_globals.h"
@@ -10,13 +10,15 @@
 #include "map_piece.h"
 #include "menu_data.h"
 #include "packet_tags.h"
+#include "random.h"
 #include "scalar_types.h"
-#include "storm_lightning_work.h"
+#include "screen_point.h"
+#include "ps1_libgte.h"
 #include "storm_lightning_states.h"
+#include "storm_lightning_work.h"
+#include "struct_copies.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "entity_allocators.h"
-#include "screen_point.h"
 
 /* 0x800EDF18 */
 void UpdateStormLightning(Model *self)
@@ -152,9 +154,6 @@ void StormLightning_DrawBolt(Model *self, StormLightningWork *data)
         RemoveModel(self);
     }
 }
-
-#include "random.h"
-#include "struct_copies.h"
 
 /* 0x800ED2C0 */
 void StormLightning_Init(Model *self, StormLightningWork *data)

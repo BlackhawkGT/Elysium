@@ -1,9 +1,10 @@
-#include "pose.h"
-#include "nino_defense_gun_states.h"
-#include "nino_defense_gun_targeting.h"
+#include "actor_animation_status.h"
+#include "angles.h"
 #include "common_unit_work.h"
 #include "drache_ships.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_model_parts.h"
 #include "entity_stats.h"
 #include "entity_views.h"
 #include "event_scene.h"
@@ -11,25 +12,31 @@
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
+#include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
 #include "hit_record.h"
 #include "machine_functions.h"
 #include "menu_data.h"
+#include "model_part_transform_views.h"
+#include "model_state_views.h"
 #include "models_misc.h"
+#include "nino_defense_gun_calls.h"
+#include "nino_defense_gun_states.h"
+#include "nino_defense_gun_targeting.h"
 #include "player.h"
 #include "player_struct.h"
 #include "player_views.h"
+#include "pose.h"
 #include "random.h"
 #include "scalar_types.h"
+#include "scene_data.h"
+#include "shop_menu.h"
 #include "small_actors.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_model_parts.h"
-#include "model_part_transform_views.h"
 
 /* 0x800EDA94 */
 Model *NinoDefenseGun_SpawnSmoke(Actor *self, uint16_t *spot)
@@ -439,4 +446,224 @@ int NinoDefenseGun_TakeDamage(Actor *self)
         }
     }
     return result;
+}
+
+/* 0x800ED258 */
+void NinoDefenseGun_ExplodeAndReleaseCrewman(Actor *self)
+{
+    NinoDefenseGunData *data = NINO_DEFENSE_GUN_DATA(self);
+    int explodeTimer;
+    Actor *spawnedActor;
+    Model *spawnedModel;
+    Unit *spawnedUnit;
+    int i;
+    int again;
+    if (self->phase == 0) {
+        data->timer = 45;
+        i = 1;
+        do {
+            spawnedModel = CreateCommonModel();
+            if (spawnedModel != 0) {
+                spawnedModel->flags = 1;
+                spawnedModel->type = 8;
+                spawnedModel->variant = 0;
+                spawnedModel->spawnFlags |= 2;
+                spawnedModel->position.components.x.parts.units = self->position.components.x.parts.units;
+                spawnedModel->position.components.y.parts.units = self->position.components.y.parts.units - 96;
+                spawnedModel->position.components.z.parts.units = self->position.components.z.parts.units;
+                spawnedModel->spawn.values.spawnValue = 128;
+                spawnedModel->spawn.values.spawnValue2 = 45;
+            }
+            again = i;
+            i--;
+        } while (again != 0);
+        ENTITY_START_PHASE(self, 1);
+    }
+    NinoDefenseGun_TurnAimToward(self, 384, 128);
+    explodeTimer = (uint8_t)data->timer - 1;
+    data->timer = explodeTimer;
+    if ((uint8_t)explodeTimer == 0) {
+        spawnedModel = CreateCommonModel();
+        if (spawnedModel != 0) {
+            spawnedModel->flags = 1;
+            spawnedModel->type = 7;
+            spawnedModel->variant = 0;
+            spawnedModel->spawnFlags |= 2;
+            spawnedModel->position.components.x.parts.units = self->position.components.x.parts.units;
+            spawnedModel->position.components.y.parts.units = self->position.components.y.parts.units - 96;
+            spawnedModel->position.components.z.parts.units = self->position.components.z.parts.units;
+            spawnedModel->spawn.values.spawnValue = 192;
+            spawnedModel->spawn.values.spawnValue2 = 0;
+        }
+        spawnedUnit = CreateCommonUnit();
+        if (spawnedUnit != 0) {
+            spawnedUnit->flags = 1;
+            spawnedUnit->type = 3;
+            spawnedUnit->variant = 0x11;
+            spawnedUnit->position.x = self->position.components.x.parts.units;
+            spawnedUnit->position.y = self->position.components.y.parts.units - 48;
+            spawnedUnit->position.z = self->position.components.z.parts.units;
+            spawnedUnit->spawn.values.spawnValue = 0;
+        }
+        ClearCollisionLinksForOwner(self);
+        spawnedActor = CreateActor();
+        if (spawnedActor != 0) {
+            spawnedActor->flags = 1;
+            spawnedActor->type = 0x32;
+            spawnedActor->subtype = 0;
+            spawnedActor->variant = 0;
+            spawnedActor->position.components.x.parts.units = self->position.components.x.parts.units;
+            spawnedActor->position.components.y.parts.units = self->position.components.y.parts.units - 80;
+            spawnedActor->position.components.z.parts.units = self->position.components.z.parts.units;
+            spawnedActor->rotation.heading = self->rotation.heading;
+        }
+        PlaySoundAt(SOUND_NINO_DEFENSE_GUN_DESTROYED, &self->position.coordinates);
+        AdjustReputation(-1500);
+        RemoveActor(self);
+    }
+}
+
+/* 0x800ED0B0 */
+void NinoDefenseGun_PickNewTarget(Actor *self)
+{
+    NinoDefenseGunData *data = NINO_DEFENSE_GUN_DATA(self);
+    uint32_t areaSignal;
+    data->flags = 0;
+    areaSignal = ReadAreaSignal(data->areaSignal, 0);
+    if ((areaSignal & 1) == 0) {
+        RaiseAreaSignal(data->areaSignal, 1);
+        data->foundEntity = NinoDefenseGun_FindNearbyFacingEntity(self, 4320, 1024);
+        data->trackTimerData.tracking.trackTimer = 150;
+        if (data->foundEntity != 0) {
+            self->step = 0;
+        } else {
+            self->step = 2;
+        }
+        ENTITY_RESET_PHASE(self);
+    }
+}
+
+/* 0x800ED13C */
+void NinoDefenseGun_CenterAimAndWait(Actor *self)
+{
+    char timer;
+    NinoDefenseGunData *data = NINO_DEFENSE_GUN_DATA(self);
+    if (self->phase == 0) {
+        data->timer = 90;
+        data->flags = 0;
+        ENTITY_START_PHASE(self, 1);
+    }
+    NinoDefenseGun_TurnAimToward(self, 0, 128);
+    timer = data->timer - 1;
+    data->timer = timer;
+    if (timer == 0) {
+        self->step = 1;
+        ENTITY_RESET_PHASE(self);
+    }
+}
+
+/* 0x800ECC58 */
+void NinoDefenseGun_TrackAndFireAtTarget(Actor *self)
+{
+    EntityBody *target;
+    EntityPosition *position;
+    NinoDefenseGunData *data;
+    int d;
+    unsigned leadShift;
+    unsigned targetPool;
+    EntityPosition aimPoint;
+    data = NINO_DEFENSE_GUN_DATA(self);
+    if (self->phase == 0) {
+        data->flags = 0;
+        NEXT_RANDOM2();
+        data->leadShift =
+            g_ninoDefenseGunLeadShifts[(g_randomSeed & 7) + (signed char)self->spawn.settings.spawnSetting4 * 8];
+        ENTITY_START_PHASE(self, 1);
+    }
+    if (data->foundEntity != 0) {
+        target = GetEntityByHandle(data->foundEntity);
+        targetPool = GetEntityPool(data->foundEntity);
+        if ((target->flags & ENTITY_ACTIVE) == 0 || (signed char)self->spawn.settings.spawnSetting != targetPool ||
+            target->type != (signed char)self->spawn.settings.spawnSetting2) {
+            self->step = 1;
+            ENTITY_RESET_PHASE(self);
+            return;
+        }
+        d = GetDistance3D(&self->position.coordinates, &target->position.coordinates);
+        if (data->trackTimerData.tracking.trackTimer != 0) {
+            data->trackTimerData.tracking.trackTimer--;
+        } else if (d > 5760) {
+            self->step = 1;
+            ENTITY_RESET_PHASE(self);
+            return;
+        }
+        leadShift = data->leadShift;
+        aimPoint.x.value = target->position.components.x.value - target->previousPosition.x.value;
+        aimPoint.y.value = target->position.components.y.value - target->previousPosition.y.value;
+        aimPoint.z.value = target->position.components.z.value - target->previousPosition.z.value;
+        aimPoint.x.value = target->position.components.x.value + (aimPoint.x.value << leadShift);
+        aimPoint.y.value = target->position.components.y.value;
+        aimPoint.z.value = target->position.components.z.value + (aimPoint.z.value << leadShift);
+        position = &self->position.coordinates;
+        ORIGINAL_STACK_PAIR(0x1F800370, (uint32_t)aimPoint.x.value, (uint32_t)aimPoint.z.value); /* original stack */
+        d = GetHeadingTo(&aimPoint, position);
+        TurnEntityToward((EntityBody *)self, d, 48);
+        d = ShortestAngleDelta12(self->moveHeading, GetPitchTo(position, &target->position.coordinates) + ANGLE_180);
+        if ((unsigned)(d + 64) < 128) {
+            self->moveHeading += d;
+        } else {
+            self->moveHeading += d > 0 ? 64 : -64;
+        }
+        if (self->moveHeading > 0) {
+            self->moveHeading = 0;
+        }
+        if (self->moveHeading < -ANGLE_45) {
+            self->moveHeading = -ANGLE_45;
+        }
+        switch (self->subPhase) {
+            case 0:
+                self->animation = 0;
+                self->subPhase = 1;
+            case 1:
+                d = GetDistance3D(&self->position.coordinates, &target->position.coordinates);
+                if ((uint8_t)data->timer == 0 && d < 2880 && (ReadAreaSignal(data->areaSignal, 0) & 2) == 0) {
+                    self->subPhase = 2;
+                    RaiseAreaSignal(data->areaSignal, 2);
+                }
+                break;
+            case 2:
+                NEXT_RANDOM2();
+                data->fireTimer = g_ninoDefenseGunFireTimes[(g_randomSeed & 0xf) +
+                                                            (signed char)self->spawn.settings.spawnSetting4 * 16];
+                self->animation = 1;
+                data->flags = 1;
+                self->subPhase = 3;
+                RaiseAreaSignal(data->areaSignal, 2);
+                break;
+            case 3:
+                RaiseAreaSignal(data->areaSignal, 2);
+                if ((ACTOR_ANIMATION_STATUS(self) & ANIMATION_FINISHED) != 0) {
+                    data->flags = 1;
+                }
+                if (--data->fireTimer == 0) {
+                    NEXT_RANDOM2();
+                    data->leadShift = g_ninoDefenseGunLeadShifts[(g_randomSeed & 7) +
+                                                                 (signed char)self->spawn.settings.spawnSetting4 * 8];
+                    NEXT_RANDOM2();
+                    data->timer =
+                        g_ninoDefenseGunFiringData
+                            .cooldowns[(g_randomSeed & 0xf) + (signed char)self->spawn.settings.spawnSetting4 * 16];
+                    self->subPhase = 0;
+                }
+                break;
+        }
+        if ((uint8_t)data->timer != 0) {
+            data->timer--;
+        }
+    } else {
+        self->step = 2;
+        ENTITY_RESET_PHASE(self);
+        return;
+    }
+    NinoDefenseGun_TurnAimToward(self, self->moveHeading >> 1, 32);
 }

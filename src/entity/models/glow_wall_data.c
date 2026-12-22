@@ -1,7 +1,7 @@
 #include "effect_functions.h"
 #include "entity_state_dispatch.h"
-#include "state_tables.h"
 #include "glow_wall_work.h"
+#include "state_tables.h"
 
 void GlowWall_Init(Model *self);
 void GlowWall_HitAndDrawUntilDone(Model *self);

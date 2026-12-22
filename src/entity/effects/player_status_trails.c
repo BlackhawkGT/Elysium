@@ -1,4 +1,3 @@
-#include "player_struct.h"
 #include "angles.h"
 #include "colors.h"
 #include "entity.h"
@@ -6,6 +5,7 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "player_status_trail_work.h"
+#include "player_struct.h"
 #include "random.h"
 
 /* 0x800D7174 */
@@ -108,4 +108,42 @@ void PlayerStatusTrails_FollowWhileActive(Model *self, PlayerStatusTrailWork *tr
             break;
     }
     DrawPlayerStatusTrails(self, trail);
+}
+
+/* 0x800D75D4 */
+void PlayerStatusTrails_FadeOut(Model *self, PlayerStatusTrailWork *trail)
+{
+    Player *player = &g_player;
+    switch (self->variant) {
+        case 0:
+        case 1:
+            if (--trail->count < 0) {
+                player->eyeFrame = 0;
+                player->mouthFrame = 0;
+                RemoveModel(self);
+                return;
+            }
+            break;
+        case 2:
+            if (--trail->count < 0 || (player->status & (PLAYER_BUSTER_WEAKENED | PLAYER_ON_WEAKENING_FLOOR)) != 0) {
+                player->status &= (PLAYER_STATUSES | PLAYER_FLOOR_STATUSES | PLAYER_FREEZING_EFFECT_SHOWN |
+                                   PLAYER_BURNING_EFFECT_SHOWN | PLAYER_NUMB_EFFECT_SHOWN);
+                player->eyeFrame = 0;
+                player->mouthFrame = 0;
+                RemoveModel(self);
+                return;
+            }
+            /* Each step of the count adds 8 to red and green and takes 8 from blue. */
+            player->tint = PLAYER_STATUS_TRAIL_BASE_COLOR + trail->count * 0x808 - trail->count * 0x80000;
+            break;
+    }
+    DrawPlayerStatusTrails(self, trail);
+}
+
+extern PlayerStatusTrailFunc g_playerStatusTrailsStates[];
+
+/* 0x800D7138 */
+void UpdatePlayerStatusTrails(Model *self)
+{
+    g_playerStatusTrailsStates[self->state](self, (PlayerStatusTrailWork *)&self->rotation);
 }

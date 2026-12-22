@@ -1,10 +1,11 @@
+#include "collision_shape.h"
 #include "entity_variant_dispatch.h"
 #include "fingerii.h"
 #include "fingerii_abandoned_mine_controller.h"
-#include "state_tables.h"
+#include "fingerii_calbania_controller.h"
 #include "fingerii_calbania_steps.h"
-#include "collision_shape.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void Fingerii_InitFacingPlayer(Actor *self, FingeriiRisingData *data);
 void Fingerii_RunVariantState(Actor *self, FingeriiRisingData *data);
@@ -63,4 +64,15 @@ uint8_t g_fingeriiModelVariants[8] = {
 /* 0x800FFFD0 */
 uint8_t g_fingeriiCalbaniaPlainsModelVariants[8] = {
     255, 255, 0, 255, 255, 0, 0, 0,
+};
+
+void Fingerii_CalbaniaPlains_Init(Actor *self);
+void Fingerii_CalbaniaPlains_RunStep(Actor *self);
+void Fingerii_CalbaniaPlains_RunExitStep(Actor *self);
+
+/* 0x800FFF98 */
+ActorFunc g_fingeriiCalbaniaPlainsStates[] = {
+    Fingerii_CalbaniaPlains_Init,
+    Fingerii_CalbaniaPlains_RunStep,
+    Fingerii_CalbaniaPlains_RunExitStep,
 };

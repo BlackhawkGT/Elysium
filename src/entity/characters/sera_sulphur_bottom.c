@@ -1,26 +1,48 @@
-#include "entity.h"
-#include "face_animation.h"
-#include "game_functions.h"
-#include "game_globals.h"
-#include "scene_actors.h"
-#include "flag_names.h"
-#include "sera_sulphur_scene.h"
-#include "player.h"
-#include "callbacks_entity.h"
-#include "state_tables.h"
-#include "struct_copies.h"
-#include "event_scene.h"
 #include "angles.h"
-#include "entity_shadows.h"
+#include "callbacks_entity.h"
 #include "character_functions.h"
 #include "effects_small.h"
+#include "entity.h"
+#include "entity_animation_functions.h"
+#include "entity_shadows.h"
+#include "event_scene.h"
+#include "event_scene_views.h"
+#include "face_animation.h"
+#include "fixed_point.h"
+#include "flag_names.h"
+#include "game_functions.h"
+#include "game_globals.h"
 #include "game_macros.h"
+#include "jagd_krabbe.h"
+#include "player.h"
 #include "scalar_types.h"
+#include "scene_actors.h"
 #include "scene_entity_functions.h"
+#include "sera_sulphur_scene.h"
+#include "state_tables.h"
+#include "struct_copies.h"
+#include "tron_story.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "event_scene_views.h"
-#include "entity_animation_functions.h"
+
+extern ActorSceneFunc g_seraAfterGeetzBattleVariants[1];
+
+extern Handler g_seraSulphurBottomStates[];
+
+/* 0x800F9750 */
+FaceCue g_seraSulphurBottomEyeCues[3] = {
+    { 0, 0, 0 },
+    { 670, 1, 0 },
+    { FACE_CUES_END },
+};
+
+/* 0x800F975C */
+FaceCue g_seraSulphurBottomMouthCues[9] = {
+    { 0, 0, 0 },   { 130, 1, 0 }, { 228, 3, 0 }, { 280, 0, 0 },     { 300, 2, 0 },
+    { 323, 0, 0 }, { 670, 2, 0 }, { 915, 0, 0 }, { FACE_CUES_END },
+};
+
+extern ActorSceneFunc g_seraSulphurBottomVariants[];
 
 /* 0x800E8390 */
 void AdvanceMotionTrackCues(Actor *self, FaceCue *eyeCues, FaceCue *mouthCues)
@@ -83,7 +105,48 @@ void Sera_SulphurBottom_Init(Actor *self, EventScene *scene)
     Sera_SulphurBottom_RunVariant(self, scene);
 }
 
-extern ActorSceneFunc g_seraAfterGeetzBattleVariants[2];
+/* 0x800EE694 */
+void UpdateSera_SulphurBottom(Actor *self)
+{
+    SceneActorData *motion = SCENE_ACTOR_DATA(self);
+    self->previousAnimation = self->animation;
+    self->previousPosition = self->position.coordinates;
+    SAVE_PREVIOUS_FACING(self);
+    self->wasAirborne = self->airborne;
+    self->wasOnEntity = self->onEntity;
+    self->tint = ENTITY_TINT_NORMAL;
+    g_seraSulphurBottomStates[self->state](self, &g_eventScene);
+    if ((self->flags & ENTITY_ACTIVE) != 0) {
+        if (self->animation == self->previousAnimation) {
+            if (motion->shadowXData.key.cuePlayed != 0) {
+                StepPrimaryAnimation(self);
+            }
+        } else {
+            SetPrimaryAnimationFrameAndUpdate(self, self->animation, 0);
+        }
+    }
+    if ((self->flags & ENTITY_VISIBLE) != 0) {
+        AddShadow((struct EntityBody *)self, 48, 352, 0);
+    }
+    AdvanceFaceAnimation(self, &motion->faceData.face);
+}
+
+/* 0x800EE938 */
+void Sera_SulphurBottom_ApplyMotionCues(Actor *self, EventScene *scene)
+{
+    SceneActorData *data = SCENE_ACTOR_DATA(self);
+    if ((self->step == 0) && (scene->cueTime == 660)) {
+        data->shadowXData.key.cuePlayed = 1;
+        self->step = 1;
+    }
+    AdvanceMotionTrackCues(self, g_seraSulphurBottomEyeCues, g_seraSulphurBottomMouthCues);
+}
+
+/* 0x800EE8F8 */
+void Sera_SulphurBottom_RunVariant(Actor *self, EventScene *scene)
+{
+    g_seraSulphurBottomVariants[self->variant](self, &g_eventScene);
+}
 
 /* 0x800EA988 */
 void UpdateSera_AfterGeetzBattle(Actor *self)
@@ -192,32 +255,4 @@ void Sera_AfterGeetzBattle_TalkThenWalkAway(Actor *self, EventScene *scene)
             self->velocity.z = -48;
             break;
     }
-}
-
-extern ActorSceneFunc g_seraSulphurBottomStates[];
-
-/* 0x800EE694 */
-void UpdateSera_SulphurBottom(Actor *self)
-{
-    SceneActorData *motion = SCENE_ACTOR_DATA(self);
-    self->previousAnimation = self->animation;
-    self->previousPosition = self->position.coordinates;
-    SAVE_PREVIOUS_FACING(self);
-    self->wasAirborne = self->airborne;
-    self->wasOnEntity = self->onEntity;
-    self->tint = ENTITY_TINT_NORMAL;
-    g_seraSulphurBottomStates[self->state](self, &g_eventScene);
-    if ((self->flags & ENTITY_ACTIVE) != 0) {
-        if (self->animation == self->previousAnimation) {
-            if (motion->shadowXData.key.cuePlayed != 0) {
-                StepPrimaryAnimation(self);
-            }
-        } else {
-            SetPrimaryAnimationFrameAndUpdate(self, self->animation, 0);
-        }
-    }
-    if ((self->flags & ENTITY_VISIBLE) != 0) {
-        AddShadow((struct EntityBody *)self, 48, 352, 0);
-    }
-    AdvanceFaceAnimation(self, &motion->faceData.face);
 }

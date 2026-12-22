@@ -1,11 +1,15 @@
+#include "angles.h"
 #include "audio_listener.h"
 #include "callbacks_entity.h"
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
@@ -15,19 +19,21 @@
 #include "player.h"
 #include "player_functions.h"
 #include "player_position_words.h"
+#include "player_record.h"
 #include "player_struct.h"
 #include "player_views.h"
 #include "random.h"
 #include "reaverbot_functions.h"
+#include "render_data.h"
 #include "scalar_types.h"
 #include "shoebafun.h"
 #include "shoebafun_steps.h"
+#include "sound_names.h"
 #include "state_tables.h"
+#include "struct_copies.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "wrapped_weapon_updates.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
 
 /* 0x800F0A04 */
 void Shoebafun_Init(Actor *self, ShoebafunData *data)
@@ -103,33 +109,6 @@ void Shoebafun_WaitForPlayer(Actor *self)
         ENTITY_RESET_PHASE(self);
         self->rotation.heading = heading;
     }
-}
-
-/* 0x800CFE24 */
-int Shoebafun_HoldPlayerUntilMashedFree(Actor *self, short *mashesLeft, int hidePlayer)
-{
-    Player *player = &g_player;
-    player->position = self->position;
-    if (((player->forwardButton | player->backButton | (player->turnLeftButton | player->turnRightButton) |
-          player->jumpButton) &
-         player->buttonsPressed) != 0 &&
-        mashesLeft != 0) {
-        if (--*mashesLeft == 0) {
-            SetPlayerMotionSequences(player, 0, 0);
-            player->appliedTint = 0;
-            player->action = 0;
-            PLAYER_START_ACTION_STEP(player, 0);
-            return 1;
-        }
-        if (hidePlayer != 0) {
-            player->hiddenParts = 0x7ffc;
-        }
-        return 0;
-    }
-    if (hidePlayer != 0) {
-        player->hiddenParts = 0x7ffc;
-    }
-    return 0;
 }
 
 /* 0x800F0AB4 */
@@ -209,3 +188,109 @@ void Shoebafun_RiseFromGround(Actor *self, ShoebafunData *data)
 }
 
 CollisionShape g_shoebafunCollisionShape = { -48, 48, -96, 0, -48, 48 };
+
+/* 0x800F0E08 */
+void Shoebafun_HoldPlayer(Actor *self, ShoebafunData *data)
+{
+    short sphereCenter[3];
+    Unit *particle;
+    uint32_t angle;
+    Player *player = &g_player;
+    switch (self->phase) {
+        case 0:
+            self->scale.x = 528;
+            self->phase++;
+            break;
+        case 1:
+            if ((signed char)self->animationFrame == 7) {
+                PlaySoundAt(SOUND_SHOEBAFUN_BITE, &self->position.coordinates);
+                self->phase++;
+            }
+            break;
+        case 2:
+            if ((signed char)self->animationStatus == -1) {
+                data->mashesLeft = 32;
+                self->phase++;
+            }
+            break;
+        case 3:
+            angle = (g_frameCounter & 0xf) << 8;
+            self->scale.x = (rcossin_tbl[angle * 2] >> 8) + 528;
+            self->scale.y = (*(rcossin_tbl + angle * 2 + 1) >> 8) + 528;
+            self->scale.z = (rcossin_tbl[angle * 2] >> 8) + 528;
+            if (player->life > 0) {
+                if ((g_frameCounter & 3) == 0)
+                    AdjustEntityLife(&g_player, -1);
+            } else {
+                uint32_t playerHeading = player->rotation.heading & ANGLE_MASK;
+                sphereCenter[0] = self->position.components.x.parts.units - (rcossin_tbl[playerHeading * 2] >> 8);
+                sphereCenter[1] = self->position.components.y.parts.units;
+                sphereCenter[2] =
+                    self->position.components.z.parts.units - (*(rcossin_tbl + playerHeading * 2 + 1) >> 8);
+                data->hit.x = sphereCenter[0] - (rcossin_tbl[playerHeading * 2] >> 7);
+                data->hit.z = sphereCenter[2] - (*(rcossin_tbl + playerHeading * 2 + 1) >> 7);
+                data->hit.flags = 0;
+                AddHitSphere(sphereCenter, &data->hit, (uint32_t)self->index << 24 | 0x40000c, (HIT_BODY | 1));
+            }
+            break;
+    }
+    if (player->action == 0xe || player->action == 0xf ||
+        HoldPlayerUntilMashedFree(self, &data->mashesLeft, (signed char)self->animationFrame > 5) != 0) {
+        self->animation = 2;
+        self->animationPose = 13 - self->animationPose;
+        self->step = 4;
+        ENTITY_RESET_PHASE(self);
+        return;
+    }
+    if (self->phase == 3 && (g_frameCounter & 8)) {
+        PlaySoundAt(SOUND_SHOEBAFUN_CHEW, &self->position.coordinates);
+        particle = CreateCommonUnit();
+        if (particle != 0) {
+            particle->flags = 1;
+            particle->type = 3;
+            particle->spawnFlags |= 6;
+            particle->variant = 0x18;
+            angle = (self->rotation.heading - ANGLE_90) & ANGLE_MASK;
+            particle->position.x = self->position.components.x.parts.units - (rcossin_tbl[angle * 2] >> 6);
+            particle->position.y = self->position.components.y.parts.units - 80;
+            particle->position.z = self->position.components.z.parts.units - (*(rcossin_tbl + angle * 2 + 1) >> 6);
+            particle->spawn.values.spawnValue = angle;
+        }
+        particle = CreateCommonUnit();
+        if (particle != 0) {
+            particle->flags = 1;
+            particle->type = 3;
+            particle->spawnFlags |= 6;
+            particle->variant = 0x18;
+            angle = (self->rotation.heading + ANGLE_90) & ANGLE_MASK;
+            particle->position.x = self->position.components.x.parts.units - (rcossin_tbl[angle * 2] >> 6);
+            particle->position.y = self->position.components.y.parts.units - 80;
+            particle->position.z = self->position.components.z.parts.units - (*(rcossin_tbl + angle * 2 + 1) >> 6);
+            particle->spawn.values.spawnValue = angle;
+        }
+    }
+}
+
+extern void (*g_shoebafunStates[])(Actor *self, ShoebafunData *data);
+
+/* 0x800F08F0 */
+void UpdateShoebafun(Actor *self)
+{
+    self->previousAnimation = self->animation;
+    self->previousPosition = self->position.coordinates;
+    SAVE_PREVIOUS_FACING(self);
+    self->tint = ENTITY_TINT_NORMAL;
+    self->wasAirborne = self->airborne;
+    self->wasOnEntity = self->onEntity;
+    g_shoebafunStates[self->state](self, SHOEBAFUN_DATA(self));
+    if ((self->flags & ENTITY_ACTIVE) != 0) {
+        if (self->animation != self->previousAnimation) {
+            SetPrimaryAnimationFrameAndUpdate(self, (uint32_t)self->animation, (int)(signed char)self->animationPose);
+        } else {
+            StepPrimaryAnimation(self);
+        }
+    }
+    if ((self->flags & ENTITY_VISIBLE) != 0) {
+        AddShadow((struct EntityBody *)self, (self->scale.x * 3 >> 4), 256, 0);
+    }
+}

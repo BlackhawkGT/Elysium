@@ -1,11 +1,11 @@
-#include "roll_cutscenes.h"
 #include "bola_calls.h"
 #include "callback_adapters.h"
-#include "state_tables.h"
-#include "tron_story.h"
+#include "collision_shape.h"
 #include "entity_helpers.h"
 #include "game_functions.h"
-#include "collision_shape.h"
+#include "roll_cutscenes.h"
+#include "state_tables.h"
+#include "tron_story.h"
 
 void Roll_NinoArrival_RunVariant(Actor *self);
 void Roll_FlutterBeforeElysium_PlayCuedMotion(Actor *self, EventScene *scene);
@@ -94,3 +94,22 @@ CollisionShape g_rollNinoArrivalCollisionShape = { -32, 32, -180, 0, -32, 32 };
 
 /* 0x80106BD0 */
 CollisionShape g_rollFlyingShipDockSceneCollisionShape = { -32, 32, -180, 0, -32, 32 };
+
+void Roll_NinoRoofScene_Init(Actor *self);
+void Roll_NinoRoofScene_RunVariant(Actor *self);
+
+/* 0x801072F0 in DAT/ST1802T.BIN */
+ActorFunc g_rollNinoRoofSceneStates[] = {
+    Roll_NinoRoofScene_Init,
+    Roll_NinoRoofScene_RunVariant,
+};
+
+void Roll_Ending_Init(Actor *self, void *scene);
+void Roll_Ending_RunStep(struct Actor *self, void *context);
+
+/* 0x800F1CD4 */
+ActorDataFunc g_rollEndingStates[] = {
+    Roll_Ending_Init,
+    Roll_Ending_RunStep,
+    RemoveActorFromDataState,
+};

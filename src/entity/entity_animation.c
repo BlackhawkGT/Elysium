@@ -1,9 +1,9 @@
-#include "entity_model_parts.h"
-#include "entity_animation_functions.h"
-#include "entity_allocators.h"
 #include "entity_allocation_views.h"
-#include "entity_pool_allocation_views.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
 #include "entity_lifetime_functions.h"
+#include "entity_model_parts.h"
+#include "entity_pool_allocation_views.h"
 #include "game_globals.h"
 #include "game_macros.h"
 

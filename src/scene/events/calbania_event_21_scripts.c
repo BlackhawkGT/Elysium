@@ -1,7 +1,7 @@
+#include "entity.h"
 #include "entity_spawn.h"
 #include "player.h"
 #include "scene_script.h"
-#include "entity.h"
 
 /* Entities the camera script spawns. */
 /* 0x80102C90 in DAT/ST3001T.BIN and DAT/ST30T.BIN */

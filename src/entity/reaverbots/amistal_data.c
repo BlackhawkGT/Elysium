@@ -1,6 +1,6 @@
 #include "amistal_states.h"
-#include "state_tables.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void Amistal_Init(Actor *self);
 void Amistal_RunStep(Actor *self);
@@ -20,6 +20,15 @@ int16_t g_smallAmistalCount = 0;
 
 /* 0x801038C2 in DAT/ST2ET.BIN - unused bytes */
 int16_t g_smallAmistalCountPadding = 0;
+
+void Amistal_SpawnSmallAmistals(Actor *self);
+void Amistal_Flinch(Actor *self);
+
+/* 0x800FE7DC in DAT/ST2DT.BIN */
+ActorFunc g_amistalSteps[] = {
+    Amistal_SpawnSmallAmistals,
+    Amistal_Flinch,
+};
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_reaverbots_amistal_data[] = {

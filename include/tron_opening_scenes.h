@@ -8,7 +8,7 @@
 
 extern SceneActorFunc g_tronOpeningPart1Scenes[1];
 extern ActorSceneFunc g_tronOpeningPart2Variants[1];
-extern ActorSceneFunc g_tronGrampsShipSceneVariants[2];
+extern ActorSceneFunc g_tronSulphurBottomSceneVariants[2];
 extern ActorFunc g_tronAfterForbiddenIslandStates[3];
 extern ActorFunc *g_tronAfterForbiddenIslandSceneSteps[3];
 extern CollisionShape g_tronOpeningPart1CollisionShape;

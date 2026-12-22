@@ -1,6 +1,6 @@
+#include "collision_shape.h"
 #include "object_state_dispatch.h"
 #include "state_tables.h"
-#include "collision_shape.h"
 
 void RimblemenjiGelGlob_Init(SceneObject *self);
 void RimblemenjiGelGlob_FallAndLand(SceneObject *self);

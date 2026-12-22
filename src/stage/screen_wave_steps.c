@@ -1,5 +1,6 @@
-#include "screen_wave_steps.h"
+#include "common_entity_dispatchers.h"
 #include "main_draw_commands.h"
+#include "screen_wave_steps.h"
 
 /* 0x800FA040 */
 void UpdateScreenWave2(Unit *self)
@@ -30,4 +31,12 @@ void ScreenWave_Run(Unit *self, ScreenWaveData *data)
     if (g_screenWipeActive == 0) {
         g_screenWaveVariants[self->variant](self, data);
     }
+}
+
+extern Handler g_screenWaveStates[];
+
+/* 0x800EDF30 */
+void UpdateScreenWave(Unit *self)
+{
+    g_screenWaveStates[self->state](self, &self->data);
 }

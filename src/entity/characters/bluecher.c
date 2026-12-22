@@ -1,11 +1,16 @@
 #include "angles.h"
-#include "entity_shadows.h"
+#include "barrell_scene.h"
+#include "bluecher_scenes.h"
 #include "callbacks_entity.h"
 #include "character_functions.h"
 #include "common_unit_work.h"
+#include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_animation_functions.h"
+#include "entity_shadows.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
 #include "face_animation.h"
 #include "fixed_point.h"
 #include "flag_names.h"
@@ -15,34 +20,31 @@
 #include "geetz_wingtip_trail_work.h"
 #include "jagd_krabbe.h"
 #include "menu_data.h"
+#include "minimap_runtime_state.h"
+#include "object_functions.h"
+#include "player.h"
+#include "player_position_words.h"
+#include "player_record.h"
 #include "player_views.h"
 #include "render_data.h"
 #include "scalar_types.h"
 #include "scene_actors.h"
 #include "scene_entity_functions.h"
 #include "scene_objects.h"
+#include "scene_spawn_helpers.h"
+#include "sera.h"
 #include "stage_data.h"
+#include "stage_spawn_record_views.h"
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "tanks.h"
 #include "townsperson.h"
+#include "tron_opening_scenes.h"
+#include "tron_story.h"
 #include "unit_spatial_views.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "barrell_scene.h"
-#include "bluecher_scenes.h"
-#include "drache_ships.h"
-#include "minimap_runtime_state.h"
-#include "player.h"
-#include "player_position_words.h"
-#include "player_record.h"
-#include "scene_spawn_helpers.h"
-#include "sera.h"
-#include "stage_spawn_record_views.h"
 #include "wrapped_weapon_updates.h"
-#include "event_scene_views.h"
-#include "tron_opening_scenes.h"
-#include "entity_animation_functions.h"
 
 /* 0x800E77D0 */
 void Bluecher_SceneWalkAnimation15To16(Actor *self)
@@ -385,7 +387,7 @@ void UpdateBluecher_OpeningPart1(Actor *self)
 }
 
 /* 0x800E7D18 */
-void Bluecher_ApplySceneCues(Actor *self, SceneActorData *motion, EventScene *scene)
+void Bluecher_ApplySecondSceneCues(Actor *self, SceneActorData *motion, EventScene *scene)
 {
     motion->motionCueIndicesData.animation.animationFlags &= ~SCENE_ACTOR_HOLD_ANIMATION;
     switch (scene->actorTimeData.actor.actorCue) {
@@ -1152,4 +1154,81 @@ void Bluecher_AdvanceMotionScript(FaceCue *primaryCues, FaceCue *secondaryCues)
         }
         i++;
     } while (i < 2);
+}
+
+/* 0x800E8A90 */
+void Bluecher_Ending_AnimateFaceOnCues(struct Actor *self, EventScene *scene)
+{
+    AdvanceMotionScript(self, g_bluecherEndingFaceEyeCues, g_bluecherEndingFaceMouthCues);
+}
+
+/* 0x800F1FAC */
+FaceCue g_bluecherEndingFaceEyeCues[3] = {
+    /* 0 */ { 224, 1, 0 },
+    /* 1 */ { 303, 0, 0 },
+    /* 2 */ { FACE_CUES_END, 0, 0 },
+};
+
+/* 0x800F1FB8 */
+FaceCue g_bluecherEndingFaceMouthCues[3] = {
+    /* 0 */ { 224, 1, 0 },
+    /* 1 */ { 303, 0, 0 },
+    /* 2 */ { FACE_CUES_END, 0, 0 },
+};
+
+/* 0x800E7734 */
+void Bluecher_SceneAnimation12To14(Actor *self)
+{
+    switch (g_eventSceneFrame) {
+        case 0:
+            g_bluecherMotion->motionCueIndicesData.motionCueIndicesPair = 0;
+            self->animation = 12;
+            break;
+        case 170:
+            self->animation = 13;
+            break;
+        case 370:
+            self->animation = 14;
+            self->rotation.heading -= 933;
+            break;
+    }
+    Bluecher_AdvanceMotionScript(g_bluecherSceneAnimation12To14EyeCues, g_bluecherSceneAnimation12To14MouthCues);
+}
+
+/* 0x800F3614 */
+FaceCue g_bluecherSceneAnimation12To14EyeCues[3] = {
+    /* 0 */ { 0, 4, 0 },
+    /* 1 */ { 20, 5, 0 },
+    /* 2 */ { FACE_CUES_END, 0, 0 },
+};
+
+/* 0x800F3620 */
+FaceCue g_bluecherSceneAnimation12To14MouthCues[11] = {
+    /* 0 */ { 0, 6, 0 },
+    /* 1 */ { 30, 0, 0 },
+    /* 2 */ { 50, 6, 0 },
+    /* 3 */ { 70, 0, 0 },
+    /* 4 */ { 80, 6, 0 },
+    /* 5 */ { 122, 0, 0 },
+    /* 6 */ { 170, 6, 0 },
+    /* 7 */ { 230, 0, 0 },
+    /* 8 */ { 255, 6, 0 },
+    /* 9 */ { 350, 0, 0 },
+    /* 10 */ { FACE_CUES_END, 0, 0 },
+};
+
+extern ActorSceneFunc g_bluecherSulphurBottomVariants[];
+
+/* 0x800E88BC */
+void Bluecher_SulphurBottom_RunVariant(Actor *self, EventScene *scene)
+{
+    g_bluecherSulphurBottomVariants[self->variant](self, &g_eventScene);
+}
+
+extern ActorSceneFunc g_bluecherEndingSteps[];
+
+/* 0x800E8A48 */
+void Bluecher_Ending_RunStep(Actor *self, void *scene)
+{
+    g_bluecherEndingSteps[self->step](self, &g_eventScene);
 }

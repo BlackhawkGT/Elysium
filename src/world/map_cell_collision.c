@@ -5,14 +5,14 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "map_cell_list.h"
-#include "map_collision_work.h"
 #include "map_collision_sweep.h"
+#include "map_collision_work.h"
 #include "map_height.h"
 #include "map_piece.h"
 #include "map_sweep_runtime.h"
+#include "math_macros.h"
 #include "scalar_types.h"
 #include "world_functions.h"
-#include "math_macros.h"
 
 /* 0x800B1338 */
 int FindFloorHeightAt(EntityPosition *position, void *mapShift, int fallDistance, uint32_t collisionGroups)

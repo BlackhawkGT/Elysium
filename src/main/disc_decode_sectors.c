@@ -1,12 +1,12 @@
-#include "ps1_libgpu.h"
-#include "main_disc_sector_transfer.h"
-#include "main_disc_image_sectors.h"
-#include "main_disc_image_header.h"
-#include "main_resource_tables.h"
-#include "game_globals.h"
 #include "game_functions.h"
-#include "render_functions.h"
+#include "game_globals.h"
 #include "libgpu.h"
+#include "main_disc_image_header.h"
+#include "main_disc_image_sectors.h"
+#include "main_disc_sector_transfer.h"
+#include "main_resource_tables.h"
+#include "render_functions.h"
+#include "ps1_libgpu.h"
 
 #define MAIN_DISC_CODE_BUFFER_0 FILE_MEMORY(0x801CC800u)
 #define MAIN_DISC_CODE_BUFFER_1 FILE_MEMORY(0x801D6800u)

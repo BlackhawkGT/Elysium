@@ -1,11 +1,11 @@
-#include "ps1_libds.h"
+#include "main_disc.h"
+#include "main_disc_control_wait.h"
+#include "main_disc_initialization.h"
 #include "main_disc_queue_maintenance.h"
 #include "main_disc_state_dispatch.h"
-#include "main_disc.h"
 #include "main_state_words.h"
-#include "main_disc_control_wait.h"
 #include "runtime_startup.h"
-#include "main_disc_initialization.h"
+#include "ps1_libds.h"
 
 /* 0x80017858 */
 void InitializeDiscSystem(void)

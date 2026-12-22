@@ -1,8 +1,8 @@
+#include "effect_functions.h"
 #include "electric_ball_states.h"
+#include "entity_callback_tables.h"
 #include "handler_tables.h"
 #include "state_tables.h"
-#include "effect_functions.h"
-#include "entity_callback_tables.h"
 
 void ElectricBall_InitGlow(Model *self, struct SeraParticleWork *data);
 void ElectricBall_GlowThenArc(Model *self, struct SeraParticleWork *data);

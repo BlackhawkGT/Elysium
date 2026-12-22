@@ -1,7 +1,7 @@
 #include "bal_kacche_callbacks.h"
 #include "entity_helpers.h"
-#include "state_tables.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void BalKacche_Sleeper_Init(Actor *self);
 void BalKacche_Sleeper_RunStep(Actor *self);

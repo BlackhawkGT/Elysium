@@ -1,5 +1,7 @@
 #include "angles.h"
 #include "area_transition.h"
+#include "calbania_island_map.h"
+#include "calbania_plains_stage.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
 #include "camera.h"
@@ -18,6 +20,7 @@
 #include "items.h"
 #include "main_disc.h"
 #include "map_piece.h"
+#include "map_streams.h"
 #include "menu_functions.h"
 #include "message_functions.h"
 #include "player.h"
@@ -27,19 +30,16 @@
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
+#include "stage_loading.h"
 #include "state_tables.h"
 #include "units.h"
 #include "weapon.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "calbania_plains_stage.h"
-#include "map_streams.h"
-#include "stage_loading.h"
-#include "calbania_island_map.h"
-#include "sound_names.h"
 #include "trigger_spawner.h"
 #include "background_layer_sources.h"
 #include "entity_descriptor_creation.h"
@@ -93,33 +93,6 @@ void UpdateSulphurBottomDock_FlyingShipDock(StageEventState *state)
     }
 }
 
-/* 0x800E756C */
-void UpdateSulphurBottomA_Area1_Story5To10(StageEventState *state)
-{
-    if (state->step == 0) {
-        SpawnStageEntities(g_sulphurBottomAStageAreaSpawnPair, 2);
-        state->step++;
-    }
-}
-
-/* 0x800E7480 */
-void UpdateSulphurBottomA_Area1_Story2To4(StageEventState *state)
-{
-    if (state->step == 0) {
-        SpawnStageEntities(g_sulphurBottomAStageAreaSpawnPair, 2);
-        state->step++;
-    }
-}
-
-/* 0x800E7658 */
-void UpdateSulphurBottomA_Area1_Story11To13(StageEventState *state)
-{
-    if (state->step == 0) {
-        SpawnStageEntities(g_sulphurBottomAStageAreaSpawnPair, 2);
-        state->step++;
-    }
-}
-
 /* 0x800E7664 */
 void UpdateYosyonkeCityArea0_Story17To20(StageEventState *state)
 {
@@ -140,246 +113,6 @@ void UpdateYosyonkeCityArea0_Story2To14(StageEventState *state)
 
 /* 0x800E76EC */
 void UpdateAreaDefault(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E7734 */
-void KitoVillage_UpdateAreaDefault(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E77B0 */
-void KitoVillage_UpdateAreaDefault2(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E7810 */
-void KitoVillage_UpdateAreaDefault3(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E7534 */
-void NinoRuinsB_UpdateAreaDefault(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E75E0 */
-void NinoRuinsB_UpdateAreaDefault2(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E7728 */
-void NinoRuinsB_UpdateAreaDefault3(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E7744 */
-void NinoRuinsB_UpdateAreaDefault4(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E7760 */
-void NinoRuinsB_UpdateAreaDefault5(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E777C */
-void NinoRuinsB_UpdateAreaDefault6(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E7868 */
-void NinoRuinsB_UpdateAreaDefault7(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E7884 */
-void NinoRuinsB_UpdateAreaDefault8(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E78A0 */
-void NinoRuinsB_UpdateAreaDefault9(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E75DC */
-void NinoRuinsC_UpdateAreaDefault(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E7F48 */
-void NinoRuinsC_UpdateAreaDefault10(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E7F64 */
-void NinoRuinsC_UpdateAreaDefault11(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E8084 */
-void NinoRuinsC_UpdateAreaDefault12(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E80A0 */
-void NinoRuinsC_UpdateAreaDefault13(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E80BC */
-void NinoRuinsC_UpdateAreaDefault14(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E817C */
-void NinoRuinsC_UpdateAreaDefault15(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E77A8 */
-void NinoRuinsC_UpdateAreaDefault2(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E7A54 */
-void NinoRuinsC_UpdateAreaDefault3(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E7B74 */
-void NinoRuinsC_UpdateAreaDefault4(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E7B90 */
-void NinoRuinsC_UpdateAreaDefault5(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E7BAC */
-void NinoRuinsC_UpdateAreaDefault6(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E7CC4 */
-void NinoRuinsC_UpdateAreaDefault7(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E7CE0 */
-void NinoRuinsC_UpdateAreaDefault8(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E7E28 */
-void NinoRuinsC_UpdateAreaDefault9(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E74DC */
-void NinoRuinsD_UpdateAreaDefault(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E75E4 */
-void NinoRuinsD_UpdateAreaDefault2(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E77EC */
-void NinoRuinsD_UpdateAreaDefault3(StageEventState *state)
 {
     if (state->step == 0) {
         state->step = 1;

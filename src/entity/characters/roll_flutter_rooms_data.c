@@ -1,9 +1,9 @@
+#include "collision_shape.h"
 #include "entity_helpers.h"
 #include "game_functions.h"
 #include "roll_flutter_scenes.h"
-#include "state_tables.h"
-#include "collision_shape.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void Roll_FlutterRooms_Init(Actor *self);
 

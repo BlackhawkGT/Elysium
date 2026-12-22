@@ -1,6 +1,6 @@
-#include "entity_model_parts.h"
 #include "entity.h"
 #include "entity_lifetime_functions.h"
+#include "entity_model_parts.h"
 #include "fixed_point.h"
 #include "game_functions.h"
 #include "game_globals.h"

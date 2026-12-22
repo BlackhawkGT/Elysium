@@ -1,7 +1,7 @@
-#include "ps1_libgte.h"
 #include "callbacks_entity.h"
 #include "drache_ships.h"
 #include "entity.h"
+#include "entity_model_parts.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
@@ -18,6 +18,7 @@
 #include "scene_actors.h"
 #include "scene_spawn_helpers.h"
 #include "sera.h"
+#include "ps1_libgte.h"
 #include "stage_data.h"
 #include "stage_spawn_record_views.h"
 #include "struct_copies.h"
@@ -25,7 +26,6 @@
 #include "townsperson.h"
 #include "world_map_positions.h"
 #include "wrapped_weapon_updates.h"
-#include "entity_model_parts.h"
 
 /* 0x800EC010 */
 void Yuna_OpeningPart2_Variant3(Actor *self, EventScene *scene)

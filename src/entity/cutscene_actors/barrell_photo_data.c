@@ -1,7 +1,7 @@
+#include "collision_shape.h"
 #include "game_globals.h"
 #include "handler_tables.h"
 #include "state_tables.h"
-#include "collision_shape.h"
 
 void BarrellPhoto_PlaceAndScaleOnCues(Model *self, void *data, EventScene *scene);
 

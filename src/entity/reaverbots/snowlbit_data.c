@@ -1,7 +1,7 @@
 #include "reaverbot_functions.h"
+#include "scalar_types.h"
 #include "snowlbit_steps.h"
 #include "state_tables.h"
-#include "scalar_types.h"
 
 void Snowlbit_Init(Actor *self);
 void Snowlbit_Fight(Actor *self);

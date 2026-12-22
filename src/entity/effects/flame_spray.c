@@ -6,8 +6,8 @@
 #include "packet_tags.h"
 #include "player.h"
 #include "scene_objects.h"
-#include "struct_copies.h"
 #include "sound_names.h"
+#include "struct_copies.h"
 
 /* 0x800F4E48 */
 void UpdateFlameSpray(SceneObject *self)

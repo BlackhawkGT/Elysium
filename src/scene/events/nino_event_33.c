@@ -1,21 +1,22 @@
-#include "player.h"
 #include "area_transition.h"
 #include "camera.h"
 #include "entity.h"
 #include "entity_stats.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
-#include "nino_zimmerman_scene.h"
-#include "player_struct.h"
-#include "scene_event_control.h"
-#include "event_scene_views.h"
-#include "scalar_types.h"
-#include "player_position_words.h"
-#include "game_bin_functions.h"
 #include "game_player_animation.h"
 #include "game_player_status.h"
+#include "nino_zimmerman_scene.h"
+#include "player.h"
+#include "player_position_words.h"
+#include "player_struct.h"
+#include "scalar_types.h"
+#include "scene_event_control.h"
+#include "zimmerman_glyde_gun.h"
 
 /* 0x800FB874 */
 void NinoEvent33_HurtPlayerAndFinish(EventScene *scene)
@@ -102,6 +103,36 @@ void NinoEvent33_FindZimmermanAndStart(EventScene *scene)
                 EVENT_START_STEP(scene, 1);
                 RequestPlayerAnimation(0x81, 0, PLAYER_ANIMATION_RESTART);
             }
+            break;
+    }
+}
+
+/* 0x800FB910 */
+void NinoEvent33_BouncePlayerUp(EventScene *scene)
+{
+    Player *player = &g_player;
+    Actor *actor;
+    actor = scene->actorTimeData.data.nino33.actor;
+    switch (scene->cuePhase) {
+        case 0:
+            RequestPlayerAnimation((signed char)actor->spawn.settings.spawnSetting3 + 0x80, 0,
+                                   PLAYER_ANIMATION_RESTART);
+            scene->cuePhase++;
+        case 1:
+            if ((ZIMMERMAN_DATA(actor)->status & 8) == 0) {
+                player->velocity.y = -512;
+                RequestPlayerAnimation(0x22, 0, PLAYER_ANIMATION_RESTART);
+                scene->cuePhase++;
+            }
+            break;
+        case 2:
+            MovePositionAtHeading(&player->position.coordinates, (int)player->rotation.heading, 0,
+                                  (int)player->velocity.y, 0);
+            player->velocity.y += 64;
+            if (player->velocity.y <= 0) {
+                return;
+            }
+            AdvanceEventSceneCue(1);
             break;
     }
 }

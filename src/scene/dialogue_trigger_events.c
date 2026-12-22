@@ -1,12 +1,12 @@
 #include "dialogue_event.h"
 #include "entity.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
-#include "scene_message_triggers.h"
-#include "game_bin_functions.h"
 #include "game_player_status.h"
 #include "main_video_task.h"
+#include "scene_message_triggers.h"
 
 /* 0x800F6780 */
 void ShowMessageAndSetFlag(SmallEntity *trigger)

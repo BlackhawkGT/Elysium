@@ -1,4 +1,3 @@
-#include "scene_actors.h"
 #include "collision_shape.h"
 #include "entity.h"
 #include "entity_helpers.h"
@@ -6,19 +5,21 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "gatz_scene_states.h"
-#include "state_tables.h"
 #include "scalar_types.h"
+#include "scene_actors.h"
+#include "state_tables.h"
 
-void Gatz_GrampsShipScene_FlyInOnCue5(Actor *self, EventScene *scene);
-void Gatz_GrampsShipScene_ShrinkAwayThenFire(Actor *self, EventScene *scene);
-void Gatz_GrampsShipScene_FlyByOnCues(Actor *self, EventScene *scene);
-void Gatz_GrampsShipScene_HoldPose(Actor *self, struct EventScene *scene);
-void Gatz_GrampsShipScene_DriftAndReturnOnCues(Actor *self, EventScene *scene);
+void Gatz_SulphurBottomScene_FlyInOnCue5(Actor *self, EventScene *scene);
+void Gatz_SulphurBottomScene_ShrinkAwayThenFire(Actor *self, EventScene *scene);
+void Gatz_SulphurBottomScene_FlyByOnCues(Actor *self, EventScene *scene);
+void Gatz_SulphurBottomScene_HoldPose(Actor *self, struct EventScene *scene);
+void Gatz_SulphurBottomScene_DriftAndReturnOnCues(Actor *self, EventScene *scene);
 
 /* 0x800F56A4 */
-ActorSceneFunc g_gatzGrampsShipSceneVariants[] = {
-    Gatz_GrampsShipScene_FlyInOnCue5, Gatz_GrampsShipScene_ShrinkAwayThenFire,   Gatz_GrampsShipScene_FlyByOnCues,
-    Gatz_GrampsShipScene_HoldPose,    Gatz_GrampsShipScene_DriftAndReturnOnCues,
+ActorSceneFunc g_gatzSulphurBottomSceneVariants[] = {
+    Gatz_SulphurBottomScene_FlyInOnCue5,          Gatz_SulphurBottomScene_ShrinkAwayThenFire,
+    Gatz_SulphurBottomScene_FlyByOnCues,          Gatz_SulphurBottomScene_HoldPose,
+    Gatz_SulphurBottomScene_DriftAndReturnOnCues,
 };
 
 void Gatz_OpeningPart2_RiseToHeight(Actor *self, struct EventScene *scene);

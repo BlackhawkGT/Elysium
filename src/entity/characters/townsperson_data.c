@@ -1,25 +1,28 @@
-#include "townsperson.h"
-#include "townsperson_callbacks.h"
 #include "callback_adapters.h"
 #include "character_functions.h"
-#include "joe_steps.h"
-#include "state_tables.h"
-#include "townsperson_city_scene.h"
-#include "townsperson_collision.h"
-#include "townsperson_elysium.h"
-#include "townsperson_functions.h"
-#include "townsperson_pokte_route_calls.h"
-#include "townsperson_talker_states.h"
-#include "townsperson_yosyonke_walk.h"
-#include "townsperson_kimotoma_states.h"
-#include "menus.h"
-#include "main_memory_card.h"
-#include "save_game_menu_status.h"
-#include "entity_helpers.h"
 #include "collision_shape.h"
+#include "entity_helpers.h"
+#include "game_globals.h"
+#include "joe_steps.h"
+#include "main_memory_card.h"
+#include "menus.h"
 #include "model_variant_data.h"
+#include "save_game_menu_status.h"
 #include "scalar_types.h"
 #include "sound_names.h"
+#include "state_tables.h"
+#include "townsperson.h"
+#include "townsperson_callbacks.h"
+#include "townsperson_city_scene.h"
+#include "townsperson_collision.h"
+#include "townsperson_data.h"
+#include "townsperson_elysium.h"
+#include "townsperson_functions.h"
+#include "townsperson_kimotoma_states.h"
+#include "townsperson_pokte_route_calls.h"
+#include "townsperson_talker_states.h"
+#include "townsperson_yosyonke_a_update.h"
+#include "townsperson_yosyonke_walk.h"
 
 void Townsperson_NinoHangar_RunStep(Actor *self);
 void Townsperson_Init(Actor *self);
@@ -68,8 +71,6 @@ void Townsperson_YosyonkeVariant1_FallToFloor(Actor *self);
 void Townsperson_WalkToPlayerPosition(Actor *self);
 void KimotomaHostage_Init(Actor *self);
 void KimotomaHostage_FacePlayerAndCallForHelp(Actor *self);
-void Townsperson_PlayTalkAnimationUntilFlag(Actor *self);
-void Townsperson_YosyonkeAVariant2_FallToFloor(Actor *self);
 void Townsperson_ElysiumVariant1_TurnHeadAndAnimate(Actor *self);
 void Townsperson_NinoHangar_Init(Actor *self);
 
@@ -140,13 +141,6 @@ ActorFunc g_kimotomaHostageStates[] = {
     KimotomaHostage_FacePlayerAndCallForHelp,
 };
 
-/* 0x800F49CC in DAT/ST08T.BIN */
-ActorFunc g_townspersonYosyonkeAVariant2Steps[] = {
-    Townsperson_StandIdleOnce,
-    Townsperson_PlayTalkAnimationUntilFlag,
-    Townsperson_YosyonkeAVariant2_FallToFloor,
-};
-
 /* 0x800FE380 in DAT/ST40T.BIN */
 ActorFunc g_townspersonElysiumVariant1Kinds[] = {
     Townsperson_ElysiumVariant1_TurnHeadAndAnimate,
@@ -171,7 +165,7 @@ ActorSceneFunc g_townspersonYosyonkeDScripts[] = {
 };
 
 /* 0x800ED3A0 in DAT/ST47T.BIN */
-ActorFunc g_townspersonYosyonkeCondominiumScripts[] = {
+Handler g_townspersonYosyonkeCondominiumScripts[] = {
     Townsperson_YosyonkeCondominium_Script0,
     Townsperson_YosyonkeCondominium_Script1,
 };
@@ -204,7 +198,7 @@ ActorDataFunc g_fixedMessageNpcStates[] = {
     RemoveActorFromDataState,
 };
 
-void LoadGameMenu_Close(LoadGameMenu *menu);
+void SaveGameMenu_Close(LoadGameMenu *menu);
 void RunSaveGameCardPrompt2(LoadGameMenu *menu, MainMemoryCardState *card);
 void RunSaveGameCardFormat(SaveGameMenu *menu, MainMemoryCardState *card);
 void ScanSaveGameCard(SaveGameMenu *menu, MainMemoryCardState *card);
@@ -213,7 +207,7 @@ void WriteSaveGame(SaveGameMenu *menu, MainMemoryCardState *card);
 
 /* 0x800F1488 in DAT/ST0BT.BIN; 30 stage files have a copy. */
 LoadGameMenuStep g_saveGameMenuSteps[] = {
-    { .menu = LoadGameMenu_Close },        { .menu = LoadGameMenu_Close },   { .withCard = RunSaveGameCardPrompt2 },
+    { .menu = SaveGameMenu_Close },        { .menu = SaveGameMenu_Close },   { .withCard = RunSaveGameCardPrompt2 },
     { .withCard = RunSaveGameCardFormat }, { .withCard = ScanSaveGameCard }, { .withCard = ChooseSaveGameSlot },
     { .withCard = WriteSaveGame },
 };
@@ -353,4 +347,78 @@ CollisionShape g_townspersonNinoHangarCollisionShape = {
 /* 0x8010732C */
 CollisionCylinder g_townspersonNinoHangarExtraCollisionShapes[1] = {
     { 0, 0, 0, 64, -64, 64 },
+};
+
+/* 0x800F23AC */
+struct CollisionShape g_townspersonKitoWalkCollisionShape = { -32, 32, -160, 0, -32, 32 };
+
+/* 0x800EE29C in DAT/ST1AT.BIN */
+uint8_t g_routeTwoWayTurnChoices[8] = {
+    4, 1, 4, 1, 4, 4, 4, 1,
+};
+
+/* 0x800EE2A4 in DAT/ST1AT.BIN */
+uint8_t g_routeThreeWayTurnChoices[8] = {
+    1, 2, 3, 2, 1, 2, 3, 2,
+};
+
+/* 0x800EE2AC in DAT/ST1AT.BIN */
+uint8_t *g_routeTurnChoices[8] = {
+    0, g_routeTwoWayTurnChoices, g_routeThreeWayTurnChoices, 0,
+    0, g_routeTwoWayTurnChoices, g_routeThreeWayTurnChoices, 0,
+};
+
+void Townsperson_YosyonkeVariant1_Init(Actor *self);
+void Townsperson_YosyonkeVariant1_RunFollowerSteps(Actor *self);
+void Townsperson_YosyonkeAVariant2_RunStepsAndTalk(Actor *self);
+
+/* 0x800F2ADC in DAT/ST08T.BIN; DAT/ST09T.BIN has a copy. */
+ActorFunc g_townspersonYosyonkeVariant1States[] = {
+    Townsperson_YosyonkeVariant1_Init,
+    Townsperson_YosyonkeVariant1_RunFollowerSteps,
+};
+
+/* 0x800F49C4 in DAT/ST08T.BIN */
+ActorFunc g_townspersonYosyonkeAVariant2States[] = {
+    Townsperson_YosyonkeAVariant2_Init,
+    Townsperson_YosyonkeAVariant2_RunStepsAndTalk,
+};
+
+/* 0x800F49E0 */
+CollisionShape g_townspersonYosyonkeACollisionShape = {
+    -32, 32, -192, 0, -32, 32,
+};
+
+void Townsperson_WaitAfterBump(Actor *self);
+
+/* 0x800EE228 in DAT/ST1AT.BIN */
+ActorFunc g_townspersonBehaviorSteps[5] = {
+    Townsperson_WalkAndLookAround,    Townsperson_RunIdleKind,   Townsperson_TalkToPlayer,
+    Townsperson_WatchPlayerWhileNear, Townsperson_WaitAfterBump,
+};
+
+void SetRouteTarget(Actor *self);
+void WalkToRouteTarget(Actor *self);
+void Townsperson_TakeRandomRouteBranch(Actor *self);
+void Townsperson_SteerAwayFromWalls(Actor *self);
+void Townsperson_WaitAndWatchPlayer(Actor *self);
+
+/* 0x800EE23C in DAT/ST1AT.BIN */
+ActorFunc g_townspersonWalkPhases[5] = {
+    SetRouteTarget,
+    WalkToRouteTarget,
+    Townsperson_TakeRandomRouteBranch,
+    Townsperson_SteerAwayFromWalls,
+    Townsperson_WaitAndWatchPlayer,
+};
+
+void Townsperson_KimotomaE_AnimateByCueTime(Actor *self, EventScene *scene);
+void Townsperson_KimotomaE_HideAndWaitForCue(Actor *self, EventScene *scene);
+void Townsperson_LeapWithPartner(Actor *self, EventScene *scene);
+
+/* 0x800FE28C */
+ActorSceneFunc g_townspersonKimotomaESteps[] = {
+    Townsperson_KimotomaE_AnimateByCueTime,
+    Townsperson_KimotomaE_HideAndWaitForCue,
+    Townsperson_LeapWithPartner,
 };

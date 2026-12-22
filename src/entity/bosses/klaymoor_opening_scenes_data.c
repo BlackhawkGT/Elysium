@@ -1,9 +1,12 @@
+#include "collision_shape.h"
+#include "entity.h"
+#include "entity_helpers.h"
+#include "face_animation.h"
+#include "game_functions.h"
+#include "game_globals.h"
+#include "scalar_types.h"
 #include "scene_actors.h"
 #include "state_tables.h"
-#include "entity_helpers.h"
-#include "collision_shape.h"
-#include "scalar_types.h"
-#include "face_animation.h"
 
 void Klaymoor_OpeningPart1_HoldPoseExceptOnCue9(Actor *self, SceneActorData *motion, EventScene *scene);
 void Klaymoor_OpeningPart2_InitThenAnimate(Actor *self, EventScene *scene);
@@ -42,6 +45,35 @@ FaceCue g_klaymoorAfterForbiddenIslandVariant1Cue1EyeCues[2] = {
 
 /* 0x800F4248 */
 FaceCue g_klaymoorAfterForbiddenIslandVariant1Cue1MouthCues[1] = {
+    { FACE_CUES_END, 0, 0 },
+};
+
+void Klaymoor_AfterForbiddenIsland_Variant1_TalkThenHideOnCue0(Actor *self);
+void Klaymoor_AfterForbiddenIsland_Variant1_TalkOnCue1(Actor *self);
+void Klaymoor_AfterForbiddenIsland_Variant1_WalkForwardOnCue4(Actor *self);
+
+/* 0x800F41F0 */
+ActorFunc g_klaymoorAfterForbiddenIslandVariant1SceneSteps[] = {
+    Klaymoor_AfterForbiddenIsland_Variant1_TalkThenHideOnCue0, Klaymoor_AfterForbiddenIsland_Variant1_TalkOnCue1, 0, 0,
+    Klaymoor_AfterForbiddenIsland_Variant1_WalkForwardOnCue4,
+};
+
+extern ActorFunc g_klaymoorAfterForbiddenIslandVariant0SceneSteps[];
+
+/* 0x800F4204 */
+ActorFunc *g_klaymoorAfterForbiddenIslandSceneSteps[] = {
+    g_klaymoorAfterForbiddenIslandVariant0SceneSteps,
+    g_klaymoorAfterForbiddenIslandVariant1SceneSteps,
+};
+
+/* 0x800F4228 */
+FaceCue g_klaymoorAfterForbiddenIslandVariant0EyeCues[2] = {
+    { 0, 0, 0 },
+    { FACE_CUES_END, 0, 0 },
+};
+
+/* 0x800F4230 */
+FaceCue g_klaymoorAfterForbiddenIslandVariant0MouthCues[1] = {
     { FACE_CUES_END, 0, 0 },
 };
 

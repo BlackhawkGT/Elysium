@@ -1,32 +1,50 @@
-#include "ps1_libgpu.h"
-#include "game_bin_functions.h"
-#include "game_player_animation.h"
-#include "game_player_status.h"
-#include "main_state_words.h"
-#include "main_task_switch.h"
-#include "main_video_task.h"
-
-#include "ps1_libc.h"
 #include "angles.h"
+#include "area_transition.h"
+#include "audio_functions.h"
+#include "draw_env.h"
 #include "effect_sprite.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
+#include "face_animation.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
 #include "gpu_primitives.h"
 #include "item_ids.h"
 #include "items.h"
+#include "main_disc.h"
+#include "main_state_words.h"
+#include "main_tables.h"
+#include "main_task_switch.h"
+#include "main_video_task.h"
+#include "map_piece.h"
 #include "minimap_runtime_state.h"
+#include "opening_event_cues.h"
+#include "packet_tags.h"
 #include "player.h"
+#include "player_functions.h"
+#include "player_struct.h"
+#include "player_views.h"
+#include "position_spot.h"
 #include "random.h"
+#include "render_functions.h"
 #include "scalar_types.h"
 #include "scene_data.h"
+#include "scene_event_helpers.h"
 #include "scene_functions.h"
+#include "scene_spawn_helpers.h"
+#include "screen_fade_state.h"
 #include "shop_menu.h"
+#include "ps1_libc.h"
+#include "ps1_libgpu.h"
 #include "stage_event_state.h"
 #include "state_tables.h"
 #include "townsperson.h"
@@ -34,17 +52,6 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "opening_event_cues.h"
-#include "player_struct.h"
-#include "area_transition.h"
-#include "main_disc.h"
-#include "player_views.h"
-#include "screen_fade_state.h"
-#include "scene_event_helpers.h"
-#include "render_functions.h"
-#include "entity_allocators.h"
-#include "position_spot.h"
-#include "draw_env.h"
 
 /* 0x800EFC94 */
 void Stage02Event_FadeScreenQuad(EventScene *scene)
@@ -418,4 +425,305 @@ void Stage02Event_BlackOutAndPlayVoice(EventScene *scene)
     *orderingTable = PACKET_ADDRESS(g_nextPacket);
     packet += 4;
     g_nextPacket = packet;
+}
+
+/* 0x800F01A4 */
+void Stage02_DrawBlinkingQuad(EventScene *scene)
+{
+    uint8_t blinkTimer;
+    uint8_t frameU;
+    uint32_t *packet;
+    blinkTimer = scene->actorTimeData.data.stage02.blinkTimer;
+    frameU = ((blinkTimer & 2) == 0) << 6;
+    scene->actorTimeData.data.stage02.blinkTimer = blinkTimer + 1;
+    packet = g_nextEffectPacket;
+    packet[1] = 0x2c808080;
+    packet[2] = ((uint32_t)g_stage02BlinkingQuadCorner0Y << 16) | g_stage02BlinkingQuadCorner0X;
+    packet[4] = g_stage02BlinkingQuadCorner1X;
+    packet[3] = frameU | 0x3dc0c000;
+    packet[5] = (frameU + 0x3f) | 0x25c000;
+    packet[7] = frameU | 0xff00;
+    packet[9] = (frameU + 0x3f) | 0xff00;
+    packet[6] = ((uint32_t)g_stage02BlinkingQuadCorner2Y << 16) | g_stage02BlinkingQuadCorner2X;
+    packet[8] = 0;
+    g_nextEffectPacket = packet + 10;
+}
+
+/* 0x800EF658 */
+void Stage02Event_GoToArea1(EventScene *scene)
+{
+    AreaTransition *transition = &g_areaTransition;
+    switch (scene->cueTime) {
+        case 0:
+            break;
+        case 350:
+            transition->state = -1;
+            transition->stage = 2;
+            transition->area = 1;
+            transition->placement = 0;
+            transition->doorId = 0;
+            transition->doorParam = 0;
+            transition->posX = 0;
+            transition->posY = 0;
+            transition->posZ = 0;
+            transition->angle = 0;
+            transition->fadeOut = 0xff;
+            transition->fadeIn = 0xff;
+            AdvanceEventSceneCue(1);
+            break;
+    }
+}
+
+/* 0x800EFD08 */
+void Stage02Event_LoadAndPlayVoice(EventScene *scene)
+{
+    switch (scene->cuePhase) {
+        case 0:
+            BeginCurrentStreamFade(8);
+            scene->flags |= EVENT_SKIP_LOCKED;
+            scene->cuePhase++;
+        case 1:
+            if (IsCurrentStreamStopped() != 0) {
+                QueueDiscFile(0x41);
+                scene->cuePhase++;
+                return;
+            }
+            break;
+        case 2:
+            if ((g_discRequestFlags & DISC_REQUESTS_QUEUED) == 0) {
+                g_modelBufferIndex ^= 1;
+                SelectActorRenderBuffer();
+                PlayVoiceClip(7);
+                scene->cuePhase++;
+                return;
+            }
+            break;
+        case 3:
+            if (IsCurrentStreamPlaying() != 0) {
+                scene->cuePhase = 0;
+                AdvanceEventSceneCue(1);
+            }
+    }
+}
+
+/* 0x800F00E0 */
+void Stage02_DrawFadingQuad(EventScene *scene)
+{
+    EffectSprite *packet;
+    int color;
+    signed char level = scene->actorTimeData.data.stage02.quadFade;
+    if (level != 0) {
+        scene->actorTimeData.data.stage02.quadFade--;
+        color = 0xf0f0f0 >> (4 - level);
+        packet = (EffectSprite *)g_nextEffectPacket;
+        packet->colorCode = color | 0x2e000000;
+        packet->xy = ((uint32_t)g_stage02FadingQuadCorner0Y << 16) | g_stage02FadingQuadCorner0X;
+        packet->z = g_stage02FadingQuadCorner1X;
+        packet->uv0Clut = 0x3dc08000;
+        packet->uv1Tpage = 0x25802f;
+        packet->uv2 = 0xbf00;
+        packet->uv3 = 0xbf2f;
+        packet->sizeAngle = ((uint32_t)g_stage02FadingQuadCorner2Y << 16) | g_stage02FadingQuadCorner2X;
+        packet->x3y3 = 0;
+        g_nextEffectPacket = (uint32_t *)(packet + 1);
+    }
+}
+
+/* 0x800EF79C */
+void Stage02Event_GoToArea2AndPlayVoice(EventScene *scene)
+{
+    AreaTransition *transition = &g_areaTransition;
+    switch (scene->cuePhase) {
+        case 0:
+            scene->cuePhase++;
+        case 1:
+            if (scene->cueTime == 100) {
+                StartScreenFade(FADE_OUT_TO_BLACK, 0);
+                BeginCurrentStreamFade(8);
+                scene->flags |= EVENT_SKIP_LOCKED;
+                scene->cuePhase++;
+                return;
+            }
+            break;
+        case 2:
+            if (g_screenFadeDirection == 0) {
+                ControlEntityPools(POOLS_ALL_BUT_PLAYER, POOLS_REMOVE);
+                transition->state = -1;
+                transition->placement = 0;
+                transition->doorId = 0;
+                transition->doorParam = 0;
+                transition->stage = 2;
+                transition->area = 2;
+                transition->posX = 0;
+                transition->posY = 0;
+                transition->posZ = 0;
+                transition->angle = 0;
+                transition->fadeIn = 0xff;
+                transition->fadeOut = 0xff;
+                scene->cuePhase++;
+                return;
+            }
+            break;
+        case 3:
+            if (IsCurrentStreamStopped() != 0) {
+                QueueDiscFile(0x3F);
+                scene->cuePhase++;
+                return;
+            }
+            break;
+        case 4:
+            if ((g_discRequestFlags & DISC_REQUESTS_QUEUED) == 0) {
+                g_modelBufferIndex ^= 1;
+                SelectActorRenderBuffer();
+                PlayVoiceClip(3);
+                scene->cuePhase++;
+                return;
+            }
+            break;
+        case 5:
+            if (IsCurrentStreamPlaying() != 0) {
+                scene->flags &= ~EVENT_SKIP_LOCKED;
+                scene->cuePhase = 0;
+                StartScreenFade(FADE_IN_FROM_BLACK, 0);
+                AdvanceEventSceneCue(1);
+            }
+    }
+}
+
+/* 0x800F0328 */
+void SpawnScheduledEntities(EventScene *scene)
+{
+    SmallEntityPlacementData *smallEntity;
+    int spawnFrame;
+    while (scene->cueTime >= g_eventSpawnSchedule->frame) {
+        spawnFrame = g_eventSpawnSchedule->frame;
+        if (spawnFrame < 0) {
+            return;
+        }
+        if (scene->cueTime == spawnFrame) {
+            smallEntity = CreateSmallEntity();
+            if (smallEntity != 0) {
+                smallEntity->object.flags = ENTITY_ACTIVE;
+                smallEntity->object.type = 0xE;
+                smallEntity->object.variant = g_eventSpawnSchedule->variant;
+                smallEntity->object.spawnFlags |= SPAWN_LATE_UPDATE;
+                smallEntity->spawn.position = g_eventSpawnSchedule->placement.position;
+                smallEntity->object.spawn.values.spawnValue = g_eventSpawnSchedule->placement.values.value;
+            }
+        }
+        g_eventSpawnSchedule++;
+    }
+}
+
+/* 0x800EFEA8 */
+void Stage02Event_SetMapPiecesAndFadeOut(EventScene *scene)
+{
+    int i;
+    switch (scene->cuePhase) {
+        case 0:
+            g_ticksPerFrame = 3;
+            SetSpawnSchedule(g_stage02EventMapPiecesSchedule);
+            scene->cuePhase++;
+            scene->actorTimeData.data.stage02.rectShrink = 0;
+            scene->cuePhase++;
+            break;
+        case 1:
+            if (scene->cueTime > 0) {
+                scene->actorTimeData.data.stage02.rectShrink = 0;
+                scene->cuePhase++;
+            }
+            break;
+        case 2:
+            if (scene->actorTimeData.data.stage02.rectShrink < 128) {
+                Stage02_ClearShrinkingScreenRect(scene);
+            } else {
+                for (i = 0; i < 10; i++) {
+                    SetMapPieceState(
+                        g_mapCells[g_mapCellCountX * (66 - g_mapCellMinZ) + (i * 2 + 54 - g_mapCellMinX)].attribute, 1);
+                }
+                SpawnOpeningCrowdFromList(scene, g_stage02EventOpeningCrowdPlacements);
+                scene->cuePhase++;
+            }
+            break;
+        case 3:
+            if (scene->cueTime == 300) {
+                StartScreenFade(FADE_OUT_TO_BLACK, 0);
+                scene->flags |= EVENT_SKIP_LOCKED;
+                scene->cuePhase++;
+            }
+            break;
+        case 4:
+            if (g_screenFadeDirection == 0) {
+                EVENT_RESET_CUE_PHASES(scene);
+                AdvanceEventSceneCue(1);
+            }
+            break;
+    }
+    Stage02_UpdateProjectedDepth(scene);
+    SpawnScheduledEntities(scene);
+}
+
+/* 0x800EF6D4 */
+void Stage02Event_DoNothing(void *unused)
+{
+}
+
+/* 0x800EF784 */
+void Stage02Event_DoNothing10(void *unused)
+{
+}
+
+/* 0x800EF78C */
+void Stage02Event_DoNothing11(void *unused)
+{
+}
+
+/* 0x800EF794 */
+void Stage02Event_DoNothing12(void *unused)
+{
+}
+
+/* 0x800EFC8C */
+void Stage02Event_DoNothing13(void *unused)
+{
+}
+
+/* 0x800EF6DC */
+void Stage02Event_DoNothing2(void *unused)
+{
+}
+
+/* 0x800EF6E4 */
+void Stage02Event_DoNothing3(void *unused)
+{
+}
+
+/* 0x800EF6EC */
+void Stage02Event_DoNothing4(void *unused)
+{
+}
+
+/* 0x800EF6F4 */
+void Stage02Event_DoNothing5(void *unused)
+{
+}
+
+/* 0x800EF6FC */
+void Stage02Event_DoNothing6(void *unused)
+{
+}
+
+/* 0x800EF76C */
+void Stage02Event_DoNothing7(void *unused)
+{
+}
+
+/* 0x800EF774 */
+void Stage02Event_DoNothing8(void *unused)
+{
+}
+
+/* 0x800EF77C */
+void Stage02Event_DoNothing9(void *unused)
+{
 }

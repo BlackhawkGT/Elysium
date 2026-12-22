@@ -1,22 +1,22 @@
-#include "background_layer_data.h"
-#include "handler_tables.h"
-#include "state_tables.h"
-#include "stage_tables.h"
-#include "scalar_types.h"
-#include "stage_palette_fades.h"
-
-#include "game_globals.h"
-#include "game_functions.h"
-#include "entity.h"
-#include "area_signal.h"
-#include "player.h"
 #include "area_camera.h"
-#include "map_render_settings.h"
-#include "scene_script.h"
-#include "entity_spawn.h"
-#include "main_disc.h"
+#include "area_signal.h"
+#include "background_layer_data.h"
 #include "callbacks.h"
+#include "entity.h"
+#include "entity_spawn.h"
+#include "game_functions.h"
+#include "game_globals.h"
+#include "handler_tables.h"
+#include "main_disc.h"
+#include "map_render_settings.h"
 #include "message_ids.h"
+#include "player.h"
+#include "scalar_types.h"
+#include "scene_script.h"
+#include "stage_palette_fades.h"
+#include "stage_tables.h"
+#include "state_tables.h"
+
 void UpdateFlameTrail(Model *self);
 void UpdateWojigaironFireBreath(Model *self);
 void MotherZoneC_CheckEventSceneRequest(StageEventState *state);
@@ -655,3 +655,25 @@ extern SceneWord g_eventScene14CameraScript2[10];
 
 /* 0x800F27A0 */
 extern SceneWord g_eventScene14CameraScript3[10];
+
+void Spawner_DoNothing(SmallEntity *self);
+void MotherZoneC_WhiteOutAfterWojigairon(SmallEntity *self);
+void Spawner_DoNothing2(SmallEntity *self);
+void Spawner_DoNothing3(SmallEntity *self);
+void Spawner_DoNothing4(SmallEntity *self);
+void Spawner_DoNothing5(SmallEntity *self);
+
+/* 0x800F2694 */
+SmallEntityFunc g_motherZoneCSpawnerVariants[] = {
+    Spawner_DoNothing,  MotherZoneC_WhiteOutAfterWojigairon, Spawner_DoNothing2, Spawner_DoNothing3, Spawner_DoNothing4,
+    Spawner_DoNothing5,
+};
+
+void ResetSpawnerAndStart(SmallEntity *spawner);
+void MotherZoneC_RunSpawnerKind(SmallEntity *self);
+
+/* 0x800F268C */
+SmallEntityFunc g_motherZoneCFadeTriggerStates[] = {
+    ResetSpawnerAndStart,
+    MotherZoneC_RunSpawnerKind,
+};

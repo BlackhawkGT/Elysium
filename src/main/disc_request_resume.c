@@ -1,10 +1,10 @@
-#include "ps1_libds.h"
 #include "libds.h"
 #include "main_disc_files.h"
 #include "main_disc_queue_dispatch.h"
 #include "main_runtime_helpers.h"
 #include "main_state_words.h"
 #include "main_tables.h"
+#include "ps1_libds.h"
 
 /* 0x8001AD14 */
 void ResumeDiscRequestWhenReady(DiscReadState *record)

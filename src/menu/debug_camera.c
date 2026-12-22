@@ -1,5 +1,5 @@
-#include "menu_camera.h"
 #include "angles.h"
+#include "menu_camera.h"
 
 /* 0x801D8094 */
 void AdjustMenuCamera(void)

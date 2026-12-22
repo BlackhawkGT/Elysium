@@ -1,24 +1,30 @@
-#include "stage_1c_spawns.h"
 #include "angles.h"
 #include "area_transition.h"
 #include "camera.h"
 #include "controller.h"
 #include "effect_sprite.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
 #include "event_scene_views.h"
 #include "face_animation.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
+#include "game_bin_gameplay.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
 #include "game_records.h"
 #include "gameplay_state.h"
 #include "item_ids.h"
 #include "items.h"
 #include "main_disc.h"
+#include "main_state_words.h"
+#include "main_video_task.h"
 #include "map_piece.h"
 #include "menu_functions.h"
 #include "message_functions.h"
@@ -31,7 +37,10 @@
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "scene_spawn_helpers.h"
 #include "stage_1c_event_data.h"
+#include "stage_1c_event_end.h"
+#include "stage_1c_spawns.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
@@ -42,14 +51,6 @@
 #include "weapon_development_weapon_list.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "stage_1c_event_end.h"
-#include "entity_allocators.h"
-#include "game_bin_functions.h"
-#include "game_bin_gameplay.h"
-#include "game_player_animation.h"
-#include "game_player_status.h"
-#include "main_state_words.h"
-#include "main_video_task.h"
 
 /* 0x800F027C */
 void PlayStage1CEvent(EventScene *scene)
@@ -305,42 +306,6 @@ void Stage1CEvent_Part7Cue4(EventScene *scene)
             break;
         case 1:
             if (scene->cueTime >= 112) {
-                EVENT_RESET_CUE_PHASES(scene);
-                AdvanceEventSceneCue(1);
-                return;
-            }
-            break;
-    }
-}
-
-/* 0x800F1E90 */
-void Stage1CEvent_Part7_WaitForCueTime520(EventScene *scene)
-{
-    switch (scene->cuePhase) {
-        case 0:
-            g_stage1CEventProgress->eyeKeyData.trackKeys = 0;
-            scene->cuePhase++;
-            break;
-        case 1:
-            if (scene->cueTime >= 520) {
-                EVENT_RESET_CUE_PHASES(scene);
-                AdvanceEventSceneCue(1);
-                return;
-            }
-            break;
-    }
-}
-
-/* 0x800F2294 */
-void Stage1CEvent_Part9_WaitForCueTime520(EventScene *scene)
-{
-    switch (scene->cuePhase) {
-        case 0:
-            g_stage1CEventProgress->eyeKeyData.trackKeys = 0;
-            scene->cuePhase++;
-            break;
-        case 1:
-            if (scene->cueTime >= 520) {
                 EVENT_RESET_CUE_PHASES(scene);
                 AdvanceEventSceneCue(1);
                 return;
@@ -1112,5 +1077,106 @@ void Stage1C_SpawnCutsceneLightEffectWithColor(uint32_t red, uint32_t green, uin
         g_stage1CEventProgress->cutsceneLightEffect->spawnFlags |= 0;
         g_stage1CEventProgress->cutsceneLightEffect->spawn.spawnSettings =
             (colorCode << 24) | (blue << 16) | ((green & 0xff) << 8) | (red & 0xff);
+    }
+}
+
+/* 0x800F1078 */
+void Stage1CEvent_Part4Cue0(EventScene *scene)
+{
+    switch (scene->cuePhase) {
+        case 0:
+            g_stage1CEventProgress->eyeKeyData.trackKeys = 0;
+            ControlEntityPools(POOLS_ALL_BUT_PLAYER, POOLS_REMOVE);
+            g_modelBufferIndex ^= 1;
+            SelectActorRenderBuffer();
+            RequestPlayerAnimation(0x85, 0, PLAYER_ANIMATION_RESTART);
+            RemoveEventEntity(g_stage1CEventWeatherParticles);
+            SpawnEventEntity(&g_stage1CEventPart4Entities.weatherParticles);
+            SpawnEventEntity(&g_stage1CEventPart4Entities.sera);
+            SpawnEventEntity(&g_stage1CEventPart4Entities.geetzHumanForm);
+            scene->cuePhase++;
+            break;
+        case 1:
+            if (scene->cueTime >= 190) {
+                EVENT_RESET_CUE_PHASES(scene);
+                AdvanceEventSceneCue(1);
+                return;
+            }
+            break;
+    }
+}
+
+/* 0x800F04B0 */
+void RunEventTimelineAndAnimatePlayerFace_NoCueCheck(EventScene *scene)
+{
+    if (scene->timeline->part != 0xff) {
+        scene->timeline->run(scene);
+        if (TrySkipEventScene() != 0 && g_drawBufferIndex != 0) {
+            StartScreenFade(FADE_DIM_TO_BLACK, 0);
+            EVENT_START_STEP(scene, 2);
+        }
+    } else {
+        EVENT_START_STEP(scene, 2);
+    }
+    AdvanceEventSceneTimeline();
+    AdvanceMotionTrack(&scene->playerFace);
+}
+
+/* 0x800F24F0 */
+void AdvanceEventMotionTracks(EventScene *scene, FaceCue *primaryKeys, FaceCue *secondaryKeys)
+{
+    FaceCue *primaryKey;
+    FaceCue *key;
+    int i;
+    FaceCue *nextKeys[2];
+    primaryKey = primaryKeys + g_stage1CEventProgress->eyeKeyData.eye.eyeKey;
+    nextKeys[0] = primaryKey;
+    nextKeys[1] = secondaryKeys + g_stage1CEventProgress->eyeKeyData.eye.mouthKey;
+    for (i = 0; i < 2; i++) {
+        key = nextKeys[i];
+        if (key->frame != FACE_CUES_END && (int)key->frame <= g_stage1CEventProgress->actorTime) {
+            if (i != 0) {
+                SetMouthAnimation(&scene->playerFace, key->animation, key->step);
+            } else {
+                SetEyeAnimation(&scene->playerFace, nextKeys[0]->animation, nextKeys[0]->step);
+            }
+            g_stage1CEventProgress->eyeKeyData.keys[i]++;
+        }
+    }
+}
+
+/* 0x800F1E90 */
+void Stage1CEvent_Part7_WaitForCueTime520(EventScene *scene)
+{
+    switch (scene->cuePhase) {
+        case 0:
+            g_stage1CEventProgress->eyeKeyData.trackKeys = 0;
+            scene->cuePhase++;
+            break;
+        case 1:
+            if (scene->cueTime >= 520) {
+                EVENT_RESET_CUE_PHASES(scene);
+                AdvanceEventSceneCue(1);
+                return;
+            }
+            break;
+    }
+}
+
+/* 0x800F2294 */
+void Stage1CEvent_Part9_WaitForCueTime520(EventScene *scene)
+{
+    switch (scene->cuePhase) {
+        case 0:
+            g_stage1CEventProgress->eyeKeyData.trackKeys = 0;
+            scene->cuePhase++;
+            break;
+        case 1:
+            if (scene->cueTime >= 520) {
+                EVENT_RESET_CUE_PHASES(scene);
+                AdvanceEventSceneCue(1);
+                return;
+            }
+            break;
     }
 }

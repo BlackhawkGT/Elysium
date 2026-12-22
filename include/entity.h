@@ -69,6 +69,8 @@ typedef struct PaddedShortVector {
     int16_t pad;
 } PaddedShortVector;
 
+typedef PaddedShortVector PaddedPoint;
+
 typedef struct EntityPosition {
     EntityCoord x;
     EntityCoord y;

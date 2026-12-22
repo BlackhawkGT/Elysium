@@ -1,8 +1,8 @@
 #include "dust_puff_work.h"
 #include "entity.h"
 #include "game_globals.h"
-#include "packet_tags.h"
 #include "math_macros.h"
+#include "packet_tags.h"
 
 void RemoveUnit(void *object);
 /* Called without a prototype, so it is declared as returning int. */

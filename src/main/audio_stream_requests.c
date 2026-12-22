@@ -1,6 +1,6 @@
-#include "main_disc.h"
-#include "main_audio_stream.h"
 #include "game_functions.h"
+#include "main_audio_stream.h"
+#include "main_disc.h"
 
 /* 0x8001BAD0 */
 void QueueAudioStream(int index)

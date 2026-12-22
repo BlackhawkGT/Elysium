@@ -1,8 +1,8 @@
-#include "ps1_libspu.h"
-#include "main_disc_sound_jobs.h"
-#include "audio_shutdown.h"
-#include "main_tables.h"
 #include "audio_sample_records.h"
+#include "audio_shutdown.h"
+#include "main_disc_sound_jobs.h"
+#include "main_tables.h"
+#include "ps1_libspu.h"
 
 /* The disc request at 0x80096910, as a sound bank transfer uses it. */
 typedef struct MainDiscSoundTransfer {

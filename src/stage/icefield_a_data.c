@@ -1,6 +1,7 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
 #include "area_signal.h"
+#include "auto_nav.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
 #include "callbacks.h"
 #include "encounter_geometry.h"
@@ -10,9 +11,9 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
+#include "main_disc.h"
 #include "map_render_settings.h"
 #include "message_ids.h"
-#include "main_disc.h"
 #include "message_trigger_controllers.h"
 #include "object_functions.h"
 #include "player.h"
@@ -38,12 +39,7 @@ void UpdateBirdbot(Actor *self);
 void UpdateFlutter(Actor *self);
 void UpdateIcefieldDropship(Actor *self);
 void UpdateRisingSmoke(Model *self);
-void UpdateBazookaRocket(SceneObject *self);
-void UpdateExplosivePod(SceneObject *self);
-void IcefieldA_UpdateAnimatedSpriteUnit(Unit *state);
-void UpdateColorBurstUnit(Unit *unit);
 void UpdateSnowstormOverlay(Unit *self);
-void IcefieldA_UpdateAnimatedSpriteUnit2(Unit *state);
 void RunEventScene9(EventScene *scene);
 
 /* 0x800F6A40 in DAT/ST1001T.BIN */
@@ -129,17 +125,6 @@ SmallEntityFunc g_icefieldASmallTypes[] = {
 EventSceneStepFunc g_icefieldAEventScenes[] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, RunEventScene9, 0, 0, 0, RunEventScene13,
 };
-
-extern ActorFunc g_icefieldATownspersonSubtypes[];
-extern ActorFunc g_icefieldAJakkoSubtypes[];
-extern ActorFunc g_icefieldAHorokkoSubtypes[];
-extern ActorFunc g_icefieldASnowlbitSubtypes[];
-extern ActorFunc g_icefieldAPohSubtypes[];
-extern ActorFunc g_icefieldABirdbotSubtypes[];
-extern ActorFunc g_icefieldAFlutterSubtypes[];
-extern ActorFunc g_icefieldADropshipSubtypes[];
-extern ModelFunc g_icefieldARisingSmokeSubtypes[];
-extern ModelFunc g_icefieldACapsuleSubtypes[];
 
 /* 0x800F6A3C in DAT/ST10T.BIN */
 /* Unused actor type 0 has one null subtype. */
@@ -898,6 +883,56 @@ EntitySpawn g_icefieldAArea0Npcs[2] = {
     { ENTITY_ACTIVE | ENTITY_VISIBLE,                           1, SPAWN_ACTOR, 0x02, 0x01, 0, 0, 0, { 0, 0, 0, MESSAGE_DATA_MENU }, 2192,  -880, -12864, 1024 },
 };
 /* clang-format on */
+
+/* Area 1 spawns these two with the junk shop code this stage shares with the Sulphur Bottom dock. */
+
+/* clang-format off */
+/* 0x800F7CD4 */
+EntitySpawn g_stageAreaSecondSpawn[1] = {
+    { ENTITY_ACTIVE, 1, SPAWN_SMALL, SPAWN_STAGE_TYPE, 0x1B, 0, 5, 0, { MESSAGE_ICEFIELD_A_SHAPES_WERE_PEOPLE, 0, 18, 0 }, 0, -1, -768, 0x142 },
+};
+/* clang-format on */
+
+/* clang-format off */
+/* 0x800F7D10 */
+EntitySpawn g_stageAreaFirstSpawn[1] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 2, SPAWN_ACTOR, 0x02, 0x37, 0, 0, 0, { 0, 0, 0, 0 }, 4608, -864, 2560, 2048 },
+};
+/* clang-format on */
+
+/* 0x800F7D24 */
+uint8_t g_unusedIcefieldAArea1Bytes[64] = {
+    0x3F, 0x32, 0x06, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+};
+
+/* 0x800F7D64 */
+AutoNavMarker g_icefieldAEarlyAutoNavExits[10] = {
+    { 0xDA5B0010, 0, 0 },          { 0x80800004, 2304, -13568 },  { 0x80800110, 12032, 18688 },
+    { 0x80800010, -4864, -26368 }, { 0x80800011, 4864, -11008 },  { 0x80800110, 3328, -12032 },
+    { 0x8080001D, 2816, 13056 },   { 0x80800011, -13568, -8448 }, { 0x8080011D, 13568, 3328 },
+    { 0x8080001D, 768, -7424 },
+};
+
+/* 0x800F7DB4 */
+AutoNavMarker g_icefieldALateAutoNavExits[10] = {
+    { 0xDA5B0010, 0, 0 },          { 0x80800104, 2256, -13056 },  { 0x80800110, 12032, 18688 },
+    { 0x80800010, -4864, -26368 }, { 0x80800011, 4864, -11008 },  { 0x80800110, 3328, -12032 },
+    { 0x8080001D, 2816, 13056 },   { 0x80800011, -13568, -8448 }, { 0x8080021D, 13568, 3328 },
+    { 0x8080001D, 768, -7424 },
+};
+
+/* 0x800F7E04 */
+uint32_t g_icefieldAEarlyAutoNavAreas[7] = {
+    0x1000004, 0x2011010, 0x2031110, 0x2051011, 0x207101D, 0x109111D, 0x7A0FFFF,
+};
+
+/* 0x800F7E20 */
+uint32_t g_icefieldALateAutoNavAreas[7] = {
+    0x1000104, 0x2011010, 0x2031110, 0x2051011, 0x207101D, 0x109121D, 0x7A0FFFF,
+};
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_icefield_a_data[] = {

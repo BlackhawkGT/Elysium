@@ -1,10 +1,12 @@
+#include "bola_calls.h"
+#include "bola_kon.h"
 #include "boss_functions.h"
 #include "common_unit_work.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_animation_functions.h"
 #include "event_scene.h"
 #include "event_scene_views.h"
-#include "bola_kon.h"
 #include "fixed_point.h"
 #include "game_functions.h"
 #include "game_globals.h"
@@ -12,11 +14,9 @@
 #include "geetz_wingtip_trail_work.h"
 #include "player_record.h"
 #include "scalar_types.h"
+#include "sound_names.h"
 #include "state_tables.h"
 #include "struct_copies.h"
-#include "sound_names.h"
-#include "entity_animation_functions.h"
-#include "bola_calls.h"
 
 typedef union BolaRiseData {
     BolaData object;

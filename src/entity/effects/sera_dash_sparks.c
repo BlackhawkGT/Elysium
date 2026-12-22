@@ -1,25 +1,27 @@
-#include "ps1_libgte.h"
 #include "callbacks_entity.h"
+#include "effect_functions.h"
+#include "electric_ball.h"
 #include "entity.h"
+#include "entity_model_parts.h"
 #include "entity_views.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "gpu_primitives.h"
+#include "libgte.h"
 #include "models_misc.h"
 #include "random.h"
 #include "scalar_types.h"
 #include "scene_entity_functions.h"
 #include "sera_dash_spark_work.h"
+#include "sera_ray_drawing.h"
+#include "ps1_libc.h"
+#include "ps1_libgte.h"
 #include "struct_copies.h"
 #include "world_functions.h"
-#include "libgte.h"
-#include "sera_ray_drawing.h"
-#include "electric_ball.h"
-#include "gpu_primitives.h"
 #include <INLINE_C.H>
-#include "entity_model_parts.h"
 
 /* 0x800EE2A4 */
 void SeraDashSparks_SpiralWhileDashing(Model *self, SeraDashSparkWork *data)
@@ -139,4 +141,22 @@ void SeraDashSparks_DrawSparkSpiral(Model *self, SeraDashSparkWork *data)
 PartPosition SeraDashSparks_GetParentPart8Position(void *unused, SeraDashSparkWork *data)
 {
     return *GetModelPartPosition(data->owner, 8);
+}
+
+/* 0x800EE27C */
+void SeraDashSparks_Init(Model *self, SeraDashSparkWork *data)
+{
+    data->owner = self->spawn.owner;
+    data->timeLeft = 0;
+    data->count = 0;
+    data->nextSpark = 0;
+    ++self->state;
+}
+
+extern SeraDashSparkFunc g_seraDashSparksStates[];
+
+/* 0x800EE240 */
+void UpdateSeraDashSparks(Model *self)
+{
+    g_seraDashSparksStates[self->state](self, (SeraDashSparkWork *)&self->rotation);
 }

@@ -1,7 +1,7 @@
 #include "entity.h"
 #include "entity_spawn.h"
-#include "scene_script.h"
 #include "player.h"
+#include "scene_script.h"
 
 extern EntitySpawn g_stage49EventFlutter[];
 extern EntitySpawn g_stage49EventStormBackdrop[];

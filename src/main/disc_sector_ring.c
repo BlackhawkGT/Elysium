@@ -1,15 +1,15 @@
-#include "ps1_libspu.h"
-#include "ps1_libds.h"
-#include "ps1_libcd.h"
+#include "audio_shutdown.h"
 #include "libcd.h"
 #include "libds.h"
 #include "main_disc.h"
-#include "main_disc_sector_ring.h"
+#include "main_disc_queue_maintenance.h"
 #include "main_disc_sector_destinations.h"
+#include "main_disc_sector_ring.h"
 #include "main_disc_state_dispatch.h"
 #include "main_disc_stream_state.h"
-#include "audio_shutdown.h"
-#include "main_disc_queue_maintenance.h"
+#include "ps1_libcd.h"
+#include "ps1_libds.h"
+#include "ps1_libspu.h"
 
 /* 0x80017DE8 */
 void ReadDiscFileSectors(DiscReadState *record)

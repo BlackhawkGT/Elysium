@@ -1,31 +1,11 @@
 #include "boss_master_tables2.h"
-#include "state_tables.h"
+#include "collision_shape.h"
 #include "game_functions.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
-void HarinShot_Init(SceneObject *self);
 void KlaymoorProjectile_RunVariant(SceneObject *self);
-void PlayQuadFramesThenAdvance(SceneObject *object);
 void HomingSparkBall_Remove(SceneObject *self);
-void HarinShot_FallUntilImpact(SceneObject *self);
-void DropToPlayerHeightAndChase(SceneObject *object);
-void RiseToPlayerHeightAndChase(SceneObject *object);
-void HarinShot_RunVariant(SceneObject *self);
-
-/* 0x80101758 in DAT/ST41T.BIN */
-SceneObjectFunc g_harinShotStates[] = {
-    HarinShot_Init,
-    HarinShot_RunVariant,
-    PlayQuadFramesThenAdvance,
-    HomingSparkBall_Remove,
-};
-
-/* 0x80101768 in DAT/ST41T.BIN */
-SceneObjectFunc g_harinShotVariants[] = {
-    HarinShot_FallUntilImpact,
-    DropToPlayerHeightAndChase,
-    RiseToPlayerHeightAndChase,
-};
 
 void KlaymoorProjectile_Init(SceneObject *self);
 void KlaymoorProjectile_Expire(SceneObject *self);
@@ -97,3 +77,6 @@ int16_t g_klaymoorProjectileSpeeds[8] = {
 int16_t g_klaymoorProjectileTurnRates[8] = {
     24, 36, 48, 60, 72, 84, 96, 108,
 };
+
+/* 0x800FA334 */
+CollisionShape g_klaymoorProjectileCollisionShape = { -30, 30, -30, 30, -30, 30 };

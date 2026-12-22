@@ -1,12 +1,16 @@
-#include "ps1_libgte.h"
-#include "wojigairon_fire_breath.h"
 #include "angles.h"
 #include "camera_orbit.h"
+#include "effects_small.h"
+#include "entity.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "libgte.h"
 #include "packet_tags.h"
 #include "player_struct.h"
+#include "reaverbot_functions.h"
+#include "ps1_libgte.h"
+#include "state_tables.h"
+#include "wojigairon_fire_breath.h"
 #include <INLINE_C.H>
 
 /* 0x800EF608 */
@@ -380,4 +384,12 @@ void WojigaironFireBreath_UpdateHitSphereTowardPlayer(Model *self)
             }
         }
     }
+}
+
+extern ModelFunc g_wojigaironFireBreathStates[];
+
+/* 0x800ED0F8 */
+void UpdateWojigaironFireBreath(Model *self)
+{
+    g_wojigaironFireBreathStates[self->state](self);
 }

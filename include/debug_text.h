@@ -10,7 +10,7 @@
 /* Read the argument as a long (%l). */
 #define DEBUG_NUMBER_LONG 0x10000000u
 
-extern const char g_debugNumberDigits[];
+extern char g_debugNumberDigits[];
 int FormatDebugNumber(uint32_t flags, int value, uint8_t *out, int width);
 
 #endif

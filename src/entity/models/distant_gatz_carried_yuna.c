@@ -1,12 +1,12 @@
-#include "ps1_libgte.h"
+#include "distant_gatz_carried_yuna.h"
 #include "entity.h"
+#include "entity_model_parts.h"
 #include "entity_views.h"
 #include "game_functions.h"
 #include "game_macros.h"
 #include "libgte.h"
 #include "model_part_group.h"
-#include "distant_gatz_carried_yuna.h"
-#include "entity_model_parts.h"
+#include "ps1_libgte.h"
 
 /* 0x800EF3D4 */
 void UpdateDistantGatz_CarriedYuna(Model *self)

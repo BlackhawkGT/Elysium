@@ -1,11 +1,8 @@
-#include "frame_counter.h"
-#include "ps1_libgte.h"
-
-#include "ps1_libgpu.h"
 #include "angles.h"
 #include "auto_nav.h"
 #include "auto_nav_arrow_drawing.h"
 #include "dialogue_event.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
@@ -14,6 +11,8 @@
 #include "packet_tags.h"
 #include "render_functions.h"
 #include "sky_effects.h"
+#include "ps1_libgpu.h"
+#include "ps1_libgte.h"
 #include <INLINE_C.H>
 
 /* The arrow's screen points in fast memory, read one coordinate at a time. */

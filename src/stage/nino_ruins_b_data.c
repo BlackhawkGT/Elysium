@@ -1,6 +1,6 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
 #include "entity.h"
 #include "entity_pool_updates.h"
@@ -13,6 +13,7 @@
 #include "message_trigger_controllers.h"
 #include "miitan_callbacks.h"
 #include "nino_ruins_b_ambush.h"
+#include "nino_ruins_map.h"
 #include "nino_ruins_stage.h"
 #include "player.h"
 #include "player_underwater_bubbles.h"
@@ -22,7 +23,6 @@
 #include "stage_tables.h"
 #include "state_tables.h"
 #include "treasure_chest_contents.h"
-#include "nino_ruins_map.h"
 
 void UpdateGolbesh(Actor *self);
 void UpdateTreasureChest(Actor *self);
@@ -839,7 +839,7 @@ PaletteFadeKey g_ninoRuinsBPaletteFade1Steps[3] = {
 StagePaletteFade g_ninoRuinsBPaletteFades[2] = { { g_ninoRuinsBPaletteFade0Steps, 0 },
                                                  { g_ninoRuinsBPaletteFade1Steps, 0 } };
 
-extern const TreasureChestContents g_treasureChestContents0[];
+extern TreasureChestContents g_treasureChestContents0[];
 
 /* 0x800FB570 */
 extern const TreasureChestContents *g_treasureChestContents[1];
@@ -1060,7 +1060,7 @@ EntitySpawn g_ninoRuinsBUnderwaterEntities[2] = {
 /* clang-format on */
 
 /* 0x800FB310 */
-extern const TreasureChestContents g_treasureChestContents0[76];
+extern TreasureChestContents g_treasureChestContents0[76];
 
 /* 0x800FBAAC */
 signed char g_ninoRuinsBUnderwaterBubblePlacementCounts[16] = {
@@ -1114,3 +1114,11 @@ extern MapItemMarker g_ninoRuinsRoom47MapMarkers[3];
 
 /* 0x800FBECC */
 extern MapItemMarker g_ninoRuinsRoom11MapMarkers[2];
+
+void SpawnNinoRuinsBEntities(SmallEntity *spawner);
+
+/* 0x800FBB34 in DAT/ST36T.BIN */
+SmallEntityFunc g_ninoRuinsBEnvironmentStates[] = {
+    SpawnNinoRuinsBEntities,
+    RunNinoRuinsBBubblesAndAmbush,
+};

@@ -3,7 +3,7 @@
 
 #include "message_data.h"
 
-extern const uint8_t g_messageGlyphPages[];
-extern const uint16_t g_messageSpecialCluts[];
+extern uint8_t g_messageGlyphPages[];
+extern uint16_t g_messageSpecialCluts[];
 
 #endif

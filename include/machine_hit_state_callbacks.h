@@ -7,7 +7,7 @@
 #include "machines_small.h"
 #include "game_macros.h"
 extern ActorFunc g_glydeTankGlydesBaseStates[];
-extern ActorFunc g_flyingShipDockAirshipSteps[];
+extern ActorFunc g_flutterFlyingShipDockVariant1Steps[];
 void Flutter_FlyingShipDock_Variant1_TiltAndSink(Actor *self);
 void SpawnMessageTriggerVariant0(uint16_t setting);
 #endif

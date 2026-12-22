@@ -1,6 +1,6 @@
 #include "game_functions.h"
-#include "state_tables.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void FlameTrail_Reset(Model *self);
 void FlameTrail_Update(Model *self);

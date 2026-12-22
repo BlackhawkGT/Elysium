@@ -1,6 +1,6 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
 #include "area_door.h"
+#include "background_layer_data.h"
 #include "entity.h"
 #include "entity_pool_updates.h"
 #include "entity_spawn.h"
@@ -269,7 +269,7 @@ AreaDoor *g_flutterAAreaDoors[3] = {
 
 /* clang-format on */
 
-void LoadGameMenu_Close(LoadGameMenu *menu);
+void SaveGameMenu_Close(LoadGameMenu *menu);
 void RunSaveGameCardPrompt(SaveGameMenu *menu, MainMemoryCardState *card);
 void RunSaveGameCardFormat(SaveGameMenu *menu, MainMemoryCardState *card);
 void ScanSaveGameCard(SaveGameMenu *menu, MainMemoryCardState *card);
@@ -278,7 +278,7 @@ void WriteSaveGame(SaveGameMenu *menu, MainMemoryCardState *card);
 
 /* 0x800F1FC0 */
 LoadGameMenuStep g_flutterASaveGameMenuSteps[7] = {
-    { .menu = LoadGameMenu_Close },        { .menu = LoadGameMenu_Close },   { .withCard = RunSaveGameCardPrompt },
+    { .menu = SaveGameMenu_Close },        { .menu = SaveGameMenu_Close },   { .withCard = RunSaveGameCardPrompt },
     { .withCard = RunSaveGameCardFormat }, { .withCard = ScanSaveGameCard }, { .withCard = ChooseSaveGameSlot },
     { .withCard = WriteSaveGame },
 };
@@ -452,7 +452,7 @@ MapRenderSettings g_flutterAAreaDrawSettings[3] = {
 };
 
 /* 0x800EFEF0 */
-const SceneVariantPair g_flutterAExitArrivals[10] = {
+SceneVariantPair g_flutterAExitArrivals[10] = {
     { { 128, 250, 255, 251, 16, 0, 0, 12 } }, { { 0, 8, 143, 252, 0, 204, 0, 8 } },
     { { 0, 4, 255, 249, 128, 1, 0, 12 } },    { { 0, 24, 255, 255, 0, 21, 0, 4 } },
     { { 240, 248, 255, 247, 0, 253, 0, 4 } }, { { 0, 0, 127, 254, 0, 19, 0, 4 } },
@@ -466,16 +466,6 @@ EntitySpawn g_flutterABridgeNpc[1] = {
     { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x01, 0, 0, 0, { 0, 0, 0, MESSAGE_FLUTTER_A_DATA_TALK }, -144, -1, -96, 2048 },
 };
 /* clang-format on */
-
-/* 0x800EFFF4 */
-EntitySpawn g_flutterEvent4CSpawn1[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x00, 0x60, 1, 1, 0, { 0, 0, 0, 0 }, 176, -1, 32, 2048 },
-};
-
-/* 0x800F0008 */
-EntitySpawn g_flutterEvent4CSpawn2[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_MODEL, 0x08, 0x01, 0, 0, 0, { 0, 0, 0, 0 }, 701, -40, 39, 3072 },
-};
 
 /* 0x800F34EC */
 extern WeaponUpgradeCosts g_crusherUpgradeCosts[3];

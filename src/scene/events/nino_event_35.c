@@ -1,4 +1,3 @@
-#include "player_struct.h"
 #include "angles.h"
 #include "area_transition.h"
 #include "camera.h"
@@ -7,28 +6,36 @@
 #include "entity.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
 #include "item_ids.h"
 #include "items.h"
 #include "long_vector_views.h"
 #include "main_disc.h"
+#include "main_state_words.h"
+#include "main_video_task.h"
+#include "map_piece.h"
 #include "menu_data.h"
 #include "menu_functions.h"
 #include "message_functions.h"
 #include "minimap_runtime_state.h"
+#include "nino_defense_events.h"
 #include "player.h"
 #include "player_functions.h"
 #include "player_position_words.h"
+#include "player_struct.h"
 #include "player_views.h"
 #include "render_functions.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
-#include "event_scene_views.h"
 #include "shop_menu.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
@@ -39,12 +46,6 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "nino_defense_events.h"
-#include "game_bin_functions.h"
-#include "game_player_animation.h"
-#include "game_player_status.h"
-#include "main_state_words.h"
-#include "main_video_task.h"
 
 /* 0x800FAF38 */
 void NinoEvent35_ChangeAreaAndFinish(EventScene *scene)
@@ -196,6 +197,38 @@ void NinoEvent35_StartAndPlayVoice(EventScene *scene)
     }
 }
 
+/* 0x800FB0C4 */
+void NinoEvent35_PlayerTalks(EventScene *scene)
+{
+    switch (scene->cueTime) {
+        case 0:
+        case 1:
+            scene->flags &= ~EVENT_SKIP_LOCKED;
+            RequestPlayerAnimation(0x80, 0, PLAYER_ANIMATION_RESTART);
+            return;
+        case 110:
+            SetEyeAnimation(&scene->playerFace, 2, 0);
+            SetMouthAnimation(&scene->playerFace, 2, 0);
+            return;
+        case 240:
+            SetEyeAnimation(&scene->playerFace, 3, 0);
+            SetMouthAnimation(&scene->playerFace, 1, 0);
+            return;
+        case 260:
+            SetMouthAnimation(&scene->playerFace, 1, 0);
+            break;
+        case 145:
+        case 252:
+        case 310:
+            SetMouthAnimation(&scene->playerFace, 3, 0);
+            return;
+        case 330:
+            RequestPlayerAnimation(0x81, 0, PLAYER_ANIMATION_RESTART);
+            SetEyeAnimation(&scene->playerFace, 1, 0);
+            return;
+    }
+}
+
 /* 0x801055E0 */
 EventStep g_ninoEvent35Timeline[4] = {
     EVENT_STEP(0, 0, 385, NinoEvent35_PlayerTalks),
@@ -203,3 +236,18 @@ EventStep g_ninoEvent35Timeline[4] = {
     EVENT_STEP(0, 2, 270, NinoEvent35_SpawnTrailAndWalkOff),
     EVENT_END,
 };
+
+/* 0x800FB214 */
+void NinoEvent35_SetMapPieceAndTurnPlayer(EventScene *scene)
+{
+    if (scene->cueTime == 0) {
+        Player *player;
+        int index = g_mapCellCountX * (58 - g_mapCellMinZ) + (61 - g_mapCellMinX);
+        SetMapPieceState(g_mapCells[index].attribute, 1);
+        player = &g_player;
+        EVENT_RESET_CUE_PHASES(scene);
+        player->rotation.heading += 2048;
+        SetEyeAnimation(&scene->playerFace, 0, 0);
+        SetMouthAnimation(&scene->playerFace, 0, 0);
+    }
+}

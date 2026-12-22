@@ -14,13 +14,19 @@
 #include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
 #include "gameplay_state.h"
 #include "item_ids.h"
 #include "items.h"
 #include "main_disc.h"
+#include "main_state_words.h"
+#include "main_tables.h"
+#include "main_video_task.h"
 #include "map_piece.h"
 #include "menu_functions.h"
 #include "message_data.h"
@@ -36,17 +42,15 @@
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "ps1_libc.h"
+#include "stage_49_scene_steps.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
-#include "ps1_libc.h"
 #include "units.h"
 #include "world_units.h"
 #include "yosyonke_gallery.h"
-#include "stage_49_scene_steps.h"
-#include "game_player_animation.h"
-#include "main_video_task.h"
 
 /* 0x800E7998 */
 void Stage49EventCue3(EventScene *scene)
@@ -360,3 +364,132 @@ EventStep g_stage49EventAlternateTimeline[5] = {
     EVENT_STEP(0, 3, EVENT_UNTIL_TOLD, Stage49EventAlternateCue3),
     EVENT_END,
 };
+
+/* 0x800E7500 */
+void Stage49Event_ReturnPlayerAndFinish(EventScene *scene)
+{
+    AreaTransition *transition = &g_areaTransition;
+    Stage49SceneData *returnPose = &scene->actorTimeData.data.stage49;
+    switch (scene->phase) {
+        case 0:
+            RequestPlayerAnimation(PLAYER_ANIMATION_STAND, 0, PLAYER_ANIMATION_RESTART);
+            ControlEntityPools(POOLS_ALL_BUT_PLAYER, POOLS_REMOVE);
+            if (IsCurrentStreamPlaying() != 0) {
+                BeginCurrentStreamFade(8);
+            }
+            scene->phase++;
+        case 1:
+            if (IsCurrentStreamStopped() != 0) {
+                transition->state = 2;
+                transition->placement = 0;
+                transition->doorId = 0;
+                transition->doorParam = 0;
+                transition->stage = returnPose->stage;
+                transition->area = returnPose->area;
+                transition->posX = returnPose->x;
+                transition->posY = returnPose->y;
+                transition->posZ = returnPose->z;
+                transition->angle = returnPose->heading;
+                transition->fadeIn = 0xff;
+                transition->fadeOut = 2;
+                scene->phase++;
+            }
+            break;
+        case 2:
+            if (transition->state != 0) {
+                return;
+            }
+            ReleasePlayerFromEvent();
+            RestoreSceneControlLock();
+            g_playerFlags |= ENTITY_VISIBLE;
+            FinishEventScene();
+            return;
+    }
+}
+
+/* 0x800E7674 */
+void Stage49EventCue0(EventScene *scene)
+{
+    AreaTransition *transition = &g_areaTransition;
+    switch (scene->cueTime) {
+        case 1:
+            scene->flags &= ~EVENT_SKIP_LOCKED;
+            g_playerFlags &= ~ENTITY_VISIBLE;
+            StartScreenFade(FADE_IN_FROM_BLACK, 0);
+            PlaySoundAlways(0x2a4);
+            break;
+        case 120:
+            transition->state = -1;
+            transition->stage = 0x49;
+            transition->placement = 0;
+            transition->doorId = 0;
+            transition->doorParam = 0;
+            transition->area = 0;
+            transition->posX = 0;
+            transition->posY = 0;
+            transition->posZ = 0;
+            transition->angle = 0;
+            transition->fadeOut = 0xff;
+            transition->fadeIn = 0xff;
+            AdvanceEventSceneCue(1);
+            break;
+    }
+    EmitTexturedScreenPrimitive(0x42606060);
+    EmitTexturedScreenPrimitive(0x22686868);
+}
+
+/* 0x800E7F20 */
+void Stage49EventAlternateCue2(EventScene *scene)
+{
+    AreaTransition *transition = &g_areaTransition;
+    switch (scene->cueTime) {
+        case 0:
+            ControlEntityPools(POOLS_ALL_BUT_PLAYER, POOLS_REMOVE);
+            g_playerFlags &= ~ENTITY_VISIBLE;
+            break;
+        case 375:
+            StartScreenFade(FADE_OUT_TO_BLACK_SLOW, 0);
+            break;
+    }
+    if (scene->cueTime > 375 && g_screenFadeDirection == 0) {
+        transition->state = -1;
+        transition->placement = 0;
+        transition->doorId = 0;
+        transition->doorParam = 0;
+        transition->stage = 0x49;
+        transition->area = 2;
+        transition->posX = 0;
+        transition->posY = 0;
+        transition->posZ = 0;
+        transition->angle = 0;
+        transition->fadeOut = 0xff;
+        transition->fadeIn = 0xff;
+        AdvanceEventSceneCue(1);
+    }
+}
+
+/* 0x800E79F0 */
+void Stage49EventCue4(EventScene *scene)
+{
+    AreaTransition *transition = &g_areaTransition;
+    switch (scene->cueTime) {
+        case 0:
+            ControlEntityPools(POOLS_ALL_BUT_PLAYER, POOLS_REMOVE);
+            break;
+        case 175:
+            transition->state = -1;
+            transition->stage = 0x49;
+            transition->area = 1;
+            transition->posZ = 16;
+            transition->placement = 0;
+            transition->doorId = 0;
+            transition->doorParam = 0;
+            transition->posX = 0;
+            transition->posY = 0;
+            transition->angle = 0;
+            transition->fadeOut = 0xff;
+            transition->fadeIn = 0xff;
+            AdvanceEventSceneCue(1);
+            break;
+    }
+}

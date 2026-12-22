@@ -1,6 +1,6 @@
+#include "collision_shape.h"
 #include "handler_tables.h"
 #include "state_tables.h"
-#include "collision_shape.h"
 
 void KtoxAirship_Stage02_FlyForwardOnCue(Model *self, void *data, EventScene *scene);
 

@@ -1,6 +1,8 @@
+#include "blade_arm_wall_flash.h"
 #include "colors.h"
 #include "common_unit_work.h"
 #include "dust_puff_work.h"
+#include "palette_fade.h"
 #include "scalar_types.h"
 #include "state_tables.h"
 #include "vacuum_arm_work.h"
@@ -9,8 +11,6 @@
 void VacuumArmVortex_Init(Unit *self, ParticleSet *data);
 void VacuumArmVortex_SpinWhileInUse(Unit *self, ParticleSet *data);
 void VacuumArmVortex_FadeOut(Unit *self, ParticleSet *data);
-void BladeArmBeam_Init(Unit *unit);
-void BladeArmBeam_DrawWhileFiring(Unit *self, void *data);
 void ShiningLaserBeam_Init(Unit *self, ShiningLaserWork *data);
 void ShiningLaserBeam_ChargeUp(Unit *unit, ShiningLaserWork *shotData);
 void ShiningLaserBeam_FireBeam(Unit *unit, ShiningLaserWork *shotData);
@@ -21,12 +21,6 @@ void (*g_vacuumArmVortexStates[])(Unit *self, ParticleSet *data) = {
     VacuumArmVortex_Init,
     VacuumArmVortex_SpinWhileInUse,
     VacuumArmVortex_FadeOut,
-};
-
-/* 0x8010B4B8 in COMMON/PL00R0A.BIN */
-Handler g_bladeArmBeamStates[] = {
-    BladeArmBeam_Init,
-    BladeArmBeam_DrawWhileFiring,
 };
 
 /* 0x8010BEFC in COMMON/PL00R0B.BIN */
@@ -72,4 +66,63 @@ DustPuffSettings g_dustPuffSettings[33] = {
     { 0x206060, 0x206060, 320, 16, 0, -12, -128, 4 },
     { 0x309090, 0x309090, 160, 16, 0, -96, 0, 12 },
     { 0x303030, 0x30, 1, 16, 0, -16, 0, 0 },
+};
+
+void PaletteFade_Init(Unit *self, PaletteFade *fade);
+void PaletteFade_BlendKeys(Unit *self, PaletteFade *fade);
+void PaletteFade_Finish(Unit *unit, PaletteFade *request);
+void DustPuff_Init(Unit *self, DustPuffWork *data);
+void DustPuff_DriftAndFade(Unit *self, DustPuffWork *work);
+void BladeArmWallFlash_Init(Unit *self);
+void MachineGunArmBulletGlow_Init(Unit *self, EnergyBlastGlowData *data);
+void MachineGunArmBulletGlow_Draw(Unit *self, EnergyBlastGlowData *data);
+
+/* 0x800DD438 in COMMON/GAME.BIN */
+PaletteFadeFunc g_paletteFadeStates[] = {
+    PaletteFade_Init,
+    PaletteFade_BlendKeys,
+    PaletteFade_Finish,
+};
+
+/* 0x800DD6D8 in COMMON/GAME.BIN */
+DustPuffFunc g_dustPuffStates[] = {
+    DustPuff_Init,
+    DustPuff_DriftAndFade,
+};
+
+/* 0x8010BF0C in COMMON/PL00R0B.BIN */
+UnitFunc g_bladeArmWallFlashStates[] = {
+    BladeArmWallFlash_Init,
+    BladeArmWallFlash_ShrinkAndDraw,
+};
+
+/* 0x8010BF00 in COMMON/PL00R0C.BIN */
+EnergyBlastGlowFunc g_machineGunArmBulletGlowStates[] = {
+    MachineGunArmBulletGlow_Init,
+    MachineGunArmBulletGlow_Draw,
+};
+
+void GroundImpactRing_Init(Unit *self, uint16_t *data);
+void GroundImpactRing_DrawUntilExpired(Unit *self, uint16_t *data);
+void ShieldArmBlockFlash_Init(Unit *self, uint16_t *data);
+void ShieldArmBlockFlash_DrawUntilExpired(Unit *self, uint16_t *data);
+void MachineGunArmHitBurst_Init(Unit *self, uint8_t *data);
+void MachineGunArmHitBurst_DrawUntilExpired(Unit *unit, uint8_t *data);
+
+/* 0x800DD6EC in COMMON/GAME.BIN */
+void (*g_groundImpactRingStates[])(Unit *self, uint16_t *data) = {
+    GroundImpactRing_Init,
+    GroundImpactRing_DrawUntilExpired,
+};
+
+/* 0x8010BB10 in COMMON/PL00R09.BIN */
+void (*g_shieldArmBlockFlashStates[])(Unit *self, uint16_t *data) = {
+    ShieldArmBlockFlash_Init,
+    ShieldArmBlockFlash_DrawUntilExpired,
+};
+
+/* 0x8010BF08 in COMMON/PL00R0C.BIN */
+void (*g_machineGunArmHitBurstStates[])(Unit *self, uint8_t *data) = {
+    MachineGunArmHitBurst_Init,
+    MachineGunArmHitBurst_DrawUntilExpired,
 };

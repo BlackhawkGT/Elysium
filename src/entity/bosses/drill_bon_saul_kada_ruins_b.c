@@ -1,10 +1,18 @@
+#include "boss_functions.h"
+#include "character_functions.h"
+#include "effects_small.h"
+#include "entity.h"
+#include "entity_helpers.h"
+#include "event_scene.h"
+#include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
-#include "entity.h"
+#include "game_macros.h"
 #include "hover_gustaff.h"
-#include "flag_names.h"
-#include "struct_copies.h"
+#include "scene_entity_functions.h"
 #include "sound_names.h"
+#include "state_tables.h"
+#include "struct_copies.h"
 
 /* 0x800EB69C */
 void DrillBon_SaulKadaRuinsB_Variant1_CarryAndThrowTarget(Actor *self)
@@ -166,4 +174,12 @@ void DrillBon_SaulKadaRuinsB_Variant1_CarryAndThrowTarget(Actor *self)
             break;
     }
     MoveEntityWithMapCollision((struct EntityBody *)self);
+}
+
+extern ActorSceneFunc g_drillBonSaulKadaRuinsBVariant2Variants[];
+
+/* 0x800EC390 */
+void DrillBon_SaulKadaRuinsB_Variant2_RunVariant(Actor *self, EventScene *scene)
+{
+    g_drillBonSaulKadaRuinsBVariant2Variants[self->variant](self, &g_eventScene);
 }

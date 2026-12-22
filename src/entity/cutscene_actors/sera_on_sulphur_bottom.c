@@ -1,13 +1,16 @@
 #include "entity.h"
+#include "entity_animation_functions.h"
 #include "face_animation.h"
+#include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
-#include "scene_actors.h"
-#include "sera_on_sulphur_bottom_scene.h"
-#include "flag_names.h"
-#include "struct_copies.h"
 #include "game_macros.h"
 #include "player.h"
+#include "scene_actors.h"
+#include "scene_entity_functions.h"
+#include "sera_on_sulphur_bottom_scene.h"
+#include "sera_scene.h"
+#include "struct_copies.h"
 
 /* 0x800ECD28 */
 void UpdateSeraOnSulphurBottom(Actor *self)
@@ -74,4 +77,66 @@ void SeraOnSulphurBottom_AdvanceMotionScript(FaceCue *primaryKeys, FaceCue *seco
         }
         i++;
     } while (i < 2);
+}
+
+/* 0x800ECEA4 */
+void SeraOnSulphurBottom_RunVariantSceneStep(Actor *self)
+{
+    g_seraOnSulphurBottomSceneSteps[self->variant][g_eventSceneStep](self);
+    if (self->animation == self->previousAnimation) {
+        StepPrimaryAnimation(self);
+    } else {
+        SetPrimaryAnimationFrameAndUpdate(self, self->animation, 0);
+    }
+    AdvanceFaceAnimation(self, &g_seraOnSulphurBottomMotionTrack->faceData.face);
+}
+
+/* 0x800ECF5C */
+void SeraOnSulphurBottom_Variant0_TalkOnCue1(Actor *self)
+{
+    if (g_eventSceneFrame == 0) {
+        self->animation = 0;
+    }
+    SeraOnSulphurBottom_AdvanceMotionScript(g_seraOnSulphurBottomVariant0EyeCues,
+                                            g_seraOnSulphurBottomVariant0MouthCues);
+}
+
+/* 0x800ECF98 */
+void SeraOnSulphurBottom_Variant0_TalkOnCue2(Actor *self)
+{
+    if (g_eventSceneFrame == 0) {
+        self->animation = 0;
+    }
+    SeraOnSulphurBottom_AdvanceMotionScript(g_seraOnSulphurBottomVariant0EyeCues,
+                                            g_seraOnSulphurBottomVariant0MouthCues);
+}
+
+/* 0x800ECFD4 */
+void SeraOnSulphurBottom_Variant0_TalkOnCue3(Actor *self)
+{
+    if (g_eventSceneFrame == 0) {
+        self->animation = 0;
+    }
+    SeraOnSulphurBottom_AdvanceMotionScript(g_seraOnSulphurBottomVariant0EyeCues,
+                                            g_seraOnSulphurBottomVariant0MouthCues);
+}
+
+/* 0x800ED010 */
+void SeraOnSulphurBottom_Variant0_TalkOnCue4(Actor *self)
+{
+    if (g_eventSceneFrame == 0) {
+        self->animation = 0;
+    }
+    SeraOnSulphurBottom_AdvanceMotionScript(g_seraOnSulphurBottomVariant0EyeCues,
+                                            g_seraOnSulphurBottomVariant0MouthCues);
+}
+
+/* 0x800ED04C */
+void SeraOnSulphurBottom_Variant0_TalkOnCue5(Actor *self)
+{
+    if (g_eventSceneFrame == 0) {
+        self->animation = 0;
+    }
+    SeraOnSulphurBottom_AdvanceMotionScript(g_seraOnSulphurBottomVariant0EyeCues,
+                                            g_seraOnSulphurBottomVariant0MouthCues);
 }

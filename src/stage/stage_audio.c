@@ -1,10 +1,10 @@
 #include "audio_reverb.h"
+#include "elysium_stage.h"
 #include "game_globals.h"
 #include "main_disc_requests.h"
-#include "main_tables.h"
-#include "elysium_stage.h"
 #include "main_resource_flag_range.h"
 #include "main_resource_state.h"
+#include "main_tables.h"
 
 /* 0x8001D7CC */
 void SetupStageAudio(int sound, uint32_t flags)

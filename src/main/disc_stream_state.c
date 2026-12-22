@@ -1,5 +1,5 @@
-#include "ps1_libds.h"
 #include "main_disc_stream_state.h"
+#include "ps1_libds.h"
 
 /* 0x8001B050 */
 void SetDiscReadMode(DiscReadState *state, uint32_t mode)

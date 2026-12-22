@@ -1,6 +1,6 @@
-#include "ps1_libspu.h"
-#include "audio_voice_parameters.h"
 #include "audio_sequence_apply.h"
+#include "audio_voice_parameters.h"
+#include "ps1_libspu.h"
 
 /* 0x800224EC */
 void ApplySequenceEvents(struct StreamCommandVoice *voice, unsigned int count)

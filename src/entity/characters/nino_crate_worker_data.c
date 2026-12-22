@@ -1,5 +1,5 @@
-#include "state_tables.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void NinoCrateWorker_WaitForSignal(Actor *self);
 void NinoCrateWorker_CarryCrateIn(Actor *self);

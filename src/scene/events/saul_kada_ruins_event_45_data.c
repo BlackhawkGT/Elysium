@@ -1,5 +1,7 @@
 #include "entity_spawn.h"
+#include "scene_event_steps.h"
 #include "scene_script.h"
+#include "state_tables.h"
 
 extern EntitySpawn g_saulKadaRuinsEvent45Entities[];
 
@@ -30,4 +32,15 @@ SceneWord g_saulKadaRuinsEvent45CameraScript[63] = {
     SCENE_FOCUS_AT(646, -928, 3097),
     SCENE_CAMERA_ANGLE(192, 4032, 704),
     SCENE_END,
+};
+
+void SaulKadaRuinsEvent45_StartAndPlayVoice(EventScene *scene);
+void SaulKadaRuinsEvent40_RunSkippableTimeline(EventScene *scene);
+void SaulKadaRuinsEvent45_RespawnEntitiesAndFinish(EventScene *scene);
+
+/* 0x80107CE0 */
+EventSceneStepFunc g_saulKadaRuinsEvent45Steps[] = {
+    SaulKadaRuinsEvent45_StartAndPlayVoice,
+    SaulKadaRuinsEvent40_RunSkippableTimeline,
+    SaulKadaRuinsEvent45_RespawnEntitiesAndFinish,
 };

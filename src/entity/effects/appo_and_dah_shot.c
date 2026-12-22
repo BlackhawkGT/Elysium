@@ -1,6 +1,9 @@
 #include "callbacks.h"
 #include "callbacks_entity.h"
+#include "effect_functions.h"
 #include "entity.h"
+#include "entity_helpers.h"
+#include "entity_views.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
@@ -15,6 +18,7 @@
 #include "player_record.h"
 #include "random.h"
 #include "scalar_types.h"
+#include "scene_entity_functions.h"
 #include "scene_objects.h"
 #include "state_tables.h"
 #include "weapon_functions.h"
@@ -91,4 +95,15 @@ void AppoAndDahShot_Fly(SceneObject *self)
     packet[6] = 8;
     packet[8] = 0;
     g_nextEffectPacket += 10;
+}
+
+extern SceneObjectFunc g_appoAndDahShotStates[];
+
+/* 0x800F90D0 */
+void UpdateAppoAndDahShot(SceneObject *self)
+{
+    self->previousPosition = self->position.coordinates;
+    SCENE_OBJECT_DATA(self)->facing.previous = SCENE_OBJECT_DATA(self)->facing.current;
+    self->wasAirborne = self->airborne;
+    g_appoAndDahShotStates[self->state](self);
 }

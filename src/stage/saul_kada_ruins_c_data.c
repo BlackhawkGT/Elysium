@@ -1,6 +1,6 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
 #include "collision_shape.h"
 #include "effect_functions.h"
@@ -17,14 +17,16 @@
 #include "message_trigger_controllers.h"
 #include "player.h"
 #include "position_spot.h"
+#include "saul_kada_group_triggers.h"
+#include "saul_kada_ruins_map.h"
 #include "scalar_types.h"
 #include "servbot_cutscene.h"
+#include "spawner_initializers.h"
 #include "staff_roll_steps.h"
 #include "stage_palette_fades.h"
 #include "stage_tables.h"
 #include "state_tables.h"
 #include "treasure_chest_contents.h"
-#include "saul_kada_ruins_map.h"
 
 void UpdateHomingTorpedo(SceneObject *self);
 void UpdateDrillBonBomb(SceneObject *self);
@@ -34,7 +36,6 @@ void UpdateLobbedShot(SceneObject *self);
 void RunDoorScene6(EventScene *scene);
 void UpdateJumpingHorokko(Actor *self);
 void UpdateServbot_Shooter(Actor *self);
-void UpdateEngurbot(Actor *self);
 void UpdateTreasureChest(Actor *self);
 void UpdateTreasureChest_Tutorial(Actor *self);
 void UpdateDrillBon(Actor *self);
@@ -47,20 +48,11 @@ void UpdateBalKacche_Sleeper(Actor *self);
 void UpdateJanfoden(Actor *self);
 void UpdateRisingSmoke(Model *self);
 void UpdateGroundShockwave(Model *self);
-void SaulKadaRuinsC_UpdateRisingSmoke(Model *self);
-void SaulKadaRuinsC_UpdateRisingSmoke3(Model *self);
-void UpdateRaceHourglass(Model *self);
-void SaulKadaRuinsC_UpdateRisingSmoke2(Model *self);
 void UpdateSaulKadaRuinsFlameJet(Model *self);
 void UpdateFlameSpray(SceneObject *self);
-void UpdateBazookaRocket(SceneObject *self);
 void UpdateStraightBullet(SceneObject *self);
 void UpdateDrillBonChasingBomb_SaulKadaRuins(SceneObject *self);
-void SaulKadaRuinsC_UpdateExplosivePod(SceneObject *self);
 void UpdateHoverGustaffLockOn_SaulKadaRuins(SceneObject *self);
-void SaulKadaRuinsC_UpdateExplosivePod2(SceneObject *self);
-void SaulKadaRuinsC_UpdateExplosivePod3(SceneObject *self);
-void SaulKadaRuinsC_UpdateExplosivePod4(SceneObject *self);
 void UpdateAttachedGlow(Unit *state);
 void UpdateExplosionFlash(Unit *self);
 void UpdateScreenWave(Unit *self);
@@ -706,8 +698,6 @@ ActorFunc *g_saulKadaRuinsCActorTypes[] = {
     0,
 };
 
-void UpdateRisingSmoke(Model *self);
-
 /* 0x80105550 */
 ModelFunc g_saulKadaRuinsCRisingSmokeSubtypes[] = {
     UpdateRisingSmoke,
@@ -819,21 +809,10 @@ EntitySpawn g_saulKadaRuinsCArea3DrillBon[1] = {
 };
 
 /* 0x80106878 */
-extern const TreasureChestContents g_treasureChestContents0[76];
+extern TreasureChestContents g_treasureChestContents0[76];
 
 /* 0x80106AD8 */
 extern const TreasureChestContents *g_treasureChestContents[1];
-
-void HoverGustaff_Variant1_Init(Actor *self);
-void HoverGustaff_Variant1_RunVariant(Actor *self, EventScene *scene);
-void RemoveActorState(struct Actor *self);
-
-/* 0x80106C3C */
-Handler g_hoverGustaffVariant1States[] = {
-    HoverGustaff_Variant1_Init,
-    HoverGustaff_Variant1_RunVariant,
-    RemoveActorState,
-};
 
 void RisingSmokePuffs_Init(Model *self);
 void RisingSmokePuffs_RiseAndDraw(Model *self);
@@ -1108,26 +1087,6 @@ PositionSpot g_saulKadaRuinsCSpots[5] = {
 /* 0x801073EC */
 extern signed char g_areaTransitionSceneDirections[8];
 
-/* 0x80107644 */
-EntitySpawn g_saulKadaRuinsEvent43HoverGustaff[1] = {
-    { ENTITY_ACTIVE, 0, SPAWN_ACTOR, 0x00, 0x51, 1, 1, 0, { 0, 0, 0, 0 }, 1024, -128, 512, 1024 },
-};
-
-/* 0x80107658 */
-EntitySpawn g_saulKadaRuinsEvent43Slot1Servbot[1] = {
-    { ENTITY_ACTIVE, 1, SPAWN_ACTOR, 0x00, 0x0B, 2, 1, 0, { 0, 0, 0, 0 }, -256, 16, -256, 2560 },
-};
-
-/* 0x8010766C */
-EntitySpawn g_saulKadaRuinsEvent43Slot2Servbot[1] = {
-    { ENTITY_ACTIVE, 2, SPAWN_ACTOR, 0x00, 0x0B, 2, 1, 0, { 1, 0, 0, 0 }, -288, 16, 1408, 3584 },
-};
-
-/* 0x80107E78 */
-EntitySpawn g_saulKadaRuinsEvent47Slot0Spawn[1] = {
-    { ENTITY_ACTIVE, 0, SPAWN_ACTOR, 0x00, 0x48, 2, 2, 0, { 0, 0, 0, 0 }, 1024, -832, -3072, 2048 },
-};
-
 /* 0x80108190 */
 extern MapItemMarker g_saulKadaRuinsNoMapMarkers[1];
 
@@ -1150,6 +1109,18 @@ AreaSignal g_saulKadaRuinsCAreaSignals[3] = {
 /* 0x80106604 */
 EntitySpawn g_saulKadaRuinsCArea4BalKaccheAreaTrigger[1] = {
     { ENTITY_ACTIVE, 3, SPAWN_SMALL, 0x00, 0x21, 0, 0, 0, { 3, 0, 0, 0 }, 0, 0, 0, 0 },
+};
+
+/* 0x801071DC */
+SmallEntityFunc g_saulKadaRuinsCGroupTriggerVariants[] = {
+    SpawnTriggerGroup0Once,
+    DoNothing,
+};
+
+/* 0x801071D4 */
+SmallEntityFunc g_saulKadaRuinsCGroupTriggerStates[] = {
+    ResetSpawnerAndStart,
+    RunSaulKadaRuinsCGroupTrigger,
 };
 
 /* The tables a load of their file puts back */

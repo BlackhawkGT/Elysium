@@ -1,5 +1,5 @@
-#include "scene_map_setup.h"
 #include "scalar_types.h"
+#include "scene_map_setup.h"
 
 void SetupStage00(void);
 void SetupStage01(void);
@@ -86,7 +86,6 @@ void SetupKimotomaCaverns(void);
 void SetupPokteCavernsB(void);
 void SetupStage52(void);
 void SetupStage53(void);
-void SetupStage53_Stage5301(void);
 void SetupStage54(void);
 void SetupStage55(void);
 void SetupElysiumMastersRoom(void);

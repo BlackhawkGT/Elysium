@@ -1,6 +1,6 @@
-#include "scalar_types.h"
 #include "game_globals.h"
 #include "map_piece.h"
+#include "scalar_types.h"
 
 int AreMapCellsSpawnable(int minX, int maxX, int minZ, int maxZ);
 

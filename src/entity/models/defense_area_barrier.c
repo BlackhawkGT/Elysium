@@ -1,10 +1,11 @@
-#include "entity_views.h"
-#include "defense_area_barrier_states.h"
-#include "defense_area_barrier.h"
-#include "struct_copies.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
+#include "defense_area_barrier.h"
+#include "defense_area_barrier_states.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
+#include "entity_views.h"
 #include "fixed_point.h"
 #include "game_functions.h"
 #include "game_globals.h"
@@ -16,10 +17,9 @@
 #include "player_views.h"
 #include "scalar_types.h"
 #include "stage_data.h"
+#include "struct_copies.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
 
 /* 0x800F24B4 */
 void DefenseAreaBarrier_Init(Model *self)

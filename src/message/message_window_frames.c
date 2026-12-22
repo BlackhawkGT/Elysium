@@ -1,4 +1,3 @@
-#include "ps1_libgpu.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "gpu_primitives.h"
@@ -9,6 +8,7 @@
 #include "message_frame_data.h"
 #include "message_window.h"
 #include "packet_tags.h"
+#include "ps1_libgpu.h"
 #include "texture_pages.h"
 
 /* 0x8004A420 */

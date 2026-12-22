@@ -1,9 +1,9 @@
-#include "klaymoor_after_island_variant_cues.h"
-#include "klaymoor_after_island_cues.h"
-#include "klaymoor_opening_states.h"
 #include "callbacks_entity.h"
+#include "collision_shape.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_animation_functions.h"
+#include "entity_shadows.h"
 #include "event_scene.h"
 #include "face_animation.h"
 #include "fixed_point.h"
@@ -12,19 +12,69 @@
 #include "game_globals.h"
 #include "game_macros.h"
 #include "jagd_krabbe.h"
+#include "klaymoor_after_island_cues.h"
+#include "klaymoor_after_island_variant_cues.h"
+#include "klaymoor_opening_states.h"
+#include "opening_character_calls.h"
+#include "player.h"
 #include "scalar_types.h"
 #include "scene_actors.h"
+#include "scene_entity_functions.h"
 #include "scene_objects.h"
+#include "sera_scene.h"
 #include "state_tables.h"
 #include "struct_copies.h"
-#include "entity_shadows.h"
-#include "collision_shape.h"
-#include "player.h"
-#include "scene_entity_functions.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "opening_character_calls.h"
-#include "entity_animation_functions.h"
+
+/* 0x800F1330 */
+CollisionShape g_klaymoorOpeningPart1CollisionShape = { -32, 32, -160, 0, -32, 32 };
+
+FaceCue g_klaymoorAfterForbiddenIslandVariant1EyeCues[2] = {
+    /* 0 */ { 0, 0, 0 },
+    /* 1 */ { FACE_CUES_END, 0, 0 },
+};
+
+FaceCue g_klaymoorAfterForbiddenIslandVariant1MouthCues[1] = {
+    /* 0 */ { FACE_CUES_END, 0, 0 },
+};
+
+extern ActorFunc g_klaymoorAfterForbiddenIslandStates[];
+
+extern FaceAnimation g_klaymoorAfterForbiddenIslandEyeAnimations[];
+extern FaceAnimation g_klaymoorAfterForbiddenIslandMouthAnimations[];
+
+extern ActorFunc *g_klaymoorAfterForbiddenIslandSceneSteps[];
+
+FaceCue g_klaymoorAfterForbiddenIslandVariant1Cue4EyeCues[2] = {
+    /* 0 */ { 0, 0, 0 },
+    /* 1 */ { FACE_CUES_END, 0, 0 },
+};
+
+FaceCue g_klaymoorAfterForbiddenIslandVariant1Cue4MouthCues[1] = {
+    /* 0 */ { FACE_CUES_END, 0, 0 },
+};
+
+/* 0x800EAD70 */
+void Klaymoor_StepMotionScript(FaceCue *primaryKeys, FaceCue *secondaryKeys)
+{
+    FaceCue *key;
+    int i;
+    FaceCue *nextKeys[2];
+    nextKeys[0] = primaryKeys + (uint32_t)g_klaymoorMotionTrack->motionCueIndicesData.motionCueIndices[0];
+    nextKeys[1] = secondaryKeys + (uint32_t)g_klaymoorMotionTrack->motionCueIndicesData.motionCueIndices[1];
+    i = 0;
+    do {
+        key = nextKeys[i];
+        if ((FACE_CUES_END != key->frame) && (key->frame == g_eventSceneFrame)) {
+            if (i == 0) {
+                SetEyeAnimation(g_klaymoorMotionTrack, (uint32_t)nextKeys[0]->animation, (uint32_t)nextKeys[0]->step);
+            }
+            g_klaymoorMotionTrack->motionCueIndicesData.motionCueIndices[i]++;
+        }
+        i++;
+    } while (i < 2);
+}
 
 /* 0x800EAB20 */
 void Klaymoor_OpeningPart1_HoldPoseExceptOnCue9(Actor *self, SceneActorData *motion, EventScene *scene)
@@ -171,20 +221,6 @@ void Klaymoor_AfterForbiddenIsland_Variant1_TalkThenHideOnCue0(Actor *self)
                               g_klaymoorAfterForbiddenIslandVariant1MouthCues);
 }
 
-/* 0x800F1330 */
-CollisionShape g_klaymoorOpeningPart1CollisionShape = { -32, 32, -160, 0, -32, 32 };
-
-FaceCue g_klaymoorAfterForbiddenIslandVariant1EyeCues[2] = {
-    /* 0 */ { 0, 0, 0 },
-    /* 1 */ { FACE_CUES_END, 0, 0 },
-};
-
-FaceCue g_klaymoorAfterForbiddenIslandVariant1MouthCues[1] = {
-    /* 0 */ { FACE_CUES_END, 0, 0 },
-};
-
-extern ActorFunc g_klaymoorAfterForbiddenIslandStates[];
-
 /* 0x800EA99C */
 void UpdateKlaymoor_AfterForbiddenIsland(Actor *self)
 {
@@ -197,9 +233,6 @@ void UpdateKlaymoor_AfterForbiddenIsland(Actor *self)
     self->wasOnEntity = self->onEntity;
     g_klaymoorAfterForbiddenIslandStates[self->state](self);
 }
-
-extern FaceAnimation g_klaymoorAfterForbiddenIslandEyeAnimations[];
-extern FaceAnimation g_klaymoorAfterForbiddenIslandMouthAnimations[];
 
 /* 0x800EAA40 */
 void Klaymoor_AfterForbiddenIsland_Init(Actor *self)
@@ -243,4 +276,40 @@ void Klaymoor_AfterForbiddenIsland_Variant1_TalkOnCue1(Actor *self)
     }
     Klaymoor_StepMotionScript(g_klaymoorAfterForbiddenIslandVariant1Cue1EyeCues,
                               g_klaymoorAfterForbiddenIslandVariant1Cue1MouthCues);
+}
+
+/* 0x800EAB18 */
+void Klaymoor_AfterForbiddenIsland_RunSceneStepAndAnimate(Actor *self)
+{
+    g_klaymoorAfterForbiddenIslandSceneSteps[self->variant][g_eventSceneStep](self);
+    if (self->animation == self->previousAnimation) {
+        StepPrimaryAnimation(self);
+    } else {
+        SetPrimaryAnimationFrameAndUpdate(self, self->animation, 0);
+    }
+    AdvanceFaceAnimation(self, &g_klaymoorMotionTrack->faceData.face);
+}
+
+/* 0x800EABD0 */
+void Klaymoor_AfterForbiddenIsland_Variant0_TalkOnCue0(Actor *self)
+{
+    if (g_eventSceneFrame == 0) {
+        g_klaymoorMotionTrack->motionCueIndicesData.motionCueIndicesPair = 0;
+        self->animation = 2;
+    }
+    Klaymoor_StepMotionScript(g_klaymoorAfterForbiddenIslandVariant0EyeCues,
+                              g_klaymoorAfterForbiddenIslandVariant0MouthCues);
+}
+
+/* 0x800EAD08 */
+void Klaymoor_AfterForbiddenIsland_Variant1_WalkForwardOnCue4(Actor *self)
+{
+    if (g_eventSceneFrame == 0) {
+        g_klaymoorMotionTrack->motionCueIndicesData.motionCueIndicesPair = 0;
+        self->animation = 3;
+        self->velocity.z = -49;
+    }
+    MoveEntityLocal((struct EntityBody *)self, self->velocity.x, 0, self->velocity.z);
+    Klaymoor_StepMotionScript(g_klaymoorAfterForbiddenIslandVariant1Cue4EyeCues,
+                              g_klaymoorAfterForbiddenIslandVariant1Cue4MouthCues);
 }

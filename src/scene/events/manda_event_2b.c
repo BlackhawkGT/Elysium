@@ -1,53 +1,61 @@
-#include "dialogue_event.h"
-#include "manda_quiz_spawns.h"
-#include "message_ids.h"
-#include "player_struct.h"
+#include "angles.h"
+#include "area_transition.h"
 #include "camera.h"
-#include "player_views.h"
 #include "colors.h"
+#include "dialogue_event.h"
 #include "drache_ships.h"
+#include "draw_env.h"
+#include "effect_sprite.h"
 #include "entity.h"
+#include "entity_spawn.h"
 #include "event_scene.h"
 #include "fixed_point.h"
+#include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
-#include "gpu_primitives.h"
-#include "message_functions.h"
-#include "packet_tags.h"
-#include "player.h"
-#include "quiz.h"
-#include "runtime_effect_tables.h"
-#include "scalar_types.h"
-#include "scene_data.h"
-#include "state_tables.h"
-#include "townsperson.h"
-#include "weapon_functions.h"
-#include "world_functions.h"
-#include "save_state_views.h"
-#include "random.h"
-#include "stage_data.h"
-#include "area_transition.h"
-#include "player_functions.h"
-#include "scene_functions.h"
-#include "manda_quiz_steps.h"
-#include "main_disc.h"
-#include "manda_event_2b.h"
-#include "draw_env.h"
-#include "libgpu.h"
-#include "stage_shared_values.h"
-#include "manda_quiz_data.h"
-#include "message_data.h"
-#include "texture_pages.h"
-#include "flag_names.h"
-#include "pokte_mayors_home.h"
-#include "sound_names.h"
-#include "game_bin_functions.h"
 #include "game_player_animation.h"
 #include "game_player_status.h"
+#include "gpu_primitives.h"
+#include "item_ids.h"
+#include "items.h"
+#include "libgpu.h"
+#include "main_disc.h"
 #include "main_resource_updates.h"
 #include "main_video_task.h"
+#include "manda_event_2b.h"
+#include "manda_quiz_data.h"
+#include "manda_quiz_spawns.h"
+#include "manda_quiz_steps.h"
+#include "message_data.h"
 #include "message_flags.h"
+#include "message_functions.h"
+#include "message_ids.h"
+#include "packet_tags.h"
+#include "player.h"
+#include "player_functions.h"
+#include "player_struct.h"
+#include "player_views.h"
+#include "pokte_mayors_home.h"
+#include "quiz.h"
+#include "random.h"
+#include "runtime_effect_tables.h"
+#include "save_state_views.h"
+#include "scalar_types.h"
+#include "scene_data.h"
+#include "scene_functions.h"
+#include "sound_names.h"
+#include "stage_data.h"
+#include "stage_event_state.h"
+#include "stage_shared_values.h"
+#include "state_tables.h"
+#include "texture_pages.h"
+#include "townsperson.h"
+#include "units.h"
+#include "weapon_functions.h"
+#include "world_functions.h"
+#include "world_units.h"
 
 /* 0x800E87C4 */
 void MandaEvent2B_ReturnPlayerAndFinish(EventScene *scene)
@@ -702,4 +710,36 @@ void MandaEvent2B_DrawNumber(short value)
         *orderingTable = PACKET_ADDRESS(g_nextPacket);
         g_nextPacket = packet;
     }
+}
+
+/* 0x800E9AB0 */
+void MandaEvent2B_SaveQuizRecord(Quiz *quiz)
+{
+    uint8_t record;
+    if (quiz->prizesWon > 15) {
+        quiz->prizesWon = 15;
+    }
+    if (quiz->wrongAnswers > 15) {
+        quiz->wrongAnswers = 15;
+    }
+    record = quiz->wrongAnswers << 4 | quiz->prizesWon & 0xf;
+    switch (quiz->course) {
+        case 0:
+            g_quizCourse1Record = record;
+            break;
+        case 1:
+            g_quizCourse2Record = record;
+            break;
+        case 2:
+            g_quizCourse3Record = record;
+            if (quiz->wrongAnswers >= 10) {
+                SetGameFlag(FLAG_QUIZ_COURSE_3_TEN_WRONG_ANSWERS);
+            }
+            break;
+        default:
+            g_quizCourse3Record = record;
+            break;
+    }
+    ResetMessageBox(3, 1);
+    quiz->finished |= 1;
 }

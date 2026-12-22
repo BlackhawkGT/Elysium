@@ -1,16 +1,16 @@
+#include "calinca_barrier_states.h"
 #include "collision_shape.h"
 #include "entity.h"
+#include "entity_animation_functions.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "player.h"
 #include "scalar_types.h"
 #include "small_actors.h"
-#include "calinca_barrier_states.h"
-#include "player.h"
 #include "sound_names.h"
-#include "entity_animation_functions.h"
 
 /* 0x800F43BC */
 void CalincaRuinsBarrier_Init(Actor *self)

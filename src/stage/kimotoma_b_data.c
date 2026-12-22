@@ -1,5 +1,5 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
+#include "background_layer_data.h"
 #include "entity.h"
 #include "entity_pool_updates.h"
 #include "entity_spawn.h"
@@ -61,11 +61,6 @@ EventSceneStepFunc g_kimotomaBEventScenes[] = {
     RunDoorScene0,
     RunDoorScene1,
 };
-
-extern ActorFunc g_kimotomaBTownspersonSubtypes[];
-extern ActorFunc g_kimotomaBServbotSubtypes[];
-extern ModelFunc g_kimotomaBRisingSmokeSubtypes[];
-extern ModelFunc g_kimotomaBModelType0CSubtypes[];
 
 /* 0x800EF9EC */
 ActorFunc *g_kimotomaBActorTypes[16] = {

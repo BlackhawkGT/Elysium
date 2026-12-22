@@ -1,7 +1,7 @@
-#include "ps1_libspu.h"
-#include "audio_reverb.h"
 #include "audio_data.h"
+#include "audio_reverb.h"
 #include "main_resource_selection.h"
+#include "ps1_libspu.h"
 
 /* 0x8002000C */
 void ApplyReverbPreset(int preset)

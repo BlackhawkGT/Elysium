@@ -1,9 +1,9 @@
+#include "collision_shape.h"
 #include "game_functions.h"
 #include "object_functions.h"
+#include "scalar_types.h"
 #include "state_tables.h"
 #include "treasure_chest_vanishing.h"
-#include "collision_shape.h"
-#include "scalar_types.h"
 
 void TreasureChest_Init(Actor *self);
 void TreasureChest_Tutorial_Init(Actor *self);

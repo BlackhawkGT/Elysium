@@ -1,7 +1,10 @@
 #include "angles.h"
+#include "colors.h"
+#include "common_model_work_views.h"
 #include "effect_functions.h"
 #include "electric_arc.h"
 #include "entity.h"
+#include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
@@ -17,6 +20,7 @@
 #include "scene_entity_functions.h"
 #include "screen_fade_tasks.h"
 #include "sky_effects.h"
+#include "sound_names.h"
 #include <INLINE_C.H>
 
 /* 0x800D6328 */
@@ -281,4 +285,91 @@ void PlayerStatusSparks_DrawSparks(void *unusedSelf, PlayerStatusSparkWork *unus
     bucket = &g_orderingTable[depth];
     packet[-9] = *bucket | 0x08000000;
     *bucket = PACKET_ADDRESS(head);
+}
+
+/* 0x800D62B4 */
+void PlayerStatusSparks_FadeOut(Model *self, PlayerStatusSparkWork *data)
+{
+    Player *player = &g_player;
+    data->n -= 2;
+    if (data->n < 0 || (player->status & (PLAYER_NUMB | PLAYER_ON_ELECTRIC_FLOOR)) != 0) {
+        player->status &= (PLAYER_STATUSES | PLAYER_FLOOR_STATUSES | PLAYER_FREEZING_EFFECT_SHOWN |
+                           PLAYER_BURNING_EFFECT_SHOWN | PLAYER_WEAKENED_EFFECT_SHOWN);
+        player->eyeFrame = 0;
+        player->mouthFrame = 0;
+        RemoveModel(self);
+    } else {
+        DrawPlayerStatusSparks(self, data);
+    }
+}
+
+/* 0x800D61B0 */
+void PlayerStatusSparks_SparkWhileNumb(Model *self, PlayerStatusSparkWork *data)
+{
+    int flashPhase;
+    Player *player = &g_player;
+    flashPhase = DrawPlayerStatusSparks(self, data);
+    if ((player->status & (PLAYER_FREEZING | PLAYER_BURNING | PLAYER_BUSTER_WEAKENED | PLAYER_ON_FREEZING_FLOOR |
+                           PLAYER_ON_HOT_FLOOR | PLAYER_ON_WEAKENING_FLOOR)) == 0) {
+        if (flashPhase == 0) {
+            player->tint = COLOR_NEUTRAL;
+        } else if (flashPhase == 1) {
+            player->tint = 0xa0c0;
+        } else {
+            player->tint = 0xc0ff;
+            PlaySoundAtPlayer(SOUND_PLAYER_STATUS_SPARKS);
+        }
+    }
+    if (flashPhase == 2) {
+        PlayerStatusSparks_DrawSparks(self, data);
+    }
+    if ((player->status & (PLAYER_NUMB | PLAYER_ON_ELECTRIC_FLOOR)) == 0 && player->life >= 0 && player->action != 14 &&
+        player->action != 15) {
+        if ((player->status & (PLAYER_FREEZING | PLAYER_BURNING | PLAYER_BUSTER_WEAKENED | PLAYER_ON_FREEZING_FLOOR |
+                               PLAYER_ON_HOT_FLOOR | PLAYER_ON_WEAKENING_FLOOR)) == 0) {
+            player->tint = COLOR_NEUTRAL;
+        }
+        self->state++;
+    }
+}
+
+/* 0x800D60AC */
+void PlayerStatusSparks_Init(Model *self, PlayerStatusSparkWork *data)
+{
+    Player *player = &g_player;
+    int value;
+    uint32_t seed;
+    value = 0;
+    do {
+        seed = NEXT_RANDOM_SEED2(g_randomSeed);
+        g_randomSeed = seed;
+        data->ang[value] = seed & 0x3f;
+        value++;
+    } while (value < 16);
+    data->n = 8;
+    value = DrawPlayerStatusSparks(self, data);
+    if ((player->status & (PLAYER_FREEZING | PLAYER_BURNING | PLAYER_BUSTER_WEAKENED | PLAYER_ON_FREEZING_FLOOR |
+                           PLAYER_ON_HOT_FLOOR | PLAYER_ON_WEAKENING_FLOOR)) == 0) {
+        if (value == 0) {
+            player->tint = COLOR_NEUTRAL;
+        } else if (value == 1) {
+            player->tint = 0xa0c0;
+        } else {
+            player->tint = 0xc0ff;
+            PlaySoundAtPlayer(SOUND_PLAYER_STATUS_SPARKS);
+        }
+    }
+    if ((player->status & (PLAYER_NUMB | PLAYER_ON_ELECTRIC_FLOOR)) == 0) {
+        self->state += 2;
+        return;
+    }
+    self->state++;
+}
+
+extern PlayerStatusSparkFunc g_playerStatusSparksStates[];
+
+/* 0x800D6070 */
+void UpdatePlayerStatusSparks(Model *self)
+{
+    g_playerStatusSparksStates[self->state](self, &COMMON_MODEL_WORK_DATA(self)->statusSparks.work);
 }

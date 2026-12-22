@@ -4,6 +4,7 @@
 #include "collision_shape.h"
 #include "entity.h"
 #include "event_scene.h"
+#include "handler_tables.h"
 #include "state_tables.h"
 
 typedef struct JoeData {
@@ -17,7 +18,7 @@ typedef struct JoeData {
 
 #define JOE_DATA(e) ((JoeData *)&(e)->data)
 
-extern ActorDataFunc g_joeStates[3];
+extern Handler g_joeStates[3];
 extern void (*g_joeSteps[2])(Actor *self, JoeData *track);
 extern CollisionShape g_joeCollisionShape;
 extern CollisionCylinder g_joeExtraCollisionShapes[1];

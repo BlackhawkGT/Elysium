@@ -1,24 +1,24 @@
+#include "area_transition.h"
 #include "entity.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
-#include "scalar_types.h"
-#include "area_transition.h"
 #include "game_globals.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
+#include "main_disc.h"
+#include "main_state_words.h"
+#include "main_video_task.h"
+#include "manda_event_14.h"
 #include "player.h"
 #include "player_functions.h"
 #include "player_struct.h"
-#include "scene_functions.h"
 #include "player_views.h"
-#include "main_disc.h"
-#include "manda_event_14.h"
+#include "scalar_types.h"
+#include "scene_functions.h"
 #include "world_units.h"
-#include "game_bin_functions.h"
-#include "game_player_animation.h"
-#include "game_player_status.h"
-#include "main_state_words.h"
-#include "main_video_task.h"
 
 /* 0x800F06FC */
 void MandaEvent14_FadeOutAtCueTime304(EventScene *scene)
@@ -136,6 +136,21 @@ void MandaEvent14_ChangeAreaAndFinish(EventScene *scene)
                 FinishEventScene();
             }
     }
+}
+
+/* 0x800F06E4 */
+void MandaEvent14_DoNothing(void *unused)
+{
+}
+
+/* 0x800F06EC */
+void MandaEvent14_DoNothing2(void *unused)
+{
+}
+
+/* 0x800F06F4 */
+void MandaEvent14_DoNothing3(void *unused)
+{
 }
 
 /* JP 0x800F488C; US 0x800F4E0C */

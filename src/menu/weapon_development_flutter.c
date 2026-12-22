@@ -1,7 +1,3 @@
-#include "frame_counter.h"
-#include "message_ids.h"
-#include "ps1_libgpu.h"
-#include "game_functions.h"
 #include "angles.h"
 #include "area_transition.h"
 #include "audio_functions.h"
@@ -9,6 +5,7 @@
 #include "colors.h"
 #include "controller.h"
 #include "dialogue_event.h"
+#include "draw_env.h"
 #include "effect_sprite.h"
 #include "entity.h"
 #include "entity_spawn.h"
@@ -16,16 +13,27 @@
 #include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "flutter_event_74_steps.h"
+#include "flutter_weapon_stats.h"
+#include "frame_counter.h"
+#include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "gameplay_state.h"
+#include "gpu_primitives.h"
 #include "item_ids.h"
 #include "items.h"
+#include "libgpu.h"
 #include "main_disc.h"
+#include "main_draw_commands.h"
+#include "map_window_drawing.h"
 #include "menu_data.h"
+#include "menu_drawing_data.h"
 #include "menu_functions.h"
 #include "menus.h"
 #include "message_data.h"
 #include "message_functions.h"
+#include "message_ids.h"
 #include "minimap_runtime_state.h"
 #include "packet_tags.h"
 #include "player.h"
@@ -35,33 +43,25 @@
 #include "player_struct.h"
 #include "player_views.h"
 #include "render_functions.h"
+#include "save_state_views.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "ps1_libgpu.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
+#include "sub_screen_page.h"
+#include "texture_pages.h"
 #include "townsperson.h"
 #include "units.h"
 #include "weapon.h"
+#include "weapon_development_scene.h"
 #include "weapon_development_weapon_list.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "weapon_development_scene.h"
-#include "flutter_weapon_stats.h"
-#include "gpu_primitives.h"
-#include "main_draw_commands.h"
-#include "menu_drawing_data.h"
-#include "draw_env.h"
-#include "libgpu.h"
-#include "sub_screen_page.h"
-#include "map_window_drawing.h"
-#include "gameplay_state.h"
-#include "flutter_event_74_steps.h"
-#include "save_state_views.h"
-#include "texture_pages.h"
 
 /* 0x800EB314 */
 void WeaponDevelopmentMenu_RunUpgradePage(EventScene *scene, WeaponDevelopmentMenu *menu)
@@ -193,20 +193,6 @@ void FlutterWeaponDevelopmentEvent_SpawnActor(EventScene *scene)
     if ((signed char)g_screenFadeDirection == 0) {
         scene->cuePhase = 0;
         AdvanceEventSceneCue(1);
-    }
-}
-
-/* 0x800EBBC8 */
-void WeaponDevelopmentMenu_RunCombinePage(EventScene *scene, WeaponDevelopmentMenu *menu)
-{
-    short item;
-    uint32_t messageBoxStatus;
-    g_weaponDevelopmentMenuCombineSteps[menu->progress.menu.pageStep](scene, menu);
-    WeaponDevelopmentMenu_DrawItemList(menu, 16, 64, 6, 1);
-    messageBoxStatus = GetMessageBoxStatus(1);
-    if ((messageBoxStatus & 4) != 0 && menu->rows.bytes.cursorRow != 0xff && (item = menu->combineItem) >= 0) {
-        OpenMessageBox(2, g_itemDescriptions,
-                       item >= ITEM_FLAG_BASE ? (short)(menu->combineItem - ITEM_FLAG_BASE) : item);
     }
 }
 

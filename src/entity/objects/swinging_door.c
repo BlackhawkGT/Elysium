@@ -1,19 +1,21 @@
+#include "angles.h"
+#include "callbacks_entity.h"
 #include "common_model_functions.h"
 #include "entity.h"
-#include "game_functions.h"
-#include "angles.h"
+#include "entity_dispatch.h"
+#include "fixed_point.h"
 #include "flag_names.h"
+#include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "models_misc.h"
 #include "player_struct.h"
-#include "struct_copies.h"
-#include "callbacks_entity.h"
-#include "fixed_point.h"
 #include "random.h"
 #include "scalar_types.h"
+#include "sound_names.h"
 #include "spread_buster_spark.h"
 #include "stage_sparks.h"
+#include "struct_copies.h"
 #include "wrapped_weapon_updates.h"
 
 /* 0x800D153C */
@@ -44,25 +46,75 @@ void SwingingDoor_Init(Model *self)
     ENTITY_START_STATE(self, 1);
 }
 
-/* 0x8010A910 */
-void SpreadBusterSpark_Init(Model *self, SparkSet *sparks)
+/* 0x800D184C */
+void SwingingDoor_Remove(Model *self)
 {
-    int i;
-    uint32_t random;
-    self->engineFlags |= ENGINE_KEEP_ON_AREA_CHANGE;
-    for (i = 0; i < 8; i++) {
-        random = NEXT_RANDOM2();
-        sparks->b[i] = (random & 7) + 4;
-        random = NEXT_RANDOM2();
-        sparks->a[i] = random;
+    RemoveModel(self);
+}
+
+/* 0x800D1660 */
+void SwingingDoor_Swing(Model *self)
+{
+    Player *player = &g_player;
+    uint8_t step;
+    short openAngle;
+    uint32_t heading;
+    EntityPosition target;
+    step = self->step;
+    switch (step) {
+        case 0:
+            break;
+        case 1:
+            if (self->phase == 0) {
+                PlaySoundAt(SOUND_SWINGING_DOOR_OPEN, 0);
+                self->phase++;
+            }
+            target.x.value = ((int)player->partPositions[4].x * 65536) >> g_mapScaleShift;
+            target.y.value = ((int)player->partPositions[4].y * 65536) >> g_mapScaleShift;
+            target.z.value = ((int)player->partPositions[4].z * 65536) >> g_mapScaleShift;
+            heading = GetHeadingTo(&self->position.coordinates, &target);
+            openAngle = 960 - ((uint16_t)heading & 0x3ff);
+            if (openAngle > SWINGING_DOOR_DATA(self)->openAngle) {
+                SWINGING_DOOR_DATA(self)->openAngle = openAngle;
+                self->rotation.heading = SWINGING_DOOR_DATA(self)->closedHeading - openAngle & ANGLE_MASK;
+            }
+            break;
+        case 2:
+            self->turnSpeed += self->turnAcceleration;
+            SWINGING_DOOR_DATA(self)->openAngle += self->turnSpeed;
+            if (SWINGING_DOOR_DATA(self)->openAngle < 0) {
+                SWINGING_DOOR_DATA(self)->openAngle = 0;
+                if (self->subPhase == 0) {
+                    self->turnSpeed = -(self->turnSpeed >> 1);
+                    self->turnAcceleration = (int16_t)self->turnAcceleration * 7;
+                    PlaySoundAt(SOUND_SWINGING_DOOR_SHUT, 0);
+                    self->subPhase++;
+                } else {
+                    self->step = 0;
+                }
+            }
+            self->rotation.heading =
+                SWINGING_DOOR_DATA(self)->closedHeading - SWINGING_DOOR_DATA(self)->openAngle & ANGLE_MASK;
+            break;
+        case 3:
+            self->turnSpeed += self->turnAcceleration;
+            SWINGING_DOOR_DATA(self)->openAngle += self->turnSpeed;
+            self->rotation.heading =
+                SWINGING_DOOR_DATA(self)->closedHeading - SWINGING_DOOR_DATA(self)->openAngle & ANGLE_MASK;
+            if (self->turnSpeed < 0) {
+                self->step = 2;
+                self->turnSpeed = 0;
+                *(int16_t *)&self->turnAcceleration = -3;
+                return;
+            }
+            break;
     }
-    for (i = 0; i < 4; i++) {
-        random = NEXT_RANDOM2();
-        sparks->d[i] = (random & 7) + i * 4;
-        random = NEXT_RANDOM2();
-        sparks->c[i] = random;
-    }
-    sparks->count = 8;
-    DrawSpreadBusterSpark(self, (unsigned int *)sparks);
-    self->state++;
+}
+
+extern ModelFunc g_swingingDoorStates[];
+
+/* 0x800D1500 */
+void UpdateSwingingDoor(Model *self)
+{
+    ENTITY_HANDLER(self, g_swingingDoorStates, state)(self);
 }

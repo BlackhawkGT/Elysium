@@ -15,10 +15,10 @@
 #include "player_views.h"
 #include "scalar_types.h"
 #include "servbot_mole.h"
+#include "sound_names.h"
 #include "struct_copies.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "sound_names.h"
 
 /* 0x800ED1C8 */
 void HoverGustaff_SaulKadaRuinsB_Variant1_CarryTargetAndDrop(Actor *self)

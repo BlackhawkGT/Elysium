@@ -1,12 +1,12 @@
-#include "frame_counter.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "player.h"
 #include "player_struct.h"
 #include "random.h"
-#include "entity_allocators.h"
 
 /* 0x800E9080 */
 void UpdateQuicksandPit(SmallEntity *self)

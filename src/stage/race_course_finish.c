@@ -1,5 +1,5 @@
-#include "position_math_functions.h"
 #include "angles.h"
+#include "audio_functions.h"
 #include "camera.h"
 #include "controller.h"
 #include "effect_sprite.h"
@@ -20,19 +20,19 @@
 #include "player.h"
 #include "player_functions.h"
 #include "player_views.h"
+#include "position_math_functions.h"
 #include "race_state.h"
 #include "render_functions.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
 #include "units.h"
 #include "world_units.h"
-#include "sound_names.h"
-#include "audio_functions.h"
 
 /* 0x800E8004 */
 void RaceCourse_FinishRace(SmallEntity *race)

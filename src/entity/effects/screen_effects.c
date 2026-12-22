@@ -1,14 +1,14 @@
-#include "entity.h"
-#include "effects_small.h"
-#include "random.h"
 #include "angles.h"
-#include "scalar_types.h"
+#include "draw_env.h"
+#include "effects_small.h"
+#include "electric_arc.h"
+#include "entity.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "packet_tags.h"
-#include "electric_arc.h"
+#include "random.h"
+#include "scalar_types.h"
 #include "screen_fade_tasks.h"
-#include "draw_env.h"
 
 /* 0x800F6928 */
 void SmallEffect_InitElectricArc(SmallEntity *self)

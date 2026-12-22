@@ -1,4 +1,5 @@
 #include "callbacks_entity.h"
+#include "camera.h"
 #include "controller.h"
 #include "entity.h"
 #include "fixed_point.h"
@@ -14,7 +15,6 @@
 #include "player.h"
 #include "scalar_types.h"
 #include "state_tables.h"
-#include "camera.h"
 
 /* 0x8004DEF8 */
 uint32_t ShowOrHideMegaMan(MessageWindow *window)

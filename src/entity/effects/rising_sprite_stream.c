@@ -1,9 +1,11 @@
+#include "effect_functions.h"
+#include "entity_allocators.h"
 #include "frame_counter.h"
-#include "rising_sprite_stream.h"
-#include "gpu_primitives.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "gpu_primitives.h"
+#include "rising_sprite_stream.h"
 
 /* 0x800FA14C */
 void RisingSpriteStream_Update(Unit *self, StreamUnitData *data)
@@ -42,4 +44,66 @@ void RiseAndFadeSprite(Unit *self, StreamUnitData *data)
     packet->uv1Tpage = 0x2f3757;
     packet++;
     g_nextEffectPacket = (uint32_t *)packet;
+}
+
+/* 0x800FA27C */
+void RisingSpriteStream_EmitSprites(Unit *self, StreamUnitData *data)
+{
+    Model *newModel;
+    int count;
+    int speed;
+    int i;
+    Model *streamModel;
+    PaddedShortVector position;
+    count = 0;
+    if (self->step == 0) {
+        newModel = CreateStageModel();
+        if (newModel != 0) {
+            newModel->flags = 1;
+            newModel->type = 0x11;
+            newModel->variant = 0x31;
+            newModel->spawnFlags |= (self->spawnFlags & 3) | 4;
+            data->streamModel = newModel;
+            self->step++;
+        }
+        if ((signed char)self->spawn.settings.spawnSetting4 != 0) {
+            speed = (signed char)self->spawn.settings.spawnSetting3 * 8;
+            if (data->speed >= 0)
+                speed /= data->speed;
+            else
+                speed /= -data->speed;
+            count = speed / (signed char)self->spawn.settings.spawnSetting4;
+        }
+        for (i = 0; i < count; i++) {
+            position = *(PaddedShortVector *)&self->position;
+            position.y += i * (data->speed * (signed char)self->spawn.settings.spawnSetting4);
+            SpawnRisingSprite(self, position, self->spawn.values.spawnValue,
+                              (signed char)self->spawn.settings.spawnSetting3);
+        }
+    }
+    streamModel = data->streamModel;
+    if (streamModel != 0) {
+        newModel = streamModel;
+        newModel->spawn.values.spawnValue = (uint16_t)self->spawn.values.spawnValue;
+        newModel->spawn.settings.spawnSetting3 = self->spawn.settings.spawnSetting3;
+        newModel->spawn.settings.spawnSetting4 = 1;
+        newModel->position.components.x.value = (uint32_t)self->position.x << 16;
+        newModel->position.components.y.value = (uint32_t)self->position.y << 16;
+        newModel->position.components.z.value = (uint32_t)self->position.z << 16;
+    }
+    if (data->timer == 0) {
+        SpawnRisingSprite(self, *(PaddedShortVector *)&self->position, self->spawn.values.spawnValue,
+                          (signed char)self->spawn.settings.spawnSetting3);
+        data->timer = (signed char)self->spawn.settings.spawnSetting4;
+    } else {
+        data->timer--;
+    }
+}
+
+extern StreamUnitFunc g_risingSpriteStreamStates[];
+
+/* 0x800FA034 */
+void UpdateRisingSpriteStream(Unit *self)
+{
+    g_risingSpriteStreamStates[self->state](self, STREAM_UNIT_DATA(self));
 }

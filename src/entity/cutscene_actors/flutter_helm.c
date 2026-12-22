@@ -1,10 +1,10 @@
 #include "entity.h"
+#include "entity_animation_functions.h"
 #include "flag_names.h"
 #include "flutter_helm.h"
 #include "game_functions.h"
 #include "player.h"
 #include "struct_copies.h"
-#include "entity_animation_functions.h"
 
 /* 0x800E8ED0 */
 void UpdateFlutterHelm_Stage39(Actor *self)

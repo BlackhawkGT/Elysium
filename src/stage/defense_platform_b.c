@@ -1,71 +1,75 @@
-#include "ps1_libc.h"
-#include "area_transition.h"
-#include "dialogue_event.h"
-#include "message_ids.h"
-#include "zimmerman_spawn_tables.h"
 #include "angles.h"
+#include "area_camera.h"
+#include "area_transition.h"
+#include "background_layer_sources.h"
+#include "background_layers.h"
 #include "callbacks.h"
 #include "camera.h"
 #include "controller.h"
+#include "defense_platform_ab_loading.h"
+#include "defense_platform_spawner_controls.h"
+#include "dialogue_event.h"
+#include "drache_ships.h"
+#include "drill_bon.h"
+#include "effect_functions.h"
 #include "effect_sprite.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_descriptor_creation.h"
 #include "entity_spawn.h"
+#include "entity_variant_dispatch.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "gameplay_state.h"
 #include "item_ids.h"
 #include "items.h"
+#include "machine_hit_state_callbacks.h"
 #include "main_disc.h"
+#include "main_resource_bits.h"
+#include "manda_ruins_stage.h"
+#include "map_streams.h"
 #include "menu_data.h"
 #include "menu_functions.h"
 #include "message_functions.h"
+#include "message_ids.h"
+#include "minimap_runtime_state.h"
+#include "nino_stage_loading.h"
 #include "player.h"
 #include "player_functions.h"
+#include "player_position_words.h"
 #include "player_views.h"
 #include "random.h"
 #include "render_functions.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "sera.h"
+#include "ps1_libc.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
+#include "stage_loading.h"
+#include "stage_spawn_spots.h"
 #include "state_tables.h"
+#include "trigger_spawner.h"
 #include "units.h"
 #include "weapon.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "zimmerman_glyde_gun.h"
-#include "defense_platform_ab_loading.h"
-#include "gameplay_state.h"
-#include "map_streams.h"
-#include "nino_stage_loading.h"
-#include "drache_ships.h"
-#include "drill_bon.h"
-#include "minimap_runtime_state.h"
-#include "player_position_words.h"
-#include "sera.h"
 #include "zimmerman_actor_spawn.h"
-#include "machine_hit_state_callbacks.h"
-#include "effect_functions.h"
-#include "entity_variant_dispatch.h"
-#include "entity_allocators.h"
-#include "area_camera.h"
-#include "background_layer_sources.h"
-#include "background_layers.h"
-#include "entity_descriptor_creation.h"
-#include "stage_loading.h"
-#include "trigger_spawner.h"
-#include "sound_names.h"
-#include "main_resource_bits.h"
-#include "manda_ruins_stage.h"
-#include "stage_spawn_spots.h"
+#include "zimmerman_glyde_gun.h"
+#include "zimmerman_spawn_tables.h"
 
+extern SmallEntityFunc g_defensePlatformBSpawnerVariants[];
+
+extern SmallEntityFunc g_defensePlatformBSpawnerStates[];
 
 /* 0x800FA11C */
 void SpawnMessageTriggerVariant0(uint16_t setting)
@@ -479,15 +483,11 @@ void RunDefensePlatformTimeline(SmallEntity *self)
     }
 }
 
-extern SmallEntityFunc g_defensePlatformBSpawnerVariants[];
-
 /* 0x800F953C */
 void DefensePlatformBSpawner_RunVariant(SmallEntity *self)
 {
     ENTITY_HANDLER(self, g_defensePlatformBSpawnerVariants, variant)(self);
 }
-
-extern SmallEntityFunc g_defensePlatformBSpawnerStates[];
 
 /* 0x800F9124 */
 void UpdateDefensePlatformBSpawner(SmallEntity *self)
@@ -511,4 +511,143 @@ void EnterDefensePlatformB_Area(int mode)
     g_areaZones = 0;
     g_areaDoors = g_defensePlatformBAreaDoors[g_gameplayState.location.bytes.area];
     SelectSpecialWeaponMode(1);
+}
+
+/* 0x800F9E04 */
+void CountLiveModelsAndSpawnWave(SmallEntity *spawner)
+{
+    uint16_t *modelIndex;
+    int liveCount;
+    int i;
+    int previous;
+    int flagSet;
+    Actor *actor;
+    modelIndex = (uint16_t *)&spawner->position;
+    liveCount = 0;
+    i = 3;
+    do {
+        if (*modelIndex != 0) {
+            if (((g_models + (*modelIndex - MODEL_FIRST_INDEX))->flags & ENTITY_ACTIVE) == 0) {
+                *modelIndex = 0;
+            } else {
+                liveCount++;
+            }
+        }
+        modelIndex++;
+        previous = i;
+        i--;
+    } while (previous != 0);
+    spawner->subPhase = liveCount;
+    flagSet = IsGameFlagSet(0x683);
+    if (flagSet == 0 && liveCount == 0) {
+        SpawnMessageTriggerVariant0(MESSAGE_DEFENSE_PLATFORM_B_CONTAINERS_DESTROYED);
+        SetGameFlag(0x683);
+    }
+    actor = g_actors + (*(signed char *)&spawner->spawn.settings.spawnSetting2 - ACTOR_FIRST_INDEX);
+    if (*(signed char *)&spawner->spawn.settings.spawnSetting3 != 0 &&
+        *(signed char *)&actor->spawn.settings.spawnSetting == 0) {
+        actor->spawn.settings.spawnSetting = 1;
+        spawner->spawn.settings.spawnSetting3 = 0;
+    }
+    spawner->spawn.settings.spawnSetting4 = (liveCount < 4 && *(signed char *)&actor->spawn.settings.spawnSetting == 0);
+}
+
+/* 0x800F991C */
+void SpawnZimmermanWaveAndSetActorVariant(SmallEntity *spawner, void *data)
+{
+    SmallSpawnerData *spotIndices = (SmallSpawnerData *)&spawner->data;
+    int spawned;
+    int result;
+    int flagSet;
+    spawned = 0;
+    if (spawner->phase == 0) {
+        SetListedActorVariantUnlessFlag((uint8_t *)spotIndices, g_zimmermanFirstSpawn, 2);
+        ENTITY_START_PHASE(spawner, 1);
+    }
+    if (SpawnZimmermanFromStageFlag(spawner, &g_zimmermanSpawnPlaces[spotIndices->extra.actors.actorA],
+                                    &g_zimmermanTargets[spotIndices->extra.actors.actorB],
+                                    g_zimmermanWaveFirstSpawn) != 0) {
+        PickNextSpawnSpots(spotIndices);
+        spotIndices->timer2Data.group.groupStatus = 1;
+        spawned = 1;
+    }
+    flagSet = IsStageFlagSet(STAGE_FLAG_DEFENSE_PLATFORM_B_BIRDBOT_SLOT_1_FREE);
+    if (flagSet != 0 && (flagSet = IsStageFlagSet(STAGE_FLAG_DEFENSE_PLATFORM_B_BIRDBOT_SLOT_2_FREE), flagSet != 0) &&
+        spawned == 0) {
+        result = SpawnZimmermanFromStageFlag(spawner, &g_zimmermanSpawnPlaces[spotIndices->extra.actors.actorA],
+                                             &g_zimmermanTargets[spotIndices->extra.actors.actorB],
+                                             g_zimmermanWaveSecondSpawn);
+        if (result == 0) {
+            return;
+        }
+        PickNextSpawnSpots(spotIndices);
+        return;
+    }
+    result = IsStageFlagSet(STAGE_FLAG_DEFENSE_PLATFORM_B_BIRDBOT_SLOT_3_FREE);
+    if (result != 0 && (result = IsStageFlagSet(STAGE_FLAG_DEFENSE_PLATFORM_B_BIRDBOT_SLOT_4_FREE), result != 0) &&
+        (result =
+             SpawnZimmermanFromStageFlag(spawner, &g_zimmermanSpawnPlaces[spotIndices->extra.actors.actorA],
+                                         &g_zimmermanTargets[spotIndices->extra.actors.actorB], g_zimmermanNextSpawn),
+         result != 0)) {
+        PickNextSpawnSpots(spotIndices);
+    }
+}
+
+/* 0x800E763C */
+int DefensePlatformB_PlayBannerDialogue(StageEventState *state)
+{
+    switch (state->subStep) {
+        case 0:
+            ShowMissionBanner(84, 48, 1);
+            BeginDialogueAtPosition(0, 0, 8, 0, MESSAGE_DEFENSE_PLATFORM_B_MISSION);
+            state->subStep++;
+            break;
+        case 1:
+            ControlEntityPools(POOLS_ALL_BUT_PLAYER, POOLS_TOGGLE_UPDATE);
+            state->subStep++;
+            break;
+        case 2:
+            if (g_dialogueEvent.active == 0) {
+                state->subStep++;
+                HideMissionBanner();
+                g_playerControlLock = 0;
+                ControlEntityPools(POOLS_ALL_BUT_PLAYER, POOLS_ENABLE_UPDATE);
+                return 1;
+            }
+            break;
+        case 3:
+            return 1;
+    }
+    return 0;
+}
+
+/* 0x800F9578 */
+void DefensePlatformBSpawner_Variant0(SmallEntity *spawner)
+{
+    DefensePlatformSpawnerData *data = DEFENSE_PLATFORM_SPAWNER_DATA(spawner);
+    uint32_t platformSetting;
+    Actor *platform;
+    Actor *actor;
+    unsigned i;
+    int k;
+    uint32_t flagsSet;
+    platform = &g_actors[data->defensePlatformB.platformIndex - ACTOR_FIRST_INDEX];
+    flagsSet = 0;
+    platformSetting = 0;
+    i = 1;
+    do {
+        k = i + 1;
+        actor = &g_actors[data->defensePlatformB.actorIndices[i] - ACTOR_FIRST_INDEX];
+        if (IsStageFlagSet(k) == 0) {
+            if ((signed char)actor->spawn.settings.spawnSetting4 != 0) {
+                platformSetting |= (1 << (((signed char)actor->spawn.settings.spawnSetting4 - 1) * 4)) << i;
+            }
+        } else {
+            flagsSet |= 1 << i;
+        }
+    } while (i-- > 0);
+    RaiseAreaSignal(data->defensePlatformB.signalIndex, flagsSet << 9);
+    if ((platform->flags & ENTITY_ACTIVE) != 0 && platform->type == 0x3d) {
+        platform->spawn.settings.spawnSetting = platformSetting;
+    }
 }

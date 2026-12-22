@@ -1,16 +1,19 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
 #include "area_door.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
+#include "callbacks.h"
 #include "collision_shape.h"
 #include "encounter_geometry.h"
 #include "entity.h"
 #include "entity_spawn.h"
+#include "flag_names.h"
 #include "formation_spawn.h"
 #include "handler_tables.h"
 #include "main_disc.h"
 #include "mammoo_pits_states.h"
 #include "map_render_settings.h"
+#include "message_ids.h"
 #include "message_trigger_controllers.h"
 #include "player.h"
 #include "scalar_types.h"
@@ -20,8 +23,6 @@
 #include "stage_tables.h"
 #include "state_tables.h"
 #include "treasure_chest_contents.h"
-#include "callbacks.h"
-#include "message_ids.h"
 
 void UpdateRisingSpriteStream(Unit *self);
 void UpdateAttachedGlow(Unit *state);
@@ -43,18 +44,6 @@ void UpdateJanfoden(Actor *self);
 void UpdateGroundShockwave(Model *self);
 void UpdateRuinsElevator(Model *self);
 void UpdateBreakableFloor(Model *self);
-void UpdateRaceHourglass(Model *self);
-void UpdateRisingSmoke(Model *self);
-void UpdateBazookaRocket(SceneObject *self);
-void CalincaRuinsC_UpdateExplosivePod(SceneObject *self);
-void CalincaRuinsC_UpdateExplosivePod2(SceneObject *self);
-void CalincaRuinsC_UpdateExplosivePod3(SceneObject *self);
-void CalincaRuinsC_UpdateExplosivePod4(SceneObject *self);
-void CalincaRuinsC_UpdateExplosivePod5(SceneObject *self);
-void UpdateAnimatedSpriteUnit(Unit *state);
-void UpdateAnimatedSpriteUnit_Stage00(Unit *state);
-void UpdateAnimatedSpriteUnit_KitoVillage(Unit *state);
-void UpdateColorBurstUnit(Unit *unit);
 void WatchLinkedEntityCollision(SmallEntity *watcher);
 void UpdateLockedDoorPaletteFades(SmallEntity *self);
 void RunDoorScene6(EventScene *scene);
@@ -524,7 +513,6 @@ ActorFunc *g_calincaRuinsCActorTypes[] = {
     g_calincaRuinsCJanfodenSubtypes,
 };
 
-void UpdateBreakableFloor(Model *self);
 void UpdateCalincaRuinsAppearingFloor(Model *self);
 
 /* 0x80101858 */
@@ -679,7 +667,7 @@ AreaDoor *g_calincaRuinsCAreaDoors[] = {
     g_calincaRuinsCArea6Doors, g_calincaRuinsCArea7Doors, g_calincaRuinsCArea8Doors,
 };
 
-extern const TreasureChestContents g_treasureChestContents0[];
+extern TreasureChestContents g_treasureChestContents0[];
 
 /* 0x801036E8 */
 extern const TreasureChestContents *g_treasureChestContents[1];
@@ -1235,7 +1223,7 @@ signed char g_calincaRuinsCCountingGroups[][2] = {
 };
 
 /* 0x80103488 */
-extern const TreasureChestContents g_treasureChestContents0[76];
+extern TreasureChestContents g_treasureChestContents0[76];
 
 /* 0x80103ACC */
 CollisionCylinder g_doorKeyExtraCollisionShapes[1] = {
@@ -1259,6 +1247,21 @@ extern SceneWord g_eventScene14CameraScript3[10];
 
 /* 0x80102E3C */
 signed char g_calincaRuinsCSpawnerKinds[12] = { 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0 };
+
+/* 0x80102E60 */
+uint16_t g_pitMammooFlags[3] = { FLAG_CALINCA_RUINS_MAMMOO_IN_PIT_1, FLAG_CALINCA_RUINS_MAMMOO_IN_PIT_2,
+                                 FLAG_CALINCA_RUINS_MAMMOO_IN_PIT_3 };
+
+/* 0x80102E66 - unused bytes */
+uint16_t g_pitMammooFlagsPadding = 0;
+
+/* 0x80102DD4 */
+EntitySpawn g_calincaRuinsCArea6Entities[4] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x6C, 0, 0, 0, { 0, 0, 0, 0 }, 2048, -256, 1024, 2560 },
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_ACTOR, 0x02, 0x4A, 0, 1, 0, { 0, 0, 0, 0 }, 3297, -256, 984, 1024 },
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 2, SPAWN_ACTOR, 0x02, 0x4A, 0, 1, 0, { 1, 0, 0, 0 }, 967, -256, 1970, 23 },
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 3, SPAWN_ACTOR, 0x02, 0x4A, 0, 1, 0, { 2, 0, 0, 0 }, 607, -256, 348, 2739 },
+};
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_calinca_ruins_c_data[] = {

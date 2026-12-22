@@ -1,7 +1,8 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
+#include "callbacks.h"
 #include "entity.h"
 #include "entity_pool_updates.h"
 #include "entity_spawn.h"
@@ -10,6 +11,7 @@
 #include "handler_tables.h"
 #include "main_disc.h"
 #include "map_render_settings.h"
+#include "message_ids.h"
 #include "mother_zone.h"
 #include "player.h"
 #include "scalar_types.h"
@@ -18,27 +20,14 @@
 #include "stage_tables.h"
 #include "state_tables.h"
 #include "treasure_chest_contents.h"
-#include "callbacks.h"
-#include "message_ids.h"
 
 void UpdateRuinsElevator(Model *self);
 void RunDoorScene6(EventScene *scene);
 void RunEventScene14(EventScene *scene);
-void UpdateDefenseAreaA_Area0(StageEventState *state);
-void UpdateDefenseAreaA_Area1(StageEventState *state);
-void UpdateDefenseAreaA_Area2(StageEventState *state);
-void UpdateDefenseAreaA_Area3(StageEventState *state);
 void CheckEventSceneRequest2(StageEventState *state);
-void UpdateDefenseAreaA_Area5(StageEventState *state);
 void CheckEventSceneRequest3(StageEventState *state);
-void UpdateDefenseAreaA_Area7(StageEventState *state);
 void CheckEventSceneRequest4(StageEventState *state);
 void CheckEventSceneRequest5(StageEventState *state);
-void DefenseAreaA_CheckEventSceneRequest(StageEventState *state);
-void DefenseAreaA_CheckEventSceneRequest2(StageEventState *state);
-void UpdateDefenseAreaA_Area12(StageEventState *state);
-void DefenseAreaA_CheckEventSceneRequest3(StageEventState *state);
-void DefenseAreaA_CheckEventSceneRequest4(StageEventState *state);
 
 /* 0x800EDE78 in DAT/ST44T.BIN */
 /* 0x800F18E8 in DAT/ST45T.BIN */
@@ -50,25 +39,6 @@ ModelFunc g_motherZoneBRuinsElevatorSubtypes[] = {
 /* 0x800F1EAC in DAT/ST45T.BIN */
 EventSceneStepFunc g_motherZoneBEventScenes[] = {
     0, 0, 0, 0, 0, 0, RunDoorScene6, 0, 0, 0, 0, 0, 0, 0, RunEventScene14,
-};
-
-/* 0x80100CBC */
-StageAreaUpdate g_defenseAreaAAreaScripts[] = {
-    UpdateDefenseAreaA_Area0,
-    UpdateDefenseAreaA_Area1,
-    UpdateDefenseAreaA_Area2,
-    UpdateDefenseAreaA_Area3,
-    CheckEventSceneRequest2,
-    UpdateDefenseAreaA_Area5,
-    CheckEventSceneRequest3,
-    UpdateDefenseAreaA_Area7,
-    CheckEventSceneRequest4,
-    CheckEventSceneRequest5,
-    DefenseAreaA_CheckEventSceneRequest,
-    DefenseAreaA_CheckEventSceneRequest2,
-    UpdateDefenseAreaA_Area12,
-    DefenseAreaA_CheckEventSceneRequest3,
-    DefenseAreaA_CheckEventSceneRequest4,
 };
 
 void UpdateTreasureChest(Actor *self);

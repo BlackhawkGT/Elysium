@@ -1,7 +1,8 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "barrell_scene.h"
+#include "callbacks.h"
 #include "entity.h"
 #include "entity_spawn.h"
 #include "game_functions.h"
@@ -14,7 +15,6 @@
 #include "stage_palette_fades.h"
 #include "stage_tables.h"
 #include "state_tables.h"
-#include "callbacks.h"
 
 void UpdateRoll_SulphurBottom(Actor *self);
 void UpdateTron_SulphurBottom(Actor *self);
@@ -241,24 +241,6 @@ StageAreaUpdate g_sulphurBottomDeckAreaUpdates[] = {
     UpdateSulphurBottomDeckArea0, SulphurBottomDeck_DoNothing,  SulphurBottomDeck_DoNothing2,
     SulphurBottomDeck_DoNothing3, SulphurBottomDeck_DoNothing4, UpdateSulphurBottomDeckArea5,
 };
-
-extern ActorFunc g_sulphurBottomDeckRollSubtypes[];
-extern ActorFunc g_sulphurBottomDeckTronSubtypes[];
-extern ActorFunc g_sulphurBottomDeckServbotSubtypes[];
-extern ActorFunc g_sulphurBottomDeckBluecherSubtypes[];
-extern ActorFunc g_sulphurBottomDeckBarrellSubtypes[];
-extern ActorFunc g_sulphurBottomDeckSulphurBottomShipSubtypes[];
-extern ActorFunc g_sulphurBottomDeckYunaSubtypes[];
-extern ActorFunc g_sulphurBottomDeckGeetzSubtypes[];
-extern ActorFunc g_sulphurBottomDeckBonBonneSubtypes[];
-extern ActorFunc g_sulphurBottomDeckYunaBodySubtypes[];
-extern ActorFunc g_sulphurBottomDeckTeiselSubtypes[];
-extern ActorFunc g_sulphurBottomDeckSeraSubtypes[];
-extern ModelFunc g_sulphurBottomDeckRisingSmokeSubtypes[];
-extern ModelFunc g_sulphurBottomDeckModelType06Subtypes[];
-extern ModelFunc g_sulphurBottomDeckModelType11Subtypes[];
-extern ModelFunc g_sulphurBottomDeckModelType40Subtypes[];
-extern ModelFunc g_sulphurBottomDeckModelType52Subtypes[];
 
 /* 0x800F7F78 */
 ActorFunc *g_sulphurBottomDeckActorTypes[128] = {
@@ -611,28 +593,6 @@ PaletteFadeKey g_sulphurBottomDeckPaletteFade0Steps[14] = {
 StagePaletteFade g_sulphurBottomDeckPaletteFades[2] = {
     { g_sulphurBottomDeckPaletteFade0Steps, 0 },
     { g_sulphurBottomDeckPaletteFade1Steps, 0 },
-};
-
-void Barrell_SulphurBottomDeck_Variant0_ReactToCues(Actor *self, EventScene *scene);
-void Barrell_SulphurBottomDeck_Variant1_ReactToCues(Actor *self, EventScene *scene);
-void Barrell_SulphurBottomDeck_Variant2_ReactToCues(Actor *self, EventScene *scene);
-
-/* 0x800F90B0 */
-ActorSceneFunc g_sulphurBottomDeckBarrellVariants[] = {
-    Barrell_SulphurBottomDeck_Variant0_ReactToCues,
-    Barrell_SulphurBottomDeck_Variant1_ReactToCues,
-    Barrell_SulphurBottomDeck_Variant2_ReactToCues,
-};
-
-void Geetz_SulphurBottom_Init(Actor *self, EventScene *scene);
-void Geetz_SulphurBottom_RunVariant(Actor *self, EventScene *scene);
-void RemoveActorState(struct Actor *self);
-
-/* 0x800F94F8 */
-Handler g_geetzSulphurBottomStates[3] = {
-    Geetz_SulphurBottom_Init,
-    Geetz_SulphurBottom_RunVariant,
-    RemoveActorState,
 };
 
 /* 0x800F849C */

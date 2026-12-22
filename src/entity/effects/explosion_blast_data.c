@@ -1,6 +1,6 @@
+#include "explosion_blast.h"
 #include "game_functions.h"
 #include "game_globals.h"
-#include "explosion_blast.h"
 #include "handler_tables.h"
 #include "state_tables.h"
 

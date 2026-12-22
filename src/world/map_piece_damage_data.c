@@ -1,6 +1,6 @@
 #include "map_piece.h"
-#include "world_functions.h"
 #include "state_tables.h"
+#include "world_functions.h"
 
 void SpawnMapPieceBrokenMapPiece(MapPiece *piece, MapPieceDef *definition);
 void SpawnMapPieceCrumbleDust(MapPiece *piece, MapPieceDef *definition);

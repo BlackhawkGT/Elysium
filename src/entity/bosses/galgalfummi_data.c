@@ -1,12 +1,9 @@
 #include "boss_master_tables.h"
 #include "entity_helpers.h"
-#include "state_tables.h"
 #include "galgalfummi_step_calls.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 #include "struct_copies.h"
-
-void Geetz_SulphurBottom_Variant3_Init(Actor *self);
-void Geetz_SulphurBottom_Variant3_FlyOffOnCue2(Actor *self);
 
 void Galgalfummi_Init(Actor *self);
 void Galgalfummi_Fight(Actor *self);

@@ -1,14 +1,14 @@
-#include "map_collision_work.h"
+#include "collision_cell_tests.h"
 #include "entity.h"
 #include "fixed_point.h"
 #include "game_functions.h"
 #include "game_globals.h"
-#include "map_piece.h"
 #include "map_cell_grid.h"
-#include "scalar_types.h"
+#include "map_collision_work.h"
 #include "map_height.h"
+#include "map_piece.h"
 #include "map_piece_views.h"
-#include "collision_cell_tests.h"
+#include "scalar_types.h"
 
 /* 0x800B12F0 */
 long GetEntityFloorHeight(EntityBody *entity)

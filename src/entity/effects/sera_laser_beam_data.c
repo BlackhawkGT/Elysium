@@ -1,6 +1,7 @@
-#include "game_functions.h"
-#include "entity_callback_tables.h"
 #include "collision_shape.h"
+#include "entity_callback_tables.h"
+#include "game_functions.h"
+#include "sera_laser_beam.h"
 
 void SeraSparkRing_Init(Model *self);
 void SeraSparkRing_AddGlowsOneByOne(Model *self);
@@ -20,3 +21,14 @@ uint8_t g_unusedSeraLaserBeamBytes[16] = { 10, 10, 15, 12, 20, 5, 20, 10, 10, 20
 
 /* 0x80101280 */
 CollisionShape g_seraLaserBeamCollisionShape = { -32, 32, -32, 32, -32, 32 };
+
+void SeraLaserBeam_Init(Model *self, SeraLaserBeamWork *data);
+void SeraLaserBeam_GlowAtParentPart(Model *self, SeraLaserBeamWork *data);
+void SeraLaserBeam_FireBeamToWall(Model *self, SeraLaserBeamWork *data);
+
+/* 0x8010129C */
+void (*g_seraLaserBeamStates[])(Model *self, SeraLaserBeamWork *data) = {
+    SeraLaserBeam_Init,
+    SeraLaserBeam_GlowAtParentPart,
+    SeraLaserBeam_FireBeamToWall,
+};

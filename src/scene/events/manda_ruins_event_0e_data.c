@@ -3,6 +3,7 @@
 #include "message_ids.h"
 #include "player.h"
 #include "scalar_types.h"
+#include "scene_event_steps.h"
 #include "state_tables.h"
 
 /* 0x801070C0 */
@@ -24,3 +25,14 @@ EntitySpawn g_mandaRuinsEvent0EMessageTrigger[1] = {
     { ENTITY_ACTIVE, 3, SPAWN_SMALL, 0x02, 0x1B, 0, 0, 0, { MESSAGE_MANDA_RUINS_C_FIRST_KEY_FOUND, 0, 4, 0 }, 0, 0, 0, 0x59E },
 };
 /* clang-format on */
+
+void MandaRuinsEvent0E_StartAndPlacePlayer(EventScene *scene);
+void RunEventTimelineDimOnSkip(EventScene *scene);
+void MandaRuinsEvent0E_LoadSceneDataAndFinish(EventScene *scene);
+
+/* 0x80107174 */
+EventSceneStepFunc g_mandaRuinsEvent0ESteps[] = {
+    MandaRuinsEvent0E_StartAndPlacePlayer,
+    RunEventTimelineDimOnSkip,
+    MandaRuinsEvent0E_LoadSceneDataAndFinish,
+};

@@ -1,5 +1,5 @@
-#include "ps1_libds.h"
 #include "main_disc_volume.h"
+#include "ps1_libds.h"
 
 /* 0x8001B254 */
 void FadeDiscVolumeToZero(int volume)

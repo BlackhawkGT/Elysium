@@ -1,9 +1,11 @@
-#include "sera_sweeping_beam.h"
-#include "state_tables.h"
-#include "game_globals.h"
+#include "collision_shape.h"
 #include "game_functions.h"
+#include "game_globals.h"
 #include "object_state_dispatch.h"
 #include "scalar_types.h"
+#include "sera_beam_colors.h"
+#include "sera_sweeping_beam.h"
+#include "state_tables.h"
 
 /* 0x8010148C */
 SeraSweepingBeamState g_seraSweepingBeamStates[] = {
@@ -49,3 +51,9 @@ uint8_t g_seraSweepingBeamWidths[4] = {
     48,
 };
 #endif
+
+/* 0x800FD878 */
+uint32_t g_seraSweepingBeamHeadColors[2] = { 0xffffff, 0xff0000 };
+
+/* 0x80101480 */
+CollisionShape g_seraSweepingBeamSpawnChildRingCollisionShape = { -32, 32, -32, 32, -32, 32 };

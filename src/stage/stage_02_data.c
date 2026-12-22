@@ -1,3 +1,4 @@
+#include "area_camera.h"
 #include "background_layer_data.h"
 #include "callback_adapters.h"
 #include "entity.h"
@@ -7,16 +8,15 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
+#include "map_render_settings.h"
 #include "microphone.h"
+#include "player.h"
+#include "scalar_types.h"
 #include "stage_02.h"
 #include "stage_tables.h"
 #include "state_tables.h"
 #include "storm_lightning_states.h"
-#include "scalar_types.h"
 
-#include "player.h"
-#include "area_camera.h"
-#include "map_render_settings.h"
 void UpdateBluecher_OpeningPart1(Actor *self);
 void UpdateBarrell_OpeningPart1(Actor *self);
 void UpdateSulphurBottomSailor_OpeningPart1(Actor *self);
@@ -116,13 +116,6 @@ UnitFunc g_stage02UnitTypes[] = {
 SmallEntityFunc g_stage02SmallTypes[] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, UpdateWhiteFlash,
 };
-
-extern ModelFunc g_stage02ModelType12Subtypes[];
-extern ModelFunc g_stage02ModelType14Subtypes[];
-extern ModelFunc g_stage02ModelType15Subtypes[];
-extern ModelFunc g_stage02ModelType16Subtypes[];
-extern ModelFunc g_stage02KtoxAirshipSubtypes[];
-extern ModelFunc g_stage02ModelType34Subtypes[];
 
 /* 0x800F0670 */
 ModelFunc *g_stage02ModelTypes[53] = {

@@ -1,11 +1,11 @@
+#include "area_camera.h"
 #include "background_layer_data.h"
 #include "entity_spawn.h"
+#include "map_render_settings.h"
 #include "player.h"
+#include "scalar_types.h"
 #include "stage_57.h"
 #include "stage_tables.h"
-#include "area_camera.h"
-#include "map_render_settings.h"
-#include "scalar_types.h"
 
 /* 0x800E7E20 */
 /* Unused actor type 0 has one null subtype. */

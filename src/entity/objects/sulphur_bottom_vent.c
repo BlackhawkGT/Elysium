@@ -35,3 +35,17 @@ void SulphurBottomVent_RunVariantSceneStep(Model *self)
 {
     g_sulphurBottomVentSceneSteps[self->variant][g_eventSceneStep](self);
 }
+
+extern ModelFunc g_sulphurBottomVentStates[];
+extern uint8_t *g_sulphurBottomVentData;
+
+/* 0x800ED6A8 */
+void UpdateSulphurBottomVent(Model *self)
+{
+    g_sulphurBottomVentData = (uint8_t *)&self->data;
+    self->previousPosition = self->position.coordinates;
+    SAVE_PREVIOUS_FACING(self);
+    self->wasAirborne = self->airborne;
+    self->wasOnEntity = self->onEntity;
+    g_sulphurBottomVentStates[self->state](self);
+}

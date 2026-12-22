@@ -4,42 +4,42 @@
 #include "controller.h"
 #include "effect_sprite.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "item_ids.h"
 #include "items.h"
+#include "main_calls.h"
 #include "main_disc.h"
+#include "main_resource_updates.h"
+#include "main_state_words.h"
+#include "main_video_task.h"
 #include "menu_functions.h"
 #include "message_functions.h"
 #include "message_ids.h"
+#include "model_part_transform_views.h"
 #include "player.h"
 #include "player_functions.h"
+#include "player_struct.h"
 #include "player_views.h"
 #include "render_functions.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "scene_script.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
 #include "units.h"
 #include "world_units.h"
-#include "player_struct.h"
-#include "scene_script.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "game_bin_functions.h"
-#include "main_calls.h"
-#include "main_resource_updates.h"
-#include "main_state_words.h"
-#include "main_video_task.h"
-#include "model_part_transform_views.h"
 
 /* 0x800F4820 */
 void SaulKadaRuinsEvent2F_SignalWojigaironToStomp(EventScene *scene)
@@ -318,3 +318,16 @@ EntitySpawn g_saulKadaRuinsEvent2FMessageTrigger[1] = {
     { ENTITY_ACTIVE, 3, SPAWN_SMALL, 0x02, 0x1B, 0, 7, 0, { MESSAGE_SAUL_KADA_RUINS_D_KEY_ON_SCANNER, 0, 13, 0 }, 1005, -1, -1, 0x585 },
 };
 /* clang-format on */
+
+/* 0x800F499C */
+void SaulKadaRuinsEvent2F_PlacePlayer(EventScene *scene)
+{
+    Player *player = &g_player;
+    if (scene->cueTime == 1) {
+        FIObjectPlaced(&g_player); /* frame interpolation */
+        player->position.components.x.value = 0xfc000000;
+        player->position.components.y.value = 0;
+        player->position.components.z.value = 0xf8000000;
+        player->rotation.heading = 2048;
+    }
+}

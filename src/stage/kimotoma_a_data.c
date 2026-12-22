@@ -1,6 +1,6 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
 #include "auto_nav.h"
+#include "background_layer_data.h"
 #include "entity.h"
 #include "entity_pool_updates.h"
 #include "entity_spawn.h"
@@ -96,13 +96,6 @@ StageAreaUpdate g_kimotomaAAreaUpdatesStory0To11[] = {
     DoNothing,
     DoNothing,
 };
-
-extern ActorFunc g_kimotomaATownspersonSubtypes[];
-extern ActorFunc g_kimotomaATownspersonTalkingNpcSubtypes[];
-extern ActorFunc g_kimotomaAServbotSubtypes[];
-extern ActorFunc g_kimotomaALeopordoSubtypes[];
-extern ActorFunc g_kimotomaAMachineGunCannonSubtypes[];
-extern ModelFunc g_kimotomaARisingSmokeSubtypes[];
 
 /* 0x800F6354 in DAT/ST2901T.BIN */
 ActorFunc *g_kimotomaAActorTypes[32] = {

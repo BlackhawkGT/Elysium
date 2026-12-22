@@ -1,9 +1,9 @@
 #include "collision_shape.h"
 #include "entity_helpers.h"
-#include "sharukurusu_states.h"
-#include "state_tables.h"
 #include "game_functions.h"
 #include "scalar_types.h"
+#include "sharukurusu_states.h"
+#include "state_tables.h"
 
 void Sharukurusu_Init(Actor *self);
 void Sharukurusu_RunStep(Actor *self);

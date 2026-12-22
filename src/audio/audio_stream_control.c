@@ -1,10 +1,9 @@
-#include "ps1_libspu.h"
-
-#include "ps1_libapi.h"
 #include "audio_data.h"
 #include "audio_sample_records.h"
 #include "main_resource_selection.h"
 #include "main_threads.h"
+#include "ps1_libapi.h"
+#include "ps1_libspu.h"
 
 /* Stops the hardware voices with interrupts locked. */
 /* 0x80021148 */

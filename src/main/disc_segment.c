@@ -1,5 +1,5 @@
-#include "main_disc_segment.h"
 #include "game_globals.h"
+#include "main_disc_segment.h"
 
 /* 0x8001B9D8 */
 const MainDiscSegment *GetDiscSegment(uint32_t clip)

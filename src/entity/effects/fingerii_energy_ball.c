@@ -1,8 +1,9 @@
 #include "angles.h"
 #include "entity.h"
-#include "flag_names.h"
+#include "entity_allocators.h"
 #include "fingerii_energy_ball.h"
 #include "fingerii_energy_ring.h"
+#include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "hit_record.h"
@@ -12,9 +13,8 @@
 #include "random.h"
 #include "scalar_types.h"
 #include "scene_objects.h"
-#include "struct_copies.h"
 #include "sound_names.h"
-#include "entity_allocators.h"
+#include "struct_copies.h"
 
 /* 0x800F5088 */
 void UpdateFingeriiEnergyBall(SceneObject *self)

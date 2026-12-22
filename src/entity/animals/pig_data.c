@@ -1,8 +1,8 @@
-#include "pig_update.h"
-#include "game_globals.h"
-#include "state_tables.h"
 #include "collision_shape.h"
+#include "game_globals.h"
+#include "pig_update.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void Pig_Init(Actor *self);
 void Pig_RunStepUntilLifted(Actor *self);

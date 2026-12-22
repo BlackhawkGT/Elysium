@@ -1,21 +1,25 @@
-#include "frame_counter.h"
 #include "angles.h"
 #include "callbacks_entity.h"
 #include "dialogue_event.h"
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
 #include "entity_stats.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "hangekal.h"
 #include "hangekal_callbacks.h"
+#include "long_vector_views.h"
 #include "map_collision_ahead.h"
 #include "menu_data.h"
+#include "message_ids.h"
 #include "minimap_runtime_state.h"
 #include "models_misc.h"
 #include "player.h"
@@ -30,6 +34,8 @@
 #include "scene_spawn_helpers.h"
 #include "sera.h"
 #include "shop_menu.h"
+#include "ps1_libc.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_spawn_record_views.h"
 #include "state_tables.h"
@@ -38,10 +44,6 @@
 #include "world_functions.h"
 #include "world_units.h"
 #include "wrapped_weapon_updates.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
-#include "message_ids.h"
 void Hangekal_CheckPlayerNear();
 
 
@@ -842,3 +844,360 @@ CollisionShape g_hangekalVariant1CollisionShape = { -42, 42, -56, 0, -42, 42 };
 int16_t g_unusedHangekalVariant1Data[8] = {
     7740, 23100, 7740, 23100, 15390, 15450, 15390, 15450,
 };
+
+/* 0x800F1E88 */
+void Hangekal_Carried(Actor *self, HangekalData *data)
+{
+    short wiggleTimer;
+    int release;
+    uint32_t random;
+    LongVectorHalves throwVelocity;
+    Player *player = &g_player;
+    if (self->phase == 0) {
+        self->animation = 2;
+        random = g_randomSeed;
+        random = g_randomSeed = (random * 2 + (random >> 31) + 1) ^ RANDOM_SEED_XOR;
+        data->timer = (random & 7) + 12;
+        self->phase++;
+    }
+    PlaceLiftedEntity((struct EntityBody *)self, 0, 0, 0);
+    wiggleTimer = (short)((uint16_t)data->timer - 1);
+    data->timer = wiggleTimer;
+    if (wiggleTimer == -1) {
+        random = g_randomSeed;
+        random = g_randomSeed = (random * 2 + (random >> 31) + 1) ^ RANDOM_SEED_XOR;
+        data->timer = (random & 7) + 12;
+    }
+    release = GetLiftedEntityRelease(self);
+    if (release != 0) {
+        data->status = data->status & ~HANGEKAL_CARRIED;
+        if (release == 1) {
+            BuildOrientationFromVector(&throwVelocity.vector, 0, -576, -1024);
+            self->velocity.y = throwVelocity.halves.y.low;
+            self->velocity.z = throwVelocity.halves.z.low;
+            data->status |= HANGEKAL_THROWN;
+        } else {
+            self->velocity.y = -512;
+            self->velocity.z = -256;
+        }
+        self->rotation.heading = player->rotation.heading;
+        self->airborne = 1;
+        SetEntityPrevPositionToPlayer((struct EntityBody *)self);
+        self->step = 1;
+        ENTITY_RESET_PHASE(self);
+        Hangekal_MoveWithWallBounce(self, data);
+    }
+}
+
+/* 0x800F2CC0 */
+void Hangekal_Variant1_RunAway(Actor *self, HangekalData *data)
+{
+    int targetHeading;
+    int turnLeft;
+    int openDirections;
+    Unit *effect;
+    switch (self->phase) {
+        case 0:
+            self->velocity.y = 0;
+            self->velocity.z = -960;
+            self->acceleration.z = -40;
+            self->animation = 1;
+            g_randomSeed = ((g_randomSeed * 2 + (g_randomSeed >> 31) + 1) ^ RANDOM_SEED_XOR);
+            data->timer = g_hangekalVariant1RunTimes[g_randomSeed & 0xf];
+            if (self->subPhase) {
+                self->phase = 2;
+            } else {
+                self->phase = 1;
+            }
+            self->subPhase = 0;
+            break;
+        case 1:
+            targetHeading = GetHeadingTo(&g_player.position.coordinates, &self->position.coordinates) + ANGLE_180;
+            data->randomTurn = (g_randomSeed = ((g_randomSeed * 2 + (g_randomSeed >> 31) + 1) ^ RANDOM_SEED_XOR)) & 7;
+            if ((data->randomTurn & 6) == 0) {
+                data->targetHeading = targetHeading;
+            } else if (data->randomTurn & 1) {
+                data->targetHeading = targetHeading - ANGLE_45;
+            } else {
+                data->targetHeading = targetHeading + ANGLE_45;
+            }
+            self->phase = 4;
+            break;
+        case 2:
+            data->randomTurn = (g_randomSeed = ((g_randomSeed * 2 + (g_randomSeed >> 31) + 1) ^ RANDOM_SEED_XOR)) & 7;
+            if ((data->randomTurn & 6) == 0) {
+                data->targetHeading = self->rotation.heading;
+            } else if (data->randomTurn & 1) {
+                data->targetHeading = self->rotation.heading - ANGLE_45;
+            } else {
+                data->targetHeading = self->rotation.heading + ANGLE_45;
+            }
+            self->phase = 4;
+            self->subPhase = 1;
+            break;
+        case 4:
+            turnLeft = TurnEntityTowardNoSnap((struct EntityBody *)self, data->targetHeading, 32);
+            if (turnLeft < 0) {
+                turnLeft = -turnLeft;
+            }
+            if (turnLeft < 32) {
+                self->velocity.z = -640;
+                self->phase = 7;
+            }
+            break;
+        case 5:
+            turnLeft = TurnEntityTowardNoSnap((struct EntityBody *)self, data->targetHeading, 128);
+            if (turnLeft < 0) {
+                turnLeft = -turnLeft;
+            }
+            if (turnLeft < 128) {
+                self->velocity.z = -640;
+                self->phase = 7;
+            }
+            break;
+        case 7:
+            if ((self->mapCollision & COLLISION_WALL) != 0) {
+                targetHeading = GetHeadingTo(&g_player.position.coordinates, &self->position.coordinates) + ANGLE_180;
+                g_randomSeed = ((g_randomSeed * 2 + (g_randomSeed >> 31) + 1) ^ RANDOM_SEED_XOR);
+                data->randomTurn = 1 << (g_randomSeed & 3);
+                self->phase = 4;
+                openDirections = 0;
+                if ((TestMoveAhead(self, self->rotation.heading + ANGLE_45, 48) & COLLISION_WALL) == 0) {
+                    openDirections = 1;
+                }
+                if ((TestMoveAhead(self, self->rotation.heading, 48) & COLLISION_WALL) == 0) {
+                    openDirections |= 2;
+                }
+                if ((TestMoveAhead(self, self->rotation.heading - ANGLE_45, 48) & COLLISION_WALL) == 0) {
+                    openDirections |= 4;
+                }
+                if (openDirections != 0) {
+                    if (openDirections == 5) {
+                        self->rotation.heading += ANGLE_180;
+                        self->velocity.y = -578;
+                        self->velocity.z = -1184;
+                        self->airborne = 1;
+                        data->targetHeading = self->rotation.heading;
+                        self->animation = 4;
+                        self->state = 1;
+                        self->step = openDirections;
+                        self->phase = 1;
+                    } else if (openDirections & 1) {
+                        targetHeading = self->rotation.heading + 768;
+                    } else if (openDirections & 4) {
+                        targetHeading = self->rotation.heading - 768;
+                    }
+                } else {
+                    targetHeading = self->rotation.heading + ((data->randomTurn & 4) ? 1792 : -1792);
+                    self->velocity.z = -80;
+                    self->phase = 5;
+                    data->timer = 1;
+                }
+                data->targetHeading = targetHeading & ANGLE_MASK;
+            } else {
+                if (data->timer-- == 0) {
+                    g_randomSeed = ((g_randomSeed * 2 + (g_randomSeed >> 31) + 1) ^ RANDOM_SEED_XOR);
+                    data->timer = g_hangekalVariant1RunTimes[g_randomSeed & 0xf];
+                    self->phase = 2;
+                }
+                if (self->subPhase != 0 &&
+                    GetDistanceXZ(&self->position.coordinates, &g_player.position.coordinates) > 3072) {
+                    self->phase = 10;
+                }
+            }
+            break;
+        case 10:
+            self->velocity.z -= self->acceleration.z;
+            if (self->velocity.z >= -64) {
+                self->velocity.z = -64;
+                data->targetHeading =
+                    (g_randomSeed = ((g_randomSeed * 2 + (g_randomSeed >> 31) + 1) ^ RANDOM_SEED_XOR)) & ANGLE_MASK;
+                self->phase++;
+            }
+            break;
+        case 11:
+            turnLeft = TurnEntityTowardNoSnap((struct EntityBody *)self, data->targetHeading, 128);
+            if (turnLeft < 0) {
+                turnLeft = -turnLeft;
+            }
+            if (turnLeft < 128) {
+                self->step = 0;
+                self->phase = 0;
+            }
+            break;
+    }
+    if ((g_frameCounter & 0xf) == 0) {
+        g_randomSeed = ((g_randomSeed * 2 + (g_randomSeed >> 31) + 1) ^ RANDOM_SEED_XOR);
+        if (g_randomSeed & 1) {
+            PlaySoundAt(SOUND_HANGEKAL_RUN, &self->position.coordinates);
+        }
+    }
+    switch (self->phase) {
+        case 1:
+        case 2:
+        case 4:
+        case 10:
+            if (g_frameCounter & 1) {
+                effect = CreateCommonUnit();
+                if (effect != 0) {
+                    effect->flags = 1;
+                    effect->type = 0;
+                    effect->variant = 3;
+                    effect->spawnFlags |= 5;
+                    effect->position.x = self->position.components.x.parts.units;
+                    effect->position.y = self->position.components.y.parts.units;
+                    effect->position.z = self->position.components.z.parts.units;
+                    effect->spawn.values.spawnValue = 0x40;
+                }
+            }
+            break;
+    }
+    self->rotation.heading &= ANGLE_MASK;
+    data->targetHeading &= ANGLE_MASK;
+    MoveEntityLocal((struct EntityBody *)self, 0, self->velocity.y, self->velocity.z);
+}
+
+/* 0x80103894 */
+signed char g_hangekalVariant1RunTimes[16] = {
+    30, 15, 30, 45, 30, 15, 30, 45, 15, 30, 45, 30, 15, 30, 45, 30,
+};
+
+/* 0x800F1CD4 */
+void Hangekal_FacePlayerAndLeap(Actor *self, HangekalData *data)
+{
+    int turnLeft;
+    int heading;
+    switch ((uint8_t)self->phase) {
+        case 0:
+            self->animation = 0;
+            self->velocity.y = 0;
+            self->velocity.z = 0;
+            heading = GetHeadingTo(&g_player.position.coordinates, &self->position.coordinates);
+            data->targetHeading = (short)heading;
+            self->phase++;
+            break;
+        case 1:
+            turnLeft = TurnEntityToward((struct EntityBody *)self, (int)data->targetHeading, 384);
+            if (turnLeft < 0) {
+                turnLeft = -turnLeft;
+            }
+            if (turnLeft < 32) {
+                self->animation = 8;
+                self->phase++;
+            }
+            break;
+        case 2:
+            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
+                self->animation = 9;
+                self->velocity.y = -768;
+                self->velocity.z = -952;
+                self->phase++;
+            }
+            break;
+        case 3:
+            if ((self->airborne == 0) && (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0)) {
+                self->animation = 10;
+                self->velocity.y = 0;
+                self->velocity.z = 0;
+                self->phase++;
+            }
+            break;
+        case 4:
+            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
+                data->status &= ~(HANGEKAL_STARTLED | HANGEKAL_HIT_HEAVY | HANGEKAL_LONG_HIT_COOLDOWN);
+                self->step = 3;
+                ENTITY_RESET_PHASE(self);
+            }
+    }
+    MoveEntityLocal((struct EntityBody *)self, 0, (int)self->velocity.y, (int)self->velocity.z);
+}
+
+/* 0x800F32F8 */
+void Hangekal_Variant1_HopInSurprise(Actor *self, HangekalData *data)
+{
+    uint32_t random;
+    switch (self->phase) {
+        case 0:
+            self->velocity.y = 0;
+            self->velocity.z = 0;
+            self->animation = 0;
+            data->targetHeading = GetHeadingTo(&g_player.position.coordinates, &self->position.coordinates);
+            PlaySoundAt(SOUND_HANGEKAL_CRY, &self->position.coordinates);
+            self->phase++;
+            break;
+        case 1:
+            TurnEntityToward((struct EntityBody *)self, data->targetHeading, 384);
+            self->animation = 3;
+            self->phase++;
+            break;
+        case 2:
+            if ((signed char)self->animationPose == 4) {
+                self->velocity.y = -1008;
+                self->phase++;
+            }
+            break;
+        case 3:
+            if (self->airborne != 0)
+                break;
+            self->phase++;
+        case 4:
+            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
+                self->animation = 0;
+                random = NEXT_RANDOM_SEED2(g_randomSeed);
+                g_randomSeed = random;
+                data->randomTurn = (uint8_t)(0xaaaaaaaa >> (random & 0x1f)) & 1;
+                data->targetHeading = (self->rotation.heading ^ ANGLE_180) + (rand() & 0xff) - 128;
+                self->phase++;
+            }
+            break;
+        case 5:
+            if (TurnEntityToward((struct EntityBody *)self, data->targetHeading, 384) == 0) {
+                self->step = 3;
+                ENTITY_RESET_PHASE(self);
+            }
+    }
+    MoveEntityLocal((struct EntityBody *)self, 0, self->velocity.y, self->velocity.z);
+}
+
+/* 0x800F2028 */
+void Hangekal_MoveWithWallBounce(Actor *self, HangekalData *data)
+{
+    short heading;
+    if (((self->entityCollision & COLLISION_WALL) != 0) && ((data->status & HANGEKAL_BOUNCES_OFF_WALLS) != 0)) {
+        ReflectAnglesOnCollision(&self->rotation, self->entityCollision);
+        data->status = data->status & ~HANGEKAL_BOUNCES_OFF_WALLS;
+        self->velocity.z = self->velocity.z >> 1;
+    }
+    switch (self->phase) {
+        case 0:
+            if ((data->hit.flags & HIT_BODY) != 0) {
+                self->rotation.heading = self->rotation.heading + ANGLE_180 & ANGLE_MASK;
+                AllocateAuxRuntimeRecord(2, self->position.components.x.parts.units,
+                                         self->position.components.y.parts.units,
+                                         self->position.components.z.parts.units);
+            }
+            if (self->airborne == 0) {
+                self->velocity.y = 0;
+                self->velocity.z = self->velocity.z >> 1;
+                self->phase++;
+            }
+            break;
+        case 1:
+            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
+                heading = self->rotation.heading;
+                self->animation = 6;
+                ENTITY_START_STATE(self, 1);
+                self->rotation.heading = heading + ANGLE_90 & ANGLE_MASK;
+                data->recentHits = 0;
+                data->status &=
+                    ~(HANGEKAL_THROWN | HANGEKAL_STARTLED | HANGEKAL_HIT_HEAVY | HANGEKAL_LONG_HIT_COOLDOWN);
+                self->step = 6;
+                ENTITY_RESET_PHASE(self);
+            }
+            break;
+    }
+    MovePositionAtHeading(&self->position.coordinates, (int)self->rotation.heading, 0, (int)self->velocity.y,
+                          (int)self->velocity.z);
+    data->status |= HANGEKAL_BOUNCES_OFF_WALLS;
+    Hangekal_MoveWithCollision(self, data);
+}

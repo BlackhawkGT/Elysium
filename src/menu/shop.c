@@ -1,40 +1,47 @@
-#include "frame_counter.h"
-#include "message_ids.h"
-#include "ps1_libgpu.h"
+#include "animation_pose_build.h"
+#include "callbacks_entity.h"
+#include "draw_env.h"
 #include "entity.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "flutter_event_74_steps.h"
+#include "frame_counter.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "gameplay_state.h"
+#include "gpu_primitives.h"
+#include "item_ids.h"
 #include "items.h"
+#include "libgpu.h"
+#include "main_draw_commands.h"
+#include "menu_data.h"
+#include "menu_drawing_data.h"
+#include "menu_functions.h"
 #include "menus.h"
+#include "message_data.h"
+#include "message_flags.h"
+#include "message_format.h"
 #include "message_functions.h"
+#include "message_ids.h"
 #include "packet_tags.h"
+#include "player_struct.h"
+#include "position_math_functions.h"
+#include "save_state_views.h"
 #include "scalar_types.h"
 #include "shop_menu.h"
+#include "shop_price_text.h"
+#include "shop_scene_steps.h"
 #include "shop_tables.h"
+#include "ps1_libgpu.h"
+#include "texture_pages.h"
 #include "townsperson.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "menu_data.h"
-#include "item_ids.h"
-#include "menu_functions.h"
-#include "player_struct.h"
-#include "draw_env.h"
-#include "gameplay_state.h"
-#include "save_state_views.h"
-#include "gpu_primitives.h"
-#include "libgpu.h"
-#include "main_draw_commands.h"
-#include "menu_drawing_data.h"
-#include "message_data.h"
-#include "message_format.h"
-#include "shop_price_text.h"
-#include "texture_pages.h"
-#include "game_bin_functions.h"
-#include "message_flags.h"
+
+void RefreshShopSoldOutFlags(ShopMenu *shopMenu);
 
 /* 0x800EBBC4 */
 void ShowShopMessageAndEndScene(EventScene *scene)
@@ -569,3 +576,246 @@ void RunShopSceneUntilClosed(EventScene *scene)
     }
     AdvanceEventSceneTimeline();
 }
+
+/* 0x800EBADC */
+void OpenShopScene(EventScene *scene)
+{
+    ShopMenu *menu = &g_shopMenu;
+    SetMessageGlobalModeFlags(2);
+    BeginEventSceneTimeline(g_shopSceneSetup, g_shopSceneTimeline);
+    ResetSceneViewState();
+    AdvanceEventSceneTimeline();
+    ZeroWordRange(menu, &menu->price);
+    if (IsGameFlagSet(FLAG_SECOND_SHOP_REQUESTED) != 0) {
+        menu->shopIndex = 1;
+    } else {
+        menu->shopIndex = 0;
+    }
+    AddShopStockForProgress(menu);
+    RefreshShopSoldOutFlags(menu);
+    EVENT_START_STEP(scene, 1);
+}
+
+/* JP 0x800F1514; US 0x800F1820 in DAT/ST0AT.BIN */
+EventStep g_shopSceneTimeline[2] = {
+    { 0, 0, -1, RunShopMenuState },
+    { 0xff, 0, 0, 0 },
+};
+
+/* JP 0x800F1524; US 0x800F1830 in DAT/ST0AT.BIN */
+/* The last of the door scenes' camera views (pitch, heading from the player, distance). */
+PaddedShortVector g_unusedShopSceneCameraViews[1] = {
+    { 208, 2048, 800, 0 },
+};
+
+/* 0x800EDDB4 */
+void RefreshShopSoldOutFlags(ShopMenu *shopMenu)
+{
+    int index;
+    /* Each equipment kind starts at 1: its first item is the empty slot, cleared at the end. */
+    index = 1;
+    do {
+        if (IsGameFlagSet(index + (ITEM_FLAG_BASE + ITEM_FIRST_BUSTER_PART)) &&
+            IsGameFlagSet(index + (SHOP_STOCK_FLAG_BASE + ITEM_FIRST_BUSTER_PART)))
+            ClearGameFlag(index + (SHOP_STOCK_FLAG_BASE + ITEM_FIRST_BUSTER_PART));
+        index++;
+    } while (index < ITEM_FIRST_HELMET - ITEM_FIRST_BUSTER_PART);
+    index = 1;
+    do {
+        if (IsGameFlagSet(index + (ITEM_FLAG_BASE + ITEM_FIRST_HELMET)) &&
+            IsGameFlagSet(index + (SHOP_STOCK_FLAG_BASE + ITEM_FIRST_HELMET)))
+            ClearGameFlag(index + (SHOP_STOCK_FLAG_BASE + ITEM_FIRST_HELMET));
+        index++;
+    } while (index < ITEM_FIRST_ARMOR - ITEM_FIRST_HELMET);
+    index = 1;
+    do {
+        if (IsGameFlagSet(index + (ITEM_FLAG_BASE + ITEM_FIRST_ARMOR)) &&
+            IsGameFlagSet(index + (SHOP_STOCK_FLAG_BASE + ITEM_FIRST_ARMOR)))
+            ClearGameFlag(index + (SHOP_STOCK_FLAG_BASE + ITEM_FIRST_ARMOR));
+        index++;
+    } while (index < ITEM_FIRST_SHOES - ITEM_FIRST_ARMOR);
+    index = 1;
+    do {
+        if (IsGameFlagSet(index + (ITEM_FLAG_BASE + ITEM_FIRST_SHOES)) &&
+            IsGameFlagSet(index + (SHOP_STOCK_FLAG_BASE + ITEM_FIRST_SHOES)))
+            ClearGameFlag(index + (SHOP_STOCK_FLAG_BASE + ITEM_FIRST_SHOES));
+        index++;
+    } while (index < ITEM_FIRST_KEY - ITEM_FIRST_SHOES);
+    index = 0;
+    do {
+        if (IsGameFlagSet(index + (ITEM_FLAG_BASE + ITEM_ENERGY_CANTEEN)) &&
+            IsGameFlagSet(index + (SHOP_STOCK_FLAG_BASE + ITEM_ENERGY_CANTEEN)))
+            ClearGameFlag(index + (SHOP_STOCK_FLAG_BASE + ITEM_ENERGY_CANTEEN));
+        index++;
+    } while (index < 120);
+    index = 0;
+    do {
+        UpdateShopItemSoldOut(shopMenu, (int16_t)(index + SHOP_SPECIAL_FIRST));
+        index++;
+    } while (index < SHOP_SPECIAL_COUNT);
+    ClearGameFlag(ITEM_FLAG_BASE + ITEM_NO_BUSTER_PART);
+    ClearGameFlag(ITEM_FLAG_BASE + ITEM_NO_HELMET);
+    ClearGameFlag(ITEM_FLAG_BASE + ITEM_NO_ARMOR);
+    ClearGameFlag(ITEM_FLAG_BASE + ITEM_NO_SHOES);
+    ClearGameFlag(SHOP_STOCK_FLAG_BASE + ITEM_NO_BUSTER_PART);
+    ClearGameFlag(SHOP_STOCK_FLAG_BASE + ITEM_NO_HELMET);
+    ClearGameFlag(SHOP_STOCK_FLAG_BASE + ITEM_NO_ARMOR);
+    ClearGameFlag(SHOP_STOCK_FLAG_BASE + ITEM_NO_SHOES);
+}
+
+extern ShopMenuStateHandler g_shopMenuStates[4];
+
+/* 0x800EBD08 */
+void RunShopMenuState(EventScene *scene)
+{
+    uint8_t step = g_shopMenu.progress.values.mode;
+    g_shopMenuStates[step](scene, &g_shopMenu);
+}
+
+/* 0x800EBF08 */
+void ShopMenu_Buy(struct EventScene *unused, ShopMenu *shopMenu)
+{
+    /* Buying and selling share this page table. */
+    g_shopMenuPages[shopMenu->progress.values.page](shopMenu);
+}
+
+/* 0x800EBF48 */
+void ShopMenu_Sell(struct EventScene *unused, ShopMenu *shopMenu)
+{
+    /* Buying and selling share this page table. */
+    g_shopMenuPages[shopMenu->progress.values.page](shopMenu);
+}
+
+/* 0x800F16AC */
+ShopMenuPageHandler g_shopMenuPages[3] = { ShopMenu_ShowIntro, UpdateShopMenu, UpdateShopMenu };
+
+/* 0x800EE25C */
+void UpdateShopItemSoldOut(ShopMenu *shop, short item)
+{
+    Player *player = &g_player;
+    switch (item) {
+        case SHOP_SPECIAL_FIRST:
+            if ((((int)(int16_t)player->maxLife - 80) >> 4) >= 5) {
+                ClearGameFlag(SHOP_SPECIAL_FLAG_BASE);
+            }
+            break;
+        case SHOP_SPECIAL_FIRST + 1:
+            if (IsGameFlagSet(ITEM_FLAG_BASE + ITEM_ENERGY_CANTEEN) != 0) {
+                if ((signed char)g_saveGameplayState.energyCanteenCapacity >= 99) {
+                    ClearGameFlag(SHOP_SPECIAL_FLAG_BASE + 1);
+                    return;
+                }
+                SetGameFlag(SHOP_SPECIAL_FLAG_BASE + 1);
+                return;
+            }
+            ClearGameFlag(SHOP_SPECIAL_FLAG_BASE + 1);
+            return;
+        case SHOP_SPECIAL_FIRST + 2:
+            if (IsGameFlagSet(ITEM_FLAG_BASE + ITEM_MEDICINE_BOTTLE) != 0) {
+                if ((signed char)g_saveGameplayState.medicineCapacity >= 99) {
+                    ClearGameFlag(SHOP_SPECIAL_FLAG_BASE + 2);
+                    return;
+                }
+                SetGameFlag(SHOP_SPECIAL_FLAG_BASE + 2);
+                return;
+            }
+            ClearGameFlag(SHOP_SPECIAL_FLAG_BASE + 2);
+            return;
+    }
+}
+
+/* 0x800EDF8C */
+void BuyShopItem(ShopMenu *shop, short item)
+{
+    int price;
+    int level;
+    int itemFlag;
+    short maxLife;
+    Player *player = &g_player;
+    price = GetShopPrice(item, 1);
+    AddZenny(-(uint32_t)price);
+    if (item >= ITEM_FLAG_BASE + ITEM_FIRST_BUSTER_PART && item < SHOP_SPECIAL_FIRST) {
+        itemFlag = item;
+        ClearGameFlag(itemFlag + (SHOP_STOCK_FLAG_BASE - ITEM_FLAG_BASE));
+        SetGameFlag(itemFlag);
+        switch (itemFlag) {
+            case ITEM_FLAG_BASE + ITEM_ENERGY_CANTEEN:
+                g_saveGameplayState.energyCanteenCapacity = 5;
+                g_saveGameplayState.energyCanteenCharge = 5;
+                return;
+            case ITEM_FLAG_BASE + ITEM_MEDICINE_BOTTLE:
+                g_saveGameplayState.medicineCapacity = 3;
+                g_saveGameplayState.medicineDoses = 3;
+                return;
+            case ITEM_FLAG_BASE + ITEM_TOILET_CLEANER:
+                AdjustUpgradeCostMeter(1000);
+                ClearGameFlag(itemFlag);
+                SetGameFlag(FLAG_FLUTTER_HAS_TOILET_CLEANER);
+                return;
+            case ITEM_FLAG_BASE + ITEM_HOUSEPLANT:
+                AdjustUpgradeCostMeter(1000);
+                ClearGameFlag(itemFlag);
+                SetGameFlag(FLAG_FLUTTER_HAS_HOUSEPLANT);
+                return;
+            case ITEM_FLAG_BASE + ITEM_COMIC_BOOK:
+                AdjustUpgradeCostMeter(1000);
+                ClearGameFlag(itemFlag);
+                SetGameFlag(FLAG_FLUTTER_HAS_COMIC_BOOK);
+                return;
+            case ITEM_FLAG_BASE + ITEM_VASE:
+                AdjustUpgradeCostMeter(1000);
+                ClearGameFlag(itemFlag);
+                SetGameFlag(FLAG_FLUTTER_HAS_VASE);
+                return;
+            case ITEM_FLAG_BASE + ITEM_WALLPAPER:
+                AdjustUpgradeCostMeter(10000);
+                ClearGameFlag(itemFlag);
+                SetGameFlag(FLAG_FLUTTER_HAS_WALLPAPER);
+                return;
+            case ITEM_FLAG_BASE + ITEM_PAINTING:
+                AdjustUpgradeCostMeter(1000);
+                ClearGameFlag(itemFlag);
+                SetGameFlag(FLAG_FLUTTER_HAS_PAINTING);
+                return;
+            case ITEM_FLAG_BASE + ITEM_GAME_CARTRIDGE:
+                AdjustUpgradeCostMeter(1000);
+                ClearGameFlag(itemFlag);
+                SetGameFlag(FLAG_FLUTTER_HAS_GAME_CARTRIDGE);
+                return;
+        }
+    } else {
+        switch (item) {
+            case SHOP_SPECIAL_FIRST:
+                maxLife = player->maxLife;
+                level = (maxLife - 80) >> 4;
+                if (level >= 0 && level < 5) {
+                    player->maxLife += 16;
+                    player->life = player->maxLife;
+                }
+                break;
+            case SHOP_SPECIAL_FIRST + 1:
+                if ((signed char)g_saveGameplayState.energyCanteenCapacity < 99) {
+                    g_saveGameplayState.energyCanteenCharge = g_saveGameplayState.energyCanteenCapacity =
+                        g_saveGameplayState.energyCanteenCapacity + 1;
+                }
+                break;
+            case SHOP_SPECIAL_FIRST + 2:
+                if ((signed char)g_saveGameplayState.medicineCapacity < 99) {
+                    g_saveGameplayState.medicineDoses = g_saveGameplayState.medicineCapacity =
+                        g_saveGameplayState.medicineCapacity + 1;
+                }
+                break;
+        }
+        UpdateShopItemSoldOut(shop, item);
+        return;
+    }
+}
+
+/* 0x800EBAA0 */
+void RunShopScene(EventScene *scene)
+{
+    g_shopSceneSteps[scene->step](scene);
+}
+
+/* 0x800F1690 */
+EventSceneStepFunc g_shopSceneSteps[3] = { OpenShopScene, RunShopSceneUntilClosed, ShowShopMessageAndEndScene };

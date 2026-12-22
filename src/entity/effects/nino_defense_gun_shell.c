@@ -3,7 +3,6 @@
 #include "effect_functions.h"
 #include "effect_sprite.h"
 #include "entity.h"
-#include "player.h"
 #include "entity_views.h"
 #include "event_scene.h"
 #include "fixed_point.h"
@@ -13,15 +12,17 @@
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
 #include "hit_record.h"
-#include "packet_tags.h"
-#include "player_record.h"
-#include "scalar_types.h"
-#include "state_tables.h"
-#include "weapon_functions.h"
-#include "struct_copies.h"
 #include "nino_defense_gun_shell.h"
-#include "sound_names.h"
+#include "packet_tags.h"
+#include "player.h"
+#include "player_record.h"
 #include "position_math_functions.h"
+#include "scalar_types.h"
+#include "scene_objects.h"
+#include "sound_names.h"
+#include "state_tables.h"
+#include "struct_copies.h"
+#include "weapon_functions.h"
 
 /* 0x80104D70 */
 CollisionShape g_ninoDefenseGunShellCollisionShape = { -8, 8, -8, 8, -8, 8 };
@@ -102,4 +103,30 @@ uint32_t NinoDefenseGunShell_FlyMissile(SceneObject *self, HitRecord *hit)
         return 0;
     }
     return 2;
+}
+
+/* Object type 0x11 is the Nino defense gun's shell. */
+/* 0x800F1FB0 */
+void UpdateNinoDefenseGunShell(SceneObject *self)
+{
+    int mapHit;
+    switch ((int)g_ninoDefenseGunShellStates[self->state](self, HIT_RECORD_DATA(self))) {
+        case 0:
+            mapHit = TestEntityMapCollision(self);
+            if (mapHit < 0) {
+                QueueMapPieceHit(mapHit, (uint16_t)self->spawn.values.spawnValue2);
+                MoveEntityWithMapCollision((EntityBody *)self);
+                NinoDefenseGunShell_RemoveAfterFlight(self, 0);
+            }
+            break;
+        case 1:
+            NinoDefenseGunShell_RemoveOnHit(self, 0);
+            break;
+        case 2:
+            NinoDefenseGunShell_RemoveAfterFlight(self, 1);
+            break;
+        case 3:
+            RemoveObject(self);
+            break;
+    }
 }

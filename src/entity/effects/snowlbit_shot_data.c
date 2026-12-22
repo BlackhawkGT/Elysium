@@ -1,3 +1,4 @@
+#include "collision_shape.h"
 #include "state_tables.h"
 
 void SnowlbitShot_Init(SceneObject *self);
@@ -18,3 +19,6 @@ SceneObjectFunc g_snowlbitShotFlightSteps[2] = {
     SnowlbitShot_FollowParentPart,
     SnowlbitShot_SpinAndFly,
 };
+
+/* 0x800F9F6C in DAT/ST1001T.BIN */
+CollisionShape g_snowlbitShotCollisionShape = { -96, 96, -64, 0, -96, 96 };

@@ -1,6 +1,10 @@
 #include "callbacks.h"
 #include "callbacks_entity.h"
+#include "effect_functions.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_helpers.h"
+#include "entity_state_dispatch.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
@@ -9,23 +13,39 @@
 #include "game_macros.h"
 #include "game_records.h"
 #include "geetz_wingtip_trail_work.h"
-#include "map_piece.h"
+#include "hit_record.h"
 #include "janfoden_bomb.h"
+#include "life_and_energy.h"
+#include "map_piece.h"
 #include "player.h"
+#include "player_struct.h"
 #include "scalar_types.h"
+#include "scene_entity_functions.h"
 #include "scene_objects.h"
 #include "state_tables.h"
 #include "struct_copies.h"
-#include "effect_functions.h"
-#include "entity_helpers.h"
-#include "hit_record.h"
-#include "scene_entity_functions.h"
 #include "weapon_functions.h"
-#include "entity_state_dispatch.h"
 #include "world_functions.h"
-#include "player_struct.h"
-#include "entity_allocators.h"
-#include "life_and_energy.h"
+
+/* 0x800FB948 */
+uint32_t JanfodenBomb_MoveWithShadow(SceneObject *self)
+{
+    HoverGustaffLockOnData *data = HOVER_GUSTAFF_LOCK_ON_DATA(self);
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[16];
+
+    if ((data->hit.flags & 0xff0000) != 0 || (TestEntityMapCollision((EntityBody *)self) < 0 &&
+                                              (MoveEntityWithMapCollision((EntityBody *)self) &
+                                               (COLLISION_WALL | COLLISION_FLOOR | COLLISION_CEILING)) != 0)) {
+        ENTITY_START_STATE(self, 2);
+        return 1;
+    }
+    data->hit.flags = 0;
+    data->hit.x = self->previousPosition.x.parts.units;
+    data->hit.z = self->previousPosition.z.parts.units;
+    AddShadow((EntityBody *)self, 80, 256, 0);
+    return 0;
+}
 
 /* 0x80107048 */
 CollisionShape g_janfodenBombCollisionShapes[4] = {
@@ -40,7 +60,7 @@ void JanfodenBomb_RunFlightSteps(SceneObject *self)
 {
     self->previousPosition = self->position.coordinates;
     SAVE_PREVIOUS_FACING(self);
-    if (HoverGustaffLockOn_MoveWithShadow(self) == 0) {
+    if (JanfodenBomb_MoveWithShadow(self) == 0) {
         g_janfodenBombFlightSteps[self->step](self);
     }
 }

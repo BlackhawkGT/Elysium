@@ -1,9 +1,9 @@
 #include "entity.h"
+#include "entity_animation_functions.h"
+#include "entity_model_parts.h"
 #include "game_functions.h"
 #include "player_struct.h"
 #include "retained_part_fade.h"
-#include "entity_animation_functions.h"
-#include "entity_model_parts.h"
 
 /* 0x800EE730 */
 uint32_t FadeInActorPartsByDelay(Actor *self, short *fadeLevel)

@@ -4,6 +4,6 @@
 #include "scalar_types.h"
 #include "scene_entity_functions.h"
 
-extern uint8_t g_engurbotPickups[16];
+extern uint8_t g_darkEngurbotPickups[16];
 
 #endif

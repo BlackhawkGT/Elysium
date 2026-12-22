@@ -1,7 +1,16 @@
+#include "bola_calls.h"
+#include "bola_shared_fade.h"
+#include "boss_functions.h"
 #include "collision_shape.h"
 #include "common_unit_work.h"
+#include "drill_bon.h"
+#include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
+#include "entity_helpers.h"
 #include "entity_stats.h"
+#include "entity_variant_dispatch.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
@@ -10,15 +19,16 @@
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
 #include "machine_functions.h"
+#include "player.h"
 #include "player_struct.h"
 #include "player_views.h"
 #include "random.h"
 #include "scalar_types.h"
+#include "state_tables.h"
+#include "struct_copies.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
 
 /* 0x800EC734 */
 void GlydesAirship_NinoRoof_Init(Actor *self)
@@ -150,17 +160,6 @@ void GlydesAirship_NinoRoof_BobUpAndDown(Actor *self)
 
 /* 0x80107170 */
 CollisionShape g_glydesAirshipFlyingShipDockCollisionShape = { -16, 16, -64, 0, -16, 16 };
-
-#include "player.h"
-#include "struct_copies.h"
-#include "bola_calls.h"
-#include "bola_shared_fade.h"
-#include "boss_functions.h"
-#include "drill_bon.h"
-#include "effects_small.h"
-#include "entity_helpers.h"
-#include "entity_variant_dispatch.h"
-#include "state_tables.h"
 
 extern void (*g_glydesAirshipFlyingShipDockStates[])(Actor *self);
 

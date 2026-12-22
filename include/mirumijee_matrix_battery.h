@@ -50,6 +50,4 @@ typedef struct MatrixBatteryData {
 #define MATRIX_BATTERY_DATA(e) ((MatrixBatteryData *)&(e)->data)
 
 typedef LongVector PaddedWorldPoint;
-typedef PaddedShortVector PaddedPoint;
-
 #endif

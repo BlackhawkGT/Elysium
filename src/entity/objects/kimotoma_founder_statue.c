@@ -1,23 +1,31 @@
-#include "ps1_libgte.h"
-#include "dialogue_event.h"
-#include "entity_stats.h"
-#include "message_ids.h"
 #include "angles.h"
 #include "animation_playback.h"
+#include "callbacks_entity.h"
+#include "dialogue_event.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_model_parts.h"
+#include "entity_stats.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "founder_statue_carry.h"
 #include "founder_statue_states.h"
+#include "founder_statue_work.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "hit_record.h"
+#include "libgte.h"
+#include "message_ids.h"
 #include "object_effect_records.h"
+#include "player.h"
+#include "player_struct.h"
 #include "scalar_types.h"
 #include "ship_smoke_work.h"
+#include "ps1_libgte.h"
+#include "sound_names.h"
 #include "struct_copies.h"
 #include "world_functions.h"
-#include "entity_allocators.h"
 
 /* 0x800F747C */
 void UpdateKimotomaFounderStatue(Model *self)
@@ -162,4 +170,67 @@ void KimotomaFounderStatue_BreakIntoSmoke(Model *self)
         smoke->spawn.values.spawnValue = 256;
     }
     RemoveModel(self);
+}
+
+/* 0x800F75E4 */
+void KimotomaFounderStatue_RideOnCarrier(Model *self)
+{
+    int hit;
+    EntityMatrix *matrix;
+    MatrixCopy *partMatrix;
+    PartPosition *partPosition;
+    hit = KimotomaFounderStatue_ApplyDamage(self);
+    switch (hit) {
+        case 0:
+            self->spawn.owner->spawn.settings.spawnSetting4 &= ~2;
+            break;
+        case -1:
+            if ((self->spawn.owner->spawn.settings.spawnSetting3 & 2) == 0) {
+                g_founderStatueData->flags |= 1;
+                self->spawn.owner->spawn.settings.spawnSetting4 |= 3;
+                ENTITY_START_STATE(self, 2);
+                self->flags &= ~ENTITY_VISIBLE;
+                SetGameFlag(FLAG_KIMOTOMA_FOUNDER_STATUE_BROKEN);
+            }
+            return;
+        case 1:
+            self->spawn.owner->spawn.settings.spawnSetting4 |= 2;
+            if ((short)self->maxLife >> 1 > self->life && (g_founderStatueData->flags & 4) == 0) {
+                g_founderStatueData->flags |= 4;
+                self->spawn.owner->spawn.settings.spawnSetting4 |= 4;
+            }
+            break;
+    }
+    partMatrix = GetModelPartMatrix(self->spawn.owner, 0);
+    matrix = &self->matrix;
+    *(MatrixCopy *)&matrix->rotation = *partMatrix;
+    scaleVector.x = 4096 << (3 - g_mapScaleShift);
+    scaleVector.y = 4096 << (3 - g_mapScaleShift);
+    scaleVector.z = 4096 << (3 - g_mapScaleShift);
+    ScaleMatrix(matrix, &scaleVector);
+    ApplyMatrixSV(matrix, &g_founderStatueCarryPoint, &rotatedCarry);
+    partPosition = GetModelPartPosition(self->spawn.owner, 0);
+    self->position.components.x.value = (partPosition->x + rotatedCarry.x) << (16 - g_mapScaleShift);
+    self->position.components.y.value = (partPosition->y + rotatedCarry.y) << (16 - g_mapScaleShift);
+    self->position.components.z.value = (partPosition->z + rotatedCarry.z) << (16 - g_mapScaleShift);
+    if ((g_founderStatueData->flags & 1) == 0 && (self->spawn.owner->spawn.settings.spawnSetting3 & 2) == 0) {
+        SetKimotomaFounderStatueHitSphere(self);
+        return;
+    }
+    g_founderStatueData->hit.flags = 0;
+}
+
+/* 0x800F79F0 */
+int KimotomaFounderStatue_ApplyDamage(Model *self)
+{
+    unsigned hit = g_founderStatueData->hit.flags, damage = hit & HIT_DAMAGE;
+    if ((hit & (HIT_TOUCH | HIT_FROM_PLAYER | HIT_KNOCKDOWN | HIT_ATTACK)) && damage) {
+        self->tint = ENTITY_TINT_FLASH;
+        PlaySoundAt(SOUND_ENEMY_HIT, &self->position.coordinates);
+        if (!(g_founderStatueData->flags & 2) && AddEntityLife(self, -damage)) {
+            return -1;
+        }
+        return 1;
+    }
+    return 0;
 }

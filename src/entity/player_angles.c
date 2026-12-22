@@ -1,4 +1,3 @@
-#include "ps1_libgte.h"
 #include "entity.h"
 #include "fixed_point.h"
 #include "game_functions.h"
@@ -6,6 +5,7 @@
 #include "player_struct.h"
 #include "position_math_functions.h"
 #include "scalar_types.h"
+#include "ps1_libgte.h"
 #include "spawners.h"
 #include "struct_copies.h"
 

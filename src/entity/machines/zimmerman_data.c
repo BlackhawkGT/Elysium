@@ -1,6 +1,7 @@
-#include "state_tables.h"
+#include "collision_shape.h"
 #include "machine_functions.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void Zimmerman_MoveToReleasePoint(Actor *actor);
 void Zimmerman_ReleasePilots(Actor *self);
@@ -44,3 +45,6 @@ signed char g_zimmermanTurnSpeeds[16] = {
 uint8_t g_zimmermanTurnTimes[16] = {
     90, 120, 30, 120, 90, 120, 90, 60, 120, 90, 120, 30, 120, 90, 60, 90,
 };
+
+/* 0x801058EC */
+CollisionShape g_zimmermanDownedCollisionShape = { -80, 80, -64, 16, -80, 80 };

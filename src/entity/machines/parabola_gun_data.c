@@ -1,7 +1,7 @@
 #include "game_functions.h"
 #include "machine_state_steps.h"
-#include "state_tables.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void ParabolaGun_Variant1_Init(Actor *self);
 void ParabolaGun_Variant1_RunVariant(Actor *self);

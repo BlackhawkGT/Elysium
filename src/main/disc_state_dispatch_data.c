@@ -1,9 +1,9 @@
-#include "main_disc_state_dispatch.h"
-#include "main_disc_sector_ring.h"
+#include "main_audio_stream.h"
 #include "main_disc_queue.h"
 #include "main_disc_queue_dispatch.h"
-#include "main_audio_stream.h"
 #include "main_disc_restart_state.h"
+#include "main_disc_sector_ring.h"
+#include "main_disc_state_dispatch.h"
 #include "state_tables.h"
 
 void RunDiscSeekRequest(DiscReadState *record);

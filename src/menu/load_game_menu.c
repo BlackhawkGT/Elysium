@@ -1,36 +1,36 @@
-#include "load_game_menu.h"
-#include "flag_names.h"
-#include "game_functions.h"
-#include "menus.h"
-#include "message_ids.h"
-#include "scalar_types.h"
+#include "card_menu_status.h"
+#include "clear_time_save.h"
 #include "dialogue_event.h"
+#include "effects_small.h"
 #include "entity.h"
 #include "fixed_point.h"
+#include "flag_names.h"
+#include "game_flag_load.h"
+#include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "load_game_card_scan.h"
+#include "load_game_menu.h"
+#include "main_memory_card_io.h"
+#include "main_memory_card_operation.h"
+#include "main_video_task.h"
+#include "menus.h"
 #include "message_data.h"
+#include "message_flags.h"
+#include "message_functions.h"
+#include "message_ids.h"
 #include "minimap_runtime_state.h"
 #include "save_data.h"
 #include "save_data_functions.h"
+#include "scalar_types.h"
 #include "stage_data.h"
 #include "weapon.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "main_memory_card_io.h"
-#include "main_memory_card_operation.h"
-#include "effects_small.h"
-#include "message_functions.h"
 #include "wrapped_weapon_updates.h"
-#include "card_menu_status.h"
-#include "load_game_card_scan.h"
-#include "clear_time_save.h"
-#include "game_flag_load.h"
-#include "main_video_task.h"
-#include "message_flags.h"
 
 /* 0x800E86C4 */
-void LoadGameMenu_Close(LoadGameMenu *menu)
+void SaveGameMenu_Close(LoadGameMenu *menu)
 {
     switch (menu->progress.bytes.step) {
         case 0:
@@ -444,4 +444,99 @@ void LoadGameMenu_ChooseSave(LoadGameMenu *menu, MainMemoryCardState *card)
             break;
     }
     UpdateCardMenuStatus_Demo(menu, card);
+}
+
+/* 0x800AFFEC */
+void LoadGameMenu_HandleCardErrors(LoadGameMenu *menu, MainMemoryCardState *card)
+{
+    int result = UpdateCardMenuStatus_Demo(menu, card);
+    uint32_t openResult;
+    if (result == -1) {
+        return;
+    }
+    if (menu->progress.bytes.subPhase == 0) {
+        ResetMessageBox(2, 0);
+        ResetMessageBox(3, 0);
+        menu->flagData.flagsLow |= 0x11;
+        card->checkState = 0;
+        menu->cardRetry = 4;
+        menu->flagData.flagBytes.cardStatusFrames = 0;
+    }
+    switch (menu->progress.bytes.phase) {
+        case 1:
+            switch (menu->progress.bytes.subPhase) {
+                case 0:
+                    menu->progress.bytes.subPhase++;
+                case 1:
+                    openResult = OpenMessageBox(2, g_systemMessages, MESSAGE_SYSTEM_NO_MEMORY_CARD);
+                    if (openResult != -1) {
+                        menu->flagData.flagsLow = 1;
+                        menu->progress.bytes.subPhase++;
+                    }
+                    break;
+                case 2:
+                    if (GetMessageBoxStatus(2) == 0) {
+                        menu->progress.steps = 4;
+                    }
+                    if (result > 0) {
+                        ResetMessageBox(2, 0);
+                        menu->progress.bytes.step = 4;
+                        menu->progress.bytes.phase = 1;
+                        menu->progress.bytes.subPhase = 0;
+                    }
+                    break;
+            }
+            break;
+        case 4:
+            switch (menu->progress.bytes.subPhase) {
+                case 0:
+                    menu->progress.bytes.subPhase++;
+                case 1:
+                    openResult = OpenMessageBox(2, g_systemMessages, MESSAGE_SYSTEM_NO_SAVE_DATA);
+                    if (openResult == -1) {
+                        break;
+                    }
+                    menu->progress.bytes.subPhase++;
+                case 2:
+                    if (GetMessageBoxStatus(2) == 0) {
+                        menu->progress.steps = 4;
+                    }
+                    break;
+            }
+            break;
+        case 3:
+            switch (menu->progress.bytes.subPhase) {
+                case 0:
+                    menu->progress.bytes.subPhase++;
+                case 1:
+                    openResult = OpenMessageBox(2, g_systemMessages, MESSAGE_SYSTEM_SAVE_DATA_DAMAGED);
+                    if (openResult != -1) {
+                        menu->progress.bytes.subPhase++;
+                    }
+                    break;
+                case 2:
+                    if (GetMessageBoxStatus(2) == 0) {
+                        menu->progress.steps = 4;
+                    }
+                    break;
+            }
+            break;
+        default:
+            switch (menu->progress.bytes.subPhase) {
+                case 0:
+                    menu->progress.bytes.subPhase++;
+                case 1:
+                    openResult = OpenMessageBox(2, g_systemMessages, MESSAGE_SYSTEM_SAVE_DATA_DAMAGED);
+                    if (openResult != -1) {
+                        menu->progress.bytes.subPhase++;
+                    }
+                    break;
+                case 2:
+                    if (GetMessageBoxStatus(2) == 0) {
+                        menu->progress.steps = 4;
+                    }
+                    break;
+            }
+            break;
+    }
 }

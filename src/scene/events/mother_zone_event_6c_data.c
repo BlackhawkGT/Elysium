@@ -1,8 +1,8 @@
-#include "state_tables.h"
-#include "entity_spawn.h"
 #include "entity.h"
+#include "entity_spawn.h"
 #include "player.h"
 #include "scene_script.h"
+#include "state_tables.h"
 
 void MotherZoneEvent6C_FixRandomSeedAndStart(EventScene *scene);
 void RunEventTimelineAndAnimatePlayerFace(EventScene *scene);

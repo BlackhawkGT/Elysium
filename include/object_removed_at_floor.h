@@ -4,10 +4,10 @@
 #include "entity.h"
 #include "scalar_types.h"
 
-typedef uint32_t (*FloorRemovedObjectStateFunc)(SceneObject *, struct SpinningMissileData *);
-extern FloorRemovedObjectStateFunc g_objectRemovedAtFloorStates[2];
+typedef uint32_t (*SpinningMissileStateFunc)(SceneObject *, struct SpinningMissileData *);
+extern SpinningMissileStateFunc g_spinningMissileStates[2];
 
-uint32_t MissileObject_AimFromModelPart(SceneObject *missile, struct SpinningMissileData *missileData);
-uint32_t MissileObject_FlySpinning(SceneObject *missile, struct SpinningMissileData *missileData);
+uint32_t SpinningMissile_AimFromModelPart(SceneObject *missile, struct SpinningMissileData *missileData);
+uint32_t SpinningMissile_FlySpinning(SceneObject *missile, struct SpinningMissileData *missileData);
 
 #endif

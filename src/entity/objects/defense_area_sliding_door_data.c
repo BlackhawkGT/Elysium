@@ -1,7 +1,7 @@
 #include "defense_area_sliding_door.h"
 #include "game_functions.h"
-#include "state_tables.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void DefenseAreaSlidingDoor_Init(Model *self);
 void DefenseAreaSlidingDoor_WaitForPlayer(Model *self);

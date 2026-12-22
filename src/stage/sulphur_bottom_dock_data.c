@@ -1,20 +1,20 @@
-#include "background_layer_data.h"
+#include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "entity.h"
 #include "entity_spawn.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
+#include "map_render_settings.h"
+#include "map_rooms.h"
+#include "message_ids.h"
+#include "player.h"
+#include "scalar_types.h"
 #include "stage_tables.h"
 #include "state_tables.h"
 #include "sulphur_bottom_stage.h"
 
-#include "player.h"
-#include "area_camera.h"
-#include "map_render_settings.h"
-#include "map_rooms.h"
-#include "message_ids.h"
-#include "scalar_types.h"
 void UpdateSulphurBottomDock_JunkShop_Story11To13(StageEventState *state);
 void UpdateSulphurBottomDock_JunkShop_Story17To18(StageEventState *state);
 void UpdateSulphurBottomDock_JunkShop_Story5To10(StageEventState *state);
@@ -67,10 +67,6 @@ StageAreaUpdate g_sulphurBottomDockAreaUpdatesStory14To16[] = {
     UpdateSulphurBottomDock_FlyingShipDock,
     UpdateStageAreaFirstAndSecondSpawns_SulphurBottomDock,
 };
-
-extern ActorFunc g_sulphurBottomDockTownspersonSubtypes[];
-extern ActorFunc g_sulphurBottomDockTownspersonTalkingNpcSubtypes[];
-extern ActorFunc g_sulphurBottomDockFlutterSubtypes[];
 
 /* 0x800EF328 */
 ActorFunc *g_sulphurBottomDockActorTypes[64] = {

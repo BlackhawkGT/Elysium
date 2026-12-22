@@ -1,4 +1,5 @@
 #include "angles.h"
+#include "area_transition.h"
 #include "camera.h"
 #include "controller.h"
 #include "effect_sprite.h"
@@ -7,38 +8,37 @@
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
 #include "item_ids.h"
 #include "items.h"
 #include "main_disc.h"
+#include "main_resource_updates.h"
+#include "main_state_words.h"
+#include "main_video_task.h"
 #include "menu_functions.h"
 #include "message_functions.h"
 #include "player.h"
 #include "player_functions.h"
+#include "player_struct.h"
 #include "player_views.h"
 #include "render_functions.h"
+#include "saul_kada_event_5d.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "scene_script.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
 #include "units.h"
 #include "world_units.h"
-#include "area_transition.h"
-#include "player_struct.h"
-#include "saul_kada_event_5d.h"
-#include "scene_script.h"
-#include "sound_names.h"
-#include "game_bin_functions.h"
-#include "game_player_animation.h"
-#include "game_player_status.h"
-#include "main_resource_updates.h"
-#include "main_state_words.h"
-#include "main_video_task.h"
 
 /* 0x800E7BE8 */
 void SaulKadaEvent5D_PlayPlayerAnimations82To84(EventScene *scene)
@@ -322,3 +322,11 @@ EventStep g_saulKadaEvent5DTimeline[10] = {
     EVENT_STEP(0, 8, 330, SaulKadaEvent5D_DoNothing4),
     EVENT_END,
 };
+
+/* 0x800E7BC8 */
+void SaulKadaEvent5D_PlacePlayer(EventScene *scene)
+{
+    if (scene->cueTime == 0) {
+        g_playerPosZ.parts.units = 1664;
+    }
+}

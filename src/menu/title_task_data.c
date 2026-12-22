@@ -1,6 +1,6 @@
 #include "demo_cpu.h"
-#include "title_screen.h"
 #include "state_tables.h"
+#include "title_screen.h"
 
 void LoadSceneDatAndSpawnEntities(TitleScreen *title);
 void WaitForInputOrStartDemo(TitleScreen *title);

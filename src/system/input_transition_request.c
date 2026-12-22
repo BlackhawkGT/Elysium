@@ -1,5 +1,5 @@
-#include "game_functions.h"
 #include "entity.h"
+#include "game_functions.h"
 #include "input_vibration.h"
 
 /* 0x800473F0 */

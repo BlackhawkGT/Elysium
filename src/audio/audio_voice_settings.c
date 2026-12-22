@@ -1,6 +1,6 @@
-#include "ps1_libspu.h"
-#include "audio_voice_settings.h"
 #include "audio_data.h"
+#include "audio_voice_settings.h"
+#include "ps1_libspu.h"
 
 /* 0x8001F244 */
 void MuteSoundVoices(uint32_t voices)

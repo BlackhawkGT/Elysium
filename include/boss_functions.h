@@ -94,7 +94,7 @@ extern ActorFunc g_jagdKrabbeStates[2];
 
 #define HOVER_GUSTAFF_FLINCHING 0x20
 
-extern CollisionShape g_bolaDemoCollisionShape;
+extern CollisionShape g_reporterStage03CollisionShape;
 extern CollisionShape g_seraFirstFormCollisionShape;
 extern ActorFunc g_janfodenStates[4];
 

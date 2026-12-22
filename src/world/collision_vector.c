@@ -1,7 +1,7 @@
-#include "ps1_libgte.h"
 #include "entity.h"
 #include "libgte.h"
 #include "scalar_types.h"
+#include "ps1_libgte.h"
 #include "world_functions.h"
 
 /* 0x800BA090 */

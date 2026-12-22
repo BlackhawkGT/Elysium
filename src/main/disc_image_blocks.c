@@ -1,6 +1,6 @@
-#include "ps1_libgpu.h"
 #include "libgpu.h"
 #include "main_state_words.h"
+#include "ps1_libgpu.h"
 
 /* 0x80019398 */
 void LoadDiscImageBlock(DiscReadState *state, unsigned long *pixels)

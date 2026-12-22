@@ -1,25 +1,33 @@
-#include "frame_counter.h"
-#include "dialogue_event.h"
-#include "entity_views.h"
-#include "kimotoma_truck_scene.h"
-#include "message_ids.h"
-#include "player_struct.h"
-#include "struct_copies.h"
 #include "angles.h"
+#include "dialogue_event.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_model_parts.h"
+#include "entity_views.h"
 #include "event_scene.h"
+#include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
-#include "machine_functions.h"
-#include "scalar_types.h"
-#include "state_tables.h"
 #include "kimotoma_truck_effects.h"
-#include "player.h"
+#include "kimotoma_truck_ride.h"
+#include "kimotoma_truck_scene.h"
 #include "kimotoma_truck_update.h"
-#include "flag_names.h"
-#include "entity_allocators.h"
+#include "machine_functions.h"
+#include "message_ids.h"
+#include "models_misc.h"
+#include "player.h"
+#include "player_struct.h"
+#include "player_views.h"
+#include "scalar_types.h"
+#include "sera_particle_work.h"
+#include "state_tables.h"
+#include "struct_copies.h"
+#include "tanks.h"
+#include "townsperson.h"
+#include "world_functions.h"
 
 /* 0x800F5060 */
 void KimotomaTruck_IdleEngine(Model *self, EventScene *scene)
@@ -335,4 +343,109 @@ void KimotomaTruck_Explode(Model *self)
             self->velocity.y += 64;
             break;
     }
+}
+
+/* 0x800F55FC */
+void KimotomaTruck_DriveBackAcross(Model *self, EventScene *scene)
+{
+    if (self->phase == 0) {
+        FIObjectPlaced(self); /* frame interpolation */
+        self->position.components.x.value = -0x7000000;
+        self->position.components.z.value = -0xc000000;
+        self->rotation.heading = ANGLE_180;
+        self->phase++;
+    }
+    MovePositionAtHeading(&self->position.coordinates, self->rotation.heading, 0, 0, -768);
+    AttachPlayerToKimotomaTruck(self, 0, -1792, -896);
+    if (scene->cue == 5) {
+        self->step = 5;
+        ENTITY_RESET_PHASE(self);
+    }
+    if ((g_frameCounter & 3) == 0) {
+        KimotomaTruck_SpawnAnimatedSpriteAtSpot(self, 0, 192);
+        KimotomaTruck_SpawnAnimatedSpriteAtSpot(self, 1, 192);
+        KimotomaTruck_SpawnAnimatedSpriteAtSpot(self, 2, 192);
+        KimotomaTruck_SpawnAnimatedSpriteAtSpot(self, 3, 192);
+    }
+}
+
+/* 0x800F56F4 */
+void KimotomaTruck_DriveAndShiftPlayer(Model *self, EventScene *scene)
+{
+    int cueTime;
+    int16_t *ridePosition;
+    if (self->phase == 0) {
+        FIObjectPlaced(self); /* frame interpolation */
+        self->position.components.z.value = -0x2000000;
+        self->phase++;
+    }
+    MovePositionAtHeading(&self->position.coordinates, self->rotation.heading, 0, 0, -768);
+    cueTime = scene->cueTime;
+    if (cueTime < 10) {
+        AttachPlayerToKimotomaTruck(self, 0, -1792, -896);
+    } else if (cueTime <= 23) {
+        ridePosition = g_kimotomaTruckRidePositions[cueTime - 10];
+        AttachPlayerToKimotomaTruck(self, -ridePosition[0], -1792, ridePosition[1] - 896);
+    }
+    if ((g_frameCounter & 3) == 0) {
+        KimotomaTruck_SpawnAnimatedSpriteAtSpot(self, 0, 192);
+        KimotomaTruck_SpawnAnimatedSpriteAtSpot(self, 1, 192);
+        KimotomaTruck_SpawnDustAtSpot(self, 2, 64);
+        KimotomaTruck_SpawnDustAtSpot(self, 3, 64);
+    }
+    if (self->position.components.z.parts.units > 3072) {
+        self->step = 6;
+        ENTITY_RESET_PHASE(self);
+    }
+}
+
+/* 0x800F5AC4 */
+void KimotomaTruck_SpawnAnimatedSpriteAtSpot(Model *self, int spotIndex, uint16_t heading)
+{
+    LongVector rotatedSpot;
+    Unit *puff;
+    EffectSpawnSpot *spot;
+    spot = &g_kimotomaTruckEffectSpots[spotIndex];
+    rotatedSpot = RotateVectorYXZ(&self->rotation, spot->x << 4, spot->y << 4, spot->z << 4);
+    puff = CreateCommonUnit();
+    if (puff != 0) {
+        puff->flags = 1;
+        puff->type = 0;
+        puff->variant = 3;
+        puff->spawnFlags |= 2;
+        puff->position.x = (short)(rotatedSpot.x >> 16) + self->position.components.x.parts.units;
+        puff->position.y = (short)(rotatedSpot.y >> 16) + self->position.components.y.parts.units;
+        puff->position.z = (short)(rotatedSpot.z >> 16) + self->position.components.z.parts.units;
+        puff->spawn.values.spawnValue = heading;
+    }
+}
+
+EffectSpawnSpot g_kimotomaTruckEffectSpots[4] = {
+    { -100, -16, -220, 0 },
+    { 100, -16, -220, 0 },
+    { -100, -16, 200, 0 },
+    { 100, -16, 200, 0 },
+};
+
+/* 0x800EE0D8 */
+PaddedShortVector GetExtendedPartsMidpoint(void *model, SeraParticleWork *data)
+{
+    PaddedShortVector midpoint;
+    PartPosition *inner;
+    PartPosition *outer;
+    ShortVector secondTip;
+    inner = GetModelPartPosition(data->owner, 3);
+    outer = GetModelPartPosition(data->owner, 4);
+    midpoint.x = outer->x - (inner->x - outer->x);
+    midpoint.y = outer->y - (inner->y - outer->y);
+    midpoint.z = outer->z - (inner->z - outer->z);
+    inner = GetModelPartPosition(data->owner, 6);
+    outer = GetModelPartPosition(data->owner, 7);
+    secondTip.x = outer->x - (inner->x - outer->x);
+    secondTip.y = outer->y - (inner->y - outer->y);
+    secondTip.z = outer->z - (inner->z - outer->z);
+    midpoint.x = (midpoint.x + secondTip.x) >> 1;
+    midpoint.y = (midpoint.y + secondTip.y) >> 1;
+    midpoint.z = (midpoint.z + secondTip.z) >> 1;
+    return midpoint;
 }

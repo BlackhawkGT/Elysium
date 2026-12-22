@@ -1,22 +1,28 @@
-#include "map_piece_data.h"
-#include "map_render_state.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
+#include "collision_cell_tests.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
+#include "map_cell_flags.h"
+#include "map_cell_grid.h"
 #include "map_piece.h"
+#include "map_piece_data.h"
+#include "map_piece_functions.h"
+#include "map_piece_views.h"
+#include "map_render_state.h"
+#include "map_streams.h"
 #include "player.h"
 #include "player_record.h"
 #include "runtime_stage_records.h"
 #include "scalar_types.h"
 #include "state_tables.h"
 #include "world_functions.h"
-#include "entity_allocators.h"
 
 /* 0x800BFD8C */
 void SpawnMapPieceExplosionCluster(MapPiece *piece, MapPieceDef *definition)
@@ -292,4 +298,149 @@ void ApplyMapPieceHits(void)
         ZeroWordRange(g_mapPieceDamage, (uint32_t *)(g_mapPieceDamage + 62));
         ZeroWordRange(g_mapPieceGroupDamage, (uint32_t *)(g_mapPieceGroupDamage + 62));
     }
+}
+
+/* 0x80038EF0 */
+void SetMapPieceFlagBit(unsigned int piece, int on)
+{
+    /* Some callers pass a full map-cell attribute word. */
+    MapPiece *mapPiece;
+    mapPiece = &g_mapPieces->pieces[piece & MAP_ATTR_PIECE_MASK];
+    if (on == 0) {
+        mapPiece->state &= 0xfb;
+        return;
+    }
+    mapPiece->state |= 4;
+}
+
+/* 0x80038E70 */
+void SetMapPieceFlag(uint16_t piece, int on)
+{
+    MapPiece *mapPiece;
+    mapPiece = &g_mapPieces->pieces[piece & MAP_ATTR_PIECE_MASK];
+    if ((MAP_PIECE_DEF(mapPiece->def)->attributes.parts.flags & 1) != 0) {
+        if (on == 0) {
+            mapPiece->state &= 0xfe;
+            return;
+        }
+        mapPiece->state |= 1;
+    }
+}
+
+/* 0x8003901C */
+void SetMapCellAttributes(int cellX, int cellZ, uint32_t texture, uint32_t upperBits)
+{
+    MapCell *cell;
+    uint32_t attribute;
+    int cellIndex;
+    cellIndex = (uint32_t)g_mapCellCountX * ((uint32_t)cellZ - g_mapCellMinZ) + ((uint32_t)cellX - g_mapCellMinX);
+    cell = &g_mapCells[cellIndex];
+    attribute = cell->attribute;
+    if ((attribute & 0x8000) != 0 && (attribute & 0x4000) != 0) {
+        if ((int)texture >= 0) {
+            cell->attribute = (attribute & ~0x1fu) | (texture & 0x1f);
+        }
+        if ((int)upperBits >= 0) {
+            cell->attribute = (cell->attribute & ~0xc0u) | ((upperBits << 6) & 0xc0);
+        }
+    }
+}
+
+/* 0x80038F34 */
+uint32_t SetMapCellPieceFlagBit(int cellX, int cellZ)
+{
+    uint32_t attribute;
+    MapPiece *mapPiece;
+    uint32_t cellIndex;
+    uint32_t state;
+    cellIndex = g_mapCellCountX * ((uint32_t)cellZ - g_mapCellMinZ) + ((uint32_t)cellX - g_mapCellMinX);
+    attribute = g_mapCells[cellIndex].attribute;
+    mapPiece = &g_mapPieces->pieces[attribute & MAP_ATTR_PIECE_MASK];
+    state = mapPiece->state | 4;
+    mapPiece->state = state;
+    return state;
+}
+
+/* 0x80038FA8 */
+uint32_t ClearMapCellPieceFlagBit(int cellX, int cellZ)
+{
+    uint32_t attribute;
+    MapPiece *mapPiece;
+    uint32_t cellIndex;
+    uint32_t state;
+    cellIndex = g_mapCellCountX * ((uint32_t)cellZ - g_mapCellMinZ) + ((uint32_t)cellX - g_mapCellMinX);
+    attribute = g_mapCells[cellIndex].attribute;
+    mapPiece = &g_mapPieces->pieces[attribute & MAP_ATTR_PIECE_MASK];
+    state = mapPiece->state & 0xfb;
+    mapPiece->state = state;
+    return state;
+}
+
+/* 0x80038D1C */
+int *GetMapPieceWorldPosition(uint16_t id, int *count, short *pos)
+{
+    MapPiece *piece;
+    uint32_t *entry;
+    int y;
+
+    piece = &g_mapPieces->pieces[id & MAP_ATTR_PIECE_MASK];
+    entry = &g_mapPieceDefs[piece->def * 3 + 1];
+    y = -((MapCellData *)g_mapCells)[g_mapCellCountX * (piece->cellZ - g_mapCellMinZ) + (piece->cellX - g_mapCellMinX)]
+                .cornerHeights.heights[2] *
+            16 +
+        1024;
+    pos[1] = y - ((piece->drawTile & 0x7f00) >> 4);
+    pos[0] = (piece->cellX << 9) + ((entry[1] & 0x10000000) ? -0x7e00 : -0x7f00);
+    pos[2] = (piece->cellZ << 9) + ((entry[1] & 0x20000000) ? -0x7e00 : -0x7f00);
+    entry = g_mapPieceDefs + (entry[2] & 0xffff) + (piece->state & 3) * 3;
+    *count = entry[1] >> 16 & 0xff;
+    return (int *)(g_mapPieceDefs + (entry[0] >> 16));
+}
+
+/* 0x80038BC8 */
+int *GetMapCellSurfacePoint(int x, int z, int *count, ShortVector *pos)
+{
+    MapCellData *cell;
+    MapPiece *piece;
+    uint32_t *entry;
+    int y;
+
+    cell = &((MapCellData *)g_mapCells)[g_mapCellCountX * (z - g_mapCellMinZ) + (x - g_mapCellMinX)];
+    piece = &g_mapPieces->pieces[cell->cell.attribute & MAP_ATTR_PIECE_MASK];
+    entry = &g_mapPieceDefs[piece->def * 3 + 1];
+    y = -cell->cornerHeights.heights[2] * 16 + 1024;
+    pos->y = y - ((piece->drawTile & 0x7f00) >> 4);
+    pos->x = ((short)x << 9) + ((entry[1] & 0x10000000) ? -0x7e00 : -0x7f00);
+    pos->z = ((short)z << 9) + ((entry[1] & 0x20000000) ? -0x7e00 : -0x7f00);
+    entry = g_mapPieceDefs + (entry[2] & 0xffff) + (piece->state & 3) * 3;
+    *count = entry[1] >> 16 & 0xff;
+    return (int *)&g_mapPieceDefs[entry[0] >> 16];
+}
+
+/* 0x800BFF94 */
+uint32_t GetMapPieceDefinitionWord(uint32_t cell)
+{
+    MapPiece *piece;
+    uint32_t *entry;
+    uint32_t value;
+    if ((g_mapFlags & MAP_HAS_PIECES) == 0 || (cell & (MAP_ATTR_PIECE | MAP_ATTR_NOT_PIECE)) != MAP_ATTR_PIECE) {
+        return 0;
+    }
+    piece = &g_mapPieces->pieces[cell & MAP_ATTR_PIECE_MASK];
+    entry = &g_mapPieceDefs[piece->def * 3 + 1];
+    value = *entry;
+    /* The return value places health in the upper half. */
+    value = (value << 16) | (value >> 16);
+    return value;
+}
+
+/* 0x800C000C */
+int GetMapCellPieceFlags(uint32_t cell)
+{
+    MapPiece *piece;
+    if ((cell & MAP_ATTR_PIECE) && !(cell & MAP_ATTR_NOT_PIECE)) {
+        piece = &g_mapPieces->pieces[cell & MAP_ATTR_PIECE_MASK];
+        return piece->state & 3;
+    }
+    return -1;
 }

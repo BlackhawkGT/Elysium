@@ -4,6 +4,8 @@
 #include "common_unit_work.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_dispatch.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
@@ -13,14 +15,12 @@
 #include "geetz_wingtip_trail_work.h"
 #include "mammoo.h"
 #include "map_piece.h"
+#include "object_state_dispatch.h"
 #include "scalar_types.h"
 #include "scene_objects.h"
+#include "sound_names.h"
 #include "state_tables.h"
 #include "struct_copies.h"
-#include "object_state_dispatch.h"
-#include "entity_dispatch.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
 
 /* 0x800F2AF4 */
 void RollingBomb_GlydesBase_RollForward(SceneObject *self)

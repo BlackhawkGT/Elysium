@@ -1,6 +1,6 @@
+#include "entity.h"
 #include "entity_spawn.h"
 #include "player.h"
-#include "entity.h"
 #include "scene_script.h"
 
 extern EntitySpawn g_stage52EventSlot6Spawn[];

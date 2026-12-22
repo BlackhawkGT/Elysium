@@ -1,20 +1,20 @@
-#include "background_layer_data.h"
-#include "state_tables.h"
-#include "stage_tables.h"
-
-#include "game_globals.h"
-#include "game_functions.h"
+#include "area_camera.h"
+#include "area_signal.h"
 #include "auto_nav.h"
+#include "background_layer_data.h"
+#include "callbacks.h"
 #include "entity.h"
 #include "entity_spawn.h"
-#include "area_signal.h"
+#include "game_functions.h"
+#include "game_globals.h"
 #include "handler_tables.h"
-#include "player.h"
-#include "callbacks.h"
-#include "scalar_types.h"
-#include "area_camera.h"
 #include "map_render_settings.h"
 #include "message_ids.h"
+#include "player.h"
+#include "scalar_types.h"
+#include "stage_tables.h"
+#include "state_tables.h"
+
 void UpdateTownsperson(Actor *self);
 void UpdateJoeFamilyPhoto(Model *self);
 void UpdateCandleFlame_Yosyonke(Unit *self);
@@ -55,8 +55,6 @@ SpawnTrigger *g_yosyonkeDSpawnTriggers[3] = {
     g_yosyonkeDArea0SpawnTriggers,
     g_yosyonkeDArea0SpawnTriggers,
 };
-
-extern ActorFunc g_yosyonkeDTownspersonSubtypes[];
 
 /* 0x800EC4E4 */
 ActorFunc *g_yosyonkeDActorTypes[1] = { g_yosyonkeDTownspersonSubtypes };

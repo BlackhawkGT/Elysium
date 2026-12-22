@@ -1,15 +1,18 @@
-#include "frame_counter.h"
 #include "angles.h"
 #include "area_marker_lists.h"
 #include "area_transition.h"
 #include "audio_functions.h"
 #include "bal_kacche_spawn_lists.h"
 #include "bal_kacche_trigger.h"
+#include "calbania_base_front_stage.h"
 #include "callbacks.h"
 #include "camera.h"
 #include "collision_cell_tests.h"
 #include "controller.h"
+#include "counted_spawn_views.h"
 #include "dialogue_event.h"
+#include "drache_ships.h"
+#include "drill_bon.h"
 #include "effect_sprite.h"
 #include "effects_small.h"
 #include "encounters.h"
@@ -22,15 +25,23 @@
 #include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "gameplay_state.h"
+#include "hit_spheres.h"
+#include "hover_gustaff.h"
 #include "item_ids.h"
 #include "items.h"
 #include "kito_village_state.h"
 #include "listed_actor_spawn.h"
+#include "listed_actor_spawns.h"
+#include "main_disc.h"
 #include "main_functions.h"
+#include "main_resource_bits.h"
+#include "main_tables.h"
+#include "map_cell_surface_point.h"
 #include "map_piece.h"
 #include "menu_data.h"
 #include "menu_functions.h"
@@ -43,16 +54,22 @@
 #include "player_views.h"
 #include "race_state.h"
 #include "random.h"
+#include "render_functions.h"
 #include "saul_kada_group_triggers.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
 #include "scene_objects.h"
+#include "sera.h"
 #include "shop_tables.h"
+#include "small_stage_work.h"
+#include "spawner_initializers.h"
 #include "stage_controller_tables.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
+#include "stage_spawn_record_views.h"
+#include "stage_spawn_spots.h"
 #include "stage_spawner_data.h"
 #include "state_tables.h"
 #include "struct_copies.h"
@@ -62,13 +79,6 @@
 #include "world_functions.h"
 #include "world_map.h"
 #include "world_units.h"
-#include "hit_spheres.h"
-#include "small_stage_work.h"
-#include "map_cell_surface_point.h"
-#include "hover_gustaff.h"
-#include "drill_bon.h"
-#include "main_resource_bits.h"
-#include "main_tables.h"
 
 /* 0x800F6D50 */
 void SpawnSaulKadaWojigaironAt(short *spot)
@@ -1066,4 +1076,549 @@ void UpdateEnemyRespawner(Model *self)
             }
             break;
     }
+}
+
+/* 0x800F9940 */
+uint8_t *SpawnCountedGlydeDrache(short *placement, int variant, int setting, int setting2, int setting3,
+                                 short *targetSpot, int countingGroup)
+{
+    Model *model;
+    model = CreateStageModel();
+    if (model != 0) {
+        model->spawnFlags |= 2;
+        model->flags = 3;
+        model->type = 0x1b;
+        model->subtype = 0;
+        model->variant = variant;
+        model->spawn.settings.spawnSetting = setting;
+        model->spawn.settings.spawnSetting2 = setting2;
+        model->spawn.settings.spawnSetting3 = setting3;
+        model->position.components.x.parts.units = *placement;
+        model->position.components.y.parts.units = placement[1];
+        model->position.components.z.parts.units = placement[2];
+        model->rotation.heading = placement[3];
+        model->travelHeadingData.targetX = *targetSpot;
+        model->targetZData.targetZ = targetSpot[2];
+        TrackCountingSpawn(model, countingGroup);
+    }
+    return (uint8_t *)model;
+}
+
+/* 0x800FED0C */
+uint8_t *SpawnCountedFrongel(short *placement, uint8_t variant, int setting, int countingGroup)
+{
+    Actor *actor;
+    actor = CreateActor();
+    if (actor != 0) {
+        actor->flags = 3;
+        actor->type = 0x31;
+        actor->subtype = 1;
+        actor->variant = variant;
+        actor->spawnFlags |= 2;
+        actor->position.components.x.parts.units = *placement;
+        actor->position.components.y.parts.units = placement[1];
+        actor->position.components.z.parts.units = placement[2];
+        actor->rotation.heading = placement[3];
+        *(uint16_t *)&actor->spawn.settings.spawnSetting = setting;
+        TrackCountingSpawn(actor, countingGroup);
+    }
+    return (uint8_t *)actor;
+}
+
+/* 0x800F9C08 */
+uint8_t *SpawnCountedGlydeDracheAtPoint(int variant, int setting, struct SpawnSpot *point, int countingGroup)
+{
+    Model *model;
+    model = CreateStageModel();
+    if (model != 0) {
+        model->flags = 3;
+        model->type = 0x1b;
+        model->subtype = 0;
+        model->variant = (uint8_t)variant;
+        model->spawnFlags |= 2;
+        model->spawn.settings.spawnSetting = (uint8_t)setting;
+        model->spawn.settings.spawnSetting2 = 0;
+        model->position.components.x.value = point->x << 16;
+        model->position.components.y.value = point->y << 16;
+        model->position.components.z.value = point->z << 16;
+        TrackCountingSpawn(model, countingGroup);
+    }
+    return (uint8_t *)model;
+}
+
+/* 0x800EEBD4 */
+uint32_t PlaceActorAtYosyonkeEntrance(EntityBody *actor)
+{
+    uint32_t entrance;
+    if (g_player.position.components.x.parts.units == 0 && g_player.position.components.z.parts.units == 2560) {
+        entrance = 1;
+        actor->position.components.x.parts.units = 0;
+        actor->position.components.z.parts.units = 2432;
+        actor->rotation.heading = 2048;
+    } else if (g_player.position.components.x.parts.units == 2080 &&
+               g_player.position.components.z.parts.units == 1536) {
+        entrance = 2;
+        actor->position.components.x.parts.units = 2224;
+        actor->position.components.z.parts.units = 1536;
+        actor->rotation.heading = 1024;
+    } else if (g_player.position.components.x.parts.units == -1408 &&
+               g_player.position.components.z.parts.units == 16) {
+        entrance = 3;
+        actor->position.components.x.parts.units = -1280;
+        actor->position.components.z.parts.units = 16;
+        actor->rotation.heading = 1024;
+    } else if (g_player.position.components.x.parts.units == 1536 &&
+               g_player.position.components.z.parts.units == -2736) {
+        entrance = 4;
+        actor->position.components.x.parts.units = 1536;
+        actor->position.components.z.parts.units = -2560;
+        actor->rotation.heading = 0;
+    } else {
+        entrance = 5;
+        actor->position.components.x.parts.units = 144;
+        actor->position.components.z.parts.units = -112;
+        actor->rotation.heading = 1744;
+    }
+    return entrance;
+}
+
+/* 0x800F9D48 */
+void PickNextSpawnSpots(SmallSpawnerData *spots)
+{
+    uint32_t random;
+    random = NEXT_RANDOM_SEED2(g_randomSeed);
+    g_randomSeed = random;
+    spots->extra.actors.actorA = ((uint8_t)random & 1) + 1 + spots->extra.actors.actorA & 3;
+    spots->extra.actors.actorB = spots->extra.actors.actorB + 1 & 3;
+}
+
+/* 0x800FFE8C */
+void SpawnInmiiAt(SpawnSpot *placement)
+{
+    Actor *actor;
+    actor = CreateActor();
+    if (actor != 0) {
+        actor->flags = 3;
+        actor->type = 0x1b;
+        actor->subtype = 0;
+        actor->variant = 0;
+        actor->spawnFlags |= 2;
+        actor->position.components.x.value = placement->x << 16;
+        actor->position.components.y.value = placement->y << 16;
+        actor->position.components.z.value = placement->z << 16;
+        actor->rotation.heading = placement->a;
+    }
+}
+
+/* 0x800FB9C4 */
+void SpawnCountedListedActor(SmallEntity *self)
+{
+    SmallSpawnerData *data = SMALL_SPAWNER_DATA(self);
+    Actor *actor;
+    int i;
+    i = 1;
+    do {
+        i--;
+        actor = CreateActor();
+        if (actor != 0) {
+            actor->flags = g_calbaniaBaseFrontActorSpawns[i].spawn.flags;
+            actor->spawnFlags |= g_calbaniaBaseFrontActorSpawns[i].spawn.spawnFlags;
+            ((ActorAllocationData *)actor)->initialization.typeWord =
+                COUNTED_SPAWN_TYPE_WORD(g_calbaniaBaseFrontActorSpawns, i);
+            actor->spawn.spawnSettings = COUNTED_SPAWN_SETTINGS_WORD(g_calbaniaBaseFrontActorSpawns, i);
+            actor->position.components.x.parts.units = g_calbaniaBaseFrontActorSpawns[i].spawn.x;
+            actor->position.components.y.parts.units = g_calbaniaBaseFrontActorSpawns[i].spawn.y;
+            actor->position.components.z.parts.units = g_calbaniaBaseFrontActorSpawns[i].spawn.z;
+            actor->rotation.heading = g_calbaniaBaseFrontActorSpawns[i].spawn.heading;
+            actor->spawn.settings.spawnSetting = 0;
+            actor->spawn.settings.spawnSetting3 = data->extra.actors.actorA;
+            actor->spawn.settings.spawnSetting4 = data->extra.actors.actorB;
+            TrackCountingSpawn(actor, g_calbaniaBaseFrontActorSpawns[i].stageFlag);
+        }
+    } while (i != 0);
+}
+
+/* 0x800FD108 */
+Actor *SpawnPlacedActor(FlaggedEntitySpawn *spawn, signed char untracked)
+{
+    Actor *actor;
+    actor = CreateActor();
+    if (actor != 0) {
+        actor->flags = spawn->flags;
+        actor->spawnFlags |= 2;
+        ((ActorAllocationData *)actor)->initialization.typeWord = ((FlaggedEntitySpawnWords *)spawn)->words.typeWord;
+        actor->spawn.spawnSettings = ((FlaggedEntitySpawnWords *)spawn)->words.spawnSettings;
+        actor->position.components.x.value = spawn->x * 65536;
+        actor->position.components.y.value = spawn->y * 65536;
+        actor->position.components.z.value = spawn->z * 65536;
+        actor->rotation.heading = spawn->heading;
+        if (untracked == 0) {
+            TrackCountingSpawn(actor, spawn->stageFlag);
+        }
+    }
+    return actor;
+}
+
+/* 0x800F7560 */
+void SpawnAttachedUnderwaterBubbles(Player *parent)
+{
+    uint16_t parentHeading;
+    Model *model;
+    uint32_t backHeading;
+    uint32_t random;
+    model = CreateStageModel();
+    if (model != 0) {
+        model->flags = 1;
+        model->spawnFlags |= 5;
+        model->type = 0x48;
+        model->variant = 0x80;
+        model->position.attachment.source.point = &parent->partPositions[1].x;
+        backHeading = parent->rotation.heading - ANGLE_180 & ANGLE_MASK;
+        model->position.attachment.xOffset =
+            (short)(((int)(short)rcossin_tbl[(backHeading & ANGLE_MASK) * 2] << 5) >> 12);
+        model->position.attachment.yOffset = 0xfff8;
+        model->position.attachment.zOffset =
+            (short)(((int)(short)*(rcossin_tbl + (backHeading & ANGLE_MASK) * 2 + 1) << 5) >> 12);
+        model->rotation.pitch = 0;
+        parentHeading = parent->rotation.heading;
+        model->spawn.settings.spawnSetting = 7;
+        random = ((g_randomSeed << 1) + (g_randomSeed >> 31) + 1) ^ RANDOM_SEED_XOR;
+        g_randomSeed = random;
+        model->spawn.settings.spawnSetting2 = (random & 0xf) + 16;
+        model->rotation.roll = 0;
+        model->rotation.heading = parentHeading;
+        model->velocity.z = 0;
+        random = ((g_randomSeed << 1) + (g_randomSeed >> 31) + 1) ^ RANDOM_SEED_XOR;
+        g_randomSeed = random;
+        model->spawn.settings.spawnSetting3 = (random & 3) + 2;
+    }
+}
+
+/* 0x800FF8B4 */
+void ResetSpawnerAndStart(SmallEntity *spawner)
+{
+    ZeroWordRange(&spawner->data.words[0], &spawner->data.words[1]);
+    ENTITY_START_STATE(spawner, 1);
+}
+
+/* 0x800FE8E0 */
+void *SpawnFrongel(int spawnX, int spawnZ, int spawnSetting, int spawnSetting2)
+{
+    Actor *actor;
+    unsigned random;
+    actor = CreateActor();
+    if (actor != 0) {
+        actor->flags = 1;
+        actor->type = 0x31;
+        actor->subtype = 0;
+        actor->variant = 0;
+        actor->spawn.settings.spawnSetting = spawnSetting;
+        actor->spawn.settings.spawnSetting2 = spawnSetting2;
+        actor->position.components.x.parts.units = spawnX;
+        actor->spawnFlags |= 2;
+        actor->position.components.y.parts.units = -1152;
+        actor->position.components.z.parts.units = spawnZ;
+        random = (g_randomSeed * 2 + (g_randomSeed >> 31) + 1) ^ RANDOM_SEED_XOR;
+        g_randomSeed = random;
+        actor->rotation.heading = (short)((random & 0x1f) << 7);
+    }
+    return actor;
+}
+
+/* 0x800FFB9C */
+void SpawnCountedJakkoKind2(SpawnSpot *position, uint32_t stageFlag)
+{
+    Actor *actor;
+    actor = CreateActor();
+    if (actor != 0) {
+        actor->flags = 3;
+        actor->type = 3;
+        actor->variant = 1;
+        actor->statsRow = 1;
+        actor->subtype = 0;
+        actor->spawn.settings.spawnSetting2 = 0;
+        actor->spawn.settings.spawnSetting3 = 2;
+        actor->spawnFlags |= 2;
+        actor->position.components.x.parts.units = position->x;
+        actor->position.components.y.parts.units = -2560;
+        actor->position.components.z.parts.units = position->z;
+        ClearStageFlag(stageFlag);
+        TrackCountingSpawn(actor, stageFlag);
+    }
+}
+
+/* 0x800FBBF4 */
+void SpawnActorsByAliveCount(SmallEntity *spawner)
+{
+    int aliveCount;
+    int spawnCount;
+    SmallSpawnerData *data = SMALL_SPAWNER_DATA(spawner);
+    Actor *actor;
+
+    aliveCount = GetCountingGroupAlive();
+    if (aliveCount == 0) {
+        spawnCount = 3;
+    } else if (aliveCount < 3 || IsStageFlagSet(STAGE_FLAG_CALBANIA_BASE_FRONT_TANK_1_DESTROYED) != 0) {
+        spawnCount = 2;
+    } else {
+        spawnCount = 1;
+    }
+    if (spawnCount - 1 != 0) {
+        do {
+            spawnCount--;
+            actor = CreateActor();
+            if (actor != 0) {
+                actor->flags = g_calbaniaBaseFrontActorSpawns[spawnCount].spawn.flags;
+                actor->spawnFlags |= g_calbaniaBaseFrontActorSpawns[spawnCount].spawn.spawnFlags;
+                ((ActorAllocationData *)actor)->initialization.typeWord =
+                    COUNTED_SPAWN_TYPE_WORD(g_calbaniaBaseFrontActorSpawns, spawnCount);
+                actor->spawn.spawnSettings = COUNTED_SPAWN_SETTINGS_WORD(g_calbaniaBaseFrontActorSpawns, spawnCount);
+                actor->position.components.x.parts.units = g_calbaniaBaseFrontActorSpawns[spawnCount].spawn.x;
+                actor->position.components.y.parts.units = g_calbaniaBaseFrontActorSpawns[spawnCount].spawn.y;
+                actor->position.components.z.parts.units = g_calbaniaBaseFrontActorSpawns[spawnCount].spawn.z;
+                actor->rotation.heading = g_calbaniaBaseFrontActorSpawns[spawnCount].spawn.heading;
+                actor->spawn.settings.spawnSetting = spawnCount & 1;
+                actor->spawn.settings.spawnSetting3 = data->extra.actors.actorA;
+                actor->spawn.settings.spawnSetting4 = data->extra.actors.actorB;
+                TrackCountingSpawn(actor, g_calbaniaBaseFrontActorSpawns[spawnCount].stageFlag);
+            }
+        } while (spawnCount != 1);
+    }
+}
+
+/* 0x800FFADC */
+void SpawnCountedJakkoKind6(SpawnSpot *position, uint32_t stageFlag)
+{
+    Actor *actor;
+    actor = CreateActor();
+    if (actor != 0) {
+        actor->flags = 3;
+        actor->type = 3;
+        actor->variant = 1;
+        actor->statsRow = 1;
+        actor->spawn.settings.spawnSetting2 = 1;
+        actor->subtype = 0;
+        actor->spawn.settings.spawnSetting3 = 6;
+        actor->spawnFlags |= 2;
+        actor->position.components.x.parts.units = position->x;
+        actor->position.components.y.parts.units = -1376;
+        actor->position.components.z.parts.units = position->z;
+        ClearStageFlag(stageFlag);
+        TrackCountingSpawn(actor, stageFlag);
+    }
+}
+
+/* 0x800FB8C0 */
+void SpawnTwoListedActors(SmallEntity *spawner)
+{
+    Actor *actor;
+    uint32_t i;
+    uint8_t *handle;
+    i = 2;
+    handle = &SMALL_SPAWNER_DATA(spawner)->extra.actorIndices[2];
+    do {
+        handle--;
+        i--;
+        actor = CreateActor();
+        if (actor != 0) {
+            actor->flags = g_calbaniaBaseFrontTwoActorSpawns[i].flags;
+            actor->spawnFlags |= g_calbaniaBaseFrontTwoActorSpawns[i].spawnFlags;
+            ((ActorAllocationData *)actor)->initialization.typeWord =
+                LISTED_ACTOR_TYPE_WORD(g_calbaniaBaseFrontTwoActorSpawns, i);
+            actor->spawn.spawnSettings = LISTED_ACTOR_SETTINGS_WORD(g_calbaniaBaseFrontTwoActorSpawns, i);
+            actor->position.components.x.parts.units = g_calbaniaBaseFrontTwoActorSpawns[i].x;
+            actor->position.components.y.parts.units = g_calbaniaBaseFrontTwoActorSpawns[i].y;
+            actor->position.components.z.parts.units = g_calbaniaBaseFrontTwoActorSpawns[i].z;
+            actor->rotation.heading = g_calbaniaBaseFrontTwoActorSpawns[i].heading;
+            *handle = actor->index;
+        } else {
+            *handle = 0;
+        }
+    } while (i != 0);
+}
+
+/* 0x800FBADC */
+void SpawnSixListedActors(SmallEntity *spawner)
+{
+    SmallSpawnerData *data = SMALL_SPAWNER_DATA(spawner);
+    Actor *actor;
+    int i;
+    i = 6;
+    do {
+        i--;
+        actor = CreateActor();
+        if (actor != 0) {
+            actor->flags = g_calbaniaBaseFrontLaterActorSpawns[i].spawn.flags;
+            actor->spawnFlags |= g_calbaniaBaseFrontLaterActorSpawns[i].spawn.spawnFlags;
+            ((ActorAllocationData *)actor)->initialization.typeWord =
+                LISTED_COUNTED_ACTOR_TYPE_WORD(g_calbaniaBaseFrontLaterActorSpawns, i);
+            actor->spawn.spawnSettings = LISTED_COUNTED_ACTOR_SETTINGS_WORD(g_calbaniaBaseFrontLaterActorSpawns, i);
+            actor->position.components.x.parts.units = g_calbaniaBaseFrontLaterActorSpawns[i].spawn.x;
+            actor->position.components.y.parts.units = g_calbaniaBaseFrontLaterActorSpawns[i].spawn.y;
+            actor->position.components.z.parts.units = g_calbaniaBaseFrontLaterActorSpawns[i].spawn.z;
+            actor->rotation.heading = g_calbaniaBaseFrontLaterActorSpawns[i].spawn.heading;
+            actor->spawn.settings.spawnSetting3 = data->extra.actors.actorA;
+            actor->spawn.settings.spawnSetting4 = data->extra.actors.actorB;
+            TrackCountingSpawn(actor, g_calbaniaBaseFrontLaterActorSpawns[i].stageFlag);
+        }
+    } while (i != 0);
+}
+
+/* 0x80101984 */
+void MirumijeeAmbushSpawner_SpawnActorByPlayerAngle(SmallEntity *self)
+{
+    short *spot;
+    int angle;
+    int count;
+    int i;
+    int halfWidth;
+    int halfDepth;
+    Actor *actor;
+
+    spot = (short *)&self->data;
+    if (self->variant == 0) {
+        spot[0] = (short)(g_player.position.components.x.value >> 16);
+        spot[1] = self->position.y;
+        spot[2] = (short)(g_player.position.components.z.value >> 16);
+        i = GetHeadingToShort(spot, &self->position.x);
+        angle = (signed char)self->spawn.settings.spawnSetting * 16;
+        i = (angle - i) & ANGLE_MASK;
+        if (i < 3072 && i > 1024) {
+            goto spawn;
+        }
+        return;
+    } else {
+        i = g_player.position.components.x.parts.units - self->position.x;
+        count = g_player.position.components.z.parts.units - self->position.z;
+        halfWidth = self->spawn.settings.spawnSetting3 << 8;
+        halfDepth = self->spawn.settings.spawnSetting4 << 8;
+        if ((uint32_t)(i + halfWidth) >= (uint32_t)(halfWidth * 2)) {
+            return;
+        }
+        if ((uint32_t)(count + halfDepth) >= (uint32_t)(halfDepth * 2)) {
+            return;
+        }
+        spot[0] = self->position.x;
+        spot[1] = self->position.y;
+        spot[2] = self->position.z;
+        angle = GetHeadingToShort(spot, &self->position.x);
+    }
+spawn:
+    self->state++;
+    MoveShortPositionAtHeading(spot, angle + ANGLE_180, 0, 0, -12288);
+    count = (signed char)self->spawn.settings.spawnSetting2;
+    if (count == 0) {
+        count = 4;
+    }
+    for (i = 0; i < count; i++) {
+        actor = CreateActor();
+        if (actor != 0) {
+            actor->flags = 3;
+            actor->type = 0x2a;
+            actor->subtype = 0;
+            actor->variant = 2;
+            actor->statsRow = 0;
+            actor->spawnFlags |= 2;
+            actor->position.components.x.value = spot[0] << 16;
+            actor->position.components.y.value = spot[1] << 16;
+            actor->position.components.z.value = spot[2] << 16;
+            actor->rotation.heading = angle;
+        }
+    }
+}
+
+/* 0x80101968 */
+void MirumijeeAmbushSpawner_Init(SmallEntity *self)
+{
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[16];
+
+    self->phase = 0;
+    ++self->state;
+}
+
+extern SmallEntityFunc g_mirumijeeAmbushSpawnerStates[];
+extern SmallEntityFunc g_stageSmallEntityStates[];
+extern SmallEntityFunc g_kimotomaCavernsStageSmallEntityStates[];
+extern SmallEntityFunc g_saulKadaRuinsLavaSmokeStates[];
+extern SmallEntityFunc g_saulKadaRuinsBSaulKadaRuinsLavaSmokeStates[];
+extern SmallEntityFunc g_drillBonBattleSetupStates[];
+
+/* 0x80100A34 */
+void UpdateBalKaccheAreaTrigger(SmallEntity *self)
+{
+    g_stageSmallEntityStates[self->state](self);
+}
+
+void UpdateBalKaccheAreaTrigger_KimotomaCaverns(SmallEntity *self)
+{
+    g_kimotomaCavernsStageSmallEntityStates[self->state](self);
+}
+
+/* 0x80052800 */
+void UpdateDrillBonBattleSetup(SmallEntity *self)
+{
+    g_drillBonBattleSetupStates[self->state](self);
+}
+
+/* 0x8010192C */
+void UpdateMirumijeeAmbushSpawner(SmallEntity *self)
+{
+    g_mirumijeeAmbushSpawnerStates[self->state](self);
+}
+
+/* 0x800FA118 */
+void UpdateSaulKadaRuinsLavaSmoke(SmallEntity *self)
+{
+    g_saulKadaRuinsLavaSmokeStates[self->state](self);
+}
+
+void UpdateSaulKadaRuinsLavaSmoke_SaulKadaRuinsB(SmallEntity *self)
+{
+    g_saulKadaRuinsBSaulKadaRuinsLavaSmokeStates[self->state](self);
+}
+
+/* 0x800EF3B0 */
+void Spawner_DoNothing(SmallEntity *self)
+{
+}
+
+/* 0x800EF508 */
+void Spawner_DoNothing2(SmallEntity *self)
+{
+}
+
+/* 0x800EF510 */
+void Spawner_DoNothing3(SmallEntity *self)
+{
+}
+
+/* 0x800EF518 */
+void Spawner_DoNothing4(SmallEntity *self)
+{
+}
+
+/* 0x800EF520 */
+void Spawner_DoNothing5(SmallEntity *self)
+{
+}
+
+/* 0x800FB128 */
+void Spawner_DoNothing6(SmallEntity *self)
+{
+}
+
+/* 0x800FB130 */
+void Spawner_DoNothing7(SmallEntity *self)
+{
+}
+
+/* 0x800FB138 */
+void Spawner_DoNothing8(SmallEntity *self)
+{
+}
+
+/* 0x800FB140 */
+void Spawner_DoNothing9(SmallEntity *self)
+{
 }

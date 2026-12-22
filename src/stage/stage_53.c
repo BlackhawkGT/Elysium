@@ -1,14 +1,14 @@
-#include "background_layer_data.h"
 #include "area_transition.h"
+#include "background_layer_data.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "message_data.h"
 #include "scalar_types.h"
-#include "state_tables.h"
 #include "scene_data.h"
-#include "stage_39.h"
 #include "sound_names.h"
+#include "stage_39.h"
+#include "state_tables.h"
 
 /* 0x800E73CC */
 void UpdateStage53Area0(StageEventState *state)
@@ -41,7 +41,6 @@ void UpdateStage53Area1(StageEventState *state)
 }
 
 extern ActorFunc *g_stage53ActorTypes[];
-extern ActorFunc *g_stage5301Stage53ActorTypes[];
 extern ModelFunc *g_stage53ModelTypes[];
 extern GroupSpawn *g_stage53SpawnGroups[];
 extern SpawnTrigger *g_stage53SpawnTriggers[];
@@ -53,26 +52,6 @@ extern UnitFunc g_stage53UnitTypes[];
 void SetupStage53(void)
 {
     g_actorTypes = g_stage53ActorTypes;
-    g_modelTypes = g_stage53ModelTypes;
-    g_objectTypes = g_stage53ObjectTypes;
-    g_unitTypes = g_stage53UnitTypes;
-    g_smallTypes = g_stage53SmallTypes;
-    g_stageSpawnTriggers = g_stage53SpawnTriggers;
-    g_stageSpawnGroups = g_stage53SpawnGroups;
-    g_stageEncounters = 0;
-    g_areaSignals = 0;
-    g_stagePaletteFades = 0;
-    g_cellZones = 0;
-    ResetSpawners(0);
-    g_stageEventScenes = g_stage53EventScenes;
-    g_stageVoiceClips = g_stage53StageVoiceClipList;
-    g_stageVoiceClipsHigh = g_emptyVoiceClipsHigh;
-    SetupStageAudio(MUSIC_NONE, 0);
-}
-
-void SetupStage53_Stage5301(void)
-{
-    g_actorTypes = g_stage5301Stage53ActorTypes;
     g_modelTypes = g_stage53ModelTypes;
     g_objectTypes = g_stage53ObjectTypes;
     g_unitTypes = g_stage53UnitTypes;

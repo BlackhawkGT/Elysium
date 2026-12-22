@@ -1,7 +1,7 @@
+#include "collision_shape.h"
 #include "entity_helpers.h"
 #include "state_tables.h"
 #include "townsperson.h"
-#include "collision_shape.h"
 
 struct JoeData;
 void Joe_Init(Actor *self, struct JoeData *track);

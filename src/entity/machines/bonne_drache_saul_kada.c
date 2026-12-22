@@ -1,58 +1,59 @@
-#include "ps1_libgte.h"
-#include "entity_allocators.h"
-
-#include "ps1_libc.h"
-#include "bonne_drache_state_calls.h"
-#include "drache_small_steps.h"
-#include "bonne_drache_hover.h"
-#include "bonne_drache_pokte_states.h"
 #include "angles.h"
 #include "audio_state.h"
+#include "bonne_drache_hover.h"
+#include "bonne_drache_kimotoma_states.h"
+#include "bonne_drache_line.h"
+#include "bonne_drache_pokte_states.h"
+#include "bonne_drache_state_calls.h"
 #include "common_unit_work.h"
 #include "drache_ships.h"
+#include "drache_small_steps.h"
+#include "effect_functions.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_dispatch.h"
 #include "entity_stats.h"
 #include "entity_views.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
+#include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
 #include "hit_record.h"
 #include "jagd_krabbe.h"
 #include "machine_functions.h"
+#include "main_resource_bits.h"
 #include "menu_data.h"
 #include "minimap_runtime_state.h"
 #include "model_state_views.h"
 #include "models_misc.h"
 #include "player.h"
 #include "player_hit_views.h"
+#include "player_position_words.h"
 #include "player_record.h"
 #include "player_struct.h"
 #include "player_views.h"
 #include "random.h"
+#include "reaverbot_functions.h"
 #include "render_data.h"
 #include "scalar_types.h"
+#include "scene_entity_functions.h"
+#include "ps1_libc.h"
+#include "ps1_libgte.h"
+#include "sound_names.h"
 #include "stage_data.h"
+#include "stage_sparks.h"
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "townsperson.h"
+#include "tron_story.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "game_macros.h"
-#include "bonne_drache_line.h"
-#include "event_scene_views.h"
-#include "reaverbot_functions.h"
-#include "player_position_words.h"
-#include "stage_sparks.h"
-#include "scene_entity_functions.h"
-#include "tron_story.h"
-#include "effect_functions.h"
-#include "entity_dispatch.h"
-#include "sound_names.h"
 void BonneDrache_SpawnAttachedRisingSmoke();
 
 
@@ -610,28 +611,6 @@ int BonneDrache_TestLineAhead(Model *self, int reach, EntityRotation *angles, En
     return TestLineMapCollision(end, &self->position.coordinates, &g_bonneDracheCollisionShape, 0xff);
 }
 
-/* 0x800F1DCC */
-int BonneDrache_TakeDamage(Model *self)
-{
-    int result;
-    uint32_t damage;
-    result = 0;
-    damage = BONNE_DRACHE_DATA(self)->work.collision.flags & HIT_DAMAGE;
-    if (damage != 0 && (BONNE_DRACHE_DATA(self)->work.collision.flags & (HIT_ATTACK | HIT_FROM_PLAYER)) != 0) {
-        self->tint = ENTITY_TINT_FLASH;
-        if ((int)damage >= (short)self->maxLife >> 2) {
-            result = 1;
-            PlaySoundAt(SOUND_ENEMY_HIT_HARD, &self->position.coordinates);
-        } else {
-            PlaySoundAt(SOUND_ENEMY_HIT, &self->position.coordinates);
-        }
-        if (AddEntityLife(self, -damage) != 0) {
-            result = 2;
-        }
-    }
-    return result;
-}
-
 /* 0x800EF6C4 */
 void BonneDrache_SaulKada_RockBeforeFlyby(Model *self)
 {
@@ -1021,7 +1000,7 @@ void BonneDrache_SaulKada_HoverAndFire(Model *self)
 }
 
 /* 0x800EBB1C */
-void UpdateBonneDrache_GrampsShipScene(Model *self)
+void UpdateBonneDrache_SulphurBottomScene(Model *self)
 {
     BonneDracheSceneData *data = BONNE_DRACHE_SCENE_DATA(self);
     EventScene *scene = &g_eventScene;
@@ -1036,7 +1015,7 @@ void UpdateBonneDrache_GrampsShipScene(Model *self)
                 RemoveModel(self);
                 return;
             }
-            self->collisionShape = &g_bonneDracheGrampsShipSceneCollisionShape;
+            self->collisionShape = &g_bonneDracheSulphurBottomSceneCollisionShape;
             self->airborne = 0;
             ZeroWordRange(data, &self->data.words[3]);
             self->rotation.roll = 0;
@@ -1113,7 +1092,7 @@ void BonneDrache_Pokte_BobUpAndDown2(Model *self, BonneDracheData *data)
     data->work.hover.bobPhase = (data->work.hover.bobPhase + 1) & 0x7f;
 }
 
-extern SceneContextAction g_bonneDrachePokteSteps[];
+extern Handler g_bonneDrachePokteSteps[];
 
 /* 0x800EF964 */
 void BonneDrache_Pokte_RunAction(Model *self, BonneDracheData *track, EventScene *scene)
@@ -1141,4 +1120,420 @@ extern ModelFunc g_bonneDracheSpinnerStates[];
 void UpdateBonneDrache_SulphurBottomSpinner(Model *self)
 {
     ENTITY_HANDLER(self, g_bonneDracheSpinnerStates, state)(self);
+}
+
+/* 0x800F03F8 */
+void BonneDrache_SaulKada_WaitForPlayerThenStrafe(Model *self)
+{
+    int angleToPlayer;
+    int trigger;
+    BonneDracheData *data = BONNE_DRACHE_DATA(self);
+    Player *player = &g_player;
+    switch (self->phase) {
+        case 0:
+            data->statusData.bytes.status = 0xe4;
+            data->flags &= ~BONNE_DRACHE_NO_WALL_COLLISION;
+            ENTITY_START_PHASE(self, 1);
+            return;
+        case 1:
+            trigger = GetEntityDistance((struct EntityBody *)player, (struct EntityBody *)self) < 10000;
+            if ((signed char)self->spawn.settings.spawnSetting2 != 0) {
+                trigger = IsStageFlagSet((signed char)self->spawn.settings.spawnSetting2);
+            }
+            if (trigger == 0 && (data->statusData.bytes.moveFlags & 2) != 0) {
+                return;
+            }
+            ENTITY_START_PHASE(self, 2);
+        case 2:
+            ResetBonneDracheMotion(self);
+            data->statusData.bytes.status &= ~BONNE_DRACHE_NO_LOCK_ON;
+            self->acceleration.y = -16;
+            data->climb = 0;
+            data->flags |= 4;
+            ENTITY_START_PHASE(self, 3);
+        case 3:
+            if (BonneDrache_OscillateNearPlayerHeight(self, 512) != 0) {
+                angleToPlayer = ShortestAngleDelta12(
+                    self->rotation.heading, GetHeadingTo(&player->position.coordinates, &self->position.coordinates));
+                if ((unsigned)(angleToPlayer + 512) <= 1024) {
+                    if (angleToPlayer >= 0) {
+                        self->acceleration.x = -16;
+                    } else {
+                        self->acceleration.x = 16;
+                    }
+                    ENTITY_START_PHASE(self, 4);
+                } else {
+                    BonneDrache_ChooseNextState(self);
+                }
+            }
+            MoveEntityLocal((struct EntityBody *)self, 0, self->velocity.y, self->velocity.z);
+            return;
+        case 4:
+            self->velocity.z = -1024;
+            self->velocity.x = 0;
+            ENTITY_START_PHASE(self, 5);
+            self->targetZData.flightHeading = self->rotation.heading;
+        case 5:
+            self->velocity.x += self->acceleration.x;
+            if ((uint16_t)(self->velocity.x + 512) >= 1024) {
+                ENTITY_START_PHASE(self, 6);
+            }
+            BonneDrache_SaulKada_TurnTowardPlayer(self, 384, 16);
+            MovePositionAtHeading(&self->position.coordinates, self->targetZData.flightHeading, self->velocity.x,
+                                  self->velocity.y, 0);
+            return;
+        case 6:
+            self->velocity.x -= self->acceleration.x;
+            if (((self->velocity.x ^ self->acceleration.x) & 0x8000) != 0) {
+                self->acceleration.x = 0;
+                self->velocity.x = 0;
+                self->velocity.z = 0;
+                BonneDrache_ChooseNextState(self);
+            }
+            BonneDrache_SaulKada_TurnTowardPlayer(self, 384, 16);
+            MovePositionAtHeading(&self->position.coordinates, self->targetZData.flightHeading, self->velocity.x,
+                                  self->velocity.y, 0);
+            return;
+        default:
+            return;
+    }
+}
+
+/* 0x800F0758 */
+void BonneDrache_SaulKada_FlyInUntilNearPlayer(Model *self)
+{
+    int distanceToPlayer;
+    BonneDracheData *data = BONNE_DRACHE_DATA(self);
+    if (self->phase == 0) {
+        ResetBonneDracheMotion(self);
+        data->statusData.bytes.status = 0x20;
+        data->flags |= BONNE_DRACHE_NO_WALL_COLLISION;
+        self->velocity.z = -3072;
+        ENTITY_START_PHASE(self, 1);
+    }
+    MoveEntityLocal((struct EntityBody *)self, 0, 0, self->velocity.z);
+    distanceToPlayer = GetDistanceXZ(&g_player.position.coordinates, &self->position.coordinates);
+    if (distanceToPlayer < 7000) {
+        self->step = 12;
+        ENTITY_RESET_PHASE(self);
+        PlaySoundAt(SOUND_BONNE_DRACHE_FLYBY, &self->position.coordinates);
+    }
+}
+
+/* 0x800EFD50 */
+void BonneDrache_Pokte_HoverThenRise(Model *self, BonneDracheData *data, EventScene *scene)
+{
+    Unit *particle;
+    int i;
+    int radius;
+    int angle;
+    if (scene->actorTimeData.actor.actorTime == 0) {
+        self->step = 0;
+        self->phase = 0;
+    }
+    switch (self->step) {
+        case 0:
+            data->work.hover.bobPhase = 0;
+            self->velocity.y = 0;
+            self->step++;
+        case 1:
+            self->position.components.y.parts.units =
+                data->work.hover.baseHeight -
+                (short)((g_sinTable64[(data->work.hover.bobPhase >> 1) & 0x3f] * 32) >> 12);
+            if ((signed char)self->spawn.settings.spawnSetting != 0 && (short)data->work.hover.bobPhase == 0) {
+                self->spawn.settings.spawnSetting = 0;
+                data->work.hover.countdown = 4;
+                self->step++;
+            } else {
+                data->work.hover.bobPhase = (data->work.hover.bobPhase + 1) & 0x7f;
+            }
+            break;
+        case 2:
+            self->velocity.y += 8;
+            if (self->velocity.y >= 256) {
+                self->velocity.y = 256;
+                self->step++;
+            }
+            break;
+    }
+    MoveEntityLocal((struct EntityBody *)self, 0, -self->velocity.y, 0);
+    if (data->work.hover.countdown > 0) {
+        for (i = 0; i < 4; i++) {
+            particle = CreateCommonUnit();
+            if (particle != 0) {
+                particle->type = 3;
+                particle->subtype = 0;
+                particle->flags |= 1;
+                particle->variant = 10;
+                angle = i * 1024 + data->work.hover.countdown * 512;
+                radius = (NEXT_RANDOM2() & 0x1f) + 180;
+                *(uint16_t *)&particle->spawn.values.spawnValue = angle;
+                angle = (angle >> 6) + (NEXT_RANDOM2() & 7);
+                particle->position.x =
+                    (short)((g_sinTable64[angle & 0x3f] * radius) >> 12) + self->position.components.x.parts.units;
+                particle->position.y = (NEXT_RANDOM2() & 3) | -0xc0;
+                particle->position.z =
+                    self->position.components.z.parts.units - (short)((g_cosTable64[angle & 0x3f] * radius) >> 12);
+            }
+        }
+        data->work.hover.countdown--;
+    }
+}
+
+/* 0x800EF9B4 */
+void BonneDrache_Pokte_DescendAndHover(Model *self, BonneDracheData *data)
+{
+    Unit *particle;
+    int i;
+    int radius;
+    int angle;
+    switch (self->step) {
+        case 0:
+            MoveEntityLocal((struct EntityBody *)self, 0, self->velocity.y, 0);
+            if (self->position.components.y.parts.units >= data->work.hover.topHeight) {
+                self->step++;
+            }
+            break;
+        case 1:
+            self->velocity.y -= 8;
+            if (self->velocity.y <= 64) {
+                self->velocity.y = 64;
+                if (self->phase == 0 && self->position.components.y.parts.units >= data->work.hover.baseHeight - 96) {
+                    data->work.hover.countdown = 4;
+                    self->phase++;
+                }
+            }
+            MoveEntityLocal((struct EntityBody *)self, 0, self->velocity.y, 0);
+            if (self->position.components.y.parts.units >= data->work.hover.baseHeight) {
+                self->step++;
+                self->position.components.y.parts.units = data->work.hover.baseHeight;
+                data->work.hover.bobPhase = 0;
+            }
+            break;
+        case 2:
+            self->position.components.y.parts.units =
+                data->work.hover.baseHeight - ((g_sinTable64[(data->work.hover.bobPhase >> 1) & 0x3f] * 32) >> 12);
+            if ((signed char)self->spawn.settings.spawnSetting != 0 && (short)data->work.hover.bobPhase == 0) {
+                self->spawn.settings.spawnSetting = 0;
+                self->step++;
+                self->velocity.y = 0;
+            } else {
+                data->work.hover.bobPhase = (data->work.hover.bobPhase + 1) & 0x7f;
+            }
+            break;
+    }
+    if (data->work.hover.countdown > 0) {
+        for (i = 0; i < 4; i++) {
+            particle = CreateCommonUnit();
+            if (particle != 0) {
+                particle->type = 3;
+                particle->subtype = 0;
+                particle->flags |= 1;
+                particle->variant = 10;
+                angle = i * 1024 + data->work.hover.countdown * 512;
+                radius = (NEXT_RANDOM2() & 0x1f) + 180;
+                *(uint16_t *)&particle->spawn.values.spawnValue = angle;
+                angle = (angle >> 6) + (NEXT_RANDOM2() & 7);
+                particle->position.x =
+                    ((g_sinTable64[angle & 0x3f] * radius) >> 12) + self->position.components.x.parts.units;
+                particle->position.y = (NEXT_RANDOM2() & 3) | -0xc0;
+                particle->position.z =
+                    self->position.components.z.parts.units - ((g_cosTable64[angle & 0x3f] * radius) >> 12);
+            }
+        }
+        data->work.hover.countdown--;
+    }
+}
+
+/* 0x800F0288 */
+void BonneDrache_SaulKada_WaitForPlayer(Model *self)
+{
+    int distanceToPlayer;
+    int trigger;
+    BonneDracheData *data = BONNE_DRACHE_DATA(self);
+    Player *player = &g_player;
+    switch (self->phase) {
+        case 0:
+            data->statusData.bytes.status = 0xe0;
+            data->flags &= ~BONNE_DRACHE_NO_WALL_COLLISION;
+            ENTITY_START_PHASE(self, 1);
+            return;
+        case 1:
+            distanceToPlayer = GetEntityDistance((struct EntityBody *)player, (struct EntityBody *)self);
+            trigger = distanceToPlayer < 10000;
+            if ((signed char)self->spawn.settings.spawnSetting2 != 0) {
+                trigger = IsStageFlagSet((signed char)self->spawn.settings.spawnSetting2);
+            }
+            if (trigger == 0 && (data->statusData.bytes.moveFlags & 2) != 0) {
+                return;
+            }
+            ENTITY_START_PHASE(self, 2);
+        case 2:
+            ResetBonneDracheMotion(self);
+            data->statusData.bytes.status &= ~BONNE_DRACHE_NO_LOCK_ON;
+            if ((uint32_t)(ShortestAngleDelta12(self->rotation.heading, GetHeadingTo(&player->position.coordinates,
+                                                                                     &self->position.coordinates)) +
+                           ANGLE_45) <= ANGLE_90) {
+                self->step = 6;
+                ENTITY_RESET_PHASE(self);
+            } else {
+                ENTITY_START_PHASE(self, 3);
+            }
+            return;
+        case 3:
+            self->acceleration.y = -16;
+            data->climb = 0;
+            data->flags |= 4;
+            ENTITY_START_PHASE(self, 4);
+        case 4:
+            if (BonneDrache_OscillateNearPlayerHeight(self, 512) != 0) {
+                BonneDrache_ChooseNextState(self);
+            }
+            MoveEntityLocal((struct EntityBody *)self, 0, self->velocity.y, self->velocity.z);
+    }
+}
+
+/* 0x800EF830 */
+void UpdateBonneDrache_Pokte(Model *self)
+{
+    g_bonneDrachePokteStates[self->state](self, BONNE_DRACHE_DATA(self), &g_eventScene);
+    if (self->flags & ENTITY_ACTIVE) {
+        AddShadow((struct EntityBody *)self, 192, 256, 0);
+    }
+}
+
+/* 0x800F715C */
+void UpdateBonneDrache_Kimotoma(Model *self)
+{
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[16];
+    self->previousPosition = self->position.coordinates;
+    SAVE_PREVIOUS_FACING(self);
+    self->wasAirborne = self->airborne;
+    self->wasOnEntity = self->onEntity;
+    g_bonneDracheKimotomaStates[self->state](self);
+}
+
+/* 0x800EEDF0 */
+void BonneDrache_SulphurBottomSpinner_Remove(Model *self)
+{
+    RemoveModel(self);
+}
+
+/* 0x800F0AD4 */
+void BonneDrache_SaulKada_TurnTowardHomeAndGo(Model *self)
+{
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[16];
+    int turnDelta;
+    EntityPosition home;
+    BonneDracheData *data;
+    short *forwardSpeed;
+    data = (BonneDracheData *)&self->data;
+    if (self->phase == 0) {
+        data->statusData.bytes.status = 0x20;
+        data->flags &= ~BONNE_DRACHE_NO_WALL_COLLISION;
+        self->acceleration.z = -16;
+        home.x.parts.units = ((int32_t)((uint32_t)self->spawn.settings.spawnSetting3 << 24) >> 15) + 256;
+        home.y.value = self->position.components.y.value;
+        home.z.parts.units = ((int32_t)((uint32_t)self->spawn.settings.spawnSetting4 << 24) >> 15) + 256;
+        turnDelta =
+            ShortestAngleDelta12((int)self->rotation.heading, (int)GetHeadingTo(&home, &self->position.coordinates));
+        if (turnDelta < 0) {
+            self->turnAcceleration = 16;
+        }
+        if (turnDelta > 0) {
+            *(short *)&self->turnAcceleration = -16;
+        }
+        self->targetZData.turnRemaining = 1024;
+        ENTITY_START_PHASE(self, 1);
+    }
+    if ((data->statusData.bytes.moveFlags & 2) == 0) {
+        data->flags |= 1;
+        self->targetZData.turnRemaining -= abs(self->turnSpeed);
+        forwardSpeed = &self->velocity.z;
+        if (ApproachMagnitude(forwardSpeed, self->acceleration.z, 384) != 0) {
+            *forwardSpeed = -384;
+        }
+    } else {
+        self->targetZData.turnRemaining = 1024;
+        forwardSpeed = &self->velocity.z;
+        if (ApproachMagnitude(forwardSpeed, self->acceleration.z, 0) != 0) {
+            data->flags &= 0xfc;
+            *forwardSpeed = 0;
+        }
+    }
+    BonneDrache_SaulKada_HoverAbovePlayer(self);
+    ApplyBonneDracheTurnSpeed(self, 384);
+    MoveEntityLocal((struct EntityBody *)self, 0, (int)self->velocity.y, (int)self->velocity.z);
+    if (self->targetZData.turnRemaining < 0) {
+        self->step = 4;
+        ENTITY_RESET_PHASE(self);
+    }
+}
+
+/* 0x800F7268 */
+void BonneDrache_Kimotoma_RunVariant(Model *self)
+{
+    if (!self->variant) {
+        BonneDrache_Kimotoma_LandOnFloor(self, &g_eventScene);
+    } else {
+        BonneDrache_Kimotoma_AccelerateUp(self, &g_eventScene);
+    }
+}
+
+extern ModelFunc g_bonneDracheSulphurBottomVariant1States[];
+
+/* 0x800EEE10 */
+void UpdateBonneDrache_SulphurBottom_Variant1(Model *self)
+{
+    ENTITY_HANDLER(self, g_bonneDracheSulphurBottomVariant1States, state)(self);
+}
+
+/* 0x800F097C */
+void BonneDrache_SaulKada_TurnBack(Model *self)
+{
+    if ((self->variant & 0xf) == 0) {
+        BonneDrache_SaulKada_SlowAndTurnAround(self);
+        return;
+    }
+    BonneDrache_SaulKada_TurnTowardHomeAndGo(self);
+}
+
+/* 0x800F0624 */
+void BonneDrache_SaulKada_ClimbAway(Model *self)
+{
+    BonneDracheData *data = BONNE_DRACHE_DATA(self);
+    uint32_t random;
+    short unusedA;
+    short unusedB;
+    int heightAboveTarget;
+    if (self->phase == 0) {
+        data->statusData.bytes.status = 0x60;
+        ResetBonneDracheMotion(self);
+        data->flags |= BONNE_DRACHE_NO_WALL_COLLISION;
+        self->acceleration.y = -16;
+        self->acceleration.z = -16;
+        self->velocity.z = 0;
+        random = NEXT_RANDOM2();
+        self->rotation.roll = (random & 0x3f) - 32;
+        data->climb = -48;
+        ENTITY_START_PHASE(self, 1);
+        self->targetZData.targetY = self->position.components.y.parts.units - 800;
+    }
+    heightAboveTarget = self->position.components.y.parts.units - self->targetZData.targetY;
+    if (heightAboveTarget > ComputeFixedPointProjectionTerm((int)self->velocity.y, -(int)self->acceleration.y) >> 16) {
+        if (ApproachVerticalSpeed(self, 768) != 0) {
+            self->velocity.y = -768;
+        }
+    } else {
+        if (ApproachVerticalSpeed(self, 0) != 0) {
+            self->velocity.y = 0;
+        }
+    }
+    MoveEntityLocal((struct EntityBody *)self, 0, self->velocity.y, 0);
+    if (self->velocity.y == 0) {
+        self->step = 16;
+        ENTITY_RESET_PHASE(self);
+    }
 }

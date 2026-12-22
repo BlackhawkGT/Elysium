@@ -98,4 +98,8 @@ void Rimblemenji_ShrinkAwayAndExplode(Actor *self);
 void Rimblemenji_SpawnExplosion(Actor *self);
 void Rimblemenji_SpawnGelGlob(Actor *self);
 
+void Rimblemenji_SpawnEffectNearby(Actor *self, int spreadShift);
+void Rimblemenji_SpawnScatteredExplosion(Actor *self);
+void Rimblemenji_ThrowAtPlayer(Actor *self);
+
 #endif

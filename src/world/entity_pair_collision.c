@@ -1,10 +1,9 @@
-#include "ps1_libgte.h"
-
-#include "libgte.h"
-#include "struct_copies.h"
 #include "entity_pair_collision.h"
+#include "libgte.h"
 #include "map_sweep_runtime.h"
 #include "math_macros.h"
+#include "ps1_libgte.h"
+#include "struct_copies.h"
 #include "game_functions.h"
 #include "world_functions.h"
 

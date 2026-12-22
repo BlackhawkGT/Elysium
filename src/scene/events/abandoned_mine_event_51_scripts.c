@@ -1,7 +1,7 @@
-#include "entity_spawn.h"
-#include "player.h"
 #include "entity.h"
+#include "entity_spawn.h"
 #include "message_ids.h"
+#include "player.h"
 #include "scene_script.h"
 
 /* Entities the camera script spawns. */

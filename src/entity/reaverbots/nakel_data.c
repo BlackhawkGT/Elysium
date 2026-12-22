@@ -1,8 +1,8 @@
+#include "collision_shape.h"
 #include "entity_helpers.h"
 #include "nakel.h"
-#include "state_tables.h"
-#include "collision_shape.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void Nakel_Init(Actor *self);
 void Nakel_Fight(Actor *self);

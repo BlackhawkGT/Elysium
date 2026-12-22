@@ -337,7 +337,7 @@ const StoryVisit g_storyVisits[847] = {
     {0x24, 0, 5, {0}}, /* UpdatePoktePlainsArea0_Story4To20 */
     {0x24, 0, 12, {0}}, /* UpdatePoktePlainsArea0_Story4To20 */
     {0x24, 1, 3, {0}}, /* DoNothing */
-    {0x24, 1, 4, {0}}, /* UpdatePoktePlains_PokteVillage */
+    {0x24, 1, 4, {0}}, /* UpdatePoktePlainsArea1_Story4 */
     {0x24, 1, 18, {0}}, /* DoNothingForStageArea */
     {0x24, 2, 3, {0}}, /* DoNothing */
     {0x24, 2, 4, {0}}, /* UpdatePoktePlains_DomedRuins_Story4 */

@@ -1,14 +1,14 @@
-#include "ps1_libgpu.h"
-#include "ps1_libapi.h"
 #include "controller.h"
 #include "debug_font.h"
 #include "draw_env.h"
 #include "game_globals.h"
 #include "libgpu.h"
+#include "main_draw_commands.h"
 #include "main_hardware.h"
 #include "packet_tags.h"
 #include "render_functions.h"
-#include "main_draw_commands.h"
+#include "ps1_libapi.h"
+#include "ps1_libgpu.h"
 
 /* 0x8001D798 */
 void StopAudioTimer(void)

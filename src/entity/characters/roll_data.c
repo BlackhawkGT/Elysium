@@ -1,11 +1,12 @@
 #include "callback_adapters.h"
+#include "collision_shape.h"
+#include "game_functions.h"
+#include "game_globals.h"
 #include "roll.h"
 #include "roll_abandoned_mine.h"
 #include "roll_talker.h"
-#include "state_tables.h"
-#include "game_globals.h"
-#include "collision_shape.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void Roll_StartIdle(Actor *self, RollData *data);
 void Roll_IdleAndLookAtPlayer(Actor *self, RollData *data);
@@ -87,4 +88,66 @@ CollisionShape g_rollEndingCollisionShape = { 0, 0, 0, 0, 0, 0 };
 /* 0x800F1B24 */
 CollisionCylinder g_rollEndingExtraCollisionShapes[1] = {
     { 0, 0, 0, 0, 0, 0 },
+};
+
+void Roll_Ending_StartAnimation1(Actor *self, EventScene *scene);
+void Roll_Ending_PlayAnimation2WithFace(Actor *self, EventScene *scene);
+void Roll_Ending_PlayAnimation3WithFace(Actor *self, EventScene *scene);
+void Roll_Ending_PlayAnimation4WithFace(Actor *self, EventScene *scene);
+void Roll_Ending_PlayAnimation5WithFace(Actor *self, EventScene *scene);
+void Roll_Ending_PlayAnimation6WithFace(Actor *self, EventScene *scene);
+void Roll_Ending_PlayAnimation7WithFace(Actor *self, EventScene *scene);
+void Roll_SulphurBottom_WalkOnCues(Actor *self, EventScene *scene);
+void Roll_SulphurBottom_TalkFromCueTime20(Actor *self, EventScene *scene);
+
+/* 0x800F1CE0 */
+ActorSceneFunc g_rollEndingSteps[] = {
+    DoNothing,
+    Roll_Ending_StartAnimation1,
+    Roll_Ending_PlayAnimation2WithFace,
+    Roll_Ending_PlayAnimation3WithFace,
+    Roll_Ending_PlayAnimation4WithFace,
+    Roll_Ending_PlayAnimation5WithFace,
+    Roll_Ending_PlayAnimation6WithFace,
+    Roll_Ending_PlayAnimation7WithFace,
+};
+
+/* 0x800F8E04 */
+ActorSceneFunc g_rollSulphurBottomVariants[] = {
+    Roll_SulphurBottom_WalkOnCues,
+    DoNothing,
+    Roll_SulphurBottom_TalkFromCueTime20,
+};
+
+/* 0x800F55F8 */
+FaceStep g_rollSulphurBottomSceneEyeAnimation0[3] = {
+    FACE_SHOW(1, 4),
+    FACE_SHOW(2, 4),
+    FACE_SHOW_STOP(0, 1),
+};
+
+/* 0x800F5604 */
+FaceStep g_rollSulphurBottomSceneEyeAnimation1[3] = {
+    FACE_SHOW(1, 4),
+    FACE_SHOW(2, 4),
+    FACE_SHOW_STOP(3, 1),
+};
+
+/* 0x800F5610 */
+FaceStep g_rollSulphurBottomSceneEyeAnimation2[3] = {
+    FACE_SHOW(5, 3),
+    FACE_SHOW(4, 3),
+    FACE_SHOW_STOP(3, 1),
+};
+
+/* 0x800F5638 */
+FaceStep g_rollSulphurBottomSceneMouthAnimation0[8] = {
+    FACE_SHOW(2, 4), FACE_SHOW(0, 4), FACE_SHOW(1, 4), FACE_SHOW(0, 4),
+    FACE_SHOW(2, 4), FACE_SHOW(1, 4), FACE_SHOW(2, 4), FACE_SHOW_LOOP(0, 4),
+};
+
+/* 0x800F5658 */
+FaceStep g_rollSulphurBottomSceneMouthAnimation1[8] = {
+    FACE_SHOW(5, 4), FACE_SHOW(3, 4), FACE_SHOW(4, 4), FACE_SHOW(3, 4),
+    FACE_SHOW(5, 4), FACE_SHOW(4, 4), FACE_SHOW(5, 4), FACE_SHOW_LOOP(3, 4),
 };

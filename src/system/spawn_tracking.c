@@ -1,14 +1,14 @@
-#include "game_functions.h"
-#include "world_functions.h"
-#include "formation_state.h"
 #include "encounters.h"
+#include "entity_lifetime_functions.h"
+#include "formation_state.h"
+#include "game_functions.h"
+#include "game_globals.h"
 #include "main_resource_table_flags.h"
+#include "player_struct.h"
 #include "spawn_track.h"
 #include "spawner_operations.h"
-#include "entity_lifetime_functions.h"
-#include "game_globals.h"
 #include "spawners.h"
-#include "player_struct.h"
+#include "world_functions.h"
 
 /* 0x800461B8 */
 uint8_t *TrackCountingSpawn(void *entity, int stageFlag)

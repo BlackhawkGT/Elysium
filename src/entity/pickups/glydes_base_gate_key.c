@@ -4,12 +4,13 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
-#include "player.h"
-#include "scalar_types.h"
 #include "glyde_gate_key_work.h"
 #include "message_ids.h"
+#include "player.h"
 #include "player_views.h"
+#include "scalar_types.h"
 #include "scene_entity_functions.h"
+#include "struct_copies.h"
 
 /* 0x800FA24C */
 void GlydesBaseGateKey_Init(Model *self)
@@ -120,4 +121,16 @@ void GlydesBaseGateKey_HoverUntilPickedUp(Model *self)
             AddShadow((struct EntityBody *)self, 24, 256, 0);
             break;
     }
+}
+
+extern void (*g_glydesBaseGateKeyStates[])(Model *self);
+
+/* 0x800FA1C8 */
+void UpdateGlydesBaseGateKey(Model *self)
+{
+    self->previousPosition = self->position.coordinates;
+    SAVE_PREVIOUS_FACING(self);
+    self->wasAirborne = self->airborne;
+    self->wasOnEntity = self->onEntity;
+    g_glydesBaseGateKeyStates[self->state](self);
 }

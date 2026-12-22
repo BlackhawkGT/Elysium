@@ -1,9 +1,7 @@
-#include "background_layer_data.h"
-#include "message_ids.h"
-#include "stage_data.h"
 #include "area_camera.h"
 #include "area_signal.h"
 #include "auto_nav.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
 #include "callbacks.h"
 #include "entity.h"
@@ -14,10 +12,12 @@
 #include "kimotoma_f_spawns.h"
 #include "main_disc.h"
 #include "map_render_settings.h"
+#include "message_ids.h"
 #include "message_trigger_controllers.h"
 #include "player.h"
 #include "scalar_types.h"
 #include "scene_script.h"
+#include "stage_data.h"
 #include "stage_tables.h"
 #include "state_tables.h"
 #include "walk_routes.h"
@@ -603,31 +603,6 @@ StageAreaUpdate *g_kimotomaFStageAreaEvents[] = {
     g_kimotomaFAreaUpdatesStory13To20,
     g_kimotomaFAreaUpdatesStory13To20,
     g_kimotomaFAreaUpdatesStory13To20,
-};
-
-void Teisel_Kimotoma_WaitForCue1(Actor *self, EventScene *scene);
-void Teisel_Kimotoma_TalkUntilCue2(Actor *self, EventScene *scene);
-void Teisel_Kimotoma_TalkUntilCue3(Actor *self, EventScene *scene);
-void Teisel_Kimotoma_TalkUntilCue4(Actor *self, EventScene *scene);
-
-/* 0x80100CB4 */
-ActorSceneFunc g_teiselKimotomaRuinGateSceneSteps[] = {
-    Teisel_Kimotoma_WaitForCue1,
-    Teisel_Kimotoma_TalkUntilCue2,
-    Teisel_Kimotoma_TalkUntilCue3,
-    Teisel_Kimotoma_TalkUntilCue4,
-    DoNothing,
-};
-
-void BlitzkriegShockwave_SpawnThreeWaves(Model *self);
-void BlitzkriegShockwave_SpawnTwoWaves(Model *self);
-void BlitzkriegShockwave_SpawnWavesAndExplosions(Model *self);
-
-/* 0x80101464 */
-ModelFunc g_blitzkriegShockwaveVariants[] = {
-    BlitzkriegShockwave_SpawnThreeWaves,
-    BlitzkriegShockwave_SpawnTwoWaves,
-    BlitzkriegShockwave_SpawnWavesAndExplosions,
 };
 
 extern SceneObjectFunc g_blitzkriegMissileStates[];

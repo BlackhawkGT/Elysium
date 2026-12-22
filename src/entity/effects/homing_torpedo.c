@@ -1,4 +1,10 @@
+#include "angles.h"
+#include "effect_functions.h"
+#include "effect_light.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_dispatch.h"
+#include "entity_helpers.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
@@ -6,28 +12,22 @@
 #include "game_macros.h"
 #include "homing_torpedo_defeat.h"
 #include "homing_torpedo_steps.h"
+#include "life_and_energy.h"
 #include "models_misc.h"
 #include "object_effect_records.h"
+#include "packet_tags.h"
+#include "player.h"
+#include "player_struct.h"
+#include "random.h"
+#include "save_state_views.h"
 #include "scalar_types.h"
+#include "scene_entity_functions.h"
 #include "scene_objects.h"
+#include "state_tables.h"
 #include "struct_copies.h"
 #include "torpedo_smoke_trail.h"
-#include "world_functions.h"
-#include "player_struct.h"
-#include "angles.h"
-#include "effect_light.h"
-#include "packet_tags.h"
-#include "random.h"
-#include "player.h"
-#include "save_state_views.h"
-#include "scene_entity_functions.h"
 #include "weapon_functions.h"
-#include "entity_dispatch.h"
-#include "effect_functions.h"
-#include "entity_helpers.h"
-#include "state_tables.h"
-#include "entity_allocators.h"
-#include "life_and_energy.h"
+#include "world_functions.h"
 
 /* 0x800FC394 */
 void HomingTorpedo_RollTowardPlayer(SceneObject *self)
@@ -73,7 +73,7 @@ void HomingTorpedo_Fall(SceneObject *self)
 {
     self->velocity.y += 64;
     MoveEntityLocal((EntityBody *)self, 0, self->velocity.y, self->velocity.z);
-    UpdateLiftableDrillBonBomb(self);
+    HomingTorpedo_MoveAndCheckLifted(self);
 }
 
 /* 0x800F482C */
@@ -137,7 +137,7 @@ void HomingTorpedo_HoverAtPlayerHeight(SceneObject *self)
     BallShotData *data = (BallShotData *)&self->data;
     self->previousPosition = self->position.coordinates;
     SAVE_PREVIOUS_FACING(self);
-    if (UpdateLiftableDrillBonBomb(self) == 0) {
+    if (HomingTorpedo_MoveAndCheckLifted(self) == 0) {
         g_homingTorpedoHoverSteps[self->step](self);
         targetHeight = GetEntityFloorHeight(self);
         value = g_playerPosYHigh16;
@@ -229,7 +229,7 @@ void HomingTorpedo_Init(SceneObject *self)
 }
 
 /* 0x800FC2D4 */
-uint32_t UpdateLiftableDrillBonBomb(SceneObject *self)
+uint32_t HomingTorpedo_MoveAndCheckLifted(SceneObject *self)
 {
     /* Dead code - this stack space is never used. */
     uint8_t unused[16];
@@ -251,12 +251,12 @@ uint32_t UpdateLiftableDrillBonBomb(SceneObject *self)
     return 0;
 }
 
-extern SceneObjectFunc g_drillBonBombSteps[];
+extern SceneObjectFunc g_homingTorpedoCarriedSteps[];
 
 /* 0x800FC4FC */
-void HomingTorpedo_RunStep(SceneObject *self)
+void HomingTorpedo_RunCarriedStep(SceneObject *self)
 {
-    ENTITY_HANDLER(self, g_drillBonBombSteps, step)(self);
+    ENTITY_HANDLER(self, g_homingTorpedoCarriedSteps, step)(self);
 }
 
 extern SceneObjectFunc g_homingTorpedoStates[];

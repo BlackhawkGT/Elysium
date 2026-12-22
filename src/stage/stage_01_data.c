@@ -1,14 +1,14 @@
+#include "area_camera.h"
 #include "background_layer_data.h"
 #include "entity_pool_updates.h"
 #include "entity_spawn.h"
+#include "map_render_settings.h"
 #include "player.h"
+#include "scalar_types.h"
 #include "stage_01.h"
 #include "stage_tables.h"
 #include "state_tables.h"
 #include "world_map_cursor.h"
-#include "area_camera.h"
-#include "map_render_settings.h"
-#include "scalar_types.h"
 
 /* 0x800E8F4C */
 ActorFunc g_stage01EmptyActorSubtypes[1] = { 0 };

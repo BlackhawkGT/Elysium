@@ -1,14 +1,14 @@
-#include "ps1_libgte.h"
 #include "angles.h"
 #include "entity.h"
-#include "game_globals.h"
 #include "game_functions.h"
+#include "game_globals.h"
 #include "game_macros.h"
 #include "libgte.h"
 #include "model_part_transform_views.h"
 #include "packet_tags.h"
 #include "random.h"
 #include "sky_effects.h"
+#include "ps1_libgte.h"
 #include "timed_unit_drawing.h"
 #include "units.h"
 #include <INLINE_C.H>
@@ -157,4 +157,12 @@ void DrawRandomParticleQuads(Unit *self, CounterUnitData *data)
     }
     g_nextPacket = packet;
     EndFIRayBurst(); /* frame interpolation */
+}
+
+extern CounterUnitFunc g_seraTeleportFlashMotherZoneDStates[];
+
+/* 0x800F2B44 */
+void UpdateSeraTeleportFlash_MotherZoneD(Unit *self)
+{
+    g_seraTeleportFlashMotherZoneDStates[self->state](self, COUNTER_UNIT_DATA(self));
 }

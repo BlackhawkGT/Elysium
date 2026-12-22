@@ -1,21 +1,21 @@
-#include "frame_counter.h"
 #include "entity.h"
+#include "entity_animation_functions.h"
+#include "entity_model_parts.h"
+#include "entity_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "hit_record.h"
+#include "models_misc.h"
 #include "object_effect_records.h"
 #include "packet_tags.h"
-#include "models_misc.h"
 #include "scalar_types.h"
 #include "scene_objects.h"
 #include "sera_dash_orb_states.h"
 #include "struct_copies.h"
-#include "entity_views.h"
-#include "entity_animation_functions.h"
-#include "entity_model_parts.h"
 
 /* 0x800F2174 */
 void UpdateSeraDashOrb(SceneObject *self)
@@ -123,4 +123,24 @@ void DrawSeraDashOrbGlow(SceneObject *self, SeraDashOrbData *data)
     packet[7] = 0x2f3fff;
     packet += 8;
     g_nextEffectPacket = packet;
+}
+
+/* 0x800F242C */
+void SeraDashOrb_CountDownAndRemove(SceneObject *self, SeraDashOrbData *data)
+{
+    EntityPosition *position;
+    data->glow = (short)data->glow - 1;
+    if ((short)data->glow != 0) {
+        position = &self->position.coordinates;
+        self->previousPosition = *position;
+        *position = GetSeraDashOrbPartPosition(self, data);
+        self->rotation.heading = data->owner->rotation.heading;
+        self->rotation.roll += 128;
+        self->airborne = 1;
+        self->onEntity = 0;
+        self->groundEntity = 0;
+        DrawSeraDashOrbGlow(self, data);
+        return;
+    }
+    RemoveObject(self);
 }

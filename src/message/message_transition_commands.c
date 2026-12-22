@@ -1,6 +1,6 @@
-#include "message_window.h"
 #include "gameplay_state.h"
 #include "message_format.h"
+#include "message_window.h"
 
 /* 0x8004E474 */
 void PrintZennyAmount(MessageWindow *window)

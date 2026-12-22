@@ -1,24 +1,24 @@
+#include "area_camera.h"
 #include "auto_nav.h"
 #include "background_layer_data.h"
 #include "callback_adapters.h"
+#include "common_entity_dispatchers.h"
 #include "entity.h"
 #include "entity_pool_updates.h"
 #include "entity_spawn.h"
+#include "face_animation.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
 #include "kito_village.h"
+#include "map_render_settings.h"
+#include "message_ids.h"
 #include "player.h"
+#include "scalar_types.h"
 #include "staff_roll_steps.h"
 #include "stage_tables.h"
 #include "state_tables.h"
 #include "walk_routes.h"
-#include "common_entity_dispatchers.h"
-#include "area_camera.h"
-#include "face_animation.h"
-#include "map_render_settings.h"
-#include "message_ids.h"
-#include "scalar_types.h"
 
 void KitoVillage_UpdateAreaDefault3(StageEventState *state);
 void KitoVillage_UpdateAreaDefault2(StageEventState *state);
@@ -107,10 +107,6 @@ StageAreaUpdate g_kitoVillageAreaUpdatesStory0To7[] = {
     DoNothing,
 };
 
-extern ActorFunc g_kitoVillageTownspersonSubtypes[];
-extern ActorFunc g_kitoVillagePigSubtypes[];
-extern ModelFunc g_kitoVillageExaminableObjectSubtypes[];
-extern ModelFunc g_kitoVillagePropsSubtypes[];
 extern BackgroundLayer72x48 g_kitoVillageArea0Layer0;
 extern BackgroundLayer80x48 g_kitoVillageArea0Layer1;
 extern BackgroundLayer80x48 g_kitoVillageArea0Layer2;
@@ -4471,12 +4467,6 @@ uint32_t g_kitoVillageEarlyAutoNavAreas[10] = {
 /* 0x800F1D64 */
 uint32_t g_kitoVillageLateAutoNavAreas[10] = {
     0x1000104, 0x101004F, 0x3020020, 0x1051030, 0x306101F, 0x1091120, 0x20A1021, 0x30C1022, 0x10F1023, 0x7D0FFFF,
-};
-
-/* 0x800F1ED0 */
-EntitySpawn g_calbaniaEvent11Slot2Spawn[2] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 2, SPAWN_ACTOR, 0x02, 0x00, 2, 18, 0, { 0, 0, 0, 0 }, -1280, -640, 1600, 1536 },
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x0A, 0, 2, 0, { 0, 0, 0, 0 }, -1088, -640, 1408, 1664 },
 };
 
 /* 0x800F27DC */

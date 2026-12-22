@@ -1,5 +1,5 @@
-#include "state_tables.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void MotherZoneFUnit_DrawBlueFlashBurst(Unit *self);
 void MotherZoneFUnit_DrawFadingStreak(Unit *self);
@@ -22,4 +22,14 @@ int16_t g_drawBufferTpages[2] = {
 /* 0x801014D4 */
 int16_t g_seraBlackHoleRing[22] = {
     0, 0, 30, 188, 75, 470, 135, 842, 210, 1297, 300, 1819, 405, 2384, 525, 2953, 660, 3473, 810, 3877, 1024, 4096,
+};
+
+void SeraBlackHole_SpawnPeriodically(Unit *self);
+void DrawSeraBlackHole(Unit *hole);
+
+/* 0x801014C8 in DAT/ST5CT.BIN */
+UnitFunc g_seraBlackHoleSteps[] = {
+    SeraBlackHole_SpawnPeriodically,
+    DrawSeraBlackHole,
+    DrawSeraBlackHole,
 };

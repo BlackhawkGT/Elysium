@@ -1,8 +1,8 @@
-#include "kuruguru_steps.h"
-#include "state_tables.h"
-#include "kuruguru_helpers.h"
 #include "collision_shape.h"
+#include "kuruguru_helpers.h"
+#include "kuruguru_steps.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void Kuruguru_Init(Actor *self);
 void Kuruguru_RunStep(Actor *self);

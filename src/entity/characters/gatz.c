@@ -1,49 +1,49 @@
-#include "character_attack_tables.h"
-#include "character_functions.h"
-#include "player_struct.h"
-#include "random.h"
-#include "walk_routes.h"
-#include "world_units.h"
 #include "angles.h"
 #include "balfura_geetz_gatz_data.h"
 #include "callbacks_entity.h"
+#include "character_attack_tables.h"
+#include "character_functions.h"
+#include "collision_shape.h"
 #include "common_unit_work.h"
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
-#include "face_animation.h"
+#include "entity_animation_functions.h"
+#include "entity_shadows.h"
 #include "event_scene.h"
 #include "event_scene_views.h"
-#include "gatz_scene_states.h"
+#include "face_animation.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "gatz_scene_states.h"
 #include "geetz_wingtip_trail_work.h"
 #include "jagd_krabbe.h"
+#include "machine_functions.h"
 #include "minimap_runtime_state.h"
+#include "opening_character_calls.h"
 #include "player.h"
 #include "player_record.h"
+#include "player_struct.h"
 #include "player_views.h"
+#include "random.h"
 #include "render_data.h"
 #include "scalar_types.h"
 #include "scene_entity_functions.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "tanks.h"
+#include "walk_routes.h"
 #include "weapon_functions.h"
-#include "entity_shadows.h"
-#include "collision_shape.h"
 #include "world_functions.h"
-#include "opening_character_calls.h"
-#include "machine_functions.h"
-#include "entity_animation_functions.h"
-#include "sound_names.h"
+#include "world_units.h"
 
 /* 0x800EADB0 */
-void Gatz_GrampsShipScene_HoldPose(Actor *self, struct EventScene *scene)
+void Gatz_SulphurBottomScene_HoldPose(Actor *self, struct EventScene *scene)
 {
     int attached;
     GatzSceneData *data = GATZ_SCENE_DATA(self);
@@ -53,7 +53,7 @@ void Gatz_GrampsShipScene_HoldPose(Actor *self, struct EventScene *scene)
             RemoveActor(self);
             return;
         }
-        self->collisionShape = &g_gatzGrampsShipSceneCollisionShape;
+        self->collisionShape = &g_gatzSulphurBottomSceneCollisionShape;
         ZeroWordRange(data, &self->data.words[7]);
         ENTITY_START_STATE(self, 1);
         self->animation = 2;
@@ -65,7 +65,7 @@ void Gatz_GrampsShipScene_HoldPose(Actor *self, struct EventScene *scene)
         self->acceleration.y = 0;
         *(volatile uint16_t *)&self->acceleration.x = 0;
         data->animationFrame = 0;
-        Gatz_GrampsShipScene_SpawnYuna(self);
+        Gatz_SulphurBottomScene_SpawnYuna(self);
     }
 }
 
@@ -128,7 +128,7 @@ void Gatz_AfterForbiddenIsland_InitAndRunVariantState(Actor *self)
 }
 
 /* 0x800EAC18 */
-void Gatz_GrampsShipScene_FlyByOnCues(Actor *self, EventScene *scene)
+void Gatz_SulphurBottomScene_FlyByOnCues(Actor *self, EventScene *scene)
 {
     GatzSceneData *work = GATZ_SCENE_DATA(self);
     int attached;
@@ -139,7 +139,7 @@ void Gatz_GrampsShipScene_FlyByOnCues(Actor *self, EventScene *scene)
                 RemoveActor(self);
                 return;
             }
-            self->collisionShape = &g_gatzGrampsShipSceneCollisionShape;
+            self->collisionShape = &g_gatzSulphurBottomSceneCollisionShape;
             ZeroWordRange(&self->data, &self->data.words[7]);
             ENTITY_START_STATE(self, 1);
             self->animation = 3;
@@ -151,7 +151,7 @@ void Gatz_GrampsShipScene_FlyByOnCues(Actor *self, EventScene *scene)
             self->acceleration.y = 0;
             *(volatile uint16_t *)&self->acceleration.x = 0;
             work->animationFrame = 0;
-            Gatz_GrampsShipScene_SpawnYuna(self);
+            Gatz_SulphurBottomScene_SpawnYuna(self);
             break;
         case 1:
             break;
@@ -196,29 +196,6 @@ void Gatz_GrampsShipScene_FlyByOnCues(Actor *self, EventScene *scene)
     }
 }
 
-/* 0x800EAFB4 */
-void Gatz_GrampsShipScene_SpawnYuna(Actor *self)
-{
-    Actor *yuna;
-    yuna = CreateActor();
-    if (yuna != 0) {
-        yuna->type = 0x2f;
-        yuna->flags |= (ENTITY_ACTIVE | ENTITY_VISIBLE | ENTITY_DRAWN_OFF_SCREEN | ENTITY_COMBINE_MATRIX);
-        yuna->subtype = 0;
-        yuna->variant = self->variant;
-        yuna->statsRow = 0;
-        yuna->spawn.spawnSettings = 0;
-        yuna->previousPosition = self->position.coordinates;
-        yuna->position.coordinates = yuna->previousPosition;
-        yuna->rotation.roll = 0;
-        yuna->rotation.heading = 0;
-        yuna->rotation.pitch = 0;
-        SAVE_PREVIOUS_FACING(yuna);
-        yuna->spawn.settings.spawnSetting = self->index;
-        self->spawn.settings.spawnSetting = yuna->index;
-    }
-}
-
 /* 0x800ECA10 */
 void Gatz_OpeningPart2_RiseToHeight(Actor *self, struct EventScene *scene)
 {
@@ -252,7 +229,7 @@ void Gatz_OpeningPart2_RiseToHeight(Actor *self, struct EventScene *scene)
 }
 
 /* 0x800EAA10 */
-void Gatz_GrampsShipScene_ShrinkAwayThenFire(Actor *self, EventScene *scene)
+void Gatz_SulphurBottomScene_ShrinkAwayThenFire(Actor *self, EventScene *scene)
 {
     int attached;
     GatzSceneData *data = GATZ_SCENE_DATA(self);
@@ -263,7 +240,7 @@ void Gatz_GrampsShipScene_ShrinkAwayThenFire(Actor *self, EventScene *scene)
                 RemoveActor(self);
                 return;
             }
-            self->collisionShape = &g_gatzGrampsShipSceneCollisionShape;
+            self->collisionShape = &g_gatzSulphurBottomSceneCollisionShape;
             ZeroWordRange(data, &self->data.words[7]);
             ENTITY_START_STATE(self, 1);
             self->animation = 2;
@@ -277,7 +254,7 @@ void Gatz_GrampsShipScene_ShrinkAwayThenFire(Actor *self, EventScene *scene)
             self->velocity.y = 4096;
             self->velocity.z = -4096;
             data->animationFrame = 0;
-            Gatz_GrampsShipScene_SpawnYuna(self);
+            Gatz_SulphurBottomScene_SpawnYuna(self);
         case 1:
             if (scene->cue == 2) {
                 ENTITY_START_STATE(self, 2);
@@ -315,7 +292,7 @@ void Gatz_GrampsShipScene_ShrinkAwayThenFire(Actor *self, EventScene *scene)
             if (scene->cueTime <= 21) {
                 return;
             }
-            Gatz_GrampsShipScene_SpawnSidePointUnits(self);
+            Gatz_SulphurBottomScene_SpawnSidePointUnits(self);
             data->frameCount++;
             return;
     }
@@ -456,7 +433,7 @@ void Gatz_OpeningPart2_TakeOffAndBankAway(Actor *self, EventScene *scene)
 }
 
 /* 0x800EA6A0 */
-void UpdateGatz_GrampsShipScene(Actor *self)
+void UpdateGatz_SulphurBottomScene(Actor *self)
 {
     /* Dead code - this stack space is never used. */
     uint8_t unused[8];
@@ -464,7 +441,7 @@ void UpdateGatz_GrampsShipScene(Actor *self)
     self->previousPosition = self->position.coordinates;
     SAVE_PREVIOUS_FACING(self);
     self->previousAnimation = self->animation;
-    g_gatzGrampsShipSceneVariants[self->variant](self, &g_eventScene);
+    g_gatzSulphurBottomSceneVariants[self->variant](self, &g_eventScene);
     self->velocity.x += self->acceleration.x;
     self->velocity.y += self->acceleration.y;
     self->velocity.z += self->acceleration.z;
@@ -487,7 +464,7 @@ void UpdateGatz_GrampsShipScene(Actor *self)
 CollisionShape g_gatzOpeningPart2CollisionShape = { -256, 256, -128, 128, -256, 256 };
 
 /* 0x800F56B8 */
-CollisionShape g_gatzGrampsShipSceneCollisionShape = { -32, 32, -160, 0, -32, 32 };
+CollisionShape g_gatzSulphurBottomSceneCollisionShape = { -32, 32, -160, 0, -32, 32 };
 
 /* 0x800EC904 */
 void UpdateGatz_OpeningPart2(Actor *self)

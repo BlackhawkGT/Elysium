@@ -11,6 +11,6 @@ typedef struct Stage00MiniatureData {
 } Stage00MiniatureData;
 #define STAGE00_MINIATURE_DATA(e) ((Stage00MiniatureData *)&(e)->data)
 
-extern ActorFunc g_jakkoStage00States[7];
+extern ActorFunc g_stage00MiniatureStates[7];
 
 #endif

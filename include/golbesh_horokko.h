@@ -57,9 +57,9 @@ typedef struct HorokkoData {
 #define HOROKKO_BOUNCES 0x40
 #define HOROKKO_NO_LOCK_ON 0x80
 
-uint32_t Golbesh_ReadCollisionFlags(Actor *self);
-uint32_t Golbesh_MoveWithCollisionAndBody(Actor *self);
+uint32_t JumpingHorokko_ReadCollisionFlags(Actor *self);
+uint32_t JumpingHorokko_MoveWithCollisionAndBody(Actor *self);
 int JumpingHorokko_ApplyHitDamage(Actor *self);
-uint32_t Golbesh_FallAndBounce(Actor *self, uint32_t heading);
+uint32_t JumpingHorokko_FallAndBounce(Actor *self, uint32_t heading);
 
 #endif

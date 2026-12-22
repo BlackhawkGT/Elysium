@@ -1,19 +1,13 @@
-#include "birdbot_dock_scene.h"
-#include "birdbot_glydes_base_b.h"
+#include "birdbot.h"
 #include "bola_calls.h"
 #include "character_functions.h"
-#include "state_tables.h"
-#include "birdbot_pilot.h"
+#include "collision_shape.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "golbesh_steps.h"
-#include "birdbot_movement.h"
-#include "teisel_train_scenes.h"
-#include "birdbot_defense_setup.h"
-#include "birdbot.h"
-#include "collision_shape.h"
 #include "scalar_types.h"
-#include "actor_2c_icefield.h"
+#include "state_tables.h"
+#include "teisel_train_scenes.h"
 
 void Birdbot_NinoRoofScene_Variant3_Run(Actor *self);
 void Birdbot_Stage1802_NinoRoofScene_Variant3_Run(Actor *self);
@@ -24,8 +18,8 @@ void Birdbot_GlydesBaseA_Run(struct Actor *self);
 void Birdbot_GlydesBaseB_Init(Actor *self);
 void Birdbot_DefensePlatformC_InitKind(Actor *self);
 void Birdbot_SetRandomWaitTimer(Actor *self);
-void GlydesBaseEnemy_CreateAndHoldModel(Actor *self);
-void GlydesBaseEnemy_RemoveHeldModel(Actor *self);
+void Birdbot_Variant3_CreateAndHoldModel(Actor *self);
+void Birdbot_Variant3_RemoveHeldModel(Actor *self);
 void Birdbot_GlydesBaseA_Init(Actor *self);
 void Birdbot_FlyingShipDockScene_Init(Actor *self);
 void Birdbot_NinoRoofScene_Variant3_Init(Actor *self);
@@ -45,11 +39,11 @@ ActorFunc g_birdbotNinoRoofSceneVariant2States[] = {
 };
 
 /* 0x8010232C in DAT/ST3001T.BIN */
-ActorFunc g_glydesBaseEnemySteps[] = {
+ActorFunc g_birdbotVariant3Steps[] = {
     Birdbot_SetRandomWaitTimer,
-    GlydesBaseEnemy_CreateAndHoldModel,
-    GlydesBaseEnemy_RemoveHeldModel,
-    GlydesBaseEnemy_TurnAround,
+    Birdbot_Variant3_CreateAndHoldModel,
+    Birdbot_Variant3_RemoveHeldModel,
+    Birdbot_Variant3_TurnAround,
 };
 
 /* 0x8010236C in DAT/ST3001T.BIN */
@@ -83,7 +77,7 @@ void Birdbot_TurnQuarter(Actor *self);
 void Birdbot_Fall(Actor *self);
 void Birdbot_HopAndFall(Actor *self);
 void Birdbot_InitVariant3(Actor *self);
-void GlydesBaseEnemy_Update(Actor *self);
+void Birdbot_Variant3_Update(Actor *self);
 void BirdbotPilot_RemoveAndDecrementCount(Actor *self);
 void Birdbot_StepBackThenIdle(Actor *self);
 void Birdbot_ChaseTarget(Actor *self);
@@ -121,7 +115,7 @@ uint8_t g_unusedBirdbotCalincaTundraWanderTimes[16] = {
 /* 0x8010231C in DAT/ST3001T.BIN */
 ActorFunc g_birdbotVariant3States[] = {
     Birdbot_InitVariant3,
-    GlydesBaseEnemy_Update,
+    Birdbot_Variant3_Update,
     BirdbotPilot_RemoveAndDecrementCount,
 };
 
@@ -302,7 +296,6 @@ Handler g_birdbotFlyingShipDockSceneVariants[] = {
     Birdbot_DoNothing4,
 };
 
-void Birdbot_CalincaTundra_RunStep(Actor *self);
 void Birdbot_CalincaTundra_RunCarriedStep(Actor *self);
 
 /* 0x800FD5BC in DAT/ST0E01T.BIN */
@@ -355,7 +348,7 @@ uint8_t g_unusedBirdbotCalincaTundraZeroBytes[24] = {
 };
 
 /* 0x8010233C */
-ReturnSpot g_glydesBaseEnemyReturnSpots[6] = {
+ReturnSpot g_birdbotVariant3ReturnSpots[6] = {
     { 64520, 2384, 2730 }, { 64456, 2504, 2730 }, { 64520, 2224, 3413 },
     { 64456, 2104, 3413 }, { 64328, 2032, 0 },    { 64184, 2032, 0 },
 };
@@ -396,3 +389,66 @@ ActorFunc g_birdbotDemoStates[] = {
     Birdbot_AttachModel,
     Birdbot_Animate,
 };
+
+/* 0x801074E4 in DAT/ST18T.BIN */
+int16_t g_birdbotNinoRoofSceneTurns0[6] = {
+    -512, -512, -512, -512, 0, 0,
+};
+
+/* 0x801074F0 in DAT/ST18T.BIN */
+int16_t g_birdbotNinoRoofSceneTurns1[6] = {
+    768, 768, 768, 768, 0, 0,
+};
+
+/* 0x801074FC in DAT/ST1802T.BIN */
+int16_t *g_birdbotNinoRoofSceneTurnLists[2] = {
+    g_birdbotNinoRoofSceneTurns0,
+    g_birdbotNinoRoofSceneTurns1,
+};
+
+/* 0x801074D8 */
+CollisionShape g_birdbotNinoRoofSceneVariant3CollisionShape = { -24, 24, -64, 0, -24, 24 };
+
+/* 0x8010750C */
+uint8_t g_birdbotNinoRoofSceneVariant3Models[8] = { 0, 1, 2, 3, 0, 0, 0, 0 };
+
+/* 0x80107514 */
+uint8_t g_birdbotNinoRoofSceneVariant3Animations[4] = {
+    8,
+    9,
+    9,
+    7,
+};
+
+void Birdbot_GlydesBaseA_TalkAtCueTime65(Actor *self);
+void Birdbot_GlydesBaseA_Variant3(Actor *self);
+void Birdbot_GlydesBaseA_Variant4(Actor *self);
+
+/* 0x8010237C in DAT/ST3001T.BIN */
+ActorFunc g_birdbotGlydesBaseAVariants[] = {
+    DoNothing,
+    Birdbot_GlydesBaseA_BlinkTwiceAndAnimateOnSignal,
+    Birdbot_GlydesBaseA_TalkAtCueTime65,
+    Birdbot_GlydesBaseA_Variant3,
+    Birdbot_GlydesBaseA_Variant4,
+    Birdbot_GlydesBaseA_Variant4,
+    Birdbot_GlydesBaseA_Variant4,
+};
+
+void Birdbot_NinoRoofScene_Variant0(Actor *self);
+void Birdbot_NinoRoofScene_Variant2(Actor *self);
+void Birdbot_NinoRoofScene_Variant3(Actor *self);
+void Birdbot_NinoRoofScene_Variant4(Actor *self);
+void Birdbot_NinoRoofScene_Variant5(Actor *self);
+void DoNothingForOpaqueRecord(Actor *self);
+void DoNothingForOpaqueRecord2(Actor *self);
+
+/* 0x80107468 */
+ActorFunc g_birdbotNinoRoofSceneVariant2RunVariants[] = {
+    Birdbot_NinoRoofScene_Variant0, DoNothingForOpaqueRecord,       Birdbot_NinoRoofScene_Variant2,
+    Birdbot_NinoRoofScene_Variant3, Birdbot_NinoRoofScene_Variant4, Birdbot_NinoRoofScene_Variant5,
+    DoNothingForOpaqueRecord2,
+};
+
+/* 0x800F9F30 in DAT/ST1001T.BIN */
+CollisionShape g_birdbotCollisionShape = { -256, 256, -640, 0, -256, 256 };

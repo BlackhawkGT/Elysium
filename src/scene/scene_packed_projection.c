@@ -1,7 +1,7 @@
-#include "scene_packed_projection.h"
 #include "game_functions.h"
-#include "struct_copies.h"
 #include "model_part_transform_views.h"
+#include "scene_packed_projection.h"
+#include "struct_copies.h"
 
 /* 0x800F9A8C */
 ScenePackedCoordinates GetAttachedEntityPosition(Unit *entity)

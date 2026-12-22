@@ -1,20 +1,23 @@
+#include "barrell_scene.h"
 #include "callbacks_entity.h"
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_animation_functions.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
-#include "roll_bridge_scenes.h"
 #include "menu_data.h"
 #include "minimap_runtime_state.h"
 #include "player.h"
 #include "player_position_words.h"
 #include "player_record.h"
 #include "player_views.h"
+#include "roll_bridge_scenes.h"
 #include "scalar_types.h"
 #include "scene_actors.h"
 #include "sera.h"
@@ -25,9 +28,6 @@
 #include "townsperson.h"
 #include "unit_spatial_views.h"
 #include "wrapped_weapon_updates.h"
-#include "event_scene_views.h"
-#include "barrell_scene.h"
-#include "entity_animation_functions.h"
 
 /* 0x800E7B34 */
 void Roll_FlutterBridgeScene_Variant0(Actor *self, EventScene *scene)
@@ -327,13 +327,13 @@ void Roll_FlutterQuestions_PlayScriptedScene(Actor *self, EventScene *scene)
 }
 
 /* 0x800EA378 */
-void UpdateRoll_GrampsShipScene(Actor *self)
+void UpdateRoll_SulphurBottomScene(Actor *self)
 {
     SceneActorData *motion = SCENE_ACTOR_DATA(self);
     self->previousPosition = self->position.coordinates;
     SAVE_PREVIOUS_FACING(self);
     self->previousAnimation = self->animation;
-    g_rollGrampsShipSceneVariants[self->variant](self, &g_eventScene);
+    g_rollSulphurBottomSceneVariants[self->variant](self, &g_eventScene);
     if ((self->flags & ENTITY_ACTIVE) != 0) {
         AdvanceFaceAnimation(self, &motion->faceData.face);
         if (self->animation != self->previousAnimation) {
@@ -352,7 +352,7 @@ void UpdateRoll_GrampsShipScene(Actor *self)
 }
 
 /* 0x800EA488 */
-void Roll_GrampsShipScene_Variant0(Actor *self, EventScene *scene)
+void Roll_SulphurBottomScene_Variant0(Actor *self, EventScene *scene)
 {
     SceneActorData *motion;
     motion = SCENE_ACTOR_DATA(self);
@@ -362,13 +362,14 @@ void Roll_GrampsShipScene_Variant0(Actor *self, EventScene *scene)
                 RemoveActor(self);
                 return;
             }
-            self->collisionShape = &g_rollGrampsShipSceneCollisionShape;
+            self->collisionShape = &g_rollSulphurBottomSceneCollisionShape;
             ZeroWordRange(motion, &self->data.words[7]);
             ENTITY_START_STATE(self, 1);
             self->animation = 0;
             self->previousAnimation = ANIMATION_NONE;
             motion->motionCueIndicesData.animation.animationFrame = 0;
-            InitializeDualMotionTrack(motion, g_rollGrampsShipSceneEyeAnimations, g_rollGrampsShipSceneMouthAnimations);
+            InitializeDualMotionTrack(motion, g_rollSulphurBottomSceneEyeAnimations,
+                                      g_rollSulphurBottomSceneMouthAnimations);
             HoldEyes(self, motion, 0);
             HoldMouth(self, motion, 0);
             break;

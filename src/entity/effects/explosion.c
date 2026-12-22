@@ -1,5 +1,3 @@
-#include "frame_counter.h"
-#include "shield_arm_shield.h"
 #include "angles.h"
 #include "audio_listener.h"
 #include "callbacks_entity.h"
@@ -13,88 +11,31 @@
 #include "explosion_work.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "menu_data.h"
 #include "models_misc.h"
+#include "packet_tags.h"
 #include "pickup_geometry.h"
+#include "pickup_tables.h"
 #include "player_position_words.h"
 #include "player_status_spark_work.h"
+#include "player_status_trail_work.h"
+#include "player_struct.h"
 #include "player_views.h"
 #include "random.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_geometry_packets.h"
 #include "sera.h"
+#include "shield_arm_shield.h"
 #include "shop_menu.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "pickup_tables.h"
-#include "sound_names.h"
-
-/* 0x800D1A58 */
-void DoubleSwingingDoor_Swing(Model *self)
-{
-    int step;
-    short openAngle;
-    uint32_t heading;
-    EntityPosition target;
-    Player *player = &g_player;
-    if ((self->variant & 1) == 0) {
-        step = self->step;
-        switch (step) {
-            case 0:
-                break;
-            case 1:
-                if (self->phase == 0) {
-                    PlaySoundAt(SOUND_SWINGING_DOOR_OPEN, 0);
-                    self->phase++;
-                }
-                target.x.value = (player->partPositions[4].x << 16) >> g_mapScaleShift;
-                target.y.value = (player->partPositions[4].y << 16) >> g_mapScaleShift;
-                target.z.value = (player->partPositions[4].z << 16) >> g_mapScaleShift;
-                heading = GetHeadingTo(&self->position.coordinates, &target);
-                openAngle = 960 - ((uint16_t)heading & 0x3ff);
-                if (openAngle > SWINGING_DOOR_DATA(self)->openAngle) {
-                    SWINGING_DOOR_DATA(self)->openAngle = openAngle;
-                    self->rotation.heading = SWINGING_DOOR_DATA(self)->closedHeading - openAngle & ANGLE_MASK;
-                }
-                break;
-            case 2:
-                self->turnSpeed += self->turnAcceleration;
-                SWINGING_DOOR_DATA(self)->openAngle += self->turnSpeed;
-                if (SWINGING_DOOR_DATA(self)->openAngle < 0) {
-                    SWINGING_DOOR_DATA(self)->openAngle = 0;
-                    if (self->subPhase == 0) {
-                        self->turnSpeed = -(self->turnSpeed >> 1);
-                        self->turnAcceleration = (short)self->turnAcceleration * 7;
-                        PlaySoundAt(SOUND_SWINGING_DOOR_SHUT, 0);
-                    } else {
-                        self->step = 0;
-                    }
-                    self->subPhase++;
-                }
-                self->rotation.heading =
-                    SWINGING_DOOR_DATA(self)->closedHeading - SWINGING_DOOR_DATA(self)->openAngle & ANGLE_MASK;
-                break;
-            case 3:
-                self->turnSpeed += self->turnAcceleration;
-                SWINGING_DOOR_DATA(self)->openAngle += self->turnSpeed;
-                self->rotation.heading =
-                    SWINGING_DOOR_DATA(self)->closedHeading - SWINGING_DOOR_DATA(self)->openAngle & ANGLE_MASK;
-                if (self->turnSpeed < 0) {
-                    self->step = 2;
-                    self->turnSpeed = 0;
-                    *(short *)&self->turnAcceleration = -3;
-                    return;
-                }
-                break;
-        }
-        return;
-    }
-}
 
 /* 0x800D1460 */
 void QueueDroppedPickupGeometry(Model *self, DroppedPickupData *data)
@@ -131,60 +72,6 @@ void Explosion_StartParticle(Model *self, ExplosionWork *data)
         }
         i++;
     } while (i < 4);
-}
-
-/* 0x8010A040 */
-void ShieldArmShield_Init(Model *self, ShieldArmShieldWork *data)
-{
-    unsigned int count;
-    uint32_t random;
-    count = 0;
-    self->engineFlags |= ENGINE_KEEP_ON_AREA_CHANGE;
-    data->fields.shrinkTimer = 3;
-    data->fields.frame = g_frameCounter & 0x1ff;
-    data->fields.soundTimer = 21;
-    do {
-        random = NEXT_RANDOM_SEED2(g_randomSeed);
-        data->fields.angles[count] = random & ANGLE_MASK;
-        g_randomSeed = random;
-        count++;
-    } while (count < 48);
-    DrawShieldArmShield(self, data);
-    PlaySoundAtPlayer(SOUND_SHIELD_ARM_RAISE);
-    self->state++;
-}
-
-/* 0x800D60AC */
-void PlayerStatusSparks_Init(Model *self, PlayerStatusSparkWork *data)
-{
-    Player *player = &g_player;
-    int value;
-    uint32_t seed;
-    value = 0;
-    do {
-        seed = NEXT_RANDOM_SEED2(g_randomSeed);
-        g_randomSeed = seed;
-        data->ang[value] = seed & 0x3f;
-        value++;
-    } while (value < 16);
-    data->n = 8;
-    value = DrawPlayerStatusSparks(self, data);
-    if ((player->status & (PLAYER_FREEZING | PLAYER_BURNING | PLAYER_BUSTER_WEAKENED | PLAYER_ON_FREEZING_FLOOR |
-                           PLAYER_ON_HOT_FLOOR | PLAYER_ON_WEAKENING_FLOOR)) == 0) {
-        if (value == 0) {
-            player->tint = COLOR_NEUTRAL;
-        } else if (value == 1) {
-            player->tint = 0xa0c0;
-        } else {
-            player->tint = 0xc0ff;
-            PlaySoundAtPlayer(SOUND_PLAYER_STATUS_SPARKS);
-        }
-    }
-    if ((player->status & (PLAYER_NUMB | PLAYER_ON_ELECTRIC_FLOOR)) == 0) {
-        self->state += 2;
-        return;
-    }
-    self->state++;
 }
 
 /* 0x800D0FB4 */
@@ -233,10 +120,6 @@ void FloatPickupTowardPlayer(Model *self, DroppedPickupData *data)
     }
 }
 
-#include "packet_tags.h"
-#include "player_struct.h"
-#include "player_status_trail_work.h"
-
 /* 0x800D3880 */
 void Explosion_DrawParticles(Model *self, ExplosionWork *data, int size)
 {
@@ -276,36 +159,6 @@ void Explosion_DrawParticles(Model *self, ExplosionWork *data, int size)
         }
     }
     g_nextEffectPacket = packet;
-}
-
-/* 0x800D75D4 */
-void PlayerStatusTrails_FadeOut(Model *self, PlayerStatusTrailWork *trail)
-{
-    Player *player = &g_player;
-    switch (self->variant) {
-        case 0:
-        case 1:
-            if (--trail->count < 0) {
-                player->eyeFrame = 0;
-                player->mouthFrame = 0;
-                RemoveModel(self);
-                return;
-            }
-            break;
-        case 2:
-            if (--trail->count < 0 || (player->status & (PLAYER_BUSTER_WEAKENED | PLAYER_ON_WEAKENING_FLOOR)) != 0) {
-                player->status &= (PLAYER_STATUSES | PLAYER_FLOOR_STATUSES | PLAYER_FREEZING_EFFECT_SHOWN |
-                                   PLAYER_BURNING_EFFECT_SHOWN | PLAYER_NUMB_EFFECT_SHOWN);
-                player->eyeFrame = 0;
-                player->mouthFrame = 0;
-                RemoveModel(self);
-                return;
-            }
-            /* Each step of the count adds 8 to red and green and takes 8 from blue. */
-            player->tint = PLAYER_STATUS_TRAIL_BASE_COLOR + trail->count * 0x808 - trail->count * 0x80000;
-            break;
-    }
-    DrawPlayerStatusTrails(self, trail);
 }
 
 /* 0x800D3588 */
@@ -354,4 +207,87 @@ void DrawExplosion(Model *self, ExplosionWork *data, uint32_t size)
     packet[6] = 0x4000;
     packet += 12;
     g_nextEffectPacket = packet;
+}
+
+/* 0x800D31E0 */
+void Explosion_GrowAndDealDamage(Model *self, ExplosionWork *data)
+{
+    int targets, timeLeft, size, radius, collisionGroup, damage, hit;
+    EntityPosition *position;
+    EntityPosition point;
+    PaddedShortVector center;
+    timeLeft = data->brightness;
+    if (timeLeft != 0) {
+        size = ((uint16_t)self->spawn.values.spawnValue * (16 - timeLeft)) >> 3;
+        radius = size >> 2;
+        DrawExplosion(self, data, radius);
+        if (self->variant & 1) {
+            if (!(NEXT_RANDOM2() & 1) && data->brightness > 4)
+                Explosion_StartParticle(self, data);
+            Explosion_DrawParticles(self, data, radius);
+        }
+        data->brightness--;
+        radius <<= 1;
+        self->collisionShape->minX = self->collisionShape->minY = self->collisionShape->minZ = -radius;
+        self->collisionShape->maxX = self->collisionShape->maxY = self->collisionShape->maxZ = radius;
+        collisionGroup = GetEntityCollisionGroup(self->index);
+        damage = (uint16_t)self->spawn.values.spawnValue2 >> 6;
+        if (damage == 0)
+            damage = 1;
+        position = &self->position.coordinates;
+        hit = TestLineMapCollision(position, position, self->collisionShape, collisionGroup);
+        if (hit < 0)
+            QueueMapPieceHit(hit, damage);
+        point = *position;
+        point.x.value = position->x.value - (radius << 15);
+        hit = TestLineMapCollision(&point, position, self->collisionShape, collisionGroup);
+        if (hit < 0)
+            QueueMapPieceHit(hit, damage);
+        point.x.value = position->x.value + (radius << 15);
+        hit = TestLineMapCollision(&point, position, self->collisionShape, collisionGroup);
+        if (hit < 0)
+            QueueMapPieceHit(hit, damage);
+        point.x.value = position->x.value;
+        point.y.value = self->position.components.y.value - (radius << 15);
+        hit = TestLineMapCollision(&point, position, self->collisionShape, collisionGroup);
+        if (hit < 0)
+            QueueMapPieceHit(hit, damage);
+        point.y.value = self->position.components.y.value + (radius << 15);
+        hit = TestLineMapCollision(&point, position, self->collisionShape, collisionGroup);
+        if (hit < 0)
+            QueueMapPieceHit(hit, damage);
+        point.y.value = self->position.components.y.value;
+        point.z.value = self->position.components.z.value - (radius << 15);
+        hit = TestLineMapCollision(&point, position, self->collisionShape, collisionGroup);
+        if (hit < 0)
+            QueueMapPieceHit(hit, damage);
+        point.z.value = self->position.components.z.value + (radius << 15);
+        hit = TestLineMapCollision(&point, position, self->collisionShape, collisionGroup);
+        if (hit < 0)
+            QueueMapPieceHit(hit, damage);
+        targets = self->spawnFlags & 3;
+        if (targets != 0) {
+            if (targets == 3) {
+                hit = 0xc00000;
+                damage = HIT_BODY | HIT_FROM_PLAYER;
+            } else if (targets & 1) {
+                hit = 0x200000;
+                damage = HIT_FROM_PLAYER;
+            } else {
+                hit = 0x600000;
+                damage = HIT_BODY;
+            }
+            center.x = self->position.components.x.parts.units;
+            center.y = self->position.components.y.parts.units;
+            center.z = self->position.components.z.parts.units;
+            AddHitSphere(&center.x, HIT_RECORD_DATA(self),
+                         (uint32_t)self->index << 24 | hit | HIT_NO_LOCK_ON | (size >> 2),
+                         damage | (uint16_t)self->spawn.values.spawnValue2);
+            HIT_RECORD_DATA(self)->flags = 0;
+            HIT_RECORD_DATA(self)->x = self->position.components.x.parts.units;
+            HIT_RECORD_DATA(self)->z = self->position.components.z.parts.units;
+        }
+    } else {
+        RemoveModel(self);
+    }
 }

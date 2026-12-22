@@ -324,3 +324,18 @@ void DrawScrollingScreenWaveWithShift(Unit *self, ScreenWaveData *data)
     packet += 3;
     g_nextPacket = packet;
 }
+
+/* 0x800EE658 */
+void ScreenWave_DoNothing(Unit *self, ScreenWaveData *data)
+{
+}
+
+/* 0x800EE660 */
+void ScreenWave_DoNothing2(Unit *self, ScreenWaveData *data)
+{
+}
+
+/* 0x800EE668 */
+void ScreenWave_DoNothing3(Unit *self, ScreenWaveData *data)
+{
+}

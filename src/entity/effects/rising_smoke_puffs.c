@@ -1,13 +1,13 @@
+#include "effect_functions.h"
 #include "effect_sprite.h"
 #include "entity.h"
+#include "entity_dispatch.h"
+#include "game_functions.h"
 #include "game_macros.h"
+#include "model_effect_state_dispatch.h"
 #include "packet_tags.h"
 #include "rising_smoke_puffs.h"
-#include "effect_functions.h"
-#include "game_functions.h"
 #include "scalar_types.h"
-#include "entity_dispatch.h"
-#include "model_effect_state_dispatch.h"
 
 /* 0x80100E84 */
 uint8_t g_risingSmokePuffsFrameColumns[8] = { 0, 48, 96, 144, 0, 48, 96, 144 };

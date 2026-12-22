@@ -1,6 +1,7 @@
 #include "angles.h"
 #include "effect_sprite.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
 #include "fixed_point.h"
@@ -20,7 +21,6 @@
 #include "state_tables.h"
 #include "units.h"
 #include "world_units.h"
-#include "entity_allocators.h"
 
 /* 0x800CF500 */
 int CheckShieldArmBlockAndSpawnFlash(EntityBody *object, unsigned limit)

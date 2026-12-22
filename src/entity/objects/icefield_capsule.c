@@ -1,6 +1,7 @@
 #include "character_functions.h"
 #include "common_unit_work.h"
 #include "entity.h"
+#include "entity_animation_functions.h"
 #include "fixed_point.h"
 #include "game_functions.h"
 #include "game_globals.h"
@@ -13,7 +14,6 @@
 #include "scalar_types.h"
 #include "state_tables.h"
 #include "struct_copies.h"
-#include "entity_animation_functions.h"
 
 /* 0x800F2A28 */
 void UpdateIcefieldCapsule(Model *self)

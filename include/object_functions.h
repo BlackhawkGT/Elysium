@@ -42,12 +42,12 @@ void ToyDuck_KnockedFlying(struct Model *self);
 void UpdateIcefieldCapsule(struct Model *self);
 void UpdateToyDuck(struct Model *self);
 
-void BreakableFloor_DefenseArea_SpawnThreePieces(struct Model *self);
+void DefenseAreaCrumblingFloor_SpawnThreePieces(struct Model *self);
 
 extern CollisionShape g_motherZoneKeyCollisionShape;
 
 extern int16_t g_breakableFloorPieceSpots[3][2];
-extern int16_t g_breakableFloorDefenseAreaPieceSpots[3][2];
+extern int16_t g_defenseAreaCrumblingFloorPieceSpots[3][2];
 
 extern void (*g_crateStates[5])(struct Model *);
 

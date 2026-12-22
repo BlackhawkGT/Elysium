@@ -1,18 +1,17 @@
-#include "ps1_libgte.h"
-#include "main_draw_commands.h"
-
-#include "ps1_libc.h"
-#include "game_macros.h"
-#include "map_drawing.h"
-#include <INLINE_C.H>
-#include "map_fog_tile.h"
-#include "texture_value_animation.h"
-#include "map_streams.h"
-#include "map_piece_drawing.h"
 #include "event_scene_views.h"
+#include "game_macros.h"
 #include "gameplay_state_views.h"
+#include "main_draw_commands.h"
+#include "map_drawing.h"
+#include "map_fog_tile.h"
+#include "map_piece_drawing.h"
 #include "map_render_settings.h"
+#include "map_streams.h"
 #include "render_functions.h"
+#include "ps1_libc.h"
+#include "ps1_libgte.h"
+#include "texture_value_animation.h"
+#include <INLINE_C.H>
 
 /* 0x8002C760 */
 void SetMapPieceDetailLevel(int cellX, int cellZ, short cell, short *spot)
@@ -955,9 +954,7 @@ void DrawFarFoggedMapTileColorAdjusted(int cellX, int cellZ, short tile)
 
 typedef void (*FoggedMapQuadSplitter)(void);
 
-extern uint32_t g_lightPattern[64];
 extern void (*g_mapTileColorAdjust)(void);
-extern FoggedMapQuadSplitter g_foggedMapQuadSplitters[3];
 
 void SplitFoggedMapQuad(void);
 void SplitFoggedMapQuadRows(void);

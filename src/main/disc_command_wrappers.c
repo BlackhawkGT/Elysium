@@ -1,9 +1,9 @@
-#include "ps1_libds.h"
 #include "main_disc_callbacks.h"
 #include "main_disc_queue.h"
-#include "main_state_words.h"
 #include "main_disc_volume.h"
+#include "main_state_words.h"
 #include "main_tables.h"
+#include "ps1_libds.h"
 
 /* 0x8001AE58 */
 int PauseDisc(void)

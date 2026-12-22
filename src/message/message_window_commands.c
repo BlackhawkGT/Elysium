@@ -5,17 +5,17 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "gameplay_state.h"
 #include "message_data.h"
 #include "message_flags.h"
 #include "message_functions.h"
 #include "message_window.h"
+#include "message_window_views.h"
 #include "render_data.h"
 #include "scalar_types.h"
 #include "state_tables.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "gameplay_state.h"
-#include "message_window_views.h"
 
 /* 0x8004C244 */
 uint32_t CloseBoxAfterDelay(MessageWindow *window)

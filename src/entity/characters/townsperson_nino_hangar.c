@@ -1,7 +1,8 @@
-#include "ps1_libgte.h"
+#include "cached_player_position.h"
 #include "callbacks_entity.h"
 #include "character_functions.h"
 #include "dialogue_event.h"
+#include "effects_small.h"
 #include "entity.h"
 #include "fixed_point.h"
 #include "game_functions.h"
@@ -9,18 +10,17 @@
 #include "game_macros.h"
 #include "object_functions.h"
 #include "random.h"
+#include "reaverbot_functions.h"
 #include "scalar_types.h"
+#include "scene_entity_functions.h"
+#include "ps1_libgte.h"
 #include "state_tables.h"
 #include "townsperson.h"
-#include "townsperson_data.h"
 #include "townsperson_bump_response.h"
-#include "cached_player_position.h"
-#include "effects_small.h"
-#include "reaverbot_functions.h"
-#include "scene_entity_functions.h"
+#include "townsperson_callbacks.h"
+#include "townsperson_data.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "townsperson_callbacks.h"
 int AudioSequenceReturnZero(struct Actor *self);
 
 
@@ -49,23 +49,6 @@ void Townsperson_InitMotion(Actor *self)
             self->turnSpeed = g_pokteTownspersonMotions[self->variant].turnSpeed * 2;
             return;
     }
-}
-
-/* 0x800E8C0C */
-void Townsperson_TurnHeadTowardPoint(Actor *self, TownspersonData *data, short *point)
-{
-    int turn;
-    int heading;
-    heading =
-        ratan2(self->position.components.x.parts.units - point[0], self->position.components.z.parts.units - point[2]);
-    turn = ShortestAngleDelta12(self->rotation.heading, heading);
-    if (turn > 768) {
-        turn = 768;
-    }
-    if (turn < -768) {
-        turn = -768;
-    }
-    data->headTiltData.tilt.goalTurn = turn >> 4;
 }
 
 /* 0x800E8C28 */

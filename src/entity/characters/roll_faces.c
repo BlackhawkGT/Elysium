@@ -2,29 +2,29 @@
 #include "face_animation.h"
 #include "state_tables.h"
 
-extern FaceStep g_rollGrampsShipSceneEyeAnimation0[];
-extern FaceStep g_rollGrampsShipSceneEyeAnimation1[];
-extern FaceStep g_rollGrampsShipSceneEyeAnimation2[];
-extern FaceStep g_rollGrampsShipSceneMouthAnimation0[];
-extern FaceStep g_rollGrampsShipSceneMouthAnimation1[];
+extern FaceStep g_rollSulphurBottomSceneEyeAnimation0[];
+extern FaceStep g_rollSulphurBottomSceneEyeAnimation1[];
+extern FaceStep g_rollSulphurBottomSceneEyeAnimation2[];
+extern FaceStep g_rollSulphurBottomSceneMouthAnimation0[];
+extern FaceStep g_rollSulphurBottomSceneMouthAnimation1[];
 
 /* 0x800F561C */
-FaceStep g_rollGrampsShipSceneEyeAnimation3[3] = {
+FaceStep g_rollSulphurBottomSceneEyeAnimation3[3] = {
     /* 0 */ FACE_SHOW(5, 3),
     /* 1 */ FACE_SHOW(4, 3),
     /* 2 */ FACE_SHOW_STOP(6, 1),
 };
 
 /* 0x800F5628 */
-FaceAnimation g_rollGrampsShipSceneEyeAnimations[4] = {
-    g_rollGrampsShipSceneEyeAnimation0,
-    g_rollGrampsShipSceneEyeAnimation1,
-    g_rollGrampsShipSceneEyeAnimation2,
-    g_rollGrampsShipSceneEyeAnimation3,
+FaceAnimation g_rollSulphurBottomSceneEyeAnimations[4] = {
+    g_rollSulphurBottomSceneEyeAnimation0,
+    g_rollSulphurBottomSceneEyeAnimation1,
+    g_rollSulphurBottomSceneEyeAnimation2,
+    g_rollSulphurBottomSceneEyeAnimation3,
 };
 
 /* 0x800F5678 */
-FaceStep g_rollGrampsShipSceneMouthAnimation2[8] = {
+FaceStep g_rollSulphurBottomSceneMouthAnimation2[8] = {
     /* 0 */ FACE_SHOW(8, 4),
     /* 1 */ FACE_SHOW(6, 4),
     /* 2 */ FACE_SHOW(7, 4),
@@ -36,10 +36,10 @@ FaceStep g_rollGrampsShipSceneMouthAnimation2[8] = {
 };
 
 /* 0x800F5698 */
-FaceAnimation g_rollGrampsShipSceneMouthAnimations[3] = {
-    g_rollGrampsShipSceneMouthAnimation0,
-    g_rollGrampsShipSceneMouthAnimation1,
-    g_rollGrampsShipSceneMouthAnimation2,
+FaceAnimation g_rollSulphurBottomSceneMouthAnimations[3] = {
+    g_rollSulphurBottomSceneMouthAnimation0,
+    g_rollSulphurBottomSceneMouthAnimation1,
+    g_rollSulphurBottomSceneMouthAnimation2,
 };
 
 /* 0x800F1B30 */

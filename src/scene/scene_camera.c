@@ -1,12 +1,12 @@
-#include "player_position_words.h"
-#include "scene_event_control.h"
-#include "event_scene_views.h"
 #include "camera.h"
 #include "entity.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
 #include "game_globals.h"
+#include "player_position_words.h"
 #include "player_struct.h"
 #include "scene_camera_runtime.h"
+#include "scene_event_control.h"
 
 /* 0x800C232C */
 void UpdateSceneCamera(void)

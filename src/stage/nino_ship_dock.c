@@ -2,6 +2,7 @@
 #include "area_camera.h"
 #include "background_layer_sources.h"
 #include "background_layers.h"
+#include "callbacks.h"
 #include "camera.h"
 #include "controller.h"
 #include "dialogue_event.h"
@@ -24,6 +25,7 @@
 #include "item_ids.h"
 #include "items.h"
 #include "main_disc.h"
+#include "main_resource_bits.h"
 #include "map_piece.h"
 #include "map_streams.h"
 #include "menu_functions.h"
@@ -52,7 +54,34 @@
 #include "world_functions.h"
 #include "world_units.h"
 #include "zimmerman_glyde_gun.h"
-#include "main_resource_bits.h"
+
+/* 0x800E7B34 */
+int NinoShipDock_PlayBannerDialogue(StageEventState *state)
+{
+    switch (state->subStep) {
+        case 0:
+            ShowMissionBanner(84, 48, 1);
+            BeginDialogueAtPosition(0, 0, 8, 0, MESSAGE_NINO_SHIP_DOCK_MISSION);
+            state->subStep++;
+            break;
+        case 1:
+            ControlEntityPools(POOLS_ALL_BUT_PLAYER, POOLS_TOGGLE_UPDATE);
+            state->subStep++;
+            break;
+        case 2:
+            if (g_dialogueEvent.active == 0) {
+                state->subStep++;
+                HideMissionBanner();
+                g_playerControlLock = 0;
+                ControlEntityPools(POOLS_ALL_BUT_PLAYER, POOLS_ENABLE_UPDATE);
+                return 1;
+            }
+            break;
+        case 3:
+            return 1;
+    }
+    return 0;
+}
 
 /* 0x800E77F8 */
 void UpdateNinoShipDock_FlyingShipDock_Story6(StageEventState *state)
@@ -595,4 +624,19 @@ extern SmallEntityFunc g_ninoShipDockSpawnerStates[];
 void UpdateNinoShipDockSpawner(SmallEntity *self)
 {
     g_ninoShipDockSpawnerStates[self->state](self);
+}
+
+/* 0x800E76DC */
+void PrepareNinoShipDockArea(void)
+{
+    unsigned cellIndex;
+    unsigned progress;
+    SetAreaAutoNav(4, g_ninoShipDockAutoNavAreas, g_ninoShipDockAutoNavExits);
+    progress = g_gameplayState.storyProgress;
+    STAGE_EVENT_SET_STEP(&g_stageEventState, 0);
+    if (progress >= 7 && g_gameplayState.location.bytes.area == 0) {
+        cellIndex = g_mapCellCountX * (62 - g_mapCellMinZ) + 60;
+        cellIndex -= g_mapCellMinX;
+        SetMapPieceState(g_mapCells[cellIndex].attribute, 2);
+    }
 }

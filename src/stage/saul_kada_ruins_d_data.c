@@ -1,6 +1,6 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
 #include "collision_shape.h"
 #include "entity.h"
@@ -13,12 +13,12 @@
 #include "message_ids.h"
 #include "message_trigger_controllers.h"
 #include "player.h"
+#include "saul_kada_ruins_map.h"
 #include "scalar_types.h"
 #include "staff_roll_steps.h"
 #include "stage_palette_fades.h"
 #include "stage_tables.h"
 #include "state_tables.h"
-#include "saul_kada_ruins_map.h"
 
 void UpdateScreenWave(Unit *self);
 void UpdateEnergyBallBurst(Unit *self);
@@ -33,17 +33,9 @@ void UpdateWojigairon_Variant1(Actor *self);
 void UpdateWojigairon_Variant2(Actor *self);
 void UpdateFlameTrail(Model *self);
 void UpdateStalactite_Variant1(Model *self);
-void UpdateRaceHourglass(Model *self);
 void UpdateFlameSpray(SceneObject *self);
-void UpdateDrillBonChasingBomb_SaulKadaRuins(SceneObject *self);
 void UpdateWojigaironHomingOrb(SceneObject *self);
-void UpdateAnimatedSpriteUnit(Unit *state);
-void UpdateAnimatedSpriteUnit_Stage00(Unit *state);
-void UpdateAnimatedSpriteUnit_KitoVillage(Unit *state);
-void SaulKadaRuinsD_UpdateColorBurstUnit(void *state);
-void SaulKadaRuinsD_UpdateColorBurstUnit2(void *state);
 void UpdateLockedDoorPaletteFades(SmallEntity *self);
-void UpdateCalbaniaPlainsASpawner(SmallEntity *self);
 void AnimateSaulKadaRuinsDTexture(SmallEntity *animator);
 
 /* 0x800F5BA0 in DAT/ST3302T.BIN */
@@ -111,8 +103,6 @@ EventSceneStepFunc g_saulKadaRuinsDEventScenes[] = {
 ModelFunc g_saulKadaRuinsDModelType32Subtypes[] = {
     UpdateFlameTrail,
 };
-
-extern ActorFunc g_saulKadaRuinsDWojigaironSubtypes[];
 
 /* clang-format off */
 /* 0x800F5BAC in DAT/ST3302T.BIN */
@@ -598,11 +588,6 @@ extern CollisionCylinder g_wojigaironWindowsExtraCollisionShapes[1];
 
 /* 0x800F6B28 */
 extern signed char g_areaTransitionSceneDirections[8];
-
-/* 0x800F6B48 */
-EntitySpawn g_saulKadaRuinsEvent2DWojigairon[1] = {
-    { ENTITY_ACTIVE, 0, SPAWN_ACTOR, 0x00, 0x45, 1, 0, 0, { 0, 0, 0, 0 }, 512, 0, 512, 1024 },
-};
 
 /* 0x800F70A0 */
 extern MapItemMarker g_saulKadaRuinsNoMapMarkers[1];

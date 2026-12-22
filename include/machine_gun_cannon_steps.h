@@ -4,7 +4,7 @@
 #include "cannon_fish_snowlbit.h"
 #include "entity.h"
 
-extern int (*g_machineGunCannonSteps[])(Actor *, MachineGunCannonData *);
+extern void (*g_machineGunCannonSteps[])(Actor *self, MachineGunCannonData *data);
 void MachineGunCannon_SpawnRisingSmokeAbove(Actor *self, MachineGunCannonData *data);
 
 #endif

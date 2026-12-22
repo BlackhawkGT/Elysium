@@ -1,27 +1,141 @@
-#include "entity.h"
-#include "game_functions.h"
-#include "libgpu.h"
-#include "models_props.h"
-#include "yosyonke_lift_functions.h"
 #include "angles.h"
+#include "dialogue_event.h"
+#include "entity.h"
+#include "entity_allocators.h"
 #include "flag_names.h"
+#include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "gpu_primitives.h"
+#include "libgpu.h"
 #include "map_piece.h"
+#include "map_render_state.h"
+#include "map_tile_work.h"
+#include "message_ids.h"
+#include "models_props.h"
+#include "packet_tags.h"
 #include "player.h"
 #include "random.h"
-#include "world_functions.h"
-#include "gpu_primitives.h"
-#include "packet_tags.h"
 #include "sky_effects.h"
-#include "map_tile_work.h"
-#include "map_render_state.h"
-#include "yosyonke_prop_states.h"
-#include "yosyonke_prop_drawing.h"
-#include "struct_copies.h"
-#include <INLINE_C.H>
-#include "entity_allocators.h"
+#include "sound_names.h"
 #include "stage_prop_functions.h"
+#include "struct_copies.h"
+#include "world_functions.h"
+#include "yosyonke_lift_functions.h"
+#include "yosyonke_prop_drawing.h"
+#include "yosyonke_prop_states.h"
+#include <INLINE_C.H>
+#include "collision_angles.h"
+
+
+/* 0x800EBDC0 */
+void YosyonkeCityProps_UpdateKickedObject(Model *self)
+{
+    HeadingVector vector;
+    EntityPosition *position = &self->position.coordinates;
+    PropData *data = PROP_DATA(self);
+    Player *player = &g_player;
+    int value;
+    int collision;
+    self->previousPosition = self->position.coordinates;
+    SAVE_PREVIOUS_FACING(self);
+    self->tint = ENTITY_TINT_NORMAL;
+    value = GetHeadingTo(position, &player->position.coordinates);
+    data->kickHeadingData.soundTimer = value;
+    if ((short)value >= ANGLE_180) {
+        data->kickHeadingData.soundTimer = value - ANGLE_360;
+    }
+    switch (self->step) {
+        case 0:
+            if (data->liftFlagsData.propFlags & 1) {
+                PlaySoundAt(SOUND_YOSYONKE_KICKED_PROP_HIT, position);
+                AdjustReputation(-8);
+                data->liftFlagsData.propFlags |= 2;
+                data->riderHeightData.timer = 10;
+                data->unitData.heading = player->rotation.heading;
+                self->velocity.y = 32;
+                self->velocity.z = 1024;
+                if (g_cameraState.lookPitch > 0) {
+                    self->velocity.y -= g_cameraState.lookPitch;
+                }
+                self->acceleration.z = -8;
+                self->step = 1;
+            }
+            break;
+        case 1:
+            if (--data->riderHeightData.timer == 0) {
+                data->liftFlagsData.propFlags &= ~1;
+                self->step = 0;
+            }
+            break;
+    }
+    self->velocity.y += self->acceleration.y;
+    self->velocity.z += self->acceleration.z;
+    if (self->velocity.z < 0) {
+        self->velocity.z = 0;
+        self->acceleration.z = 0;
+        if (data->liftFlagsData.propFlags & 2) {
+            data->liftFlagsData.propFlags &= ~2;
+        }
+    }
+    MovePositionAtHeading(&self->position.coordinates, data->unitData.heading, 0, -self->velocity.y, -self->velocity.z);
+    if (TestEntityMapCollision(self) < 0) {
+        collision = MoveEntityWithMapCollision((EntityBody *)self);
+        if (collision & COLLISION_WALL) {
+            PlaySoundAt(SOUND_YOSYONKE_KICKED_PROP_HIT, &self->position.coordinates);
+            AdjustReputation(-8);
+            vector.angles.pitch = 0;
+            vector.angles.heading = data->unitData.heading;
+            vector.angles.roll = 0;
+            ReflectAnglesOnCollision(&vector.angles, collision);
+            data->unitData.heading = vector.angles.heading;
+        }
+        if (collision & COLLISION_FLOOR) {
+            self->velocity.y = -self->velocity.y;
+        }
+    }
+    value = GetEntityFloorHeight((EntityBody *)self);
+    if (self->position.components.y.parts.units < value - 24) {
+        self->acceleration.y = -32;
+    } else {
+        self->velocity.y = 0;
+        self->acceleration.y = 0;
+    }
+    if (self->entityCollision != 0) {
+        if (data->liftFlagsData.propFlags & 2) {
+            PlaySoundAt(SOUND_YOSYONKE_KICKED_PROP_HIT, &self->position.coordinates);
+            AdjustReputation(-8);
+        }
+        if (self->entityCollision & (COLLISION_FLOOR | COLLISION_CEILING)) {
+            self->entityCollision &= 0xf0ff;
+        }
+        vector.angles.pitch = 0;
+        vector.angles.heading = data->unitData.heading;
+        vector.angles.roll = 0;
+        ReflectAnglesBySideFlags(&vector.angles, self->entityCollision);
+        data->unitData.heading = vector.angles.heading;
+    } else {
+        QueueCollisionBody(self);
+    }
+    self->entityCollision = 0;
+    value = data->hit.flags;
+    if (value & 0x80000) {
+        data->liftFlagsData.propFlags |= 1;
+    }
+    if (TryPlayerLiftEntity(self, 0) != 0) {
+        data->liftFlagsData.propFlags |= 4;
+    }
+    data->hit.flags = 0;
+    data->hit.x = self->previousPosition.x.parts.units;
+    data->hit.z = self->previousPosition.z.parts.units;
+    vector.point.x = self->position.components.x.parts.units;
+    vector.point.y = self->position.components.y.parts.units;
+    vector.point.z = self->position.components.z.parts.units;
+    AddHitSphere(&vector.point.x, &data->hit, (self->index << 24) | (HIT_NO_LOCK_ON | 0x40000c), HIT_BODY);
+}
+
+#define vertexBuffer (*(PaddedShortVector(*)[3])FAST_MEMORY(0x1F8000E8))
+#define screenPointBuffer (*(uint32_t(*)[12])FAST_MEMORY(0x1F800100))
 
 /* 0x800EC180 */
 void YosyonkeCityProps_HoldWhileLifted(Model *self)
@@ -104,9 +218,6 @@ void SpawnMapPieceDebris(MapPiece *piece, MapPieceDef *point)
         debris->spawn.pieceDefinition = point;
     }
 }
-
-#define vertexBuffer (*(PaddedShortVector(*)[3])FAST_MEMORY(0x1F8000E8))
-#define screenPointBuffer (*(uint32_t(*)[12])FAST_MEMORY(0x1F800100))
 
 /* 0x800EC22C */
 void YosyonkeCityProps_Draw(Model *self)
@@ -282,6 +393,123 @@ void YosyonkeCityProps_Draw(Model *self)
                 *ot = PACKET_ADDRESS(packet);
             }
         }
+    }
+}
+
+/* 0x800EBD7C */
+void YosyonkeCityProps_RunLiftState(Model *self)
+{
+    if (!(PROP_DATA(self)->liftFlagsData.propFlags & 4)) {
+        YosyonkeCityProps_UpdateKickedObject(self);
+        return;
+    }
+    YosyonkeCityProps_HoldWhileLifted(self);
+}
+
+/* 0x800ECB6C */
+void YosyonkeCityProps_SpawnPropBelow(Model *self)
+{
+    Model *prop;
+    prop = CreateStageModel();
+    if (prop != 0) {
+        prop->flags = 3;
+        prop->spawnFlags |= 2;
+        prop->type = 1;
+        prop->variant = 1;
+        prop->position.components.x.parts.units = self->position.components.x.parts.units;
+        prop->position.components.y.parts.units = self->position.components.y.parts.units - 16;
+        prop->position.components.z.parts.units = self->position.components.z.parts.units;
+        prop->rotation.heading = self->rotation.heading;
+    }
+}
+
+/* 0x800ECA7C */
+void YosyonkeCityProps_SpawnPuff(Model *self)
+{
+    short selfZ;
+    unsigned randomBits;
+    Unit *puff;
+    puff = CreateCommonUnit();
+    if (puff != 0) {
+        puff->flags = 1;
+        puff->type = 0;
+        puff->spawnFlags |= 5;
+        puff->variant = 3;
+        randomBits = NEXT_RANDOM2();
+        puff->position.x = (self->position.components.x.parts.units - (randomBits & 0x3f)) + 32;
+        randomBits = NEXT_RANDOM2();
+        puff->position.y = (self->position.components.y.parts.units - ((randomBits & 0x3f00) >> 8)) - 64;
+        randomBits = NEXT_RANDOM2();
+        selfZ = self->position.components.z.parts.units;
+        randomBits >>= 16;
+        puff->position.z = (selfZ - ((uint16_t)randomBits & 0x3f)) + 32;
+        puff->spawn.values.spawnValue = 192;
+    }
+}
+
+/* 0x800EC9B0 */
+void YosyonkeCityProps_Examine(Model *self)
+{
+    int examined;
+    ShortVector position;
+    switch (self->step) {
+        case 0:
+            examined = IsPlayerExaminingEntity(self);
+            if (examined != 0 && g_dialogueEvent.active == 0) {
+                /* The position is copied, but the dialogue uses its default position. */
+                position.x = self->position.components.x.parts.units;
+                position.y = self->position.components.y.parts.units;
+                position.z = self->position.components.z.parts.units;
+                BeginDialogueAtPosition(0, 0, 0x12, 0, MESSAGE_YOSYONKE_CITY_JUNK_SHOP_SIGN);
+                self->step = 1;
+            }
+            break;
+        case 1:
+            if (g_dialogueEvent.active == 0) {
+                self->step = 0;
+                QueueCollisionProbe(self, 1, -1, 0);
+                return;
+            }
+            break;
+    }
+    QueueCollisionProbe(self, 1, -1, 0);
+}
+
+/* 0x800EBC28 */
+void YosyonkeCityProps_ReactToHit(Model *self)
+{
+    ShortVector center;
+    PropData *data = PROP_DATA(self);
+    switch (self->step) {
+        case 0:
+            QueueCollisionProbe(self, 1, -1, 0);
+            if ((data->hit.flags & HIT_KNOCKDOWN) != 0) {
+                PlaySoundAt(SOUND_YOSYONKE_PROP_HIT, &self->position.coordinates);
+                AdjustReputation(-8);
+                data->riderHeightData.timer = 16;
+                self->step++;
+            }
+            data->hit.flags = 0;
+            data->hit.x = self->previousPosition.x.parts.units;
+            data->hit.z = self->previousPosition.z.parts.units;
+            center.x = self->position.components.x.parts.units;
+            center.y = self->position.components.y.parts.units - 32;
+            center.z = self->position.components.z.parts.units;
+            AddHitSphere(&center.x, &data->hit, (uint32_t)self->index << 24 | (HIT_NO_LOCK_ON | 0x400010),
+                         (HIT_NO_DANGER_WARNING | HIT_TOUCH));
+            break;
+        case 1:
+            YosyonkeCityProps_SpawnPuff(self);
+            if (data->riderHeightData.timer == 8) {
+                self->flags &= ~ENTITY_VISIBLE;
+            }
+            data->riderHeightData.timer--;
+            if (data->riderHeightData.timer == 0) {
+                YosyonkeCityProps_SpawnPropBelow(self);
+                self->state++;
+                return;
+            }
+            break;
     }
 }
 

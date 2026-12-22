@@ -8,13 +8,14 @@
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_event_runners.h"
+#include "shop_scene_steps.h"
+#include "sound_names.h"
+#include "stage_event_state.h"
 #include "stage_loading.h"
 #include "sulphur_bottom_stage.h"
 #include "trigger_spawner.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "shop_scene_steps.h"
-#include "sound_names.h"
 
 /* 0x800E728C */
 void SetupSulphurBottomDock(void)
@@ -92,26 +93,6 @@ void UpdateStageAreaFirstAndSecondSpawns_SulphurBottomDock(StageEventState *stat
     }
 }
 
-/* 0x800E7584 */
-void UpdateYosyonkeD_Area0_Story2To14(StageEventState *state)
-{
-    if (state->step == 0) {
-        SpawnStageEntities(g_yosyonkeDStageAreaFirstSpawn, 1);
-        SpawnStageEntities(g_yosyonkeDStageAreaSecondSpawns, 3);
-        state->step++;
-    }
-}
-
-/* 0x800E7678 */
-void UpdateYosyonkeD_Area0_Story15To20(StageEventState *state)
-{
-    if (state->step == 0) {
-        SpawnStageEntities(g_yosyonkeDStageAreaFirstSpawn, 1);
-        SpawnStageEntities(g_yosyonkeDStageAreaSecondSpawns, 3);
-        state->step++;
-    }
-}
-
 /* 0x800E739C */
 void EnterSulphurBottomDockArea(int mode)
 {
@@ -129,6 +110,14 @@ void EnterSulphurBottomDockArea(int mode)
     g_areaDoors = g_sulphurBottomDockAreaDoors[g_gameplayState.location.bytes.area];
     SelectSpecialWeaponMode(0);
     g_minimapDrawer = g_gameplayState.location.bytes.area == 0 ? DrawMinimapSulphurBottom : 0;
+}
+
+/* 0x800E74F8 */
+void PrepareSulphurBottomDockArea(void)
+{
+    STAGE_EVENT_SET_STEP(&g_stageEventState, 0);
+    SetAreaAutoNav(0xff, 0, 0);
+    ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
 }
 
 /* 0x800E768C */

@@ -1,15 +1,15 @@
-#include "ps1_libspu.h"
-#include "audio_state.h"
-#include "main_audio_stream.h"
-#include "main_state_words.h"
-#include "audio_reverb.h"
 #include "audio_data.h"
-#include "audio_voice_settings.h"
+#include "audio_reverb.h"
+#include "audio_state.h"
 #include "audio_voice_parameters.h"
+#include "audio_voice_settings.h"
 #include "gameplay_state.h"
-#include "main_resource_tables.h"
+#include "main_audio_stream.h"
 #include "main_disc_queue_dispatch.h"
 #include "main_disc_stream_buffers.h"
+#include "main_resource_tables.h"
+#include "main_state_words.h"
+#include "ps1_libspu.h"
 
 /* 0x8001C18C */
 void InitAudioStream(DiscReadState *context, AudioStreamState *state)

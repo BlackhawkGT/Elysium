@@ -1,14 +1,18 @@
-#include "ps1_libc.h"
-#include "effects_small.h"
 #include "dropship_hangar.h"
+#include "dropship_parachute.h"
+#include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
+#include "game_macros.h"
 #include "jagd_krabbe.h"
 #include "machine_functions.h"
 #include "menu_data.h"
+#include "player.h"
 #include "player_hit_views.h"
 #include "player_struct.h"
 #include "player_views.h"
@@ -16,18 +20,18 @@
 #include "render_data.h"
 #include "scalar_types.h"
 #include "scene_data.h"
+#include "small_actors.h"
+#include "ps1_libc.h"
 #include "stage_data.h"
 #include "state_tables.h"
+#include "struct_copies.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "player.h"
-#include "small_actors.h"
-#include "struct_copies.h"
-#include "dropship_parachute.h"
-#include "game_macros.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
+
+extern void (*g_dropshipForbiddenIslandFlightStates[])(Actor *self, int16_t *timer);
+
+extern ActorFunc g_dropshipFlutterHangarStates[];
 
 /* 0x800E74E4 */
 void Dropship_FlutterHangar_Init(Actor *self)
@@ -265,8 +269,6 @@ void Dropship_ForbiddenIslandFlight_ShakeThenRise(Actor *self, int16_t *timer)
     }
 }
 
-extern void (*g_dropshipForbiddenIslandFlightStates[])(Actor *self, int16_t *timer);
-
 /* 0x800E8314 */
 void UpdateDropship_ForbiddenIslandFlight(Actor *self)
 {
@@ -282,8 +284,6 @@ void UpdateDropship_ForbiddenIslandFlight(Actor *self)
         StepPrimaryAnimation(self);
     }
 }
-
-extern ActorFunc g_dropshipFlutterHangarStates[];
 
 /* 0x800E73F8 */
 void UpdateDropship_FlutterHangar(Actor *self)
@@ -303,4 +303,14 @@ void UpdateDropship_FlutterHangar(Actor *self)
         }
         UpdateAnimationRootTransform(self);
     }
+}
+
+/* 0x800E85B4 */
+void Dropship_DoNothing(Actor *self, int16_t *timer)
+{
+}
+
+/* 0x800E86A0 */
+void Dropship_DoNothing2(Actor *self, int16_t *timer)
+{
 }

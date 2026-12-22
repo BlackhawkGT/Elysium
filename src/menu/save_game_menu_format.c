@@ -1,10 +1,10 @@
-#include "save_game_menu_status.h"
+#include "card_menu_status.h"
 #include "game_functions.h"
 #include "main_memory_card_io.h"
 #include "message_data.h"
-#include "message_ids.h"
-#include "card_menu_status.h"
 #include "message_flags.h"
+#include "message_ids.h"
+#include "save_game_menu_status.h"
 
 /* 0x800E8998 */
 void RunSaveGameCardFormat(SaveGameMenu *menu, MainMemoryCardState *card)

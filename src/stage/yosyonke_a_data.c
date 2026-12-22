@@ -1,6 +1,6 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
 #include "auto_nav.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
 #include "callbacks.h"
 #include "entity.h"
@@ -22,10 +22,8 @@
 void UpdateTownsperson(Actor *self);
 void UpdateTownsperson_YosyonkeVariant1(Actor *self);
 void UpdateTownsperson_YosyonkeAVariant2(Actor *self);
-void UpdateTownsperson_YosyonkeCityVariant3(Actor *self);
 void UpdateTownsperson_FlutterA_TalkingNpc(Actor *self);
 void UpdateFlutter(Actor *self);
-void UpdateRisingSmoke(Model *self);
 void UpdateSightCheck(SmallEntity *self);
 void UpdateYosyonkeLandingPadSpawner(SmallEntity *self);
 void RunDoorScene0(EventScene *scene);
@@ -218,7 +216,7 @@ StageAreaUpdate *g_yosyonkeAStageAreaEvents[] = {
     g_yosyonkeAAreaUpdatesStory1To20, g_yosyonkeAAreaUpdatesStory1To20, g_yosyonkeAAreaUpdatesStory1To20,
 };
 
-void LoadGameMenu_Close(LoadGameMenu *menu);
+void SaveGameMenu_Close(LoadGameMenu *menu);
 void RunSaveGameCardPrompt(SaveGameMenu *menu, MainMemoryCardState *card);
 void RunSaveGameCardFormat(SaveGameMenu *menu, MainMemoryCardState *card);
 void ScanSaveGameCard(SaveGameMenu *menu, MainMemoryCardState *card);

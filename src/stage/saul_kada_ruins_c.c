@@ -1,48 +1,51 @@
-#include "frame_counter.h"
-#include "area_transition.h"
-#include "message_ids.h"
-#include "saul_kada_ruins_loading.h"
-#include "stage_data.h"
 #include "angles.h"
+#include "animation_pose_build.h"
+#include "area_transition.h"
+#include "calinca_tundra_stage.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
 #include "compact_scene_work.h"
 #include "dialogue_event.h"
 #include "effect_sprite.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_spawn.h"
+#include "entity_variant_dispatch.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "item_ids.h"
 #include "items.h"
+#include "main_resource_slots.h"
+#include "main_resource_updates.h"
 #include "map_piece.h"
+#include "message_ids.h"
 #include "player.h"
 #include "random.h"
+#include "saul_kada_ruins_abc.h"
+#include "saul_kada_ruins_loading.h"
+#include "saul_kada_ruins_map.h"
 #include "scalar_types.h"
 #include "scene_functions.h"
+#include "sound_names.h"
+#include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
+#include "struct_copies.h"
 #include "units.h"
-#include "world_units.h"
-#include "saul_kada_ruins_abc.h"
 #include "weapon.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "struct_copies.h"
-#include "sound_names.h"
-#include "calinca_tundra_stage.h"
-#include "entity_allocators.h"
-#include "main_resource_slots.h"
-#include "main_resource_updates.h"
-#include "saul_kada_ruins_map.h"
+#include "world_units.h"
 #include "trigger_spawner.h"
 #include "background_layer_sources.h"
 #include "entity_descriptor_creation.h"
+#include "scene_resource_allocators.h"
 
 
 /* 0x800E7944 */
@@ -294,29 +297,6 @@ void EnterSaulKadaRuinsC_Area(int mode)
     SelectSpecialWeaponMode(1);
 }
 
-/* 0x800E78E0 */
-void UpdateSaulKadaRuins_MessageTriggerArea(StageEventState *state)
-{
-    if (state->step == 0) {
-        SpawnStageEntities(g_saulKadaRuinsMessageTrigger, 1);
-        state->step++;
-    }
-    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED)) {
-        StartEventScene(EVENT_SCENE_STAGE_SCENE);
-    }
-}
-
-void UpdateSaulKadaRuinsE_Area5(StageEventState *state)
-{
-    if (state->step == 0) {
-        SpawnStageEntities(g_saulKadaRuinsESaulKadaRuinsMessageTrigger, 1);
-        state->step++;
-    }
-    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED)) {
-        StartEventScene(EVENT_SCENE_STAGE_SCENE);
-    }
-}
-
 /* 0x80100688 */
 void AdvanceToStateOne(SmallEntity *self)
 {
@@ -397,3 +377,94 @@ void SaulKadaRuinsC_PickSpotAwayFromPlayer(SmallEntity *spawner)
         work->model->step = 2;
     }
 }
+
+/* 0x800F0F78 */
+void KimotomaC_ExplodeWhenPieceBroken(SmallEntity *spawner)
+{
+    unsigned cellIndex;
+    switch (spawner->step) {
+        case 0:
+            cellIndex = g_mapCellCountX * (64 - g_mapCellMinZ) + 72;
+            cellIndex -= g_mapCellMinX;
+            if ((short)GetMapPieceLife(g_mapCells[cellIndex].attribute) < 0) {
+                SetGameFlag(0x58A);
+                SpawnExplosionAtShortPosition(g_kimotomaCExplosionSpot1);
+                SpawnTriggerGroup(1);
+                ++spawner->step;
+            }
+            break;
+        case 1:
+            SpawnExplosionAtShortPosition(g_kimotomaCExplosionSpot2);
+            ++spawner->step;
+            return;
+        case 2:
+            SpawnExplosionAtShortPosition(g_kimotomaCExplosionSpot3);
+            RemoveSmallEntity(spawner);
+            return;
+    }
+}
+
+/* 0x80100800 */
+void SaulKadaRuinsC_SpawnMotherZoneKey(SmallEntity *self)
+{
+    Model *model;
+    ++self->state;
+    *(volatile uint8_t *)&KEY_MODEL_SPAWNER_WORK(self)->lastSpot = 255;
+    model = CreateStageModel();
+    if (model) {
+        model->flags = 1;
+        model->type = 0x40;
+        model->subtype = 3;
+        model->variant = 0;
+        model->statsRow = 0;
+        model->rotation.roll = 0;
+        model->rotation.pitch = 0;
+        model->rotation.heading = 0;
+        model->spawn.settings.spawnSetting = 1;
+        model->position.components.x.value = 0xef000000;
+        model->position.components.y.value = 0x00800000;
+        model->position.components.z.value = 0x11000000;
+        KEY_MODEL_SPAWNER_WORK(self)->model = (EntityBody *)model;
+    }
+}
+
+extern SmallEntityFunc g_saulKadaRuinsCGroupTriggerStates[];
+
+/* 0x800FF878 */
+void UpdateSaulKadaRuinsCGroupTrigger(SmallEntity *self)
+{
+    g_saulKadaRuinsCGroupTriggerStates[self->state](self);
+}
+
+extern SmallEntityFunc g_saulKadaRuinsCGroupTriggerVariants[];
+
+/* 0x800FF8E8 */
+void RunSaulKadaRuinsCGroupTrigger(SmallEntity *self)
+{
+    ENTITY_HANDLER(self, g_saulKadaRuinsCGroupTriggerVariants, variant)(self);
+}
+
+/* 0x800F41C4 */
+/* Each spot is x, y, z and the explosion's spawn value. */
+int16_t g_kimotomaCExplosionSpot1[4] = {
+    4000,
+    -128,
+    576,
+    384,
+};
+
+/* 0x800F41CC */
+int16_t g_kimotomaCExplosionSpot2[4] = {
+    3952,
+    -96,
+    256,
+    128,
+};
+
+/* 0x800F41D4 */
+int16_t g_kimotomaCExplosionSpot3[4] = {
+    3920,
+    -144,
+    1040,
+    224,
+};

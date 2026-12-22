@@ -1,8 +1,8 @@
 #include "game_functions.h"
 #include "game_globals.h"
+#include "main_draw_commands.h"
 #include "packet_tags.h"
 #include "scalar_types.h"
-#include "main_draw_commands.h"
 
 /* 0x8003C700 */
 void EmitSolidColorPrimitive(void)

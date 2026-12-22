@@ -1,31 +1,53 @@
-#include "background_layer_data.h"
+#include "area_camera.h"
 #include "area_transition.h"
+#include "background_layer_data.h"
+#include "background_layer_sources.h"
+#include "background_layers.h"
+#include "callbacks.h"
 #include "dialogue_event.h"
 #include "entity.h"
+#include "entity_descriptor_creation.h"
+#include "entity_spawn.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "gameplay_state.h"
 #include "item_ids.h"
 #include "items.h"
-#include "scalar_types.h"
-#include "stage_event_state.h"
-#include "mother_zone.h"
-#include "save_data_functions.h"
-#include "player.h"
-#include "entity_spawn.h"
-#include "gameplay_state.h"
-#include "scene_data.h"
-#include "area_camera.h"
-#include "background_layer_sources.h"
-#include "background_layers.h"
-#include "callbacks.h"
-#include "entity_descriptor_creation.h"
 #include "message_ids.h"
+#include "mother_zone.h"
+#include "mother_zone_map.h"
+#include "player.h"
+#include "save_data_functions.h"
+#include "scalar_types.h"
+#include "scene_data.h"
+#include "sound_names.h"
+#include "stage_event_state.h"
 #include "stage_loading.h"
 #include "trigger_spawner.h"
-#include "mother_zone_map.h"
-#include "sound_names.h"
+
+/* clang-format off */
+/* 0x800FAAE4 */
+EntitySpawn g_motherZoneDArea3Entities[5] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02                   , 0x01, 0, 0, 0, { 0, 0, 0, MESSAGE_DATA_MENU },  240,    0, -1032, 2048 }, /* Townsperson */
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_MODEL, SPAWN_STAGE_TYPE | 0x02, 0x40, 0, 0, 0, { 0, 0, 0, 0 }  , -200, -184,  -200,    0 },
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 2, SPAWN_MODEL, SPAWN_STAGE_TYPE | 0x02, 0x40, 0, 0, 0, { 0, 0, 0, 0 }  , -200, -184,   200, 1024 },
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 3, SPAWN_MODEL, SPAWN_STAGE_TYPE | 0x02, 0x40, 0, 0, 0, { 0, 0, 0, 0 }  ,  200, -184,   200, 2048 },
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 4, SPAWN_MODEL, SPAWN_STAGE_TYPE | 0x02, 0x40, 0, 0, 0, { 0, 0, 0, 0 }  ,  200, -184,  -200, 3072 },
+};
+/* clang-format on */
+
+extern StageAreaUpdate g_motherZoneDAreaUpdates[];
+
+extern MapTileTextures g_motherZoneDMapTileTextures;
+extern uint32_t g_motherZoneDFogLevels[];
+extern MapRenderSettings g_motherZoneDAreaDrawSettings[];
+extern BackgroundLayerSettings **g_motherZoneDBackgroundLayers[];
+extern uint32_t *g_motherZoneDBackdrops[];
+extern EntitySpawn *g_motherZoneDAreaEntities[];
+extern AreaCamera g_motherZoneDAreaCameras[];
+extern AreaDoor *g_motherZoneDAreaDoors[];
 
 /* 0x800E7704 */
 void UpdateMotherZoneD_Library(StageEventState *state)
@@ -113,33 +135,11 @@ void UpdateMotherZoneD_Area3(StageEventState *state)
     }
 }
 
-/* clang-format off */
-/* 0x800FAAE4 */
-EntitySpawn g_motherZoneDArea3Entities[5] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02                   , 0x01, 0, 0, 0, { 0, 0, 0, MESSAGE_DATA_MENU },  240,    0, -1032, 2048 }, /* Townsperson */
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_MODEL, SPAWN_STAGE_TYPE | 0x02, 0x40, 0, 0, 0, { 0, 0, 0, 0 }  , -200, -184,  -200,    0 },
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 2, SPAWN_MODEL, SPAWN_STAGE_TYPE | 0x02, 0x40, 0, 0, 0, { 0, 0, 0, 0 }  , -200, -184,   200, 1024 },
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 3, SPAWN_MODEL, SPAWN_STAGE_TYPE | 0x02, 0x40, 0, 0, 0, { 0, 0, 0, 0 }  ,  200, -184,   200, 2048 },
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 4, SPAWN_MODEL, SPAWN_STAGE_TYPE | 0x02, 0x40, 0, 0, 0, { 0, 0, 0, 0 }  ,  200, -184,  -200, 3072 },
-};
-/* clang-format on */
-
-extern StageAreaUpdate g_motherZoneDAreaUpdates[];
-
 /* 0x800E751C */
 void UpdateMotherZoneD(void)
 {
     g_motherZoneDAreaUpdates[g_currentArea](&g_stageEventState);
 }
-
-extern MapTileTextures g_motherZoneDMapTileTextures;
-extern uint32_t g_motherZoneDFogLevels[];
-extern MapRenderSettings g_motherZoneDAreaDrawSettings[];
-extern BackgroundLayerSettings **g_motherZoneDBackgroundLayers[];
-extern uint32_t *g_motherZoneDBackdrops[];
-extern EntitySpawn *g_motherZoneDAreaEntities[];
-extern AreaCamera g_motherZoneDAreaCameras[];
-extern AreaDoor *g_motherZoneDAreaDoors[];
 
 /* 0x800E73BC */
 void EnterMotherZoneD_Area(int mode)
@@ -157,4 +157,25 @@ void EnterMotherZoneD_Area(int mode)
     g_areaZones = 0;
     g_areaDoors = g_motherZoneDAreaDoors[g_gameplayState.location.bytes.area];
     SelectSpecialWeaponMode(1);
+}
+
+/* 0x800E7560 */
+void MotherZoneD_CheckEventSceneRequest(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E7590 */
+void MotherZoneD_CheckEventSceneRequest2(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E75C0 */
+void MotherZoneD_CheckEventSceneRequest3(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
 }

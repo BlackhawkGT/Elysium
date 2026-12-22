@@ -1,0 +1,169 @@
+#include "area_door.h"
+#include "entity_spawn.h"
+#include "game_functions.h"
+#include "handler_tables.h"
+#include "map_rooms.h"
+#include "message_ids.h"
+#include "mutti_gun_collision_tables.h"
+#include "player.h"
+#include "scalar_types.h"
+#include "stage_data.h"
+#include "stage_event_state.h"
+#include "stage_tables.h"
+#include "state_tables.h"
+
+void Birdbot_SpinningFall(Actor *self);
+void Birdbot_BackAwayZigzag(Actor *self);
+void Birdbot_DashAtPlayer(Actor *self);
+void Birdbot_TurnQuarter(Actor *self);
+void Birdbot_Fall(Actor *self);
+void Birdbot_HopAndFall(Actor *self);
+
+/* 0x8010737C */
+extern ActorFunc g_birdbotPilotSteps[6];
+
+/* 0x80107394 in DAT/ST1802T.BIN - nothing reads these bytes */
+extern uint8_t g_unusedBirdbotWanderTimes[16];
+
+void Birdbot_InitVariant0(Actor *self);
+void BirdbotPilot_RunStepUntilLifted(Actor *self);
+void Birdbot_RunVariant0State(Actor *self);
+
+/* 0x8010736C */
+extern ActorFunc g_birdbotVariant0States[];
+
+/* 0x80107378 in DAT/ST1802T.BIN */
+extern uint8_t g_unusedBirdbotBytes[4];
+
+void Birdbot_Carried(Actor *self);
+void Birdbot_RollAndBounce(Actor *self);
+
+/* 0x801073A4 */
+extern ActorFunc g_birdbotCarrySteps[];
+
+void Birdbot_NinoRoofScene_Variant3_HopAndTurn(Actor *self);
+void Birdbot_NinoRoofScene_Variant3_WalkTurnSlightlyThenSmoke(Actor *self);
+void Birdbot_NinoRoofScene_Variant3_WalkTurnFartherThenSmoke(Actor *self);
+void DoNothingForActor(Actor *self);
+
+/* 0x80107518 */
+ActorFunc g_stage1802BirdbotNinoRoofSceneVariant3RunVariants[] = {
+    Birdbot_NinoRoofScene_Variant3_HopAndTurn,
+    Birdbot_NinoRoofScene_Variant3_WalkTurnSlightlyThenSmoke,
+    Birdbot_NinoRoofScene_Variant3_WalkTurnFartherThenSmoke,
+    DoNothing,
+};
+
+/* 0x800FE9D0 */
+/* Unused model type 0 has one null subtype. */
+ModelFunc g_ninoRoofEmptyModelSubtypes[1] = { 0 };
+
+/* 0x800FEC0C */
+uint32_t g_ninoRoofSky[97] = {
+    0xFFA878, 0xFFA878, 0xFFA878, 0xFFA878, 0xFFA878, 0xFFA878, 0xFFA878, 0xFFA878, 0xFFA878,   0xFFA878, 0xFFA878,
+    0xFFA878, 0xFFA878, 0xFFA878, 0xFFA878, 0xFFA878, 0xFFA878, 0xFFA878, 0xFFA878, 0xFFA878,   0xFFA878, 0xFFB080,
+    0xFFB080, 0xFFB882, 0xFFB882, 0xFFC088, 0xFFC088, 0xFFC88E, 0xFFC88E, 0xFFD097, 0xFFD097,   0xFFD8A0, 0xFFD8A0,
+    0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0,   0xFFD8A0, 0xFFD8A0,
+    0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0,   0xFFD8A0, 0xFFD8A0,
+    0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0,   0xFFD8A0, 0xFFD8A0,
+    0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0,   0xFFD8A0, 0xFFD8A0,
+    0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0,   0xFFD8A0, 0xFFD8A0,
+    0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFD8A0, 0xFFFFFFFF,
+};
+
+/* 0x800FEDA8 */
+EntitySpawn g_ninoRoofArea0StartEntities[5] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_PLAYER, 0x01, 0x00, 0, 0, 0, { 0, 0, 0, 0 }, 0, -2625, 0, 0 },
+    { ENTITY_ACTIVE, 0, SPAWN_SMALL, 0x04, 0x01, 0, 0, 0, { 0, 0, 0, 0 }, 0, -12288, 8192, 0 },
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_MODEL, 0x00, 0x01, 0, 0, 0, { 0, 0, 0, 0 }, -96, -2688, 576, 0 },
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_MODEL, 0x00, 0x01, 0, 1, 0, { 0, 0, 0, 0 }, 512, -2688, 128, 0 },
+    { LIST_END },
+};
+
+/* 0x800FEE0C */
+EntitySpawn g_ninoRoofArea1StartEntities[3] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_PLAYER, 0x01, 0x00, 0, 0, 0, { 0, 0, 0, 0 }, -512, -3456, 128, 0 },
+    { ENTITY_ACTIVE, 0, SPAWN_SMALL, 0x04, 0x01, 0, 0, 0, { 0, 0, 0, 0 }, 0, -12288, 8192, 0 },
+    { LIST_END },
+};
+
+/* 0x800FEE48 */
+EntitySpawn g_ninoRoofArea2Entities[2] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_PLAYER, 0x01, 0x00, 0, 0, 0, { 0, 0, 0, 0 }, 0, -1, 0, 0 },
+    { LIST_END },
+};
+
+/* 0x800FEE70 */
+EntitySpawn g_ninoRoofArea3Entities[2] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_PLAYER, 0x01, 0x00, 0, 0, 0, { 0, 0, 0, 0 }, 0, -1, 0, 0 },
+    { LIST_END },
+};
+
+/* 0x800FEE98 */
+EntitySpawn g_ninoRoofArea4Entities[2] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_PLAYER, 0x01, 0x00, 0, 0, 0, { 0, 0, 0, 0 }, 0, -1, 0, 0 },
+    { LIST_END },
+};
+
+/* 0x800FEEC0 */
+EntitySpawn g_ninoRoofArea5Entities[2] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_PLAYER, 0x01, 0x00, 0, 0, 0, { 0, 0, 0, 0 }, 0, -1, 0, 0 },
+    { LIST_END },
+};
+
+/* 0x800FEF44 */
+AreaDoor g_ninoRoofArea0Doors[2] = {
+    { 0, 0, 0, 0, MESSAGE_DOOR_LOCKED, 24, 2, { -512, -2688, 128, 0 }, { -672, 0, 128, 3072 } },
+    { LIST_END },
+};
+
+/* 0x800FEF74 */
+AreaDoor g_ninoRoofArea2Doors[3] = {
+    { 0, 0, 0, 0, MESSAGE_DOOR_LOCKED, 25, 0, { -512, 0, 880, 2048 }, { 768, -2048, 1664, 0 } },
+    { 0, 0, 2, 0, MESSAGE_DOOR_LOCKED, 24, 0, { -800, 0, 128, 1024 }, { -512, -2688, 128, 3072 } },
+    { LIST_END },
+};
+
+/* 0x800FEFBC */
+AreaDoor g_ninoRoofNoDoors[1] = {
+    { LIST_END },
+};
+
+/* 0x801074C4 */
+extern uint16_t g_birdbotBlinkParts[10];
+
+/* 0x801079E4 */
+int16_t g_ninoRoofGlydeMissileTargets[4][4] = {
+    { 768, -3392, -768, 0 },
+    { 768, -3392, 768, 0 },
+    { 0, -3392, -768, 0 },
+    { 0, -3392, 768, 0 },
+};
+
+/* 0x80107B1C */
+extern NinoProtectedStructureSetting g_ninoProtectedStructureSettings[4];
+
+/* 0x80107E50 */
+extern signed char g_quadrantDirections[5];
+
+/* 0x80107E55 - unused bytes */
+extern uint8_t g_quadrantDirectionsPadding;
+extern uint16_t g_quadrantDirectionsPadding2;
+
+/* 0x8010885C */
+extern MapSpriteEntry g_ninoIslandRoom0MapSprites[13];
+
+/* 0x801088C4 */
+extern MapSpriteEntry g_ninoIslandRoom1MapSprites[9];
+
+/* 0x8010898C */
+extern MapSpriteEntry g_ninoIslandRoom3And4MapSprites[17];
+
+/* 0x80108A14 */
+extern MapSpriteEntry g_ninoIslandRoom5MapSprites[2];
+
+/* 0x80108A24 */
+extern MapSpriteEntry g_ninoIslandRoom6MapSprites[5];
+
+/* 0x80108A4C */
+extern MapSpriteEntry g_ninoIslandRoom7To14MapSprites[5];

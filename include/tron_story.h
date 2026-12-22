@@ -2,11 +2,12 @@
 #define MML2_TRON_STORY_H
 
 #include "collision_shape.h"
-#include "face_animation.h"
 #include "event_scene_views.h"
-#include "state_tables.h"
+#include "face_animation.h"
+#include "handler_tables.h"
 #include "scene_actors.h"
 #include "scene_context_calls.h"
+#include "state_tables.h"
 
 extern SceneActorFunc g_tronPokteStates[2];
 extern SceneActorFunc g_tronPokteActions[15];
@@ -14,7 +15,7 @@ extern SceneActorFunc g_tronPokteVariant1States[2];
 extern SceneActorFunc g_tronPokteVariant1Actions[12];
 extern SceneActorFunc g_tronTrainScenesStates[];
 extern SceneActorFunc g_tronTrainScenesActions[];
-extern ActorSceneFunc g_tronSulphurBottomStates[3];
+extern Handler g_tronSulphurBottomStates[3];
 extern ActorSceneFunc g_tronSulphurBottomCueScripts[2];
 extern ActorDataFunc g_tronEndingStates[3];
 extern ActorSceneFunc g_tronEndingSteps[];

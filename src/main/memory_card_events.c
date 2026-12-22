@@ -1,9 +1,9 @@
-#include "ps1_libapi.h"
 #include "libcard.h"
-#include "main_memory_card_setup.h"
-#include "main_memory_card_flags.h"
-#include "main_threads.h"
 #include "main_memory_card.h"
+#include "main_memory_card_flags.h"
+#include "main_memory_card_setup.h"
+#include "main_threads.h"
+#include "ps1_libapi.h"
 
 uint32_t g_memoryCardSoftwareCompleteEvent;
 uint32_t g_memoryCardSoftwareErrorEvent;

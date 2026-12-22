@@ -1,19 +1,19 @@
+#include "area_camera.h"
+#include "area_signal.h"
 #include "background_layer_data.h"
 #include "callback_adapters.h"
-#include "game_globals.h"
-#include "game_functions.h"
 #include "entity.h"
-#include "area_signal.h"
-#include "stage_tables.h"
-#include "handler_tables.h"
-
-#include "player.h"
-#include "state_tables.h"
-#include "stage_palette_fades.h"
 #include "entity_spawn.h"
-#include "area_camera.h"
+#include "game_functions.h"
+#include "game_globals.h"
+#include "handler_tables.h"
 #include "map_render_settings.h"
+#include "player.h"
 #include "scalar_types.h"
+#include "stage_palette_fades.h"
+#include "stage_tables.h"
+#include "state_tables.h"
+
 /* 0x800EA940 */
 AreaDoor g_stage5AArea0Doors[1] = {
     { LIST_END },

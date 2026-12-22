@@ -1,6 +1,6 @@
+#include "entity_helpers.h"
 #include "state_tables.h"
 #include "wolfon_states.h"
-#include "entity_helpers.h"
 
 void Wolfon_Init(Actor *self);
 void Wolfon_RunStep(Actor *self);

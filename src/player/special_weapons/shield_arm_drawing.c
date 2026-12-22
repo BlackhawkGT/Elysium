@@ -1,19 +1,19 @@
-#include "frame_counter.h"
-#include "ps1_libgte.h"
 #include "angles.h"
+#include "effect_ellipse.h"
+#include "entity.h"
+#include "frame_counter.h"
+#include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "gpu_primitives.h"
 #include "model_part_transform_views.h"
 #include "packet_tags.h"
 #include "player_struct.h"
+#include "shield_arm_burst_functions.h"
 #include "shield_arm_drawing.h"
 #include "sky_effects.h"
+#include "ps1_libgte.h"
 #include <INLINE_C.H>
-#include "entity.h"
-#include "game_functions.h"
-#include "effect_ellipse.h"
-#include "gpu_primitives.h"
-#include "shield_arm_burst_functions.h"
 
 #define g_sinCosPairs ((int16_t(*)[2])rcossin_tbl)
 

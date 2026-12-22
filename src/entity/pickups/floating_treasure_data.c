@@ -1,8 +1,8 @@
 #include "entity_helpers.h"
 #include "joe_steps.h"
+#include "scalar_types.h"
 #include "small_actors.h"
 #include "state_tables.h"
-#include "scalar_types.h"
 
 void FloatingTreasure_Init(Actor *self, FloatingTreasureData *data);
 void FloatingTreasure_RunStep(Actor *self, FloatingTreasureData *data);

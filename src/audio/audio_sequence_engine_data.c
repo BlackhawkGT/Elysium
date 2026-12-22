@@ -1,6 +1,6 @@
-#include "audio_sequence_engine.h"
 #include "audio_functions.h"
 #include "audio_queued_sound.h"
+#include "audio_sequence_engine.h"
 #include "main_resource_sound_dispatch.h"
 #include "main_resource_state.h"
 #include "state_tables.h"

@@ -1,7 +1,7 @@
-#include "ganburi_callbacks.h"
-#include "state_tables.h"
 #include "collision_shape.h"
+#include "ganburi_callbacks.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void Ganburi_Init(Actor *self);
 void Ganburi_RunStep(Actor *self);

@@ -63,7 +63,7 @@ extern ActorFunc *g_calincaRuinsCActorTypes[];
 extern ModelFunc *g_calincaRuinsCModelTypes[];
 extern SceneObjectFunc g_calincaRuinsCObjectTypes[];
 extern UnitFunc g_calincaRuinsCUnitTypes[];
-extern SmallEntityFunc g_calincaRuinsCSmallTypes[];
+extern Handler g_calincaRuinsCSmallTypes[];
 extern SpawnTrigger *g_calincaRuinsCSpawnTriggers[];
 extern GroupSpawn *g_calincaRuinsCSpawnGroups[];
 extern AreaSignal g_calincaRuinsCAreaSignals[];

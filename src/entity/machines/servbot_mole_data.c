@@ -1,6 +1,6 @@
+#include "scalar_types.h"
 #include "servbot_mole.h"
 #include "state_tables.h"
-#include "scalar_types.h"
 
 void ServbotMole_Surface(Actor *self);
 void ServbotMole_WaitAfterSurfacing(Actor *self);

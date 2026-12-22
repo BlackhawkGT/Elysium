@@ -1,3 +1,4 @@
+#include "gauges.h"
 #include "mission_banner.h"
 #include "state_tables.h"
 
@@ -41,4 +42,19 @@ BannerPieceSource g_missionBanner2Pieces[15] = {
     { 66, 0, 320, 1024, 0xE838, 17, 24 },  { 86, 0, 352, 1536, 0xE874, 14, 24 },  { 98, 0, 384, 2048, 0xE828, 16, 24 },
     { 111, 0, 416, 2560, 0xE800, 18, 24 }, { 128, 0, 448, 3072, 0xE882, 14, 24 }, { 140, 0, 480, 3584, 0xE890, 12, 24 },
     { 150, 0, 512, 0, 0xE89C, 12, 24 },    { 159, 0, 544, 512, 0xE848, 16, 24 },  { 173, 0, 576, 1024, 0xE89C, 12, 24 },
+};
+
+/* 0x800DC1C4 */
+GaugeFrameStyle g_gaugeFrameStyles[12] = {
+    { 0, 18, 0, 5 }, { 0, 0, 5, 3 },  { 0, 3, 8, 4 }, { 1, 4, 12, 3 }, { 1, 4, 15, 3 }, { 1, 4, 18, 3 },
+    { 1, 4, 21, 3 }, { 2, 8, 24, 3 }, { 0, 0, 0, 4 }, { 0, 0, 0, 8 },  { 0, 0, 0, 16 }, { 0, 0, 0, 32 },
+};
+
+/* 0x800E0968 */
+Gauge g_gauges[GAUGE_COUNT] = { 0 };
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_world_hud_data[] = {
+    {"COMMON/GAME.BIN", &g_gauges, sizeof(g_gauges)},
+    {0},
 };

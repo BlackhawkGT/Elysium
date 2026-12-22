@@ -1,8 +1,8 @@
+#include "collision_shape.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "scene_entity_functions.h"
 #include "state_tables.h"
-#include "collision_shape.h"
 
 void Apple_Init(Model *self);
 void Apple_CarryUntilThrown(Model *self);

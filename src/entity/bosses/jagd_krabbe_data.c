@@ -1,9 +1,9 @@
+#include "collision_shape.h"
 #include "jagd_krabbe.h"
 #include "jagd_krabbe_scene_states.h"
+#include "jagd_krabbe_tables.h"
 #include "state_tables.h"
 #include "tron_story.h"
-#include "jagd_krabbe_tables.h"
-#include "collision_shape.h"
 
 void JagdKrabbe_ChooseAttack(Actor *self);
 void JagdKrabbe_WaitAndSetDefeatedFlag(Actor *self);
@@ -39,22 +39,10 @@ JagdKrabbeSceneAction g_jagdKrabbeVariant1States[] = {
     JagdKrabbe_RunAction,
 };
 
-void Bluecher_GrampsShipScene_Variant0(Actor *self, EventScene *scene);
-void Bluecher_GrampsShipScene_Variant1(Actor *self, EventScene *scene);
-void Bluecher_GrampsShipScene_Variant2(Actor *self, EventScene *scene);
-void Bluecher_GrampsShipScene_Variant3(Actor *self, EventScene *scene);
 void JagdKrabbe_PokteArrival_DropAndLandOnCue2(Actor *self, JagdKrabbeData *data, EventScene *scene);
 void JagdKrabbe_PokteArrival_PlayAnimation31OnCue3(Actor *self, JagdKrabbeData *data, EventScene *scene);
 void JagdKrabbe_SettleOnFloor(Actor *self, JagdKrabbeData *data, EventScene *scene);
 void JagdKrabbe_SettleOnFloor2(Actor *self, JagdKrabbeData *data, EventScene *scene);
-
-/* 0x800F5330 */
-ActorSceneFunc g_bluecherGrampsShipSceneVariants[] = {
-    Bluecher_GrampsShipScene_Variant0,
-    Bluecher_GrampsShipScene_Variant1,
-    Bluecher_GrampsShipScene_Variant2,
-    Bluecher_GrampsShipScene_Variant3,
-};
 
 /* 0x800FA208 in DAT/ST2502T.BIN */
 JagdKrabbeSceneAction g_jagdKrabbeActions[] = {

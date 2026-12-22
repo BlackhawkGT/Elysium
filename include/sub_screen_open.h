@@ -9,8 +9,6 @@
 #include "sub_screen_menu_state.h"
 #include "sub_screen_page_data.h"
 
-#define SUB_SCREEN_INITIAL_DATA 5
-
 typedef struct HighlightPalettes {
     uint16_t colors[32];
 } HighlightPalettes;

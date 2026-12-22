@@ -1,10 +1,10 @@
+#include "collision_shape.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "juraid.h"
 #include "reaverbot_functions.h"
-#include "state_tables.h"
-#include "collision_shape.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void Juraid_Init(Actor *self);
 void Juraid_RunStep(Actor *self);
@@ -120,4 +120,15 @@ uint8_t g_juraidWallHeadings[16] = {
 /* 0x800F5510 in DAT/ST21T.BIN */
 int16_t g_juraidUnitPositions[8] = {
     -20, -128, -34, 0, 20, -128, -34, 0,
+};
+
+void Juraid_CircleUntilPlayerNear(Actor *self);
+void Juraid_SkidTowardPlayer(Actor *self);
+void Juraid_LeapForward(Actor *self);
+
+/* 0x800F545C in DAT/ST21T.BIN */
+ActorFunc g_juraidPatrolPhases[] = {
+    Juraid_CircleUntilPlayerNear,
+    Juraid_SkidTowardPlayer,
+    Juraid_LeapForward,
 };

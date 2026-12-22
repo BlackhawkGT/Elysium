@@ -1,7 +1,7 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
 #include "area_door.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "entity_spawn.h"
 #include "game_functions.h"
 #include "handler_tables.h"
@@ -19,6 +19,7 @@
 #include "scene_script.h"
 #include "stage_data.h"
 #include "stage_palette_fades.h"
+#include "stage_spawner_data.h"
 #include "stage_tables.h"
 #include "state_tables.h"
 #include "treasure_chest_contents.h"
@@ -654,7 +655,7 @@ StageAreaUpdate *g_mandaRuinsBAreaUpdates[] = {
 };
 
 /* 0x80104BA0 */
-extern const TreasureChestContents g_treasureChestContents0[76];
+extern TreasureChestContents g_treasureChestContents0[76];
 
 /* 0x80104E00 */
 extern const TreasureChestContents *g_treasureChestContents[1];
@@ -883,6 +884,29 @@ extern SceneWord g_eventScene14CameraScript2[10];
 
 /* 0x801055CC */
 extern SceneWord g_eventScene14CameraScript3[10];
+
+/* 0x800F0FD8 */
+EntitySpawn g_calincaRollSettings = {
+    ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x60, 0, 0, 0, { 0, 0, 0, 0 }, -11008, -1078, -4400, 0
+};
+
+/* 0x8010546C */
+int16_t g_mandaRuinsBSpawnDistances[16] = {
+    16384, 12288, 16384, 16384, 8192, 12288, 16384, 12288, 12288, 16384, 16384, 12288, 12288, 16384, 12288, 16384,
+};
+
+/* 0x801053C8 */
+FrongelPairSpawn g_mandaRuinsBFrongelPairs[2] = {
+    { -2688, -192, -1024, 0, 128, 0, 13, 0x00, 1, 2 },
+    { -640, -192, 3712, 0, 0, -128, 15, 0x00, 3, 4 },
+};
+
+/* 0x801053E8 */
+FrongelPairSpawn g_mandaRuinsBFrongelPairsLater[3] = {
+    { -2688, -192, -1024, 0, 128, 0, 13, 0x00, 1, 2 },
+    { -640, -192, 3712, 0, 0, -128, 15, 0x10, 3, 4 },
+    { 2688, -192, 3328, 2048, 0, -128, 4, 0x10, 5, 6 },
+};
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_manda_ruins_b_data[] = {

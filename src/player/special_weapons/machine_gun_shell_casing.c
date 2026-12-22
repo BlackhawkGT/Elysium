@@ -10,18 +10,19 @@
 #include "game_macros.h"
 #include "item_ids.h"
 #include "items.h"
+#include "machine_gun_shell_casing_states.h"
 #include "models_misc.h"
 #include "player.h"
+#include "position_math_functions.h"
+#include "random.h"
 #include "scalar_types.h"
 #include "scene_entity_functions.h"
+#include "sound_names.h"
 #include "stage_event_state.h"
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "units.h"
 #include "world_units.h"
-#include "sound_names.h"
-#include "position_math_functions.h"
-#include "random.h"
 
 /* 0x8010A9C8 */
 void MachineGunShellCasing_FallAndBounce(Model *self, EffectModelData *state)
@@ -76,4 +77,10 @@ void MachineGunShellCasing_Init(Model *self, EffectModelData *data)
     data->extra.shell.spin = randomValue & 0xfff;
     data->extra.shell.size = 0;
     self->state++;
+}
+
+/* 0x8010A8C4 */
+void UpdateMachineGunShellCasing(Model *self)
+{
+    g_machineGunShellCasingStates[self->state](self, EFFECT_MODEL_DATA(self));
 }

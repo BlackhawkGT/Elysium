@@ -1,4 +1,5 @@
 #include "entity.h"
+#include "entity_animation_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "machine_functions.h"
@@ -11,7 +12,6 @@
 #include "struct_copies.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "entity_animation_functions.h"
 
 /* 0x800F1860 */
 void UpdateIcefieldDropship(Actor *self)

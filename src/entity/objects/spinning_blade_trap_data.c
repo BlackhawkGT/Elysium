@@ -1,6 +1,6 @@
-#include "state_tables.h"
 #include "collision_shape.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void SpinningBladeTrap_Init(Model *self);
 void SpinningBladeTrap_SlideBackAndForth(Model *self);

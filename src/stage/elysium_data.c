@@ -33,11 +33,7 @@ void UpdateTreasureChest(Actor *self);
 void UpdateTreasureChest_Tutorial(Actor *self);
 void UpdateShoebafun(Actor *self);
 void UpdateRuinsElevator(Model *self);
-void Elysium_UpdateAnimatedSpriteUnit(Unit *state);
-void Elysium_UpdateAnimatedSpriteUnit2(Unit *state);
 void UpdateAttachedFlame(Unit *self);
-void UpdateColorBurstUnit(Unit *unit);
-void UpdateCandleFlame_Yosyonke(Unit *self);
 void RunDoorScene2(EventScene *scene);
 void RunEventScene11(EventScene *scene);
 void RunEventScene14(EventScene *scene);
@@ -2091,7 +2087,7 @@ StagePaletteFade g_elysiumPaletteFades[16] = {
 
 /* clang-format on */
 
-extern const TreasureChestContents g_treasureChestContents0[];
+extern TreasureChestContents g_treasureChestContents0[];
 
 /* 0x800FE32C */
 extern const TreasureChestContents *g_treasureChestContents[1];
@@ -2556,7 +2552,7 @@ EntitySpawn g_elysiumArea7Horokkos[3] = {
 /* clang-format on */
 
 /* 0x800FE0CC */
-extern const TreasureChestContents g_treasureChestContents0[76];
+extern TreasureChestContents g_treasureChestContents0[76];
 
 /* 0x800FE5AC */
 extern SceneWord g_eventScene14CameraScript0[10];

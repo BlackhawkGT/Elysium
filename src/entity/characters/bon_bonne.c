@@ -1,4 +1,6 @@
+#include "bon_bonne.h"
 #include "entity.h"
+#include "entity_animation_functions.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
@@ -7,13 +9,11 @@
 #include "game_macros.h"
 #include "hangekal.h"
 #include "jagd_krabbe.h"
+#include "player.h"
 #include "scalar_types.h"
 #include "small_actors.h"
 #include "state_tables.h"
 #include "struct_copies.h"
-#include "bon_bonne.h"
-#include "player.h"
-#include "entity_animation_functions.h"
 
 /* 0x800E8614 */
 void BonBonne_StartAnimatingAtCueTime1339(Actor *self, EventScene *scene)
@@ -79,4 +79,12 @@ void BonBonne_Init(Actor *self)
     self->state = 1;
     self->step = 0;
     ENTITY_RESET_PHASE(self);
+}
+
+extern ActorSceneFunc g_bonBonneVariantScenes[];
+
+/* 0x800EDE18 */
+void BonBonne_RunVariantScene(Actor *self, EventScene *scene)
+{
+    g_bonBonneVariantScenes[self->variant](self, &g_eventScene);
 }

@@ -1,10 +1,10 @@
 #include "game_functions.h"
-#include "race_course_callbacks.h"
-#include "stage_functions.h"
-#include "state_tables.h"
 #include "race_countdown.h"
+#include "race_course_callbacks.h"
 #include "race_state.h"
 #include "scalar_types.h"
+#include "stage_functions.h"
+#include "state_tables.h"
 
 void ResetPlayerAndGaugesForStages59To5B(SmallEntity *self);
 void DespawnSmallEntity(SmallEntity *self);

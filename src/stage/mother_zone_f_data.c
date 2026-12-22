@@ -1,21 +1,21 @@
-#include "player.h"
-#include "state_tables.h"
-#include "stage_tables.h"
-#include "runtime_stage_records.h"
-#include "game_globals.h"
-#include "game_functions.h"
-#include "entity.h"
+#include "area_camera.h"
+#include "area_door.h"
 #include "area_signal.h"
 #include "background_layer_data.h"
-#include "handler_tables.h"
-#include "entity_spawn.h"
-#include "stage_palette_fades.h"
-#include "area_door.h"
 #include "effect_functions.h"
-#include "area_camera.h"
-#include "map_render_settings.h"
-#include "scalar_types.h"
+#include "entity.h"
+#include "entity_spawn.h"
+#include "game_functions.h"
+#include "game_globals.h"
+#include "handler_tables.h"
 #include "main_disc.h"
+#include "map_render_settings.h"
+#include "player.h"
+#include "runtime_stage_records.h"
+#include "scalar_types.h"
+#include "stage_palette_fades.h"
+#include "stage_tables.h"
+#include "state_tables.h"
 
 void UpdateSeraBeamFloorSparks(Model *self);
 void UpdateSeraBlackHole(Unit *state);
@@ -382,15 +382,6 @@ extern BackgroundLayer80x48 g_motherZoneFLayer1;
 /* 0x80100E68 */
 BackgroundLayerSettings *g_motherZoneFStageLayerList[16] = {
     &g_motherZoneFLayer0.settings, &g_motherZoneFLayer1.settings, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-};
-
-void SeraBeamFloorSparks_Init(Model *self, struct SeraParticleWork *data);
-void SeraBeamFloorSparks_DrawUntilDone(Model *self, struct SeraParticleWork *data);
-
-/* 0x80101260 */
-SeraParticleFunc g_seraBeamFloorSparksStates[] = {
-    SeraBeamFloorSparks_Init,
-    SeraBeamFloorSparks_DrawUntilDone,
 };
 
 /* 0x800F8BF8 */
@@ -3298,12 +3289,83 @@ BackgroundLayer80x48 g_motherZoneFLayer1 = {
 };
 /* clang-format on */
 
-/* 0x80101530 */
-EntitySpawn g_motherZoneEvent6DSpawn1[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_ACTOR, 0x02, 0x2F, 0, 0, 0, { 0, 0, 0, 0 }, 40, 0, 277, 0 },
+void UpdateExplosionBlast(SceneObject *self);
+void UpdateExplosionBlast_SulphurBottomDeck(SceneObject *self);
+void UpdateExplosionBlast_PokteVillage(SceneObject *self);
+void UpdateExplosionBlast_PokteCavernsB(SceneObject *self);
+void UpdateExplosionBlast_MotherZoneF(SceneObject *self);
+void UpdateExplosionBlast_MotherZoneD(SceneObject *self);
+void UpdateExplosionBlast_MotherZoneA(SceneObject *self);
+void UpdateExplosionBlast_MandaRuinsC(SceneObject *self);
+void UpdateExplosionBlast_MandaRuinsA(SceneObject *self);
+void UpdateExplosionBlast_KimotomaE(SceneObject *self);
+void UpdateExplosionBlast_KimotomaC(SceneObject *self);
+void UpdateExplosionBlast_DefenseAreaB(SceneObject *self);
+void UpdateExplosionBlast_DefenseAreaA(SceneObject *self);
+void UpdateExplosionBlast_AbandonedMine(SceneObject *self);
+void UpdateSeraSweepingBeam_WithChildren(SceneObject *self);
+void UpdateSpinningMissile(SceneObject *object);
+void UpdateMissileObject(SceneObject *self);
+void UpdateSmallEffect(SmallEntity *self);
+void UpdateSeraMissileBlast(SceneObject *self);
+
+/* 0x800F9010 */
+SceneObjectFunc g_motherZoneFObjectTypes[52] = {
+    0,
+    0,
+    UpdateSeraMissileBlast,
+    UpdateExplosionBlast_MotherZoneF,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    UpdateSeraSweepingBeam_WithChildren,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    UpdateSpinningMissile,
+    UpdateMissileObject,
 };
 
-/* 0x80101544 */
-EntitySpawn g_motherZoneEvent6DSpawn2[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 2, SPAWN_ACTOR, 0x02, 0x68, 0, 0, 0, { 0, 0, 0, 0 }, 40, 0, 277, 0 },
+/* 0x800F9174 */
+SmallEntityFunc g_motherZoneFSmallTypes[] = {
+    0, 0, 0, 0, 0, 0, UpdateSmallEffect, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 };

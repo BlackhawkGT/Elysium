@@ -1,59 +1,68 @@
-#include "ps1_libc.h"
-#include "jagd_krabbe_variant2.h"
-#include "jagd_krabbe_scene_states.h"
-#include "math_macros.h"
 #include "angles.h"
 #include "boss_functions.h"
 #include "callbacks_entity.h"
 #include "collision_shape.h"
+#include "common_unit_work.h"
 #include "dialogue_event.h"
 #include "drache_ships.h"
 #include "drill_bon.h"
+#include "drill_bon_steps.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
+#include "entity_model_parts.h"
+#include "entity_shadows.h"
+#include "entity_stats.h"
+#include "entity_views.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "geetz_wingtip_trail_work.h"
+#include "glyde_car_core.h"
 #include "hit_record.h"
 #include "jagd_krabbe.h"
+#include "jagd_krabbe_scene_states.h"
 #include "jagd_krabbe_tables.h"
+#include "jagd_krabbe_turning.h"
+#include "jagd_krabbe_variant2.h"
+#include "math_macros.h"
 #include "menu_data.h"
 #include "minimap_runtime_state.h"
 #include "model_part_group.h"
 #include "models_misc.h"
+#include "player.h"
 #include "player_position_words.h"
+#include "player_record.h"
 #include "player_struct.h"
 #include "player_views.h"
 #include "random.h"
 #include "scalar_types.h"
 #include "scene_actors.h"
 #include "scene_data.h"
+#include "scene_entity_functions.h"
+#include "scene_objects.h"
 #include "sera.h"
+#include "shop_menu.h"
+#include "ps1_libc.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "townsperson.h"
+#include "tron_story.h"
+#include "units.h"
 #include "weapon_functions.h"
+#include "wojigairon_attack_tables.h"
 #include "world_functions.h"
 #include "world_units.h"
 #include "zimmerman_glyde_gun.h"
-#include "jagd_krabbe_turning.h"
-#include "scene_objects.h"
-#include "entity_views.h"
-#include "player.h"
-#include "scene_entity_functions.h"
-#include "tron_story.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
-#include "entity_model_parts.h"
-#include "entity_shadows.h"
-void JagdKrabbe_LobShotAtPlayer();
-void JagdKrabbe_MoveWithBounce();
 
+void JagdKrabbe_LobShotAtPlayer(Actor *self);
+void JagdKrabbe_MoveWithBounce(Actor *self);
 
 void JagdKrabbe_SpawnDustPuffPair(Actor *self);
 void JagdKrabbe_TakeDamage(Actor *self);
@@ -1740,46 +1749,250 @@ void JagdKrabbe_RunAction(Actor *self, JagdKrabbeData *track, EventScene *scene)
     }
 }
 
-extern ActorSceneFunc g_bluecherGrampsShipSceneVariants[];
-
-/* 0x800E75C0 */
-void UpdateBluecher_GrampsShipScene(Actor *self)
+/* 0x800EDC98 */
+void JagdKrabbe_LobShotAtPlayer(Actor *self)
 {
-    uint16_t entityFloorHeight;
-    ShortVector shadowCenter;
+    SceneObject *shell;
+    PartPosition *body;
+    Player *player;
+    int random;
+    EntityPosition target;
+    JagdKrabbeData *data = (JagdKrabbeData *)&self->data;
+    random = NEXT_RANDOM2();
+    player = &g_player;
+    shell = CreateStageObject();
+    if (shell != 0) {
+        body = GetModelPartPosition(self, 0);
+        target.x.value = player->position.components.x.value;
+        target.y.value = player->position.components.y.value + (random & 0x7f) * -0x10000;
+        target.z.value = player->position.components.z.value;
+        shell->flags = 1;
+        shell->type = 7;
+        shell->variant = 0;
+        shell->spawnFlags |= 2;
+        shell->position.components.x.parts.units = body->x;
+        shell->position.components.y.parts.units = body->y;
+        shell->position.components.z.parts.units = body->z;
+        shell->velocity.x = 0;
+        shell->velocity.y = (short)(CalcArcSpeedY(&shell->position.coordinates, &target, 768, 24, 0xffffffff));
+        shell->velocity.z = -768;
+        shell->acceleration.x = 0;
+        shell->acceleration.y = 24;
+        shell->acceleration.z = 0;
+        shell->rotation.pitch = 0;
+        shell->rotation.heading = ((random & 0x7f00) >> 8) + (data->battleData.battle.playerHeading) - 64;
+        shell->rotation.roll = 0;
+        shell->moveHeading = 64;
+        shell->spawn.values.spawnValue = (uint16_t)data->battleData.battle.stats->reputationCost;
+        shell->spawn.values.spawnValue2 = 0xffff;
+    }
+}
 
-    SceneActorData *motion = SCENE_ACTOR_DATA(self);
-    self->previousPosition = self->position.coordinates;
-    SAVE_PREVIOUS_FACING(self);
-    self->previousAnimation = self->animation;
-    g_bluecherGrampsShipSceneVariants[(uint32_t)self->variant](self, &g_eventScene);
-    if ((self->flags & ENTITY_ACTIVE) != 0) {
-        if ((motion->motionCueIndicesData.animation.animationFlags & 4) != 0) {
-            entityFloorHeight = GetEntityFloorHeight(self);
-            self->position.components.y.parts.units = entityFloorHeight;
-        }
-        AdvanceFaceAnimation(self, &motion->faceData.face);
-        if (self->animation != self->previousAnimation) {
-            SetPrimaryAnimationFrameAndUpdate(self, self->animation,
-                                              motion->motionCueIndicesData.animation.animationFrame);
-        } else {
-            if ((motion->motionCueIndicesData.animation.animationFlags &
-                 (SCENE_ACTOR_HOLD_ANIMATION | SCENE_ACTOR_HOLD_FRAME)) != 0) {
-                ProcessPrimaryAnimationFrame(self);
-                UpdateAnimationRootTransform(self);
+/* 0x800ED9C0 */
+void JagdKrabbe_MoveWithBounce(Actor *self)
+{
+    JagdKrabbeData *data = (JagdKrabbeData *)&self->data;
+    JagdKrabbeExtra *extra;
+    int r;
+    int mapHit;
+    EntityPosition *position;
+    EntityPosition testPoint;
+    EntityRotation bounceAngles;
+    int random;
+    int collision;
+    extra = data->battleData.battle.extra;
+    r = GetEntityCollisionGroup(self->index);
+    position = &self->position.coordinates;
+    testPoint = *position;
+    testPoint.y.value += self->velocity.y * 4096;
+    mapHit = TestLineMapCollision(&testPoint, position, self->collisionShape, r);
+    if (mapHit != 0) {
+        QueueMapPieceHit(mapHit, 0x30200);
+    }
+    testPoint = *position;
+    MovePositionAtHeading(position, extra->moveHeading, 0, 0, self->velocity.z << 4);
+    mapHit = TestLineMapCollision(position, &testPoint, self->collisionShape, r);
+    if (mapHit != 0) {
+        QueueMapPieceHit(mapHit, 0x30200);
+    }
+    *position = testPoint;
+    mapHit = TestEntityMapCollision((struct EntityBody *)self);
+    if (mapHit < 0) {
+        QueueMapPieceHit(mapHit, 0x30200);
+        collision = MoveEntityWithMapCollision((struct EntityBody *)self);
+        if ((data->battleData.battle.status & JAGD_KRABBE_BOUNCES_OFF_WALLS) != 0 &&
+            (collision & COLLISION_WALL) != 0) {
+            bounceAngles.pitch = 0;
+            bounceAngles.heading = extra->moveHeading;
+            bounceAngles.roll = 0;
+            ReflectAnglesOnCollision(&bounceAngles, collision);
+            if (0 == --extra->bouncesLeft) {
+                random = NEXT_RANDOM2();
+                extra->moveHeading = data->battleData.battle.playerHeading + (random & 0xff) - 128;
+                extra->bouncesLeft = 3;
             } else {
-                StepPrimaryAnimation(self);
+                random = NEXT_RANDOM2();
+                extra->moveHeading = bounceAngles.heading + (random & 0xff) - 128;
             }
         }
-        if ((motion->motionCueIndicesData.animation.animationFlags & 2) != 0) {
-            shadowCenter.x =
-                self->position.components.x.parts.units + (short)(signed char)motion->shadowXData.shadow.shadowX;
-            shadowCenter.y =
-                self->position.components.y.parts.units + (short)(signed char)motion->shadowXData.shadow.shadowY;
-            shadowCenter.z =
-                self->position.components.z.parts.units + (short)(signed char)motion->shadowXData.shadow.shadowZ;
-            AddShadowAt((struct EntityBody *)self, &shadowCenter.x, motion->shadowWidth, motion->shadowDepth,
-                        (short)(signed char)(motion->shadowXData.shadow.shadowSize));
+        if ((int)(0) > collision) {
+            self->position.components.x.value = self->previousPosition.x.value;
+            self->position.components.z.value = self->previousPosition.z.value;
+            self->velocity.z = 0;
+            self->velocity.x = 0;
+            if ((signed char)self->airborne != 0) {
+                self->airborne = 0;
+                self->position.components.y.value = self->previousPosition.y.value;
+                self->velocity.y = 0;
+            }
         }
     }
+}
+
+/* 0x800FA1C8 */
+JagdKrabbeMessageLine g_jagdKrabbeLines[8] = { { 0x8c }, { 0x8d }, { 0x8e }, { 0x8f },
+                                               { 0x90 }, { 0x91 }, { 0x92 }, { 0x93 } };
+
+/* 0x800EE2FC */
+void JagdKrabbe_SayRandomLine(Actor *self)
+{
+    JagdKrabbeData *data = JAGD_KRABBE_DATA(self);
+    JagdKrabbeExtra *extra = data->battleData.battle.extra;
+    uint32_t line;
+
+    line = NEXT_RANDOM2() & 3;
+    if ((data->battleData.battle.status & JAGD_KRABBE_SECOND_LINE_GROUP) == 0) {
+        while ((extra->linesSaid >> line) & 1) {
+            line++;
+            line &= 3;
+        }
+        extra->linesSaid |= 1 << line;
+        if ((extra->linesSaid & 0xf) == 0xf) {
+            data->battleData.battle.status |= JAGD_KRABBE_SECOND_LINE_GROUP;
+        }
+    } else {
+        while ((extra->linesSaid >> (line + 4)) & 1) {
+            line++;
+            line &= 3;
+        }
+        line += 4;
+        extra->linesSaid |= 1 << line;
+        if ((extra->linesSaid & 0xf0) == 0xf0) {
+            data->battleData.battle.status &= ~JAGD_KRABBE_SECOND_LINE_GROUP;
+            extra->linesSaid = 0;
+        }
+    }
+    OpenMessageBox(4, DIALOGUE_TEXT_TABLE, g_jagdKrabbeLines[line].halves.text);
+}
+
+/* 0x800ED118 */
+void JagdKrabbe_TurnTowardAngleSlowly(struct Actor *self, uint32_t targetAngle)
+{
+    JagdKrabbe_TurnTowardAngle(self, targetAngle, 128, 2);
+}
+
+/* 0x800EF27C */
+void JagdKrabbe_SpawnPartEffects(Actor *self, uint32_t part)
+{
+    JagdKrabbeData *data = JAGD_KRABBE_DATA(self);
+    PartPosition *partPoint;
+    Model *effect;
+    partPoint = &((ModelPartGroup *)GetModelPartGroup(self, part >> 2))->positions[part & 3];
+    switch (data->battleData.defeat.partEffectActive[part]) {
+        case 0:
+            return;
+        case 1:
+            effect = CreateCommonModel();
+            if (effect != 0) {
+                effect->flags = 1;
+                effect->type = 7;
+                effect->variant = 0;
+                effect->spawnFlags |= 2;
+                effect->position.components.x.parts.units = (NEXT_RANDOM2() & 0x7f) + (uint16_t)-64 + partPoint->x;
+                effect->position.components.y.parts.units = (NEXT_RANDOM2() & 0x7f) + (uint16_t)-64 + partPoint->y;
+                effect->position.components.z.parts.units = (NEXT_RANDOM2() & 0x7f) + (uint16_t)-64 + partPoint->z;
+                effect->spawn.values.spawnValue = (NEXT_RANDOM2() & 0x1f) + 96;
+                effect->spawn.values.spawnValue2 = 0;
+            }
+            break;
+        case 13:
+            effect = CreateCommonModel();
+            if (effect != 0) {
+                effect->flags = 1;
+                effect->type = 7;
+                effect->variant = 0;
+                effect->spawnFlags |= 2;
+                effect->position.components.x.parts.units = partPoint->x;
+                effect->position.components.y.parts.units = partPoint->y;
+                effect->position.components.z.parts.units = partPoint->z;
+                effect->spawn.values.spawnValue = (NEXT_RANDOM2() & 0x1f) + 144;
+                effect->spawn.values.spawnValue2 = 0;
+            }
+            self->parts[part].display |= PART_HIDDEN;
+            data->battleData.defeat.partEffectActive[part] = 0;
+            return;
+    }
+    data->battleData.defeat.partEffectActive[part]++;
+    partPoint->blend = (uint16_t)data->battleData.defeat.partEffectActive[part] + 0x12 | 0x4200;
+}
+
+typedef struct JagdKrabbePartGroup {
+    EntityMatrix matrix;
+    JagdKrabbeExtra extra;
+} JagdKrabbePartGroup;
+
+#define JAGD_KRABBE_LIFE_GAUGE_COLOR 0x009040a0u
+
+/* 0x800EB340 */
+void JagdKrabbe_Init(Actor *self)
+{
+    uint8_t *partGroup;
+    JagdKrabbeExtra *extraData;
+    JagdKrabbeData *data;
+    EntityStats *stats;
+    short startLife;
+    short *life;
+    CollisionShape *collisionShape;
+    if (AttachEntityModelDefault(self) == 0) {
+        RemoveActor(self);
+        return;
+    }
+    self->flags |= ENTITY_DRAWN_OFF_SCREEN;
+    ZeroWordRange(&self->velocity, &self->entityCollision);
+    *(uint32_t *)&self->airborne = 0;
+    self->groundEntity = 0;
+    self->tint = 0;
+    self->spawn.spawnSettings = 0x101010;
+    partGroup = GetModelPartGroup(self, 3);
+    data = JAGD_KRABBE_DATA(self);
+    *(uint8_t **)&data->battleData.battle.extra = partGroup + 0x20;
+    extraData = (JagdKrabbeExtra *)(partGroup + 0x20);
+    ZeroWordRange(&data->battleData.battle.status, &self->data.words[7]);
+    ZeroWordRange(extraData, &extraData->unusedTail[8]);
+    self->collisionShape = &extraData->collisionBox;
+    self->collisionShape->minZ = -256;
+    ((JagdKrabbePartGroup *)partGroup)->extra.collisionBox.minX = -256;
+    collisionShape = self->collisionShape;
+    collisionShape->maxZ = 256;
+    collisionShape->maxX = 256;
+    self->collisionShape->minY = -512;
+    self->collisionShape->maxY = 0;
+    stats = g_entityStats[self->type];
+    data->battleData.battle.stats = stats;
+    startLife = (uint16_t)data->battleData.battle.stats->life << 5;
+    life = &self->life;
+    life[1] = startLife;
+    life[0] = startLife;
+    data->battleData.battle.timer = 30;
+    data->battleData.battle.status |= JAGD_KRABBE_ON_FLOOR;
+    extraData->leftClawLife = (uint16_t)data->battleData.battle.stats->stunDamage << 5;
+    extraData->rightClawLife = (uint16_t)data->battleData.battle.stats->hitRadiusData.hitRadius << 5;
+    extraData->lastAttack = -1;
+    extraData->tauntTimer = 300;
+    ShowTopLifeGauge((struct EntityBody *)self, 0, 5, JAGD_KRABBE_LIFE_GAUGE_COLOR);
+    self->animation = 6;
+    self->spawn.settings.spawnSetting4 = 0;
+    SetPrimaryAnimationFrameAndUpdate(self, self->animation, 0);
+    self->state = 1;
+    self->step = 0;
 }

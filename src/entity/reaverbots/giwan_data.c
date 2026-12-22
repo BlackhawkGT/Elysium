@@ -1,22 +1,19 @@
+#include "callback_adapters.h"
+#include "collision_shape.h"
+#include "entity.h"
+#include "face_animation.h"
 #include "game_functions.h"
+#include "game_globals.h"
+#include "giwan_attack.h"
 #include "giwan_controller_steps.h"
 #include "giwan_phase_dispatch.h"
 #include "giwan_update.h"
-#include "juraid.h"
-#include "state_tables.h"
-#include "reaverbot_functions.h"
-#include "giwan_attack.h"
-
-#include "callback_adapters.h"
-#include "game_globals.h"
-#include "entity.h"
-#include "collision_shape.h"
-#include "face_animation.h"
 #include "hit_record.h"
+#include "juraid.h"
+#include "reaverbot_functions.h"
 #include "scalar_types.h"
-void Juraid_CircleUntilPlayerNear(Actor *self);
-void Juraid_SkidTowardPlayer(Actor *self);
-void Juraid_LeapForward(Actor *self);
+#include "state_tables.h"
+
 void Giwan_Init(Actor *self);
 void Giwan_StartSteps(Actor *self);
 void Giwan_RunStep(Actor *self);
@@ -24,13 +21,6 @@ void Giwan_CollapseAndExplode(Actor *self);
 void Giwan_ResetTrackAngle(Actor *self);
 void Giwan_SwingTrackAngle(Actor *self);
 void Giwan_TrackPlayerAngle(Actor *self);
-
-/* 0x800F545C in DAT/ST21T.BIN */
-ActorFunc g_juraidPatrolPhases[] = {
-    Juraid_CircleUntilPlayerNear,
-    Juraid_SkidTowardPlayer,
-    Juraid_LeapForward,
-};
 
 /* 0x80100A70 in DAT/ST0FT.BIN */
 ActorFunc g_giwanStates[] = {
@@ -43,9 +33,6 @@ ActorFunc g_giwanTrackingModes[] = {
     Giwan_SwingTrackAngle,
     Giwan_TrackPlayerAngle,
 };
-
-void Snowlbit_Held(Actor *self);
-void Snowlbit_JumpOutOfHands(Actor *self);
 
 void Giwan_TurnToOpenDirection(Actor *self);
 void Giwan_WakeAndTurnToOpenDirection(Actor *self);
@@ -96,6 +83,11 @@ int16_t g_giwanStrikeLines[3][6] = {
 
 /* 0x80101A78 in DAT/ST0FT.BIN */
 DirectionalHitRecord g_giwanFrontHitRecord = { { 0, 0, 0 }, 0, 0, { 0, 0, 0, 0 } };
+
+/* 0x80100B3C in DAT/ST0FT.BIN */
+int16_t g_giwanUnitPositions[16] = {
+    -24, -56, -66, 0, 24, -56, -66, 0, -24, -34, -68, 0, 24, -34, -68, 0,
+};
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_reaverbots_giwan_data[] = {

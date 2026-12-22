@@ -1,5 +1,5 @@
-#include "ps1_libds.h"
 #include "main_disc_control_wait.h"
+#include "ps1_libds.h"
 
 /* 0x8001AD88 */
 int WaitAndSendDiscCommand(uint8_t command, uint8_t *parameters, uint8_t *result)

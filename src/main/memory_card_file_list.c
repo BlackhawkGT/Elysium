@@ -1,5 +1,5 @@
-#include "main_memory_card_file_list.h"
 #include "main_memory_card.h"
+#include "main_memory_card_file_list.h"
 
 /* 0x80047FE0 */
 int ScanMemoryCardSaveFiles(MainMemoryCardState *state, struct DIRENTRY *entries)

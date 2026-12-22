@@ -1,16 +1,16 @@
-#include "frame_counter.h"
-#include "ps1_libgte.h"
 #include "angles.h"
 #include "entity.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
-#include "model_part_transform_views.h"
-#include "player_struct.h"
 #include "libgte.h"
+#include "model_part_transform_views.h"
 #include "packet_tags.h"
+#include "player_struct.h"
 #include "sera_laser_beam.h"
 #include "sky_effects.h"
+#include "ps1_libgte.h"
 #include <INLINE_C.H>
 
 /* 0x800F14F8 */

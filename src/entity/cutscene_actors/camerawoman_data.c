@@ -1,7 +1,7 @@
-#include "scene_actors.h"
-#include "state_tables.h"
 #include "camerawoman_stage03.h"
 #include "collision_shape.h"
+#include "scene_actors.h"
+#include "state_tables.h"
 
 void Camerawoman_ApplySceneCues(Actor *self, SceneActorAnimationData *motion, EventScene *scene);
 

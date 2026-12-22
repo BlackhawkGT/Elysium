@@ -1,6 +1,6 @@
-#include "ps1_libsn.h"
-#include "ps1_libapi.h"
 #include "main_thread_images.h"
+#include "ps1_libapi.h"
+#include "ps1_libsn.h"
 
 /* 0x80012944 */
 void LoadTaskExecutable(uint32_t index, char *filename)

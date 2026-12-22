@@ -1,31 +1,41 @@
-#include "frame_counter.h"
-#include "ps1_libc.h"
-#include "fading_flicker_burst.h"
+#include "angles.h"
+#include "animation_playback.h"
+#include "camera.h"
+#include "colors.h"
+#include "common_entity_dispatchers.h"
+#include "draw_env.h"
+#include "effect_sprite.h"
+#include "electric_ball.h"
 #include "entity.h"
-#include "player.h"
+#include "entity_allocators.h"
+#include "event_scene_views.h"
+#include "fading_flicker_burst.h"
+#include "fixed_point.h"
 #include "flag_names.h"
+#include "flares_and_glows.h"
+#include "flat_triangle_drawing.h"
+#include "flicker_sprite.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
-#include "pulse_glow_work.h"
-#include "random.h"
-#include "camera.h"
-#include "flares_and_glows.h"
 #include "game_macros.h"
-#include "packet_tags.h"
-#include "screen_fade_tasks.h"
-#include "scalar_types.h"
-#include "draw_env.h"
 #include "gpu_primitives.h"
 #include "libgpu.h"
-#include "event_scene_views.h"
-#include "struct_copies.h"
-#include "world_map_marker_data.h"
-#include "flat_triangle_drawing.h"
-#include "electric_ball.h"
-#include "angles.h"
+#include "libgte.h"
+#include "object_effect_records.h"
+#include "packet_tags.h"
+#include "player.h"
+#include "pulse_glow_work.h"
+#include "random.h"
+#include "scalar_types.h"
+#include "screen_fade_tasks.h"
 #include "sine_cosine_table.h"
-#include "common_entity_dispatchers.h"
-#include "entity_allocators.h"
+#include "ps1_libc.h"
+#include "ps1_libgte.h"
+#include "struct_copies.h"
+#include "traveling_pulse_glow.h"
+#include "world_functions.h"
+#include "world_map_marker_data.h"
 
 /* 0x800F942C */
 void FadingFlickerBurst_Init(Unit *self)
@@ -259,4 +269,179 @@ extern UnitFunc g_fadingFlickerBurstStates[];
 void UpdateFadingFlickerBurst(Unit *self)
 {
     g_fadingFlickerBurstStates[self->state](self);
+}
+
+/* 0x800F9780 */
+void AddFlickerSprite(Unit *self)
+{
+    uint32_t flicker;
+    uint32_t *packet;
+    uint32_t color;
+    int size;
+
+    flicker = g_frameCounter & 3;
+    packet = g_nextEffectPacket;
+    color = 0x202060;
+    color += (flicker << 18) | (flicker << 10) | (flicker << 2);
+    EFFECT_PACKET_FIELD(packet, c) = color | 0xf0000000;
+    FIEffectColorsJumped(packet, 1); /* frame interpolation */
+    EFFECT_PACKET_FIELD(packet, mode) = 0x2204040c;
+    EFFECT_PACKET_FIELD(packet, xy) = *(uint32_t *)&self->position;
+    EFFECT_PACKET_FIELD(packet, z) = (uint16_t)self->position.z | 0x10000;
+    size = FADING_FLICKER_BURST_DATA(self)->size;
+    EFFECT_PACKET_FIELD(packet, tex) = (uint32_t)(size >> 3) | (uint32_t)size << 16;
+    EFFECT_PACKET_FIELD(packet, tag) = 0x4000;
+    g_nextEffectPacket = packet + sizeof(EffectPacket) / sizeof(*packet);
+}
+
+void UpdateTravelingPulseGlow(Unit *self);
+
+/* 0x800EECAC */
+void StartAtRandomPosition(Unit *self)
+{
+    uint32_t roll;
+    uint32_t seed;
+    g_travelingPulseGlowData = TRAVELING_PULSE_GLOW_DATA(self);
+    ZeroWordRange(g_travelingPulseGlowData, &self->data.words[3]);
+    self->flags &= ~ENTITY_VISIBLE;
+    seed = NEXT_RANDOM_SEED2(g_randomSeed);
+    g_randomSeed = seed;
+    g_travelingPulseGlowData->distance = (((uint16_t)seed & 0x1f) + 768) * 16;
+    roll = seed >> 5;
+    TRAVELING_GLOW_STOP_DISTANCE(self) = (short)((roll & 0x1f) << 4) + 836;
+    self->state = 1;
+    UpdateTravelingPulseGlow(self);
+}
+
+/* 0x800EFDD8 */
+void DrawAnimatedQuadFrame(Unit *self)
+{
+    EffectSprite *packet;
+    uint8_t frameLeft;
+    uint8_t frameRight;
+    frameLeft = self->spawn.settings.spawnSetting << 5;
+    frameRight = (self->spawn.settings.spawnSetting + 1) << 5;
+    g_workPoint.parts.x = self->position.x << g_mapScaleShift;
+    g_workPoint.parts.y = self->position.y << g_mapScaleShift;
+    g_workPoint.parts.z = self->position.z << g_mapScaleShift;
+    packet = (EffectSprite *)g_nextEffectPacket;
+    packet->colorCode = 0x2e808080;
+    packet->xy = (uint16_t)g_workPoint.parts.x | (g_workPoint.parts.y << 16);
+    packet->z = g_workPoint.parts.z;
+    packet->uv0Clut = frameLeft | 0x3c48e000;
+    packet->uv1Tpage = frameRight | 0x28e000;
+    packet->uv2 = frameLeft | 0xff00;
+    packet->uv3 = frameRight | 0xff00;
+    packet->sizeAngle = self->extra.size;
+    packet->x3y3 = 0;
+    g_nextEffectPacket = (uint32_t *)(packet + 1);
+    if (--*(signed char *)&self->spawn.settings.spawnSetting2 == 0) {
+        self->spawn.settings.spawnSetting2 = 2;
+        if (++*(signed char *)&self->spawn.settings.spawnSetting == 5) {
+            ENTITY_START_STATE(self, 2);
+        }
+    }
+}
+
+/* The glow's position after the rotation, kept in fast memory. */
+#define glowPoint (*(SVECTOR *)FAST_MEMORY(0x1F800128))
+
+/* 0x800EC6B8 */
+void UpdateTravelingPulseGlow(Unit *self)
+{
+    uint32_t brightness;
+    int angle;
+    uint32_t *packet;
+
+    g_travelingPulseGlowData = TRAVELING_PULSE_GLOW_DATA(self);
+    if (TRAVELING_PULSE_GLOW_DATA(self)->distance > TRAVELING_GLOW_STOP_DISTANCE(self)) {
+        TRAVELING_PULSE_GLOW_DATA(self)->distance -= 836;
+    } else {
+        ENTITY_START_STATE(self, 2);
+        return;
+    }
+    g_travelingPulseGlowData->pulsePhase++;
+    g_workPoint.point.x = (signed char)self->spawn.settings.spawnSetting << 4;
+    g_workPoint.point.y = (signed char)self->spawn.settings.spawnSetting2 << 4;
+    g_workPoint.point.z = 0;
+    RotMatrixYXZ_gte(&g_workPoint.point, &g_modelViewMatrix);
+    g_workVector.x = 256;
+    g_workVector.y = 256;
+    g_workVector.z = 256;
+    ScaleMatrix(&g_modelViewMatrix, &g_workVector);
+    g_workPoint.point.x = 0;
+    g_workPoint.point.y = 0;
+    g_workPoint.point.z = -g_travelingPulseGlowData->distance;
+    ApplyMatrixSV(&g_modelViewMatrix, &g_workPoint.point, &glowPoint);
+    glowPoint.x += self->position.x;
+    glowPoint.y += self->position.y;
+    glowPoint.z += self->position.z;
+    glowPoint.x <<= g_mapScaleShift;
+    glowPoint.y <<= g_mapScaleShift;
+    glowPoint.z <<= g_mapScaleShift;
+    angle = (g_travelingPulseGlowData->pulsePhase << 8) & ANGLE_MASK;
+    brightness = ((rcossin_tbl[angle * 2] >> 7) + 64) & 0xff;
+    packet = g_nextEffectPacket;
+    packet[3] = 0x22000000;
+    packet[2] = *(uint32_t *)&glowPoint;
+    packet[4] = *(uint16_t *)&glowPoint.z | 0x20000;
+    packet[1] = ((brightness * 2) & 0xff) | 0xf0000000 | brightness << 8 | brightness << 16;
+    packet[5] = (uint16_t)(signed char)self->spawn.settings.spawnSetting3 << 17;
+    packet[0] = 0x4000;
+    packet += 6;
+    g_nextEffectPacket = packet;
+}
+
+/* 0x800F9444 */
+void DrawFadingFlickerBurst(Unit *self)
+{
+    ElectricBallScreenPoint screenPoint;
+    short depth;
+    int size;
+    short k;
+    uint32_t *head;
+    uint32_t *packet;
+    uint32_t innerLength;
+    uint32_t outerLength;
+    uint32_t length;
+    uint32_t outerDistance;
+    uint32_t innerDistance;
+    FadingFlickerBurstWork *data = (FadingFlickerBurstWork *)&self->data;
+
+    data->size -= data->decay;
+    if (data->size <= 0) {
+        data->size = 0;
+        ENTITY_START_STATE(self, 2);
+        return;
+    }
+    AddFlickerSprite(self);
+    TransformPlayerRenderVector(&self->position.x, &screenPoint.x);
+    size = ProjectRenderVector(&self->position.x, 512, &depth);
+    if (size != 0 && depth >= 48 && *(uint32_t *)&screenPoint != 0x80008000) {
+        head = g_orderingTable + depth;
+        k = 0;
+        packet = g_nextPacket;
+        do {
+            NEXT_RANDOM2();
+            innerLength = g_randomSeed & 0x1ff;
+            outerLength = (g_randomSeed >> 9 & 0x7ff) + 512;
+            g_workPoint.parts = MakeHeadingVectorXZ(g_randomSeed >> 20, 512);
+            length = (uint32_t)(size * data->size) >> 9;
+            GPU_PACKET_FIELD(packet, LINE_G2, tag) = 0x4000000;
+            GPU_PACKET_FIELD(packet, LINE_G2, r0) = 0x52000000;
+            GPU_PACKET_FIELD(packet, LINE_G2, r1) = COLOR_NEUTRAL;
+            outerDistance = length * outerLength >> 10;
+            innerDistance = length * innerLength >> 10;
+            setXY2((LINE_G2 *)packet, ((int)(outerDistance * g_workPoint.parts.x) >> 9) + screenPoint.x,
+                   ((int)(outerDistance * g_workPoint.parts.z) >> 9) + screenPoint.y,
+                   ((int)(innerDistance * g_workPoint.parts.x) >> 9) + screenPoint.x,
+                   ((int)(innerDistance * g_workPoint.parts.z) >> 9) + screenPoint.y);
+            addPrims(head, packet, packet);
+            HookCornersMadeFrom(packet, 3, &screenPoint); /* frame interpolation */
+            packet += GPU_PACKET_WORDS(LINE_G2);
+        } while (++k < 16);
+        setDrawTPage(packet, 0, 1, 0x20);
+        addPrims(head, packet, packet);
+        g_nextPacket = packet + GPU_PACKET_WORDS(DR_TPAGE);
+    }
 }

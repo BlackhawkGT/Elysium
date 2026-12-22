@@ -1,6 +1,6 @@
 #include "actor_state_dispatch.h"
-#include "state_tables.h"
 #include "puurian_callbacks.h"
+#include "state_tables.h"
 
 void Puurian_Init(Actor *self);
 void Puurian_RunStep(Actor *self);

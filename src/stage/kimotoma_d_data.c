@@ -1,21 +1,21 @@
+#include "area_camera.h"
 #include "background_layer_data.h"
+#include "callbacks.h"
 #include "entity.h"
+#include "entity_spawn.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
 #include "kimotoma_d.h"
+#include "main_disc.h"
+#include "map_render_settings.h"
+#include "message_ids.h"
+#include "player.h"
+#include "scalar_types.h"
 #include "staff_roll_steps.h"
 #include "stage_tables.h"
 #include "state_tables.h"
 
-#include "player.h"
-#include "callbacks.h"
-#include "area_camera.h"
-#include "entity_spawn.h"
-#include "map_render_settings.h"
-#include "scalar_types.h"
-#include "main_disc.h"
-#include "message_ids.h"
 void UpdateTownsperson(Actor *self);
 void RunDoorScene1(EventScene *scene);
 
@@ -29,8 +29,6 @@ EventSceneStepFunc g_kimotomaDEventScenes[] = {
     0,
     RunDoorScene1,
 };
-
-extern ActorFunc g_kimotomaDTownspersonSubtypes[];
 
 /* 0x800E9FC4 */
 ActorFunc *g_kimotomaDActorTypes[1] = {

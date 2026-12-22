@@ -1,17 +1,8 @@
-#include "entity_variant_dispatch.h"
-#include "state_tables.h"
-#include "effect_functions.h"
-#include "game_globals.h"
 #include "collision_shape.h"
-
-void WojigaironShot_RunFlyingStates(SceneObject *self);
-void WojigaironShot_RunImpactTrailStates(SceneObject *self);
-
-/* 0x800F2654 in DAT/ST45T.BIN */
-SceneObjectFunc g_wojigaironShotVariants[] = {
-    WojigaironShot_RunFlyingStates,
-    WojigaironShot_RunImpactTrailStates,
-};
+#include "effect_functions.h"
+#include "entity_variant_dispatch.h"
+#include "game_globals.h"
+#include "state_tables.h"
 
 void DrillBonLaunchedArm_SaulKadaRuins_ChasePlayer(SceneObject *self);
 void DrillBonLaunchedArm_SaulKadaRuins_RunLiftedStep(SceneObject *self);

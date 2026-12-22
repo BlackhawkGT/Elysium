@@ -5,8 +5,8 @@
 #include "fixed_point.h"
 #include "scalar_types.h"
 
-signed char Engurbot_IsFloorCellTargetable(Actor *self);
-char Engurbot_RollSpawnHorokko(Actor *self);
-void Engurbot_SpawnEffectAroundPoint(const EntityPosition *position, uint32_t pickupIndex);
+signed char DarkEngurbot_IsFloorCellTargetable(Actor *self);
+char DarkEngurbot_RollSpawnHorokko(Actor *self);
+void DarkEngurbot_ThrowPickupNearPoint(const EntityPosition *position, uint32_t pickupIndex);
 
 #endif

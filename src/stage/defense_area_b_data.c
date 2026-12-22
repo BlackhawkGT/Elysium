@@ -1,5 +1,6 @@
-#include "background_layer_data.h"
+#include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
 #include "collision_shape.h"
 #include "defense_area_stage.h"
@@ -9,21 +10,20 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
-#include "message_trigger_controllers.h"
-#include "stage_event_state.h"
-#include "stage_tables.h"
-#include "state_tables.h"
-#include "stage_palette_fades.h"
-
-#include "player.h"
-#include "scalar_types.h"
-#include "treasure_chest_contents.h"
-#include "area_camera.h"
-#include "map_render_settings.h"
-#include "scene_script.h"
 #include "main_disc.h"
+#include "map_render_settings.h"
 #include "map_rooms.h"
 #include "message_ids.h"
+#include "message_trigger_controllers.h"
+#include "player.h"
+#include "scalar_types.h"
+#include "scene_script.h"
+#include "stage_event_state.h"
+#include "stage_palette_fades.h"
+#include "stage_tables.h"
+#include "state_tables.h"
+#include "treasure_chest_contents.h"
+
 void UpdateJumpingHorokko(Actor *self);
 void UpdateFingerii(Actor *self);
 void UpdateEngurbot(Actor *self);
@@ -271,23 +271,6 @@ StageAreaUpdate g_defenseAreaBAreaScripts[] = {
     UpdateDefenseAreaB_Area8,  UpdateDefenseAreaB_Area9,  UpdateDefenseAreaB_Area10, UpdateDefenseAreaB_Area11,
     UpdateDefenseAreaB_Area12, UpdateDefenseAreaB_Area13, UpdateDefenseAreaB_Area14, UpdateDefenseAreaB_Area15,
 };
-
-extern ActorFunc g_defenseAreaBJumpingHorokkoSubtypes[];
-extern ActorFunc g_defenseAreaBFingeriiSubtypes[];
-extern ActorFunc g_defenseAreaBEngurbotSubtypes[];
-extern ActorFunc g_defenseAreaBTreasureChestSubtypes[];
-extern ActorFunc g_defenseAreaBKuruguruSubtypes[];
-extern ActorFunc g_defenseAreaBShoebafunSubtypes[];
-extern ActorFunc g_defenseAreaBBalKaccheSubtypes[];
-extern ActorFunc g_defenseAreaBGanburiSubtypes[];
-extern ActorFunc g_defenseAreaBHarinSubtypes[];
-extern ModelFunc g_defenseAreaBRuinsElevatorSubtypes[];
-extern ModelFunc g_defenseAreaBModelType1FSubtypes[];
-extern ModelFunc g_defenseAreaBModelType31Subtypes[];
-extern ModelFunc g_defenseAreaBModelType4CSubtypes[];
-extern ModelFunc g_defenseAreaBModelType4FSubtypes[];
-extern ModelFunc g_defenseAreaBModelType56Subtypes[];
-extern ModelFunc g_defenseAreaBModelType58Subtypes[];
 
 /* 0x801024D0 */
 /* Unused actor type 0 has one null subtype. */
@@ -897,7 +880,7 @@ AreaDoor *g_defenseAreaBAreaDoors[16] = {
     g_defenseAreaBArea12Doors, g_defenseAreaBArea13Doors, g_defenseAreaBArea14Doors, g_defenseAreaBArea15Doors
 };
 
-extern const TreasureChestContents g_treasureChestContents0[];
+extern TreasureChestContents g_treasureChestContents0[];
 
 /* 0x801044BC */
 extern const TreasureChestContents *g_treasureChestContents[1];
@@ -1349,7 +1332,7 @@ EntitySpawn g_defenseAreaBArea14Entities[4] = {
 extern CollisionShape g_engurbotCollisionShape[2];
 
 /* 0x8010425C */
-extern const TreasureChestContents g_treasureChestContents0[76];
+extern TreasureChestContents g_treasureChestContents0[76];
 
 /* 0x8010453C */
 extern uint8_t g_mimicWakeSteps[8];

@@ -1,6 +1,6 @@
 #include "map_piece.h"
-#include "world_functions.h"
 #include "scalar_types.h"
+#include "world_functions.h"
 
 void ApplyDamageWithOneBreakpoint(MapPiece *piece, MapPieceDef *definition, uint32_t *pendingHit);
 void ApplyDamageWithTwoBreakpoints(MapPiece *piece, MapPieceDef *definition, uint32_t *pendingHit);

@@ -1,7 +1,7 @@
-#include "ps1_libapi.h"
 #include "audio_data.h"
-#include "audio_timer.h"
 #include "audio_sequence_timer.h"
+#include "audio_timer.h"
+#include "ps1_libapi.h"
 
 /* 0x8001D714 */
 void InitializeAudioTimer(void)

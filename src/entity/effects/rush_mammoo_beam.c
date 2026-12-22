@@ -7,84 +7,34 @@
 #include "effect_functions.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_views.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
+#include "hit_record.h"
 #include "main_resource_sound_dispatch.h"
 #include "map_piece.h"
 #include "model_animation.h"
+#include "object_effect_records.h"
 #include "packet_tags.h"
 #include "player.h"
 #include "player_record.h"
 #include "player_struct.h"
 #include "random.h"
+#include "rush_mammoo_beam_motion.h"
 #include "scalar_types.h"
 #include "scene_objects.h"
+#include "sound_names.h"
 #include "state_tables.h"
+#include "struct_copies.h"
 #include "world_units.h"
 #include "zimmerman_glyde_gun.h"
-#include "rush_mammoo_beam_motion.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-
-/* 0x800F5630 */
-void RushMammooBeam_Icefield_InitShot(SceneObject *self)
-{
-    Model *model;
-    if (!AttachEntityModelDefault(self)) {
-        RemoveObject(self);
-        return;
-    }
-    SCENE_OBJECT_DATA(self)->velocity.tail.zAndTypeWork = 0;
-    self->flags |= ENTITY_VISIBLE;
-    SCENE_OBJECT_DATA(self)->velocity.xy = 0;
-    self->velocity.z = -1536;
-    self->rotation.pitch = 0;
-    self->rotation.roll = 0;
-    self->collisionShape = &g_rushMammooBeamCollisionShape;
-    self->entityCollision = 0;
-    self->groundEntity = 0;
-    ZeroWordRange(&self->data, &self->data.words[7]);
-    model = CreateStageModel();
-    if (model) {
-        model->flags = 1;
-        model->type = 0x20;
-        model->subtype = 2;
-        model->variant = 0;
-        model->spawnFlags |= 6;
-        /* The original copies x into all three coordinates. */
-        model->position.components.x.parts.units = self->position.components.x.parts.units;
-        model->position.components.y.parts.units = self->position.components.x.parts.units;
-        model->position.components.z.parts.units = self->position.components.x.parts.units;
-        model->spawn.owner = (EntityBody *)self;
-    }
-    self->scale.z = 0;
-    self->scale.y = 0;
-    self->scale.x = 0;
-    PlaySoundAt(SOUND_RUSH_MAMMOO_BEAM_FIRE, &self->position.coordinates);
-    ENTITY_START_STATE(self, 1);
-}
-
-/* 0x800F5B7C */
-void RushMammooBeam_Icefield_InitBlastWave(SceneObject *self)
-{
-    RushMammooBeamData *data = RUSH_MAMMOO_BEAM_DATA(self);
-    self->rotation.roll = 0;
-    self->rotation.pitch = 0;
-    SCENE_OBJECT_DATA(self)->velocity.tail.zAndTypeWork = 0;
-    SCENE_OBJECT_DATA(self)->velocity.xy = 0;
-    self->collisionShape = 0;
-    self->entityCollision = 0;
-    self->groundEntity = 0;
-    ZeroWordRange(data, &self->data.words[7]);
-    data->scale = 384;
-    ENTITY_START_STATE(self, 1);
-}
 
 /* 0x800F5C74 */
 void RushMammooBeam_QueueGlowSprite(SceneObject *self)
@@ -154,38 +104,6 @@ void RushMammooBeam_SpawnExplosion(const ShortVector *position, int16_t size)
     }
 }
 
-/* 0x800F57AC */
-void RushMammooBeam_Icefield_GrowShotIn(SceneObject *self)
-{
-    short scale;
-    RushMammooBeamData *data = RUSH_MAMMOO_BEAM_DATA(self);
-    self->rotation.roll += 255;
-    scale = g_sinTable64[data->extra.timer] >> 4;
-    self->scale.z = scale;
-    self->scale.y = scale;
-    self->scale.x = scale;
-    data->extra.timer++;
-    if (data->extra.timer >= 16) {
-        data->extra.timer = 0;
-        self->scale.z = 512;
-        self->scale.y = 512;
-        self->scale.x = 512;
-        self->step = 1;
-    }
-}
-
-/* 0x800F5BE0 */
-void RushMammooBeam_Icefield_ExpandBlastWave(SceneObject *self)
-{
-    RushMammooBeamData *data = RUSH_MAMMOO_BEAM_DATA(self);
-    data->scale += 80;
-    if (RushMammooBeam_IsPlayerInRange(self))
-        RushMammooBeam_AddHitSphereAtPlayer(self);
-    RushMammooBeam_QueueGraySprite(self);
-    if (data->scale >= 4096)
-        ENTITY_START_STATE(self, 2);
-}
-
 /* 0x800F5E98 */
 int16_t RushMammooBeam_IsPlayerInRange(SceneObject *self)
 {
@@ -198,18 +116,6 @@ int16_t RushMammooBeam_IsPlayerInRange(SceneObject *self)
             return 1;
     }
     return 0;
-}
-
-/* 0x800F5728 */
-void RushMammooBeam_Icefield_RunShotStep(SceneObject *self)
-{
-    if (RUSH_MAMMOO_BEAM_DATA(self)->hit.flags && self->step != 2) {
-        self->step = 2;
-        ENTITY_RESET_PHASE(self);
-    }
-    g_rushMammooBeamSteps[self->step](self);
-    if (self->step != 2)
-        RushMammooBeam_AddHitSphere(self);
 }
 
 /* 0x800F55A4 */
@@ -380,4 +286,149 @@ int GetClampedAngleDelta(unsigned from, unsigned to, int step)
         return -step;
     }
     return delta;
+}
+
+/* 0x800F5D60 */
+void RushMammooBeam_AddHitSphere(SceneObject *self)
+{
+    RushMammooBeamData *data = (RushMammooBeamData *)&self->data;
+    data->hit.x = self->previousPosition.x.parts.units;
+    data->hit.z = self->previousPosition.z.parts.units;
+    data->hit.flags = 0;
+    g_workPoint.parts.x = self->position.components.x.parts.units;
+    g_workPoint.parts.y = self->position.components.y.parts.units;
+    g_workPoint.parts.z = self->position.components.z.parts.units;
+    AddHitSphere(&g_workPoint.point.x, &data->hit, ((unsigned)self->index << 24) | HIT_CLASS_ENEMY_ATTACK | 0x30,
+                 g_entityStats[52][2].shotDamage | 0x1a0000);
+}
+
+/* 0x800F5CD8 */
+void RushMammooBeam_AddHitSphereAtPlayer(SceneObject *self)
+{
+    RushMammooBeamData *data = (RushMammooBeamData *)&self->data;
+    data->hit.x = self->previousPosition.x.parts.units;
+    data->hit.z = self->previousPosition.z.parts.units;
+    data->hit.flags = 0;
+    g_workPoint.parts.x = g_player.position.components.x.parts.units;
+    g_workPoint.parts.y = g_player.position.components.y.parts.units - 64;
+    g_workPoint.parts.z = g_player.position.components.z.parts.units;
+    AddHitSphere(&g_workPoint.point.x, &data->hit, ((unsigned)self->index << 24) | HIT_CLASS_ENEMY_ATTACK | 0x80,
+                 HIT_ATTACK | 0x28);
+}
+
+/* 0x800F5DEC */
+void RushMammooBeam_QueueGraySprite(SceneObject *self)
+{
+    uint32_t *packet = g_nextEffectPacket;
+    g_workPoint.parts.x = self->position.components.x.parts.units;
+    g_workPoint.parts.y = self->position.components.y.parts.units;
+    g_workPoint.parts.z = self->position.components.z.parts.units;
+    packet[1] = 0xf8606060;
+    packet[3] = 0x22000000;
+    packet[2] = g_workPointWord;
+    packet[4] = (uint16_t)g_workPoint.parts.z | 0x1010000;
+    packet[5] = RUSH_MAMMOO_BEAM_DATA(self)->scale | (RUSH_MAMMOO_BEAM_DATA(self)->scale << 16);
+    packet[0] = (g_frameCounter & 0x3f) << 16 | 0x200100e;
+    packet[6] = 0x7c9120e0;
+    packet[7] = 0x2f3fff;
+    packet += 8;
+    g_nextEffectPacket = packet;
+}
+
+/* 0x800F5630 */
+void RushMammooBeam_Icefield_InitShot(SceneObject *self)
+{
+    Model *model;
+    if (!AttachEntityModelDefault(self)) {
+        RemoveObject(self);
+        return;
+    }
+    SCENE_OBJECT_DATA(self)->velocity.tail.zAndTypeWork = 0;
+    self->flags |= ENTITY_VISIBLE;
+    SCENE_OBJECT_DATA(self)->velocity.xy = 0;
+    self->velocity.z = -1536;
+    self->rotation.pitch = 0;
+    self->rotation.roll = 0;
+    self->collisionShape = &g_rushMammooBeamCollisionShape;
+    self->entityCollision = 0;
+    self->groundEntity = 0;
+    ZeroWordRange(&self->data, &self->data.words[7]);
+    model = CreateStageModel();
+    if (model) {
+        model->flags = 1;
+        model->type = 0x20;
+        model->subtype = 2;
+        model->variant = 0;
+        model->spawnFlags |= 6;
+        /* The original copies x into all three coordinates. */
+        model->position.components.x.parts.units = self->position.components.x.parts.units;
+        model->position.components.y.parts.units = self->position.components.x.parts.units;
+        model->position.components.z.parts.units = self->position.components.x.parts.units;
+        model->spawn.owner = (EntityBody *)self;
+    }
+    self->scale.z = 0;
+    self->scale.y = 0;
+    self->scale.x = 0;
+    PlaySoundAt(SOUND_RUSH_MAMMOO_BEAM_FIRE, &self->position.coordinates);
+    ENTITY_START_STATE(self, 1);
+}
+
+/* 0x800F5B7C */
+void RushMammooBeam_Icefield_InitBlastWave(SceneObject *self)
+{
+    RushMammooBeamData *data = RUSH_MAMMOO_BEAM_DATA(self);
+    self->rotation.roll = 0;
+    self->rotation.pitch = 0;
+    SCENE_OBJECT_DATA(self)->velocity.tail.zAndTypeWork = 0;
+    SCENE_OBJECT_DATA(self)->velocity.xy = 0;
+    self->collisionShape = 0;
+    self->entityCollision = 0;
+    self->groundEntity = 0;
+    ZeroWordRange(data, &self->data.words[7]);
+    data->scale = 384;
+    ENTITY_START_STATE(self, 1);
+}
+
+/* 0x800F57AC */
+void RushMammooBeam_Icefield_GrowShotIn(SceneObject *self)
+{
+    short scale;
+    RushMammooBeamData *data = RUSH_MAMMOO_BEAM_DATA(self);
+    self->rotation.roll += 255;
+    scale = g_sinTable64[data->extra.timer] >> 4;
+    self->scale.z = scale;
+    self->scale.y = scale;
+    self->scale.x = scale;
+    data->extra.timer++;
+    if (data->extra.timer >= 16) {
+        data->extra.timer = 0;
+        self->scale.z = 512;
+        self->scale.y = 512;
+        self->scale.x = 512;
+        self->step = 1;
+    }
+}
+
+/* 0x800F5BE0 */
+void RushMammooBeam_Icefield_ExpandBlastWave(SceneObject *self)
+{
+    RushMammooBeamData *data = RUSH_MAMMOO_BEAM_DATA(self);
+    data->scale += 80;
+    if (RushMammooBeam_IsPlayerInRange(self))
+        RushMammooBeam_AddHitSphereAtPlayer(self);
+    RushMammooBeam_QueueGraySprite(self);
+    if (data->scale >= 4096)
+        ENTITY_START_STATE(self, 2);
+}
+
+/* 0x800F5728 */
+void RushMammooBeam_Icefield_RunShotStep(SceneObject *self)
+{
+    if (RUSH_MAMMOO_BEAM_DATA(self)->hit.flags && self->step != 2) {
+        self->step = 2;
+        ENTITY_RESET_PHASE(self);
+    }
+    g_rushMammooBeamSteps[self->step](self);
+    if (self->step != 2)
+        RushMammooBeam_AddHitSphere(self);
 }

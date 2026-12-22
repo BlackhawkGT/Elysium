@@ -7,7 +7,10 @@
 #include "effect_functions.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_helpers.h"
 #include "entity_stats.h"
+#include "entity_variant_dispatch.h"
 #include "entity_views.h"
 #include "event_scene.h"
 #include "event_scene_views.h"
@@ -22,21 +25,22 @@
 #include "map_piece.h"
 #include "player.h"
 #include "player_record.h"
+#include "player_struct.h"
 #include "player_views.h"
+#include "position_math_functions.h"
 #include "scalar_types.h"
+#include "scene_entity_functions.h"
 #include "scene_objects.h"
+#include "sound_names.h"
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "weapon_functions.h"
-#include "world_units.h"
-#include "entity_variant_dispatch.h"
-#include "player_struct.h"
 #include "world_functions.h"
-#include "entity_helpers.h"
-#include "scene_entity_functions.h"
-#include "position_math_functions.h"
-#include "entity_allocators.h"
-#include "sound_names.h"
+#include "world_units.h"
+
+extern SceneObjectFunc g_drillBonLaunchedArmSaulKadaRuinsStates[];
+
+extern SceneObjectFunc g_drillBonLaunchedArmVariant1States[];
 
 /* 0x800F93F4 */
 void DrillBonLaunchedArm_TakeHitsWhileLiftable(SceneObject *self)
@@ -328,18 +332,6 @@ void UpdateDrillBonChasingBomb_SaulKadaRuins(SceneObject *self)
     ENTITY_HANDLER(self, g_drillBonLaunchedArmSaulKadaRuinsVariants, variant)(self);
 }
 
-/* 0x800F9904 */
-void HomingSparkBall_Remove(SceneObject *self)
-{
-    RemoveObject(self);
-}
-
-/* 0x800FAF98 */
-void HoverGustaffLockOn_Remove(SceneObject *self)
-{
-    RemoveObject(self);
-}
-
 /* 0x800F23C4 */
 void NinoDefenseGunShell_RemoveAfterFlight(SceneObject *self)
 {
@@ -543,15 +535,11 @@ void DrillBonLaunchedArm_SaulKadaRuins_ChasePlayer(SceneObject *self)
     }
 }
 
-extern SceneObjectFunc g_drillBonLaunchedArmSaulKadaRuinsStates[];
-
 /* 0x800F9304 */
 void DrillBonLaunchedArm_SaulKadaRuins_RunStates(SceneObject *self)
 {
     ENTITY_HANDLER(self, g_drillBonLaunchedArmSaulKadaRuinsStates, state)(self);
 }
-
-extern SceneObjectFunc g_drillBonLaunchedArmVariant1States[];
 
 /* 0x800F9924 */
 void UpdateDrillBonChasingBomb_Variant1(SceneObject *self)

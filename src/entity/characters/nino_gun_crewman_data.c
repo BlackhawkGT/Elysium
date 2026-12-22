@@ -1,6 +1,6 @@
 #include "game_globals.h"
-#include "state_tables.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void NinoGunCrewman_JumpOutSmoking(Actor *self);
 void NinoGunCrewman_RunFromPlayer(Actor *self);
@@ -31,4 +31,15 @@ CollisionShape g_ninoGunCrewmanCollisionShape = {
 CollisionCylinder g_ninoGunCrewmanExtraCollisionShapes[5] = {
     { 0, 0, 0, 64, -160, 64 },   { 1696, -2176, 1664, 0, 1696, 2176 }, { 0, 2048, 0, -2112, 0, -2560 },
     { 0, 2048, 0, -2112, 0, 0 }, { 0, 2048, 0, -2112, 0, 2560 },
+};
+
+void NinoGunCrewman_Init(Actor *self);
+void NinoGunCrewman_RunStep(Actor *self);
+void NinoGunCrewman_Carried(Actor *self);
+
+/* 0x80104AB8 in DAT/ST15T.BIN */
+ActorFunc g_ninoGunCrewmanStates[] = {
+    NinoGunCrewman_Init,
+    NinoGunCrewman_RunStep,
+    NinoGunCrewman_Carried,
 };

@@ -1,26 +1,26 @@
-#include "background_layer_data.h"
-#include "map_render_settings.h"
+#include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "calinca_tundra_stage.h"
 #include "callback_adapters.h"
+#include "callbacks.h"
 #include "encounter_geometry.h"
 #include "entity.h"
 #include "entity_spawn.h"
+#include "formation_spawn.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
+#include "map_render_settings.h"
+#include "message_ids.h"
+#include "player.h"
+#include "scalar_types.h"
 #include "staff_roll_steps.h"
 #include "stage_spawner_dispatch.h"
 #include "stage_tables.h"
 #include "state_tables.h"
-#include "formation_spawn.h"
-
-#include "player.h"
 #include "treasure_chest_contents.h"
-#include "callbacks.h"
-#include "scalar_types.h"
-#include "area_camera.h"
-#include "message_ids.h"
+
 void UpdateTownsperson(Actor *self);
 void UpdateHorokko(Actor *self);
 void UpdateTreasureChest(Actor *self);
@@ -459,7 +459,7 @@ AreaDoor *g_calincaTundraAAreaDoors[2] = { g_calincaTundraAArea0Doors, g_calinca
 
 /* clang-format on */
 
-extern const TreasureChestContents g_treasureChestContents0[];
+extern TreasureChestContents g_treasureChestContents0[];
 
 /* 0x800F0ED4 */
 extern const TreasureChestContents *g_treasureChestContents[1];
@@ -574,7 +574,13 @@ uint32_t g_calincaTundraAAreaFogLevels[32] = {
 };
 
 /* 0x800F0C74 */
-extern const TreasureChestContents g_treasureChestContents0[76];
+extern TreasureChestContents g_treasureChestContents0[76];
+
+/* 0x800F0FEC */
+uint8_t g_calincaTundraAEncounterPicks[64] = {
+    0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 1, 0, 0, 0, 1, 0, 1, 0, 0, 1,
+    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+};
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_calinca_tundra_a_data[] = {

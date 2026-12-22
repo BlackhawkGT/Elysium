@@ -1,11 +1,11 @@
+#include "callback_adapters.h"
+#include "collision_shape.h"
+#include "entity_helpers.h"
+#include "face_animation.h"
+#include "scalar_types.h"
 #include "scene_actors.h"
 #include "state_tables.h"
 #include "tron_story.h"
-#include "callback_adapters.h"
-#include "entity_helpers.h"
-#include "face_animation.h"
-#include "collision_shape.h"
-#include "scalar_types.h"
 
 void Tron_TrainScenes_Variant2_RunAction(Actor *self, SceneActorData *track, EventScene *scene);
 void Tron_Pokte_Variant1_RunAction(Actor *self, SceneActorData *track, EventScene *scene);
@@ -174,3 +174,32 @@ FaceCue g_tronEndingMotion2MouthCues[3] = {
 
 /* 0x800FA118 */
 CollisionShape g_tronPokteVariant1CollisionShape = { -32, 32, -192, 0, -32, 32 };
+
+void Tron_SulphurBottom_Variant0_PlayCueMotions(Actor *self, EventScene *scene);
+void Tron_SulphurBottom_Variant1_PlayCueMotions(Actor *self, EventScene *scene);
+
+/* 0x800F8F44 in DAT/ST4BT.BIN */
+ActorSceneFunc g_tronSulphurBottomCueScripts[] = {
+    Tron_SulphurBottom_Variant0_PlayCueMotions,
+    Tron_SulphurBottom_Variant1_PlayCueMotions,
+};
+
+void Tron_Ending_PlayMotion1(Actor *self, EventScene *scene);
+void Tron_Ending_PlayMotion2(Actor *self, EventScene *scene);
+void Tron_Ending_PlayMotion3(Actor *self, EventScene *scene);
+void Tron_Ending_PlayMotion4(Actor *self, EventScene *scene);
+void Tron_Ending_PlayMotion5(Actor *self, EventScene *scene);
+void Tron_Ending_PlayMotion6(Actor *self, EventScene *scene);
+void Tron_Ending_PlayMotion7(Actor *self, EventScene *scene);
+
+/* 0x800F1EBC */
+ActorSceneFunc g_tronEndingSteps[] = {
+    DoNothing,
+    Tron_Ending_PlayMotion1,
+    Tron_Ending_PlayMotion2,
+    Tron_Ending_PlayMotion3,
+    Tron_Ending_PlayMotion4,
+    Tron_Ending_PlayMotion5,
+    Tron_Ending_PlayMotion6,
+    Tron_Ending_PlayMotion7,
+};

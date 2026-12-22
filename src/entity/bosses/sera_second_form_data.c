@@ -1,10 +1,10 @@
 #include "boss_master_tables.h"
 #include "game_functions.h"
 #include "handler_tables.h"
+#include "scalar_types.h"
 #include "sera.h"
 #include "sera_second_form.h"
 #include "state_tables.h"
-#include "scalar_types.h"
 
 void SeraSecondForm_Init(Actor *self, SeraSecondFormData *data);
 void SeraSecondForm_Fight(Actor *self, SeraSecondFormData *data);
@@ -58,4 +58,11 @@ SeraSecondFormStateFunc g_seraSecondFormFightSteps[] = {
 /* 0x80101174 */
 int16_t g_seraSecondFormScenePartFadeDelays[18] = {
     48, 32, 24, 16, 40, 32, 24, 128, 160, 256, 112, 104, 104, 96, 32, 32, 0, 0,
+};
+
+void SeraSecondFormScene_Run(Actor *self, EventScene *scene);
+
+/* 0x801010F0 */
+ActorSceneFunc g_seraSecondFormCutsceneActors[] = {
+    SeraSecondFormScene_Run,
 };

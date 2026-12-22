@@ -1,19 +1,19 @@
-#include "flag_names.h"
-#include "game_functions.h"
 #include "area_camera.h"
 #include "area_transition.h"
 #include "background_layer_sources.h"
 #include "background_layers.h"
 #include "entity_descriptor_creation.h"
+#include "flag_names.h"
+#include "game_functions.h"
 #include "game_globals.h"
 #include "ruminoa_stages.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "shop_scene_steps.h"
+#include "sound_names.h"
 #include "stage_event_state.h"
 #include "stage_loading.h"
 #include "trigger_spawner.h"
-#include "sound_names.h"
-#include "shop_scene_steps.h"
 
 /* 0x800E7464 */
 void UpdateRuminoaA(void)

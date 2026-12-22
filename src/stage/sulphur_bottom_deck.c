@@ -1,28 +1,30 @@
 #include "angles.h"
-#include "area_transition.h"
-#include "flag_names.h"
-#include "game_functions.h"
-#include "scalar_types.h"
 #include "area_camera.h"
+#include "area_transition.h"
 #include "background_layer_sources.h"
 #include "background_layers.h"
+#include "callbacks.h"
 #include "entity_descriptor_creation.h"
+#include "flag_names.h"
+#include "game_functions.h"
 #include "game_globals.h"
 #include "gameplay_state.h"
 #include "map_streams.h"
 #include "minimap_runtime_state.h"
+#include "scalar_types.h"
 #include "scene_data.h"
 #include "shop_menu.h"
+#include "sound_names.h"
+#include "stage_03.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_loading.h"
 #include "sulphur_bottom_stage.h"
-#include "callbacks.h"
 #include "trigger_spawner.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "stage_03.h"
-#include "sound_names.h"
+
+extern StageAreaUpdate g_sulphurBottomDeckAreaUpdates[];
 
 /* 0x800E7A60 */
 void UpdateSulphurBottomDeckArea5(StageEventState *state)
@@ -75,8 +77,6 @@ void UpdateSulphurBottomDeckArea0(StageEventState *state)
     }
 }
 
-extern StageAreaUpdate g_sulphurBottomDeckAreaUpdates[];
-
 /* 0x800E79B4 */
 void UpdateSulphurBottomDeck(void)
 {
@@ -106,4 +106,24 @@ void SetupSulphurBottomDeck(void)
     /* One turn of the sine wave in 256 steps, scaled to -51..51. As bytes, the negative values become 205 to 255. */
     for (i = 0; i < 256; ++i)
         ((uint8_t *)g_lightPattern)[i] = rcossin_tbl[(i * 16 & ANGLE_MASK) * 2] / 80;
+}
+
+/* 0x800E7A40 */
+void SulphurBottomDeck_DoNothing(StageEventState *state)
+{
+}
+
+/* 0x800E7A48 */
+void SulphurBottomDeck_DoNothing2(StageEventState *state)
+{
+}
+
+/* 0x800E7A50 */
+void SulphurBottomDeck_DoNothing3(StageEventState *state)
+{
+}
+
+/* 0x800E7A58 */
+void SulphurBottomDeck_DoNothing4(StageEventState *state)
+{
 }

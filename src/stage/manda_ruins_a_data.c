@@ -428,7 +428,6 @@ void UpdateFrongel_MandaRuins(Actor *self);
 void UpdateSpinningPlatform(Model *self);
 void UpdateSpinningBladeTrap(Model *self);
 void UpdateEnergyBallShot(SceneObject *self);
-void UpdateExplosivePod(SceneObject *self);
 void UpdateBolaShot(SceneObject *self);
 void UpdateGolbeshStatusSpray(SceneObject *self);
 void UpdateAttachedGlow(Unit *state);
@@ -436,8 +435,6 @@ void UpdateEnergyBallBurst(Unit *self);
 void UpdateMandaRuinsUnit(Unit *self);
 void UpdateAttachedFlame(Unit *self);
 void UpdateSightCheck(SmallEntity *self);
-void UpdateCrumbleDust_MandaRuinsB(SmallEntity *self);
-void UpdateMandaRuinsBSpawner(SmallEntity *self);
 void UpdateBolaShotSpinTrail(SmallEntity *self);
 void UpdateLockedDoorPaletteFades(SmallEntity *self);
 void UpdateHitGroupMuteTimer(SmallEntity *self);
@@ -452,9 +449,7 @@ void MandaRuinsB_CheckEventSceneRequest9(StageEventState *state);
 void MandaRuinsB_CheckEventSceneRequest10(StageEventState *state);
 void MandaRuinsB_CheckEventSceneRequest11(StageEventState *state);
 void MandaRuinsB_CheckEventSceneRequest12(StageEventState *state);
-void UpdateBola_MandaRuinsB_Variant1(Actor *self);
 void UpdateBola_MandaRuinsA_Variant2(Actor *self);
-void UpdateRaceHourglass(Model *self);
 void UpdateSpinningPlatform_Variant1(Model *self);
 void UpdateSpinningPlatform_Variant2(Model *self);
 void RunDoorScene6(EventScene *scene);
@@ -571,8 +566,6 @@ SmallEntityFunc g_mandaRuinsASpawnerVariant3Steps[] = {
     MandaRuinsASpawner_DropMirumijeesAroundPlayer,
 };
 
-void UpdateMandaRuinsB_Area0(StageEventState *state);
-void UpdateMandaRuinsB_Area1_Story5To20(StageEventState *state);
 void UpdateMandaRuinsA_Area0_Story5To20(StageEventState *state);
 void UpdateMandaRuinsA_Area4_Story5To20(StageEventState *state);
 void UpdateMandaRuinsA_Area5_Story5To20(StageEventState *state);
@@ -590,7 +583,6 @@ ModelFunc g_mandaRuinsABouncingDebrisSubtypes[] = {
     UpdateBouncingDebris,
 };
 
-void UpdateEnergyBallShot(SceneObject *self);
 void UpdateExplosionBlast(SceneObject *self);
 void UpdateExplosionBlast_SulphurBottomDeck(SceneObject *self);
 void UpdateExplosionBlast_PokteVillage(SceneObject *self);
@@ -605,8 +597,6 @@ void UpdateExplosionBlast_KimotomaC(SceneObject *self);
 void UpdateExplosionBlast_DefenseAreaB(SceneObject *self);
 void UpdateExplosionBlast_DefenseAreaA(SceneObject *self);
 void UpdateExplosionBlast_AbandonedMine(SceneObject *self);
-void UpdateBolaShot(SceneObject *self);
-void UpdateGolbeshStatusSpray(SceneObject *self);
 
 /* 0x8010652C */
 SceneObjectFunc g_mandaRuinsAObjectTypes[35] = {
@@ -648,10 +638,6 @@ SceneObjectFunc g_mandaRuinsAObjectTypes[35] = {
 };
 
 void UpdateBlastRing(Unit *self);
-void UpdateAttachedGlow(Unit *state);
-void UpdateEnergyBallBurst(Unit *self);
-void UpdateMandaRuinsUnit(Unit *self);
-void UpdateAttachedFlame(Unit *self);
 
 /* 0x801065B8 */
 UnitFunc g_mandaRuinsAUnitTypes[17] = {
@@ -659,13 +645,9 @@ UnitFunc g_mandaRuinsAUnitTypes[17] = {
     0, 0, 0, UpdateAttachedFlame,
 };
 
-void UpdateSightCheck(SmallEntity *self);
 void UpdateMandaRuinsASpawner(SmallEntity *self);
 void UpdateGrayParticleBurst(SmallEntity *self);
-void UpdateBolaShotSpinTrail(SmallEntity *self);
 void UpdateMirumijeeAmbushSpawner(SmallEntity *self);
-void UpdateLockedDoorPaletteFades(SmallEntity *self);
-void UpdateHitGroupMuteTimer(SmallEntity *self);
 
 /* 0x801065FC */
 SmallEntityFunc g_mandaRuinsASmallTypes[28] = {
@@ -713,7 +695,6 @@ EntitySpawn *g_stageAreaEntities[] = {
     g_mandaRuinsAArea4Entities, g_mandaRuinsAArea5Entities, g_mandaRuinsAArea6Entities,
 };
 
-void RunDoorScene6(EventScene *scene);
 void RunEventScene14(EventScene *scene);
 
 /* 0x80107028 */
@@ -721,7 +702,7 @@ EventSceneStepFunc g_mandaRuinsAEventScenes[] = {
     0, 0, 0, 0, 0, 0, RunDoorScene6, 0, 0, 0, 0, 0, 0, 0, RunEventScene14,
 };
 
-extern const TreasureChestContents g_treasureChestContents0[];
+extern TreasureChestContents g_treasureChestContents0[];
 
 /* 0x80107998 */
 extern const TreasureChestContents *g_treasureChestContents[1];
@@ -1109,7 +1090,7 @@ AreaSignal g_mandaRuinsAAreaSignals[4] = {
 };
 
 /* 0x80107738 */
-extern const TreasureChestContents g_treasureChestContents0[76];
+extern TreasureChestContents g_treasureChestContents0[76];
 
 /* 0x8010827C */
 SpawnSpot g_mandaRuinsAInmiiSpots0[4] = {
@@ -1155,21 +1136,6 @@ extern SceneWord g_eventScene14CameraScript2[10];
 /* 0x801084A0 */
 extern SceneWord g_eventScene14CameraScript3[10];
 
-/* 0x8010888C */
-EntitySpawn g_mandaRuinsEvent0FSpawn1[1] = {
-    { 0x43, 0, SPAWN_MODEL, 0x08, 0x29, 0, 0, 0, { 0, 0, 0, 0 }, 256, -128, 256, 0 },
-};
-
-/* 0x801088A0 */
-EntitySpawn g_mandaRuinsEvent0FSpawn2[1] = {
-    { 0x43, 1, SPAWN_MODEL, 0x08, 0x29, 0, 1, 0, { 0, 0, 0, 0 }, 1232, -832, 256, 0 },
-};
-
-/* 0x801088B4 */
-EntitySpawn g_mandaRuinsEvent0FSpawn3[1] = {
-    { 0x43, 2, SPAWN_MODEL, 0x08, 0x29, 0, 2, 0, { 0, 0, 0, 0 }, -720, -832, 256, 0 },
-};
-
 /* 0x80108B3C */
 MapItemMarker g_mandaRuinsNoMapMarkers[1] = {
     { MAP_MARKERS_END },
@@ -1214,6 +1180,41 @@ MapItemMarker g_mandaRuinsRoom19MapMarkers[3] = {
     { 0x280, 0, -1792, 512 },
     { 0x281, 0, -1024, 1024 },
     { MAP_MARKERS_END },
+};
+
+/* clang-format off */
+/* 0x80107604 */
+EntitySpawn g_mandaRuinsAFirstMessageTrigger[1] = {
+    { ENTITY_ACTIVE, 0, SPAWN_SMALL, 0x02, 0x1B, 0, 2, 0, { MESSAGE_MANDA_RUINS_A_LOOK_BEFORE_YOU_LEAP, 0, 4, 1 }, 2368, -2064, 0, 0x594 },
+};
+/* clang-format on */
+
+/* clang-format off */
+/* 0x80107618 */
+EntitySpawn g_mandaRuinsASecondMessageTrigger[1] = {
+    { ENTITY_ACTIVE, 1, SPAWN_SMALL, 0x02, 0x1B, 0, 2, 0, { MESSAGE_MANDA_RUINS_A_WATCH_YOUR_STEP, 0, 4, 1 }, 2368, -2064, 0, 0x59B },
+};
+/* clang-format on */
+
+/* 0x8010825C */
+SpawnSpot g_jakkoKind2SpawnSpots[4] = {
+    { 768, 0, 768, 0 },
+    { 768, 0, -768, 0 },
+    { -768, 0, 768, 0 },
+    { -768, 0, -768, 0 },
+};
+
+void MandaRuinsASpawner_Variant0(SmallEntity *self);
+void SpawnInmiiFromAlternatingSpots(SmallEntity *spawner);
+void MandaRuinsA_DoNothing4(SmallEntity *self);
+void MandaRuinsASpawner_Variant3(SmallEntity *self);
+void DoNothingForSmallEntity(SmallEntity *self);
+void MandaRuinsA_DoNothing3(SmallEntity *self);
+
+/* 0x80108238 */
+SmallEntityFunc g_mandaRuinsASpawnerVariants[] = {
+    MandaRuinsASpawner_Variant0, SpawnInmiiFromAlternatingSpots, MandaRuinsA_DoNothing4,
+    MandaRuinsASpawner_Variant3, DoNothingForSmallEntity,        MandaRuinsA_DoNothing3,
 };
 
 /* The tables a load of their file puts back */

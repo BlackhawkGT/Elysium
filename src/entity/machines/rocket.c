@@ -1,19 +1,26 @@
-#include "frame_counter.h"
+#include "angles.h"
+#include "effect_sprite.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_helpers.h"
+#include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
+#include "game_globals.h"
 #include "game_macros.h"
+#include "geetz_wingtip_trail_work.h"
+#include "machine_functions.h"
 #include "models_misc.h"
+#include "packet_tags.h"
 #include "player.h"
+#include "position_math_functions.h"
+#include "random.h"
 #include "rocket.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 #include "struct_copies.h"
-#include "random.h"
-#include "angles.h"
 #include "world_units.h"
-#include "entity_allocators.h"
-#include "position_math_functions.h"
 
 /* 0x800EA0E0 */
 void UpdateRocket(Actor *self)
@@ -447,4 +454,50 @@ void Rocket_FlyAndExplode(Actor *self)
         case 4:
             break;
     }
+}
+
+/* 0x800EB070 */
+void Rocket_DrawRandomAngleSprite(Actor *self)
+{
+    uint32_t positionZ;
+    EffectSprite *packet;
+    uint32_t angle;
+    packet = (EffectSprite *)g_nextEffectPacket;
+    ((EffectSprite *)g_nextEffectPacket)->colorCode = 0x2e808080;
+    packet->xy = ((uint32_t)(uint16_t)self->position.components.y.parts.units << 16) |
+                 self->position.components.x.parts.units & 0xffff;
+    packet->uv0Clut = 0x7d1360e0;
+    positionZ = (uint16_t)self->position.components.z.parts.units;
+    packet->uv1Tpage = 0xf60ff;
+    packet->z = positionZ;
+    packet->uv2 = 0x7fe0;
+    packet->uv3 = 0x7fff;
+    NEXT_RANDOM2();
+    angle = g_randomSeed & ANGLE_MASK;
+    packet->sizeAngle = angle << 16 | 0xd0;
+    packet->x3y3 = 0;
+    g_nextEffectPacket += 10;
+}
+
+/* 0x800EB114 */
+void Rocket_DrawRandomAngleSpriteAdditive(Actor *self)
+{
+    uint32_t positionZ;
+    EffectSprite *packet;
+    uint32_t angle;
+    packet = (EffectSprite *)g_nextEffectPacket;
+    ((EffectSprite *)g_nextEffectPacket)->colorCode = 0x2e808080;
+    packet->xy = ((uint32_t)(uint16_t)self->position.components.y.parts.units << 16) |
+                 self->position.components.x.parts.units & 0xffff;
+    packet->uv0Clut = 0x7d1360e0;
+    positionZ = (uint16_t)self->position.components.z.parts.units;
+    packet->uv1Tpage = 0x2f60ff;
+    packet->z = positionZ;
+    packet->uv2 = 0x7fe0;
+    packet->uv3 = 0x7fff;
+    NEXT_RANDOM2();
+    angle = g_randomSeed & ANGLE_MASK;
+    packet->sizeAngle = angle << 16 | 0xd0;
+    packet->x3y3 = 0;
+    g_nextEffectPacket += 10;
 }

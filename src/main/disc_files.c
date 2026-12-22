@@ -1,5 +1,5 @@
-#include "ps1_libds.h"
 #include "main_disc_files.h"
+#include "ps1_libds.h"
 
 #if MML2_REGION_US
 char g_discExecutableNames[2][16] = { "\\SLUS_011.40;1", "\\SLUS_011.40;1" };

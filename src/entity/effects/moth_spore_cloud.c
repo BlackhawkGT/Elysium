@@ -1,15 +1,18 @@
-#include "frame_counter.h"
 #include "callbacks_entity.h"
 #include "drache_ships.h"
+#include "effect_functions.h"
 #include "entity.h"
+#include "entity_dispatch.h"
 #include "entity_views.h"
 #include "fixed_point.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "hit_record.h"
 #include "main_resource_sound_dispatch.h"
 #include "models_misc.h"
+#include "packet_tags.h"
 #include "player_views.h"
 #include "random.h"
 #include "scalar_types.h"
@@ -108,4 +111,49 @@ void MothSporeCloud_SpreadOut(Model *self)
     self->position.components.x.parts.units = work->puffs[0].x;
     self->position.components.y.parts.units = work->puffs[0].y;
     self->position.components.z.parts.units = work->puffs[0].z;
+}
+
+/* 0x800F74C8 */
+void MothSporeCloud_DrawCyclingSprites(Model *self)
+{
+    SpritePacket *packet;
+    uint32_t nextFrame;
+    uint16_t frameData;
+    signed char i;
+    uint32_t frame;
+    MothSporeCloudWork *work;
+
+    i = 0;
+    packet = (SpritePacket *)g_nextEffectPacket;
+    work = (MothSporeCloudWork *)&self->mapCollision;
+    do {
+        frameData = work->puffs[i].frame.word;
+        nextFrame = frameData & 0xf;
+        frame = nextFrame;
+        if (nextFrame != 0) {
+            nextFrame--;
+            work->puffs[i].frame.word = frameData & 0xf0 | nextFrame;
+        } else {
+            nextFrame = 9;
+            work->puffs[i].frame.word = frameData & 0xf0 | nextFrame;
+        }
+        packet->code = frame * 0x1010 | 0xf0002060;
+        packet->clut = frame * 0x40c | 0x22002060;
+        FIEffectColorsJumped(packet, frame == 9); /* frame interpolation */
+        packet->xy0 = *(uint32_t *)&work->puffs[i].x;
+        packet->xy1 = work->puffs[i].z & 0xffff | 0x40000;
+        packet->wh = 0;
+        packet->tag = ((nextFrame << 2) & 0x3f) << 16 | 0x4000;
+        packet++;
+        i++;
+    } while (i < 10);
+    g_nextEffectPacket = (uint32_t *)packet;
+}
+
+extern ModelFunc g_mothSporeCloudStates[];
+
+/* 0x800F70FC */
+void UpdateMothSporeCloud(Model *self)
+{
+    ENTITY_HANDLER(self, g_mothSporeCloudStates, state)(self);
 }

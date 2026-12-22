@@ -1,8 +1,10 @@
 #ifndef MML2_HOVER_GUSTAFF_H
 #define MML2_HOVER_GUSTAFF_H
 
-#include "scalar_types.h"
+#include "event_scene.h"
 #include "hit_record.h"
+#include "scalar_types.h"
+#include "state_tables.h"
 
 typedef struct HoverGustaffData {
     HitRecord hit;
@@ -40,5 +42,17 @@ typedef struct HoverGustaffData {
 #define HOVER_GUSTAFF_DEFEATED 1
 /* While set, its hits are taken as damage. */
 #define HOVER_GUSTAFF_TAKES_DAMAGE 0x04
+
+typedef struct HoverGustaffSaulKadaRuinsBVariant2Data {
+    uint32_t timer;
+    uint8_t unused[28];
+} HoverGustaffSaulKadaRuinsBVariant2Data;
+
+extern ActorSceneFunc g_hoverGustaffSaulKadaRuinsBVariant2Variants[];
+
+void HoverGustaff_SaulKadaRuinsB_Variant2_RunVariant(Actor *self, EventScene *scene);
+void HoverGustaff_SaulKadaRuinsB_Variant2_UpdateMotion(Actor *self, EventScene *scene);
+void HoverGustaff_SaulKadaRuinsB_Variant2_UpdateMovement(Actor *self, EventScene *scene);
+void HoverGustaff_SaulKadaRuinsB_Variant2_UpdateEntrance(Actor *self, EventScene *scene);
 
 #endif

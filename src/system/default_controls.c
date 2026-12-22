@@ -1,8 +1,8 @@
-#include "player_struct.h"
-#include "player_views.h"
 #include "controller.h"
 #include "gameplay_state.h"
 #include "input_buttons_functions.h"
+#include "player_struct.h"
+#include "player_views.h"
 
 /* 0x80046F6C */
 void CopyDefaultButtonLayout(Player *object, int layout)

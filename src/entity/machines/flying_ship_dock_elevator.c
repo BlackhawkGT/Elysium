@@ -1,31 +1,32 @@
 #include "angles.h"
+#include "common_model_functions.h"
 #include "drache_ships.h"
+#include "effect_functions.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_dispatch.h"
 #include "entity_stats.h"
 #include "event_scene.h"
+#include "explosion_particles.h"
 #include "fixed_point.h"
+#include "flag_names.h"
+#include "flying_ship_dock_elevator.h"
+#include "flying_ship_dock_elevator_spawning.h"
 #include "game_functions.h"
 #include "game_globals.h"
-#include "machine_functions.h"
-#include "models_misc.h"
-#include "player_views.h"
-#include "scalar_types.h"
-#include "world_functions.h"
-#include "flying_ship_dock_elevator.h"
-#include "player.h"
-#include "struct_copies.h"
-#include "effect_functions.h"
-#include "common_model_functions.h"
 #include "game_macros.h"
-#include "entity_dispatch.h"
-#include "scene_entity_functions.h"
-#include "pickup_states.h"
-#include "explosion_particles.h"
-#include "rotating_ice_blade_functions.h"
-#include <INLINE_C.H>
-#include "entity_allocators.h"
-#include "flag_names.h"
+#include "machine_functions.h"
 #include "main_resource_bits.h"
+#include "models_misc.h"
+#include "pickup_states.h"
+#include "player.h"
+#include "player_views.h"
+#include "rotating_ice_blade_functions.h"
+#include "scalar_types.h"
+#include "scene_entity_functions.h"
+#include "struct_copies.h"
+#include "world_functions.h"
+#include <INLINE_C.H>
 
 /* 0x800F7914 */
 void FlyingShipDockElevator_Init(Model *self)
@@ -180,4 +181,50 @@ extern ModelFunc g_flyingShipDockElevatorSteps[];
 void FlyingShipDockElevator_RunStep(Model *self)
 {
     ENTITY_HANDLER(self, g_flyingShipDockElevatorSteps, step)(self);
+}
+
+/* 0x800F7C80 */
+void FlyingShipDockElevator_UnloadProps(Model *self)
+{
+    ElevatorData *data = ELEVATOR_DATA(self);
+    Model *spawned;
+    uint32_t flag;
+    switch (self->phase) {
+        case 0:
+            data->childCount = 2;
+            ENTITY_START_PHASE(self, 1);
+        case 1:
+            if (g_storyProgress == 6 && (spawned = CreateStageModel()) != 0) {
+                spawned->flags = 1;
+                spawned->type = 1;
+                spawned->subtype = 0;
+                spawned->variant = 2;
+                spawned->position.components.x.value = -0x6800000;
+                spawned->position.components.y.value = -0x6000000;
+                spawned->position.components.z.value = 0x7000000;
+                spawned->rotation.heading = ANGLE_270;
+                spawned->spawn.settings.spawnSetting =
+                    g_flyingShipDockElevatorChildSettings[2u - (uint32_t)data->childCount];
+                spawned->spawn.settings.spawnSetting2 = self->index;
+                flag = STAGE_FLAG_NINO_SHIP_DOCK_ELEVATOR_PROP_SLOT_FREE(data->childCount);
+                ClearStageFlag(flag);
+                TrackCountingSpawn(spawned, (short)flag);
+            }
+            data->timer = 30;
+            ENTITY_START_PHASE(self, 2);
+            break;
+        case 2:
+            if (--data->timer != 0) {
+                return;
+            }
+            if (--data->childCount == 0) {
+                data->targetHeight = -2048;
+                self->acceleration.y = -8;
+                self->step = 1;
+                ENTITY_RESET_PHASE(self);
+                return;
+            }
+            ENTITY_START_PHASE(self, 1);
+            break;
+    }
 }

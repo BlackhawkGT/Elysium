@@ -1,7 +1,7 @@
+#include "collision_shape.h"
 #include "game_functions.h"
 #include "roll_workshop.h"
 #include "state_tables.h"
-#include "collision_shape.h"
 
 void RollWorkshop_Init(Model *self);
 

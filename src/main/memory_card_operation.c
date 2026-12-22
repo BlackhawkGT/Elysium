@@ -1,7 +1,7 @@
-#include "ps1_libapi.h"
+#include "main_memory_card_io.h"
 #include "main_memory_card_operation.h"
 #include "main_memory_card_status.h"
-#include "main_memory_card_io.h"
+#include "ps1_libapi.h"
 
 /* 0x80047674 */
 uint32_t CheckMemoryCard(MainMemoryCardState *object)

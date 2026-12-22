@@ -1,8 +1,8 @@
-#include "entity.h"
 #include "angles.h"
+#include "entity.h"
+#include "entity_allocators.h"
 #include "game_functions.h"
 #include "random.h"
-#include "entity_allocators.h"
 
 /* 0x800EF4C4 */
 void SpawnFourStalactitePieces(Model *self)

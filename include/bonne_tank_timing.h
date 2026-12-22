@@ -3,6 +3,6 @@
 
 #include "scalar_types.h"
 
-extern uint8_t g_bonneTankTurnDelays[16];
+extern uint8_t g_leopordoTurnDelays[16];
 
 #endif

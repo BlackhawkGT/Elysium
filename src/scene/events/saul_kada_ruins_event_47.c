@@ -3,33 +3,33 @@
 #include "entity.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
 #include "item_ids.h"
 #include "items.h"
+#include "main_disc.h"
+#include "main_resource_update_values.h"
+#include "main_state_words.h"
+#include "main_video_task.h"
 #include "message_ids.h"
+#include "mine_saul_scene_entries.h"
 #include "player.h"
+#include "player_struct.h"
+#include "player_views.h"
 #include "scalar_types.h"
+#include "scene_functions.h"
+#include "screen_fade_state.h"
 #include "stage_event_state.h"
 #include "state_tables.h"
 #include "units.h"
 #include "world_units.h"
-#include "mine_saul_scene_entries.h"
-#include "main_disc.h"
-#include "player_struct.h"
-#include "player_views.h"
-#include "event_scene_views.h"
-#include "screen_fade_state.h"
-#include "scene_functions.h"
-#include "game_bin_functions.h"
-#include "game_player_animation.h"
-#include "game_player_status.h"
-#include "main_resource_update_values.h"
-#include "main_state_words.h"
-#include "main_video_task.h"
 #include "message_functions.h"
 
 
@@ -156,6 +156,26 @@ void SaulKadaRuinsEvent47_StartAndSpawnEntities(EventScene *scene)
     }
 }
 
+/* 0x80104100 */
+void SaulKadaRuinsEvent47_DoNothing(void *unused)
+{
+}
+
+/* 0x80104108 */
+void SaulKadaRuinsEvent47_DoNothing2(void *unused)
+{
+}
+
+/* 0x80104110 */
+void SaulKadaRuinsEvent47_DoNothing3(void *unused)
+{
+}
+
+/* 0x80104180 */
+void SaulKadaRuinsEvent47_DoNothing4(void *unused)
+{
+}
+
 /* 0x80108008 */
 EventStep g_saulKadaRuinsEvent47Timeline[7] = {
     EVENT_STEP(0, 0, EVENT_UNTIL_TOLD, SaulKadaRuinsEvent47_AllowSkipAfterFadeIn),
@@ -190,3 +210,16 @@ EntitySpawn g_saulKadaRuinsEvent47MessageTrigger[1] = {
     { ENTITY_ACTIVE, 5, SPAWN_SMALL, 0x02, 0x1B, 0, 7, 0, { MESSAGE_SAUL_KADA_RUINS_C_THIRD_KEY_FOUND, 0, 13, 0 }, 86, -1, -1, 0x590 },
 };
 /* clang-format on */
+
+/* 0x8010408C */
+void SaulKadaRuinsEvent47_AllowSkipAfterFadeIn(EventScene *scene)
+{
+    if (scene->phase == 0 && g_screenFadeDirection == 0) {
+        scene->flags &= ~EVENT_SKIP_LOCKED;
+        scene->phase++;
+    }
+    if (scene->cueTime == 85) {
+        AdvanceEventSceneCue(1);
+        scene->phase = 0;
+    }
+}

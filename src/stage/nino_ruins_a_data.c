@@ -1,26 +1,26 @@
-#include "background_layer_data.h"
+#include "area_camera.h"
 #include "area_signal.h"
-#include "map_render_settings.h"
-#include "message_ids.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
+#include "collision_shape.h"
 #include "entity.h"
 #include "entity_spawn.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
+#include "main_disc.h"
+#include "map_render_settings.h"
+#include "message_ids.h"
 #include "message_trigger_controllers.h"
 #include "miitan_callbacks.h"
+#include "nino_ruins_map.h"
+#include "player.h"
 #include "runtime_stage_records.h"
+#include "scalar_types.h"
+#include "scene_script.h"
+#include "stage_palette_fades.h"
 #include "stage_tables.h"
 #include "state_tables.h"
-#include "stage_palette_fades.h"
-#include "player.h"
-#include "scalar_types.h"
-#include "area_camera.h"
-#include "collision_shape.h"
-#include "scene_script.h"
-#include "main_disc.h"
-#include "nino_ruins_map.h"
 
 void UpdateExplosionFlash(Unit *self);
 void UpdateTownsperson_FixedMessageNpc(Actor *self);
@@ -36,7 +36,6 @@ void UpdateRuinsElevator(Model *self);
 void UpdateUnderwaterBubbles(Model *self);
 void UpdateStraightBullet(SceneObject *self);
 void UpdateKlaymoorProjectile(SceneObject *callbackSelf);
-void UpdateColorBurstUnit(Unit *unit);
 void UpdateLockedDoorPaletteFades(SmallEntity *self);
 void RunDoorScene6(EventScene *scene);
 void RunEventScene9(EventScene *scene);
@@ -681,31 +680,6 @@ extern SceneWord g_eventScene14CameraScript2[10];
 
 /* 0x800FA540 */
 extern SceneWord g_eventScene14CameraScript3[10];
-
-/* 0x800FA594 */
-EntitySpawn g_ninoRuinsEvent15Klaymoor[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x00, 0x3A, 1, 0, 0, { 0, 0, 0, 0 }, 0, 0, -1664, 2048 },
-};
-
-/* 0x800FA6F4 */
-EntitySpawn g_ninoRuinsEvent16Klaymoor[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x00, 0x3A, 2, 0, 0, { 0, 0, 0, 0 }, 0, 0, -1664, 2048 },
-};
-
-/* 0x800FA7FC */
-EntitySpawn g_ninoRuinsEvent17Klaymoor[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x00, 0x3A, 3, 0, 0, { 0, 0, 0, 0 }, 0, -768, 0, 2048 },
-};
-
-/* 0x800FA954 */
-EntitySpawn g_ninoRuinsEvent19Klaymoor[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x00, 0x3A, 4, 0, 0, { 0, 0, 0, 0 }, 0, 0, -2048, 2048 },
-};
-
-/* 0x800FA968 */
-EntitySpawn g_ninoRuinsEvent19Bola[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_ACTOR, 0x00, 0x24, 1, 0, 0, { 0, 0, 0, 0 }, 144, -192, -1984, 1792 },
-};
 
 /* 0x800FAD00 */
 MapItemMarker g_ninoRuinsNoMapMarkers[1] = {

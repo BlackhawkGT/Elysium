@@ -1,31 +1,40 @@
-#include "player_views.h"
+#include "angles.h"
 #include "area_transition.h"
+#include "effect_sprite.h"
 #include "entity.h"
+#include "entity_spawn.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
-#include "minimap_runtime_state.h"
-#include "player.h"
-#include "player_struct.h"
-#include "scalar_types.h"
-#include "scene_data.h"
-#include "event_scene_views.h"
-#include "townsperson.h"
-#include "weapon_functions.h"
-#include "world_functions.h"
-#include "main_disc.h"
-#include "nino_defense_events.h"
-#include "game_bin_functions.h"
 #include "game_player_animation.h"
 #include "game_player_status.h"
+#include "item_ids.h"
+#include "items.h"
+#include "main_disc.h"
 #include "main_resource_updates.h"
 #include "main_state_words.h"
 #include "main_video_task.h"
+#include "minimap_runtime_state.h"
+#include "nino_defense_events.h"
+#include "player.h"
+#include "player_struct.h"
+#include "player_views.h"
+#include "scalar_types.h"
+#include "scene_data.h"
 #include "scene_functions.h"
 #include "sound_names.h"
+#include "stage_event_state.h"
+#include "state_tables.h"
+#include "townsperson.h"
+#include "units.h"
+#include "weapon_functions.h"
+#include "world_functions.h"
+#include "world_units.h"
 
 /* 0x800FC590 */
 void NinoEvent39_PlayerTalksThenLeaves(EventScene *scene)
@@ -270,5 +279,56 @@ void NinoEvent39_ChangeAreaAndFinish(EventScene *scene)
                 PlaySoundAlways(MUSIC_NINO_ISLAND_BATTLE);
                 FinishEventScene();
             }
+    }
+}
+
+/* 0x800FC540 */
+void NinoEvent39_TurnPlayerAndUnlockSkip(EventScene *scene)
+{
+    if (scene->cueTime == 0) {
+        scene->flags &= ~EVENT_SKIP_LOCKED;
+        g_playerRotY = 1024;
+    }
+    RequestPlayerAnimation(0x84, 0, PLAYER_ANIMATION_RESTART);
+}
+
+/* 0x800FC090 */
+void NinoEvent39_RunSkippableTimeline(EventScene *scene)
+{
+    void (*playCue)(void *scene);
+    if (scene->timeline->part != 0xff) {
+        playCue = scene->timeline->run;
+        if (playCue != 0) {
+            (*playCue)(scene);
+        }
+        if (TrySkipEventScene() != 0 && g_drawBufferIndex != 0) {
+            StartScreenFade(FADE_DIM_TO_BLACK, 0);
+            FadeOutAudioChannels(AUDIO_CHANNELS_ALL_STREAMS, 546, 0);
+            EVENT_START_STEP(scene, 2);
+        }
+    } else {
+        EVENT_START_STEP(scene, 2);
+    }
+    AdvanceEventSceneTimeline();
+    AdvanceMotionTrack(&scene->playerFace);
+}
+
+/* 0x800FC340 */
+void NinoEvent39_ChangeArea(EventScene *scene)
+{
+    AreaTransition *transition = &g_areaTransition;
+    if (scene->cueTime == 119) {
+        transition->state = -1;
+        transition->placement = 0;
+        transition->doorId = 0;
+        transition->doorParam = 0;
+        transition->posX = 0;
+        transition->posY = 0;
+        transition->posZ = 0;
+        transition->angle = 0;
+        transition->stage = 0x17;
+        transition->area = 1;
+        transition->fadeIn = 0xff;
+        transition->fadeOut = 0xff;
     }
 }

@@ -4,6 +4,7 @@
 #include "drill_bon.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_stats.h"
 #include "event_scene.h"
 #include "fixed_point.h"
@@ -11,17 +12,16 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
-#include "glyde_missile_nino_roof_states.h"
 #include "geetz_wingtip_trail_work.h"
+#include "glyde_missile_carried.h"
+#include "glyde_missile_homing.h"
+#include "glyde_missile_nino_roof_states.h"
 #include "models_props.h"
 #include "player.h"
 #include "player_record.h"
 #include "scalar_types.h"
 #include "state_tables.h"
 #include "struct_copies.h"
-#include "glyde_missile_carried.h"
-#include "glyde_missile_homing.h"
-#include "entity_allocators.h"
 
 /* 0x800F5034 */
 void UpdateGlydeMissile_NinoRoof(Model *self)
@@ -106,46 +106,6 @@ void GlydeMissile_NinoRoof_Init(Model *self)
         trail->position.z = 128;
     }
     GlydeMissile_NinoRoof_SpawnChild(self, data);
-}
-
-/* 0x800F7594 */
-void GlydeMissile_CalincaTundra_Carried(Model *self)
-{
-    /* Dead code - this stack space is never used. */
-    uint8_t unused[16];
-    int release;
-    Player *player = &g_player;
-    GlydeMissileData *data = (GlydeMissileData *)&self->data;
-    if (self->phase == 0) {
-        data->status = 2;
-        data->target = 0;
-        self->rotation.pitch = 0;
-        ENTITY_START_PHASE(self, 1);
-    }
-    PlaceLiftedEntity((struct EntityBody *)self, 0, -16, 0);
-    release = GetLiftedEntityRelease(self);
-    if (release != 0) {
-        if (release == 1) {
-            data->status = release;
-            if (player->lockOnTarget != 0) {
-                data->target = player->lockOnTarget[2];
-            }
-            self->pitchSpeed = 64;
-            self->turnSpeed = 64;
-            self->rotation.pitch = player->rotation.pitch;
-        } else {
-            data->status = 0;
-            self->rotation.pitch = -ANGLE_90;
-        }
-        self->rotation.heading = player->rotation.heading;
-        self->airborne = 1;
-        data->flightTime = 300;
-        SetEntityPrevPositionToPlayer((struct EntityBody *)self);
-        GlydeMissile_CalincaTundra_SpawnChild(self, data);
-        self->step = 1;
-        ENTITY_RESET_PHASE(self);
-        GlydeMissile_CalincaTundra_HomeOnTarget(self);
-    }
 }
 
 /* 0x800F5650 */

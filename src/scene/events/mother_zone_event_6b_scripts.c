@@ -1,5 +1,5 @@
-#include "entity_spawn.h"
 #include "entity.h"
+#include "entity_spawn.h"
 #include "player.h"
 #include "scene_script.h"
 

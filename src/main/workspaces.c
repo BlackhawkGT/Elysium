@@ -1,12 +1,12 @@
-#include "ps1_libgte.h"
-#include "main_workspaces.h"
-#include "controller.h"
-#include "input_vibration.h"
-#include "gameplay_state.h"
 #include "camera.h"
+#include "controller.h"
 #include "entity.h"
-#include "position_math_functions.h"
 #include "game_globals.h"
+#include "gameplay_state.h"
+#include "input_vibration.h"
+#include "main_workspaces.h"
+#include "position_math_functions.h"
+#include "ps1_libgte.h"
 
 uint32_t g_hitSphereCount;
 VibrationState g_vibrationState;

@@ -1,24 +1,25 @@
-#include "background_layer_data.h"
-#include "map_render_settings.h"
+#include "area_camera.h"
 #include "area_signal.h"
+#include "auto_nav.h"
+#include "background_layer_data.h"
 #include "calinca_train_functions.h"
+#include "callbacks.h"
 #include "encounter_geometry.h"
 #include "entity.h"
+#include "entity_spawn.h"
+#include "formation_spawn.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
+#include "main_disc.h"
+#include "map_render_settings.h"
+#include "message_ids.h"
+#include "player.h"
+#include "scalar_types.h"
 #include "staff_roll_steps.h"
 #include "stage_tables.h"
 #include "state_tables.h"
-#include "formation_spawn.h"
-#include "entity_spawn.h"
 
-#include "player.h"
-#include "callbacks.h"
-#include "area_camera.h"
-#include "scalar_types.h"
-#include "main_disc.h"
-#include "message_ids.h"
 void UpdateGemeinschaftGlydeCarGlow_CalincaTundraB(Unit *self);
 void UpdateEnergyBallBurst(Unit *self);
 void UpdateExplosionFlash(Unit *self);
@@ -34,15 +35,9 @@ void UpdateGemeinschaftGlydeCar_CalincaTundra(Actor *self);
 void UpdateRisingSmoke(Model *self);
 void UpdateGlydeMissile_CalincaTundra(Model *self);
 void UpdateGemeinschaftEnergyBall(Model *self);
-void UpdateBazookaRocket(SceneObject *self);
 void UpdateLobbedBomb_CalincaTundra(SceneObject *self);
-void UpdateExplosivePod(SceneObject *self);
-void UpdateMissile_CalincaTundra(SceneObject *self);
-void CalincaTundraB_UpdateColorBurstUnit(void *state);
-void CalincaTundraB_UpdateColorBurstUnit2(void *state);
+void UpdateGemeinschaftGlydeCarShot(SceneObject *self);
 void UpdateAttachedFlame(Unit *self);
-void UpdateCandleFlame_Yosyonke(Unit *self);
-void UpdateCalbaniaPlainsASpawner(SmallEntity *self);
 
 /* 0x800FC0FC in DAT/ST0E01T.BIN */
 ActorFunc g_calincaTundraBJakkoSubtypes[] = {
@@ -138,7 +133,7 @@ SceneObjectFunc g_calincaTundraBObjectTypes[] = {
     0,
     0,
     0,
-    UpdateMissile_CalincaTundra,
+    UpdateGemeinschaftGlydeCarShot,
     0,
 };
 
@@ -209,18 +204,8 @@ SmallEntityFunc g_calincaTundraBSpawnerStates[] = {
     CalincaTundraBSpawner_ResetPicksAndEnableWhileXBelow1792,
 };
 
-extern ActorFunc g_calincaTundraBJakkoSubtypes[];
-extern ActorFunc g_calincaTundraBHorokkoSubtypes[];
-extern ActorFunc g_calincaTundraBServbotSubtypes[];
 extern ActorFunc g_calbaniaBaseFrontBirdbotSubtypes[];
 extern ActorFunc g_stage1F01CalbaniaBaseFrontBirdbotSubtypes[];
-extern ActorFunc g_calincaTundraBGemeinschaftSubtypes[];
-extern ActorFunc g_calincaTundraBGemeinschaftGlydeCarSubtypes[];
-extern ModelFunc g_calincaTundraBRisingSmokeSubtypes[];
-extern ModelFunc g_calincaTundraBGlydeMissileSubtypes[];
-extern ModelFunc g_calincaTundraBModelType4ESubtypes[];
-extern ModelFunc g_calincaTundraBModelType56Subtypes[];
-extern ModelFunc g_calincaTundraBModelType5CSubtypes[];
 
 /* 0x800FC0F8 in DAT/ST0ET.BIN */
 /* Unused actor type 0 has one null subtype. */
@@ -962,6 +947,33 @@ MainDiscSegment g_calincaTundraBVoiceClipsHigh[61] = {
     { 17, 0, 0, { { 0x9E, 0, 286 } } },
 };
 #endif
+
+/* 0x800FD11C */
+AutoNavMarker g_calincaTundraBAutoNavExits[46] = {
+    { 0x861F0008, 0, 0 },          { 0x6C200009, 512, -256 },    { 0x6A200009, 512, 256 },
+    { 0xA168000D, 0, 0 },          { 0x3622010B, 0, 0 },         { 0x6C1B0009, 0, 992 },
+    { 0x6B250009, -388, 0 },       { 0x3822000B, 0, -640 },      { 0x8080002D, 0, 768 },
+    { 0x86250008, 584, 0 },        { 0x63290047, 0, -352 },      { 0x80800104, -1504, 16 },
+    { 0x80800108, 1952, 1536 },    { 0x80800009, 0, 3328 },      { 0x8080000D, 1536, -2864 },
+    { 0x80800008, 0, -8448 },      { 0x8080000A, -1088, -6400 }, { 0x8080010A, -1088, -4864 },
+    { 0x8080020A, -3840, -5696 },  { 0x8080030A, -2496, -6912 }, { 0x8080040A, -3136, -6912 },
+    { 0x8080000B, 0, 2832 },       { 0x8080000C, 1088, -5888 },  { 0x8080010C, -3136, -768 },
+    { 0x8080020C, 2624, 256 },     { 0x80800047, 2560, -3008 },  { 0x8080010D, 6144, -6912 },
+    { 0x80800009, -576, -256 },    { 0x80800009, 512, 288 },     { 0x80800009, 0, -7424 },
+    { 0x8080010B, 0, 1184 },       { 0x80800009, 448, 0 },       { 0x80800009, -448, 0 },
+    { 0x80800008, -11008, -3840 }, { 0x8080000E, 14592, -4864 }, { 0x8080000F, 13056, -2304 },
+    { 0x80800009, -1792, 5888 },   { 0x8080010E, 3840, 5888 },   { 0x8080000D, -9472, -1280 },
+    { 0x8080010E, 10496, 9984 },   { 0x8080010D, -11008, 2816 }, { 0x8080000E, -30976, -8448 },
+    { 0x80800009, 0, -468 },       { 0x80800147, -384, -128 },   { 0x80800247, -384, -128 },
+    { 0x63260047, 0, -352 },
+};
+
+/* 0x800FD28C */
+uint32_t g_calincaTundraBAutoNavTargets[24] = {
+    0x1000104, 0x101000A, 0x102010A, 0x103000F, 0x104002D, 0x105020A, 0x106000C, 0x207010B,
+    0x1090108, 0x10A0247, 0x40B1008, 0xC0F1009, 0x11B130A, 0x11C140A, 0x21D100B, 0x11F110C,
+    0x120120C, 0x321100D, 0x224110D, 0x226100E, 0x228110E, 0x32A1047, 0x12D1147, 0x780FFFF,
+};
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_calinca_tundra_b_data[] = {

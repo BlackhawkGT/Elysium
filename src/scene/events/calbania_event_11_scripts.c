@@ -1,7 +1,7 @@
+#include "entity.h"
 #include "entity_spawn.h"
 #include "player.h"
 #include "scene_script.h"
-#include "entity.h"
 #include "event_timeline.h"
 
 extern EntitySpawn g_calbaniaEvent11Slot2Spawn[];

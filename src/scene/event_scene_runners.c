@@ -1,9 +1,9 @@
 #include "area_transition.h"
-#include "scene_event_runners.h"
 #include "event_scene_views.h"
 #include "flutter_stages.h"
 #include "game_globals.h"
 #include "gameplay_state.h"
+#include "scene_event_runners.h"
 
 /* 0x800C03B0 */
 void RunEventScene(void)

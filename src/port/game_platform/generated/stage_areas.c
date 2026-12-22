@@ -472,7 +472,7 @@ static const TypeName k_types_69[4] = {  /* g_calincaTundraBObjectTypes */
     {0, 0, "Energy Ball Shot"},
     {36, 0, "Lobbed Bomb Calinca Tundra"},
     {40, 0, "Sera Sweeping Beam Calinca Tundra"},
-    {46, 0, "Missile Calinca Tundra"},
+    {46, 0, "Gemeinschaft Glyde Car Shot"},
 };
 static const TypeName k_types_70[4] = {  /* g_calincaTundraBUnitTypes */
     {7, 0, "Explosion Flash"},
@@ -1730,19 +1730,19 @@ static const TypeName k_types_281[1] = {  /* g_emptySmallTypes */
     {0, 0, ""},
 };
 static const TypeName k_types_282[10] = {  /* g_stage3AActorTypes */
-    {22, 0, "Bluecher: Gramps Ship Scene"},
-    {26, 0, "Barrell: Gramps Ship Scene"},
-    {29, 0, "Sulphur Bottom Sailor: Gramps Ship Scene"},
-    {33, 0, "Teisel: Gramps Ship Scene"},
-    {39, 0, "Sulphur Bottom Ship: Gramps Ship Scene"},
-    {40, 0, "Tron: Gramps Ship Scene"},
-    {47, 0, "Yuna: Gramps Ship Scene"},
-    {57, 0, "Roll: Gramps Ship Scene"},
-    {63, 0, "Gatz: Gramps Ship Scene"},
+    {22, 0, "Bluecher: Sulphur Bottom Scene"},
+    {26, 0, "Barrell: Sulphur Bottom Scene"},
+    {29, 0, "Sulphur Bottom Sailor: Sulphur Bottom Scene"},
+    {33, 0, "Teisel: Sulphur Bottom Scene"},
+    {39, 0, "Sulphur Bottom Ship"},
+    {40, 0, "Tron: Sulphur Bottom Scene"},
+    {47, 0, "Yuna: Sulphur Bottom Scene"},
+    {57, 0, "Roll: Sulphur Bottom Scene"},
+    {63, 0, "Gatz: Sulphur Bottom Scene"},
     {116, 0, "Distant Gatz"},
 };
 static const TypeName k_types_283[6] = {  /* g_stage3AModelTypes */
-    {6, 0, "Bonne Drache: Gramps Ship Scene"},
+    {6, 0, "Bonne Drache: Sulphur Bottom Scene"},
     {18, 0, "Forbidden Island Storm"},
     {21, 0, "Storm Lightning"},
     {26, 0, "Ktox Airship: Stage3 A"},
@@ -2564,7 +2564,7 @@ static const TypeName k_types_446[5] = {  /* g_motherZoneFObjectTypes */
     {2, 0, "Sera Missile Blast"},
     {3, 0, "Explosion Blast Mother Zone F"},
     {43, 0, "Sera Sweeping Beam With Children"},
-    {50, 0, "Object Removed At Floor"},
+    {50, 0, "Spinning Missile"},
     {51, 0, "Missile Object"},
 };
 static const TypeName k_types_447[3] = {  /* g_motherZoneFUnitTypes */

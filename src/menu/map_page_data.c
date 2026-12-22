@@ -1,5 +1,5 @@
-#include "map_page_menu.h"
 #include "gpu_primitives.h"
+#include "map_page_menu.h"
 #include "menu_data.h"
 #include "scalar_types.h"
 #include "sub_screen_page_data.h"

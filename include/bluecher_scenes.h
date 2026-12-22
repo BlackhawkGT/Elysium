@@ -1,10 +1,11 @@
 #ifndef MML2_BLUECHER_SCENES_H
 #define MML2_BLUECHER_SCENES_H
 
-#include "entity.h"
 #include "collision_shape.h"
+#include "entity.h"
 #include "event_scene.h"
 #include "face_animation.h"
+#include "handler_tables.h"
 #include "scene_actors.h"
 #include "state_tables.h"
 
@@ -20,7 +21,7 @@ extern SceneActorFunc g_bluecherOpeningPart1Scenes[];
 extern ActorSceneFunc g_bluecherOpeningPart2Variants[];
 extern ActorFunc *g_bluecherSceneSteps[];
 extern ActorSceneFunc g_bluecherAfterGeetzBattleVariants[];
-extern ActorSceneFunc g_bluecherSulphurBottomStates[];
+extern Handler g_bluecherSulphurBottomStates[];
 extern ActorDataFunc g_bluecherEndingStates[];
 extern FaceCue g_bluecherSceneAnimation18To19EyeCues[4];
 extern FaceCue g_bluecherSceneAnimation18To19MouthCues[15];

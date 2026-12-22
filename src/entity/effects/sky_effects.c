@@ -1,38 +1,37 @@
-#include "frame_counter.h"
-#include "ps1_libgte.h"
-
-#include "ps1_libc.h"
 #include "angles.h"
+#include "camera.h"
+#include "draw_env.h"
 #include "effects_small.h"
 #include "entity.h"
 #include "fixed_point.h"
+#include "flag_names.h"
+#include "flares_and_glows.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
+#include "gpu_primitives.h"
+#include "libgpu.h"
+#include "libgte.h"
 #include "packet_tags.h"
+#include "player_views.h"
+#include "rainbow_draw.h"
 #include "random.h"
+#include "rotating_ice_blade_functions.h"
 #include "scalar_types.h"
+#include "screen_fade_tasks.h"
+#include "shaded_quad.h"
 #include "sky_effects.h"
+#include "ps1_libc.h"
+#include "ps1_libgte.h"
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "units.h"
-#include "zimmerman_glyde_gun.h"
-#include "flag_names.h"
-#include "libgte.h"
-#include "rainbow_draw.h"
-#include "libgpu.h"
-#include "player_views.h"
-#include "draw_env.h"
-#include "gpu_primitives.h"
-#include "world_map_marker_data.h"
-#include <INLINE_C.H>
-#include "flares_and_glows.h"
-#include "screen_fade_tasks.h"
-#include "camera.h"
-#include "rotating_ice_blade_functions.h"
-#include "shaded_quad.h"
 #include "world_functions.h"
+#include "world_map_marker_data.h"
+#include "zimmerman_glyde_gun.h"
+#include <INLINE_C.H>
 
 /* 0x800EAF94 */
 void Rainbow_Init(SmallEntity *self)
@@ -577,4 +576,12 @@ void UpdateRainbow(SmallEntity *self)
 void UpdateSunLensFlare(SmallEntity *self)
 {
     g_sunLensFlareStates[self->state](self);
+}
+
+extern UnitFunc g_icefieldAuroraStates[];
+
+/* 0x800F3C5C */
+void UpdateIcefieldAurora(Unit *self)
+{
+    g_icefieldAuroraStates[self->state](self);
 }

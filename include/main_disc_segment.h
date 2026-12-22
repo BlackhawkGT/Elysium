@@ -3,7 +3,7 @@
 
 #include "main_disc.h"
 
-extern const MainDiscSegment g_commonDiscSegments[];
+extern MainDiscSegment g_commonDiscSegments[];
 
 const MainDiscSegment *GetDiscSegment(uint32_t clip);
 

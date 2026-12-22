@@ -1,25 +1,23 @@
-#include "background_layer_data.h"
+#include "area_camera.h"
 #include "auto_nav.h"
+#include "background_layer_data.h"
 #include "entity.h"
 #include "entity_spawn.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
-#include "player.h"
-#include "staff_roll_steps.h"
-#include "stage_tables.h"
-#include "state_tables.h"
-
-#include "stage_palette_fades.h"
-#include "scalar_types.h"
-#include "area_camera.h"
 #include "map_render_settings.h"
 #include "message_ids.h"
+#include "player.h"
+#include "scalar_types.h"
+#include "staff_roll_steps.h"
+#include "stage_palette_fades.h"
+#include "stage_tables.h"
+#include "state_tables.h"
 #include "texture_value_animation.h"
+
 void RunDoorScene0(EventScene *scene);
 void UpdateTownsperson(Actor *self);
-void UpdateTownsperson_YosyonkeCityVariant3(Actor *self);
-void UpdateRisingSmoke(Model *self);
 void UpdateCandleFlame_Yosyonke(Unit *self);
 void StartOrUpdateSmallEntity(SmallEntity *self);
 void UpdateYosyonkeB_Area0_Story0(StageEventState *state);

@@ -1,16 +1,16 @@
-#include "ps1_libds.h"
+#include "audio_state.h"
+#include "audio_voice_parameters.h"
 #include "libds.h"
 #include "main_disc.h"
+#include "main_disc_fade_callback.h"
+#include "main_disc_queue_dispatch.h"
+#include "main_disc_queue_maintenance.h"
 #include "main_disc_read_callback.h"
 #include "main_disc_state_dispatch.h"
 #include "main_disc_stream_state.h"
-#include "main_state_words.h"
-#include "main_disc_queue_dispatch.h"
-#include "audio_state.h"
-#include "audio_voice_parameters.h"
-#include "main_disc_fade_callback.h"
-#include "main_disc_queue_maintenance.h"
 #include "main_runtime_helpers.h"
+#include "main_state_words.h"
+#include "ps1_libds.h"
 
 /* 0x8001A214 */
 void RunDiscReadState(DiscReadState *record)

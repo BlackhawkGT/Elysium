@@ -1,10 +1,10 @@
+#include "callback_adapters.h"
 #include "entity_helpers.h"
 #include "hangekal.h"
-#include "state_tables.h"
 #include "hangekal_callbacks.h"
-#include "callback_adapters.h"
 #include "reaverbot_functions.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void Hangekal_Variant1_RunAway(Actor *self, HangekalData *data);
 void Hangekal_Init(Actor *self, HangekalData *data);

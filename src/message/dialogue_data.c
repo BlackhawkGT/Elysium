@@ -1,6 +1,6 @@
 #include "dialogue_states.h"
-#include "state_tables.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void TalkToCharacter(DialogueEvent *talk);
 void ShowDialogueText(DialogueEvent *dialogue);

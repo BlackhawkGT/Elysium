@@ -1,7 +1,7 @@
-#include "fingerii_energy_ball.h"
-#include "state_tables.h"
 #include "collision_shape.h"
+#include "fingerii_energy_ball.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void FingeriiEnergyBall_HomeInOnPlayer(SceneObject *self);
 

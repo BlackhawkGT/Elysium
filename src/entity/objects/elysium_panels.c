@@ -1,8 +1,8 @@
+#include "common_entity_dispatchers.h"
 #include "entity.h"
+#include "entity_dispatch.h"
 #include "game_functions.h"
 #include "player.h"
-#include "common_entity_dispatchers.h"
-#include "entity_dispatch.h"
 
 /* 0x800EB254 */
 void ElysiumPanels_Init(Model *self)

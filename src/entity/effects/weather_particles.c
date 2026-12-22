@@ -1,20 +1,20 @@
-#include "ps1_libc.h"
+#include "angles.h"
+#include "camera.h"
+#include "effect_functions.h"
 #include "entity.h"
+#include "entity_dispatch.h"
+#include "entity_pool_updates.h"
+#include "game_functions.h"
+#include "game_globals.h"
+#include "game_macros.h"
+#include "gpu_primitives.h"
+#include "packet_tags.h"
 #include "player.h"
 #include "random.h"
 #include "scalar_types.h"
-#include "weather_particles.h"
-#include "game_globals.h"
-#include "gpu_primitives.h"
-#include "packet_tags.h"
-#include "game_functions.h"
-#include "camera.h"
-#include "angles.h"
-#include "entity_pool_updates.h"
-#include "effect_functions.h"
-#include "game_macros.h"
+#include "ps1_libc.h"
 #include "state_tables.h"
-#include "entity_dispatch.h"
+#include "weather_particles.h"
 
 extern ModelFunc g_weatherParticlesSteps[];
 
@@ -198,4 +198,88 @@ extern ModelFunc g_weatherParticlesStates[];
 void UpdateWeatherParticles(Model *self)
 {
     ENTITY_HANDLER(self, g_weatherParticlesStates, state)(self);
+}
+
+/* 0x800ED810 */
+void WeatherParticles_RandomizeScreenPoint(ShortVector *screenPoint, short depthStep)
+{
+    short random;
+
+    if ((uint16_t)screenPoint->z > 1024) {
+        FIWeatherParticleStarted(); /* frame interpolation */
+        if (depthStep <= 0) {
+            screenPoint->x = (uint16_t)NEXT_RANDOM2() % 360 - 180;
+            screenPoint->y = (uint16_t)NEXT_RANDOM2() % 280;
+            screenPoint->z &= 0x3ff;
+            return;
+        }
+        random = NEXT_RANDOM2();
+        if (random & 1) {
+            screenPoint->x = (uint16_t)NEXT_RANDOM2() % 360 - 180;
+            screenPoint->y = (uint16_t)NEXT_RANDOM2() % 280;
+            screenPoint->z &= 0x3ff;
+            return;
+        }
+        if (random & 0x10) {
+            screenPoint->x = (uint16_t)NEXT_RANDOM2() % 360 - 180;
+            screenPoint->y = (random & 0x40) ? 10 : 270;
+        } else {
+            screenPoint->x = (random & 0x40) ? -170 : 170;
+            screenPoint->y = (uint16_t)NEXT_RANDOM2() % 280;
+        }
+        screenPoint->z = NEXT_RANDOM2() & 0x3ff;
+    } else {
+        if ((uint16_t)screenPoint->y > 280) {
+            FIWeatherParticleStarted(); /* frame interpolation */
+            screenPoint->x = (uint16_t)NEXT_RANDOM2() % 360 - 180;
+            screenPoint->y = (uint16_t)NEXT_RANDOM2() % 280;
+            screenPoint->z = (screenPoint->z + 1536) & 0x3ff;
+            return;
+        }
+        if ((uint16_t)(screenPoint->x + 180) <= 360) {
+            return;
+        }
+        FIWeatherParticleStarted(); /* frame interpolation */
+        random = NEXT_RANDOM2();
+        if (random & 7) {
+            screenPoint->x = (screenPoint->x + 540) % 360 - 180;
+            screenPoint->y = (random >> 3) % 280;
+            return;
+        }
+        screenPoint->y = 10;
+        screenPoint->z = NEXT_RANDOM2() & 0x3ff;
+        screenPoint->x = (random >> 3) % 360 - 180;
+    }
+}
+
+/* 0x800E820C */
+void WeatherParticles_RemoveOffscreenParticles(Model *self)
+{
+    WeatherParticlesWork *work = WEATHER_PARTICLES_WORK(self);
+    uint32_t *particle;
+    int x;
+    int y;
+    int depth;
+    short i;
+    if (work->spawnTimer == 0) {
+        i = 31;
+        do {
+            if (((work->activeMask >> i) & 1) != 0) {
+                particle = &work->packedParticles[i];
+                x = *(uint16_t *)particle & 0x1ff;
+                y = *particle >> 9 & 0x1ff;
+                depth = *particle >> 18 & 0x3ff;
+                if ((uint16_t)(depth - 100) > 924 || (uint16_t)(y - 20) > 240 || (uint16_t)(x - 20) > 320) {
+                    work->activeMask &= ~(1 << i);
+                    work->spawnTimer = (uint16_t)NEXT_RANDOM2() % work->spawnInterval + work->spawnInterval;
+                    if (work->activeMask == 0) {
+                        self->step = 0;
+                    }
+                    return;
+                }
+            }
+        } while (i-- != 0);
+    } else {
+        work->spawnTimer--;
+    }
 }

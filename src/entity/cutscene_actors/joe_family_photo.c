@@ -1,23 +1,25 @@
 #include "angles.h"
-#include "entity.h"
-#include "fixed_point.h"
-#include "game_functions.h"
-#include "scalar_types.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
 #include "drache_ships.h"
 #include "effects_small.h"
+#include "entity.h"
+#include "entity_dispatch.h"
+#include "fixed_point.h"
+#include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "map_piece.h"
 #include "models_misc.h"
 #include "player_position_words.h"
 #include "player_views.h"
+#include "scalar_types.h"
 #include "scene_data.h"
 #include "sera.h"
 #include "stage_data.h"
 #include "world_functions.h"
-#include "entity_dispatch.h"
+
+extern ModelFunc g_joeFamilyPhotoStates[];
 
 /* 0x800EAB9C */
 void JoeFamilyPhoto_Init(Model *self)
@@ -95,10 +97,18 @@ void JoeFamilyPhoto_RunScene(Model *self)
     }
 }
 
-extern ModelFunc g_joeFamilyPhotoStates[];
-
 /* 0x800EAB60 */
 void UpdateJoeFamilyPhoto(Model *self)
 {
     ENTITY_HANDLER(self, g_joeFamilyPhotoStates, state)(self);
+}
+
+/* 0x800EAD8C */
+void JoeFamilyPhoto_DoNothing(Model *self)
+{
+}
+
+/* 0x800EAD94 */
+void JoeFamilyPhoto_DoNothing2(Model *self)
+{
 }

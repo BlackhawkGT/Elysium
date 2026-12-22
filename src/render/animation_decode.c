@@ -1,14 +1,14 @@
-#include "ps1_libgte.h"
 #include "actor_animation_views.h"
 #include "animation_playback.h"
-#include "game_macros.h"
 #include "entity.h"
 #include "game_functions.h"
+#include "game_macros.h"
 #include "model_animation.h"
-#include "player_struct.h"
 #include "model_part_group.h"
 #include "model_part_transform_views.h"
+#include "player_struct.h"
 #include "pose.h"
+#include "ps1_libgte.h"
 
 /* 0x8003F968 */
 void DecodePlayerPose(Player *object, int secondary)

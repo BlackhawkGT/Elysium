@@ -1,9 +1,9 @@
-#include "ps1_libetc.h"
-#include "ps1_libapi.h"
 #include "libapi.h"
 #include "libetc.h"
 #include "main_memory_card_io.h"
 #include "main_memory_card_status.h"
+#include "ps1_libapi.h"
+#include "ps1_libetc.h"
 
 /* 0x800479D0 */
 long ReadMemoryCardFile(char *name, void *buffer, long size)

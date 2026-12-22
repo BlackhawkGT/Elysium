@@ -1,12 +1,12 @@
+#include "area_spawn_scripts.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
-#include "scalar_types.h"
-#include "area_spawn_scripts.h"
 #include "message_ids.h"
-#include "stage_data.h"
 #include "player.h"
+#include "scalar_types.h"
+#include "stage_data.h"
 #include "stage_event_state.h"
 
 /* The first time, spawns only the first entity and starts the scene; after that, spawns the area's entities. */

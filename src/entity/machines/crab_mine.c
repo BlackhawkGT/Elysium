@@ -1,15 +1,15 @@
 #include "crab_mine.h"
+#include "entity.h"
+#include "entity_allocators.h"
 #include "entity_stats.h"
+#include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
-#include "random.h"
-#include "struct_copies.h"
-#include "flag_names.h"
 #include "player.h"
-#include "entity.h"
 #include "player_struct.h"
+#include "random.h"
 #include "sound_names.h"
-#include "entity_allocators.h"
+#include "struct_copies.h"
 
 /* 0x800E71BC */
 void UpdateCrabMine(Model *self)

@@ -1,10 +1,10 @@
-#include "underwater_bubbles.h"
-#include "player_struct.h"
-#include "random.h"
 #include "colors.h"
-#include "packet_tags.h"
 #include "effect_sprite.h"
+#include "packet_tags.h"
+#include "player_struct.h"
 #include "position_math_functions.h"
+#include "random.h"
+#include "underwater_bubbles.h"
 
 /* 0x800F0940 */
 void DrawUnderwaterBubbles(Model *self, PuffCloud *puffs)

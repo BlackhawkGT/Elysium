@@ -1,17 +1,16 @@
-#include "frame_counter.h"
-#include "ps1_libgte.h"
-#include "position_math_functions.h"
 #include "angles.h"
 #include "callbacks_entity.h"
 #include "drache_ships.h"
 #include "drill_bon.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_stats.h"
 #include "entity_views.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
@@ -21,16 +20,22 @@
 #include "glyde_tank_target_cells.h"
 #include "glydes_base_tank.h"
 #include "leopordo_steps.h"
+#include "life_and_energy.h"
 #include "machine_functions.h"
 #include "machine_hit_state_callbacks.h"
+#include "map_piece.h"
+#include "map_piece_views.h"
 #include "menu_data.h"
 #include "minimap_runtime_state.h"
+#include "model_part_transform_views.h"
 #include "model_state_views.h"
 #include "models_misc.h"
+#include "player.h"
 #include "player_position_words.h"
 #include "player_record.h"
 #include "player_struct.h"
 #include "player_views.h"
+#include "position_math_functions.h"
 #include "random.h"
 #include "rising_smoke_work_views.h"
 #include "save_state_views.h"
@@ -40,6 +45,8 @@
 #include "scene_spawn_helpers.h"
 #include "sera.h"
 #include "shop_menu.h"
+#include "ps1_libgte.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_spawn_record_views.h"
 #include "state_tables.h"
@@ -51,8 +58,6 @@
 #include "world_units.h"
 #include "wrapped_weapon_updates.h"
 #include "zimmerman_variant1_steps.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
 
 /* 0x800EFAE4 */
 void GlydeTank_PlayMoveSound(Actor *self, GlydeTankData *data)
@@ -851,13 +856,6 @@ ActorFunc g_glydeTankSteps[8] = { GlydeTank_SetHomeCell,       GlydeTank_FaceTar
                                   GlydeTank_ReturnToHomeCell,  GlydeTank_TurnQuarterFromTarget,
                                   GlydeTank_State1_Step6, GlydeTank_StopWhileRidden };
 
-#include "entity.h"
-#include "game_functions.h"
-#include "game_globals.h"
-#include "map_piece.h"
-#include "map_piece_views.h"
-#include "tanks.h"
-
 /* 0x800EEC34 */
 FloorSpot GlydeTank_GetCellFloorPosition(Actor *self, short *spot, int searchFloor)
 {
@@ -1149,4 +1147,654 @@ void UpdateGlydeTank_GlydesBase(Actor *self)
         }
         QueueCollisionProbe(self, 1, -1, stats->contactDamage | HIT_BODY);
     }
+}
+
+/* 0x800EE5D4 */
+void TurnTowardTargetAngles(Actor *self)
+{
+    GlydeTankData *data = GLYDE_TANK_DATA(self);
+    int turnStep;
+    int delta;
+    turnStep = (short)self->pitchSpeed;
+    delta = ShortestAngleDelta12(self->rotation.pitch, data->groundPitch);
+    if ((uint32_t)(delta + turnStep) <= (uint32_t)(turnStep * 2)) {
+        self->rotation.pitch = data->groundPitch;
+    } else {
+        if (delta > 0) {
+            self->rotation.pitch += (short)self->pitchSpeed;
+        } else {
+            self->rotation.pitch -= (short)self->pitchSpeed;
+        }
+        self->pitchSpeed += (short)self->pitchAcceleration;
+    }
+    turnStep = self->turnSpeed;
+    delta = ShortestAngleDelta12(self->rotation.roll, data->groundRoll);
+    if ((uint32_t)(delta + turnStep) <= (uint32_t)(turnStep * 2)) {
+        self->rotation.roll = data->groundRoll;
+    } else {
+        if (delta > 0) {
+            self->rotation.roll += self->turnSpeed;
+        } else {
+            self->rotation.roll -= self->turnSpeed;
+        }
+        self->turnSpeed += (short)self->turnAcceleration;
+    }
+}
+
+/* 0x800EF380 */
+void GlydeTank_TurnTowardNearestTarget(Actor *self)
+{
+    EntityBody *target;
+    int angle;
+    int delta;
+    int heading;
+    EntityPosition aimPoint = {0}; /* original stack */
+    GlydeTank_FindNearestTarget(self, &target);
+    aimPoint.x.parts.units =
+        (((uint16_t)target->position.components.x.parts.units - (uint16_t)target->previousPosition.x.parts.units) *
+         16) +
+        (uint16_t)target->position.components.x.parts.units;
+    aimPoint.y.parts.units =
+        (((uint16_t)target->position.components.y.parts.units - (uint16_t)target->previousPosition.y.parts.units) * 8) +
+        (uint16_t)target->position.components.y.parts.units;
+    aimPoint.z.parts.units =
+        (((uint16_t)target->position.components.z.parts.units - (uint16_t)target->previousPosition.z.parts.units) *
+         16) +
+        (uint16_t)target->position.components.z.parts.units;
+    angle = GetHeadingTo(&aimPoint, &self->position.coordinates);
+    delta = ShortestAngleDelta12(self->rotation.heading + self->moveHeading, angle);
+    if (delta + 32U > 64) {
+        if (delta > 0) {
+            heading = (uint16_t)self->moveHeading + 32;
+        } else {
+            heading = (uint16_t)self->moveHeading - 32;
+        }
+    } else {
+        heading = ShortestAngleDelta12(self->rotation.heading, angle);
+    }
+    self->moveHeading = heading;
+}
+
+/* 0x800EE3A4 */
+void GlydeTank_GlydesBase_ChaseTarget(Actor *self)
+{
+    GlydeTankData *data;
+    EntityBody *target;
+    int distance;
+    int headingToTarget;
+    signed char timer;
+    data = GLYDE_TANK_DATA(self);
+    distance = GetDistanceToPlayerTarget(self, &target);
+    switch (self->phase) {
+        case 0:
+            self->animation = 0;
+            self->acceleration.z = -8;
+            data->actionFlags = 1;
+            data->moveFlags = (data->moveFlags & 0x3e) | 1;
+            ENTITY_START_PHASE(self, 1);
+            data->attackStage = 0;
+        case 1:
+            headingToTarget = GetHeadingTo(&target->position.coordinates, &self->position.coordinates);
+            if ((unsigned)(ShortestAngleDelta12(self->rotation.heading, headingToTarget) + 768) >= ANGLE_135) {
+                timer = --data->waitTimer;
+                if (timer == 0) {
+                    data->targetHeading = headingToTarget;
+                    data->deathTimer = g_glydesBaseTankTurnRates[NEXT_RANDOM2() & 0xf];
+                    ENTITY_START_PHASE(self, 2);
+                }
+            } else {
+                data->waitTimer = g_glydeTankWaitTimes[NEXT_RANDOM2() & 0xf];
+                if (self->variant != 0) {
+                    ENTITY_START_PHASE(self, 2);
+                }
+            }
+            if (self->variant == 0) {
+                MoveEntityLocal((struct EntityBody *)self, 0, self->velocity.y, self->velocity.z);
+            }
+            break;
+        case 2:
+            if (self->variant == 0) {
+                if (TurnAndMoveTowardHeading(self, 0, (signed char)data->deathTimer) != 0) {
+                    ENTITY_START_PHASE(self, 1);
+                }
+            } else {
+                ENTITY_START_PHASE(self, 3);
+                data->deathTimer = g_glydesBaseTankAimTimes[NEXT_RANDOM2() & 0xf];
+                data->attackStage = 1;
+            }
+            break;
+        case 3:
+            timer = --data->deathTimer;
+            if (timer == 0) {
+                ENTITY_START_PHASE(self, 4);
+                data->deathTimer = (NEXT_RANDOM2() & 0x1f) + 30;
+                data->attackStage = 0;
+            }
+            GlydeTank_UpdateAimState(self);
+            break;
+        case 4:
+            timer = --data->deathTimer;
+            if (timer == 0) {
+                ENTITY_START_PHASE(self, 1);
+            }
+            break;
+    }
+    if (self->variant == 0) {
+        if (ApproachHorizontalSpeed((struct EntityBody *)self, 0) != 0) {
+            self->velocity.z = 0;
+        }
+        GlydeTank_PlayMoveSound(self, data);
+        if (distance < 6000) {
+            self->step = 2;
+            ENTITY_RESET_PHASE(self);
+        }
+    }
+}
+
+/* 0x800EFF38 */
+void GlydeTank_TurnTowardPlayer(Actor *self)
+{
+    EntityBody *target;
+    int angle;
+    int delta;
+    int heading;
+    EntityPosition aimPoint = {0}; /* original stack */
+    GetDistanceToPlayerTarget(self, &target);
+    aimPoint.x.parts.units =
+        (((uint16_t)target->position.components.x.parts.units - (uint16_t)target->previousPosition.x.parts.units) *
+         16) +
+        (uint16_t)target->position.components.x.parts.units;
+    aimPoint.y.parts.units =
+        (((uint16_t)target->position.components.y.parts.units - (uint16_t)target->previousPosition.y.parts.units) * 8) +
+        (uint16_t)target->position.components.y.parts.units;
+    aimPoint.z.parts.units =
+        (((uint16_t)target->position.components.z.parts.units - (uint16_t)target->previousPosition.z.parts.units) *
+         16) +
+        (uint16_t)target->position.components.z.parts.units;
+    angle = GetHeadingTo(&aimPoint, &self->position.coordinates);
+    delta = ShortestAngleDelta12(self->rotation.heading + self->moveHeading, angle);
+    if (delta + 32U > 64) {
+        if (delta > 0) {
+            heading = (uint16_t)self->moveHeading + 32;
+        } else {
+            heading = (uint16_t)self->moveHeading - 32;
+        }
+    } else {
+        heading = ShortestAngleDelta12(self->rotation.heading, angle);
+    }
+    self->moveHeading = heading;
+}
+
+/* 0x800EE8F8 */
+void GlydeTank_GlydesBase_ChasePlayer(Actor *self)
+{
+    GlydeTankData *data;
+    uint32_t random;
+    int distance;
+    EntityBody *target;
+    data = GLYDE_TANK_DATA(self);
+    GetDistanceToPlayerTarget(self, &target);
+    distance = GetDistanceXZ(&target->position.coordinates, &self->position.coordinates);
+    GlydeTank_CheckPlayerAhead(self, distance);
+    if (distance < 5000 || data->attackStage != 0) {
+        GlydeTank_UpdateAimState(self);
+    }
+    if (distance > 5200) {
+        random = NEXT_RANDOM2();
+        data->fireTimer = g_glydesBaseAGlydeTankCooldownTimes[random & 7];
+        self->step = 1;
+        ENTITY_RESET_PHASE(self);
+    }
+    if ((g_frameCounter & 3) == 0 && self->velocity.z <= -224) {
+        GlydeTank_SpawnSmokePuffRing(self);
+    }
+    GlydeTank_PlayMoveSound(self, data);
+}
+
+/* 0x800EF0CC */
+uint32_t GlydeTank_CollideWithAreaZone(Actor *self)
+{
+    GlydeTankData *data = GLYDE_TANK_DATA(self);
+    int areaZone;
+    data->moveEvents &= ~4;
+    if ((data->actionFlags & GLYDE_TANK_IGNORES_AREA_ZONES) == 0) {
+        areaZone = FindAreaZone(&self->position.coordinates);
+        if (areaZone != 0) {
+            CollideEntityWithAreaZone((struct EntityBody *)self, areaZone);
+            data->moveEvents |= 4;
+            return 0xffffffff;
+        }
+    }
+    return 0;
+}
+
+/* 0x800EE3DC */
+void GlydeTank_Defeat(Actor *self)
+{
+    GlydeTankData *data = GLYDE_TANK_DATA(self);
+    signed char timer;
+    Actor *spawnedActor;
+    Model *spawnedModel;
+    int i;
+    int previous;
+    switch (self->phase) {
+        case 0:
+            ENTITY_START_PHASE(self, 1);
+            self->animation = 1;
+            data->deathTimer = 30;
+            CountEnemyDefeat();
+            i = 1;
+            do {
+                spawnedModel = CreateCommonModel();
+                if (spawnedModel != 0) {
+                    spawnedModel->flags = 1;
+                    spawnedModel->type = 8;
+                    spawnedModel->variant = i;
+                    spawnedModel->spawnFlags |= 2;
+                    spawnedModel->position.components.x.parts.units = self->position.components.x.parts.units;
+                    spawnedModel->position.components.y.parts.units = self->position.components.y.parts.units - 96;
+                    spawnedModel->position.components.z.parts.units = self->position.components.z.parts.units;
+                    spawnedModel->spawn.values.spawnValue = 0xc0;
+                    spawnedModel->spawn.values.spawnValue2 = 30;
+                }
+                previous = i;
+                i--;
+            } while (previous != 0);
+            break;
+        case 1:
+            break;
+        default:
+            return;
+    }
+    if ((data->deathTimer & 1) != 0) {
+        self->tint = 0x4214;
+    }
+    timer = data->deathTimer - 1;
+    data->deathTimer = timer;
+    if (timer == 0) {
+        ClearCollisionLinksForOwner(self);
+        spawnedActor = CreateActor();
+        if (spawnedActor != 0) {
+            spawnedActor->flags = 1;
+            spawnedActor->type = 0x2d;
+            spawnedActor->subtype = 0;
+            spawnedActor->variant = 0;
+            spawnedActor->spawnFlags |= 2;
+            spawnedActor->position.components.x.value = self->position.components.x.value;
+            spawnedActor->position.components.z.value = self->position.components.z.value;
+            spawnedActor->position.components.y.parts.units = self->position.components.y.parts.units - 200;
+        }
+        DropPickups(&self->position.coordinates, g_entityStats[self->type]->dropTable);
+        ClearCollisionLinksForOwner(self);
+        RemoveActor(self);
+    }
+}
+
+/* 0x800EF140 */
+void GlydeTank_UpdateMovementPhase(Actor *self)
+{
+    int reached;
+    GlydeTankData *data = GLYDE_TANK_DATA(self);
+    switch (data->moveMode) {
+        case 1:
+            if ((data->moveFlags & TANK_NO_THROTTLE) == 0) {
+                self->acceleration.z = -8;
+                reached = ApproachHorizontalSpeed((struct EntityBody *)self, 224);
+                if (reached != 0) {
+                    self->velocity.z = -224;
+                    data->moveFlags |= TANK_TOP_SPEED_LEVEL;
+                }
+            }
+        case 2:
+            if ((data->moveFlags & TANK_NO_THROTTLE) == 0) {
+                self->acceleration.z = -8;
+            }
+            if (data->groundPitch < -64) {
+                data->moveMode = 3;
+                data->moveFlags &= 0xc1;
+                self->pitchSpeed = 4;
+                self->pitchAcceleration = 2;
+            }
+            if (data->groundPitch > 64) {
+                data->moveMode = 4;
+                data->moveFlags &= 0xc1;
+                self->pitchSpeed = 4;
+                self->pitchAcceleration = 2;
+                return;
+            }
+            break;
+        case 3:
+            if ((data->moveFlags & (TANK_NO_THROTTLE | TANK_TOP_SPEED_CLIMBING)) == 0) {
+                self->acceleration.z = -8;
+                reached = ApproachHorizontalSpeed((struct EntityBody *)self, 288);
+                if (reached != 0) {
+                    self->velocity.z = -288;
+                    data->moveFlags |= TANK_TOP_SPEED_CLIMBING;
+                }
+            }
+            if (data->groundPitch >= 0) {
+                data->moveMode = 1;
+                data->moveFlags |= 2;
+                return;
+            }
+            break;
+        case 4:
+            if ((data->moveFlags & (TANK_NO_THROTTLE | TANK_TOP_SPEED_DESCENDING)) == 0) {
+                self->acceleration.z = -8;
+                reached = ApproachHorizontalSpeed((struct EntityBody *)self, 160);
+                if (reached != 0) {
+                    self->velocity.z = -160;
+                    data->moveFlags |= TANK_TOP_SPEED_DESCENDING;
+                }
+            }
+            if (data->groundPitch <= 0) {
+                data->moveMode = 1;
+                data->moveFlags |= 4;
+            }
+    }
+}
+
+/* 0x800EEF30 */
+void GlydeTank_DefeatAndSetGameFlag(Actor *self)
+{
+    signed char timer;
+    Actor *spawnedActor;
+    Model *spawnedModel;
+    int i;
+    int previous;
+    GlydeTankData *data = GLYDE_TANK_DATA(self);
+    switch (self->phase) {
+        case 0:
+            ENTITY_START_PHASE(self, 1);
+            self->animation = 1;
+            data->deathTimer = 30;
+            CountEnemyDefeat();
+            i = 1;
+            do {
+                spawnedModel = CreateCommonModel();
+                if (spawnedModel != 0) {
+                    spawnedModel->flags = 1;
+                    spawnedModel->type = 8;
+                    spawnedModel->variant = i;
+                    spawnedModel->spawnFlags |= 2;
+                    spawnedModel->position.components.x.parts.units = self->position.components.x.parts.units;
+                    spawnedModel->position.components.y.parts.units = self->position.components.y.parts.units - 96;
+                    spawnedModel->position.components.z.parts.units = self->position.components.z.parts.units;
+                    spawnedModel->spawn.values.spawnValue = 0xc0;
+                    spawnedModel->spawn.values.spawnValue2 = 30;
+                }
+                previous = i;
+                i--;
+            } while (previous != 0);
+            break;
+        case 1:
+            break;
+        default:
+            return;
+    }
+    if ((data->deathTimer & 1) != 0) {
+        self->tint = 0x4214;
+    }
+    timer = data->deathTimer - 1;
+    data->deathTimer = timer;
+    if (timer == 0) {
+        ClearCollisionLinksForOwner(self);
+        spawnedActor = CreateActor();
+        if (spawnedActor != 0) {
+            spawnedActor->flags = 1;
+            spawnedActor->type = 0x2d;
+            spawnedActor->subtype = 0;
+            spawnedActor->variant = 0;
+            spawnedActor->spawnFlags |= 2;
+            spawnedActor->position.components.x.value = self->position.components.x.value;
+            spawnedActor->position.components.z.value = self->position.components.z.value;
+            spawnedActor->position.components.y.parts.units = self->position.components.y.parts.units - 200;
+            spawnedActor->spawn.settings.spawnSetting = 0;
+        }
+        g_glydesBaseEnemiesLeft--;
+        if (g_glydesBaseEnemiesLeft == 0) {
+            if (spawnedActor != 0) {
+                spawnedActor->spawn.settings.spawnSetting = 3;
+            }
+            SetGameFlag(FLAG_GLYDES_BASE_CARD_KEY_3_DROPPED);
+            spawnedModel = CreateStageModel();
+            if (spawnedModel != 0) {
+                spawnedModel->flags = 1;
+                spawnedModel->type = 0x42;
+                spawnedModel->spawnFlags |= 2;
+                spawnedModel->subtype = 0;
+                spawnedModel->variant = 0;
+                spawnedModel->position = self->position;
+                spawnedModel->spawn.settings.spawnSetting = 2;
+                spawnedModel->velocity.z = 0;
+                spawnedModel->position.components.y.parts.units -= 256;
+                spawnedModel->velocity.x = 0;
+                spawnedModel->velocity.y = -512;
+            }
+        }
+        DropPickups(&self->position.coordinates, g_entityStats[self->type]->dropTable);
+        ClearCollisionLinksForOwner(self);
+        RemoveActor(self);
+    }
+}
+
+uint8_t g_glydesBaseTankTurnRates[16] = {
+    16, 24, 16, 32, 16, 24, 16, 32, 16, 24, 16, 32, 16, 24, 16, 32,
+};
+
+/* 0x800EF80C */
+uint8_t *GlydeTank_SpawnObjectFromPart(Actor *self, EntityBody *target, int pitchBias, int targetVisible)
+{
+    SceneObject *shot;
+    short x;
+    short y;
+    int pitchSpread;
+    int headingSpread;
+    PaddedShortVector muzzle;
+    PaddedShortVector muzzleSpot;
+    switch ((GLYDE_TANK_DATA(self)->fireTimer >> 2) & 3) {
+        case 0:
+            x = 5;
+            y = -20;
+            pitchSpread = 10;
+            headingSpread = -20;
+            break;
+        case 1:
+            x = -20;
+            y = -5;
+            pitchSpread = -10;
+            headingSpread = -20;
+            break;
+        case 2:
+            x = -5;
+            y = 20;
+            pitchSpread = -10;
+            headingSpread = 20;
+            break;
+        default:
+            x = 20;
+            y = 5;
+            pitchSpread = 10;
+            headingSpread = 20;
+            break;
+    }
+    muzzleSpot.x = x;
+    muzzleSpot.y = y - 90;
+    muzzleSpot.z = -224;
+    TransformPointByModelPart(self, 1, &muzzleSpot, &muzzle);
+    shot = CreateStageObject();
+    if (shot != 0) {
+        shot->flags = 1;
+        shot->type = 9;
+        shot->variant = 6;
+        shot->spawnFlags |= 2;
+        shot->position.components.x.parts.units = muzzle.x;
+        shot->position.components.y.parts.units = muzzle.y;
+        shot->position.components.z.parts.units = muzzle.z;
+        if (targetVisible != 0) {
+            shot->rotation.pitch = ANGLE_180 - GetPitchTo(&target->position.coordinates, &shot->position.coordinates) -
+                                   pitchBias - (x << (NEXT_RANDOM2() & 1)) - pitchSpread;
+            shot->rotation.heading =
+                self->rotation.heading + self->moveHeading - (y << (NEXT_RANDOM2() & 1)) - headingSpread;
+        } else {
+            shot->rotation.pitch = ANGLE_180 - GetPitchTo(&target->position.coordinates, &shot->position.coordinates) -
+                                   pitchBias - (x << (NEXT_RANDOM2() & 1));
+            shot->rotation.heading = self->rotation.heading + self->moveHeading - (y >> (NEXT_RANDOM2() & 3));
+        }
+        shot->rotation.roll = 0;
+        shot->spawn.values.spawnValue = 0x2d;
+        shot->spawn.values.spawnValue2 = g_entityStats[self->type]->shotDamage;
+    }
+    return (uint8_t *)shot;
+}
+
+/* 0x800EDDA4 */
+void GlydeTank_ChaseNearestTarget(Actor *self)
+{
+    GlydeTankData *data;
+    uint32_t random;
+    int distance;
+    EntityBody *target;
+    data = GLYDE_TANK_DATA(self);
+    GlydeTank_FindNearestTarget(self, &target);
+    distance = GetDistanceXZ(&target->position.coordinates, &self->position.coordinates);
+    GlydeTank_CheckTargetAhead(self, distance);
+    if (distance < 5000 || data->attackStage != 0) {
+        GlydeTank_CountDownRandomTimer(self);
+    }
+    if (distance > 5200) {
+        random = NEXT_RANDOM2();
+        data->fireTimer = g_glydeTankCooldownTimes[random & 7];
+        self->step = 1;
+        ENTITY_RESET_PHASE(self);
+    }
+    if ((g_frameCounter & 3) == 0 && self->velocity.z <= -224) {
+        GlydeTank_SpawnSmokePuffRing(self);
+    }
+    GlydeTank_PlayMoveSound(self, data);
+}
+
+/* 0x800EEE38 */
+int GlydeTank_MoveToCellCenter(Actor *self, int speed, int turnRate)
+{
+    EntityPosition cellCenter = {0}; /* original stack */
+    GlydeTankData *data = GLYDE_TANK_DATA(self);
+    int x;
+    int z;
+    x = data->homeCellX;
+    z = data->homeCellZ;
+    cellCenter.x.parts.units = x * 256 + 128;
+    cellCenter.z.parts.units = z * 256 + 128;
+    data->targetHeading = GetHeadingTo(&cellCenter, &self->position.coordinates);
+    if (speed < 0) {
+        GLYDE_TANK_DATA(self)->moveFlags &= 0x3e;
+    } else {
+        GLYDE_TANK_DATA(self)->moveFlags = (GLYDE_TANK_DATA(self)->moveFlags & 0x3e) | 1;
+    }
+    TurnAndMoveTowardHeading(self, speed, turnRate);
+    x = self->position.components.x.parts.units - cellCenter.x.parts.units;
+    z = self->position.components.z.parts.units - cellCenter.z.parts.units;
+    if (x + 256U < 512 && z + 256U < 512) {
+        return -1;
+    }
+    return 0;
+}
+
+/* 0x800ED820 */
+void GlydeTank_SetHomeCell(Actor *self)
+{
+    GlydeTankData *data = GLYDE_TANK_DATA(self);
+    GlydeTank_InitMotion(self);
+    data->homeCellX = 32;
+    data->homeCellZ = 30;
+    self->step = 1;
+    ENTITY_RESET_PHASE(self);
+}
+
+/* 0x800EE6F8 */
+uint32_t GlydeTank_MoveAndFollowGround(Actor *self)
+{
+    GlydeTankData *data = GLYDE_TANK_DATA(self);
+    short entityFloorHeight;
+    int collisionTest;
+    uint32_t result;
+    data->moveEvents &= ~1;
+    collisionTest = TestEntityMapCollision(self);
+    if (collisionTest < 0) {
+        result = MoveEntityWithMapCollision((struct EntityBody *)self);
+        if ((int)result < 0) {
+            self->position.coordinates = self->previousPosition;
+        }
+        if ((result & 0xf00) != 0) {
+            data->moveEvents |= 1;
+        }
+    }
+    entityFloorHeight = GetEntityFloorHeight(self);
+    self->position.components.y.parts.units = entityFloorHeight + 16;
+    if ((data->actionFlags & 4) == 0) {
+        result = GlydeTank_GetGroundPitch(self, 0);
+        data->groundPitch = (short)result;
+        result = GlydeTank_GetGroundRoll(self, 0);
+        data->groundRoll = (short)result;
+    } else {
+        result = GlydeTank_GetGroundPitch(self, 1);
+        data->groundPitch = (short)result;
+    }
+    return 0;
+}
+
+/* 0x800ED4DC */
+void GlydeTank_Init(Actor *self)
+{
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[8];
+    uint8_t display;
+    GlydeTankData *data = GLYDE_TANK_DATA(self);
+    EntityStats *stats;
+    int attached;
+    int life;
+    self->flags |= ENTITY_VISIBLE;
+    attached = AttachEntityModelDefault(self);
+    if (attached == 0) {
+        ClearCollisionLinksForOwner(self);
+        RemoveActor(self);
+        return;
+    }
+    self->previousAnimation = ANIMATION_NONE;
+    self->animation = 0;
+    self->rotation.pitch = 0;
+    self->rotation.roll = 0;
+    stats = EntityStatsOf(self->type);
+    life = stats->life;
+    *(uint32_t *)&self->velocity = 0;
+    *(uint32_t *)&self->velocity.z = 0;
+    self->rotation.roll = 0;
+    self->rotation.pitch = 0;
+    self->moveHeading = 0;
+    self->collisionShape = g_glydeTankCollisionShape;
+    self->extraCollisionShapes = 0;
+    self->extraCollisionShapeCount = 0;
+    self->airborne = 0;
+    self->onEntity = 0;
+    self->groundEntity = 0;
+    self->entityCollision = 0;
+    self->maxLife = life << 2;
+    self->life = life << 2;
+    ZeroWordRange(&self->data, &self->data.words[7]);
+    data->homeCellX = (uint16_t)self->position.components.x.parts.units >> 8;
+    data->homeCellZ = (uint16_t)self->position.components.z.parts.units >> 8;
+    UpdateMotionVectorState(self);
+    MarkEntityCell(self->index, 2);
+    display = self->parts[2].display;
+    ENTITY_START_STATE(self, 1);
+    self->parts[2].display = display & ~PART_HIDDEN;
+}
+
+/* 0x800F0700 */
+int GetDistanceToPlayerTarget(Actor *self, EntityBody **target)
+{
+    int distanceXZ;
+    *target = (EntityBody *)&g_player;
+    distanceXZ = GetDistanceXZ(&self->position.coordinates, &g_player.position.coordinates);
+    return distanceXZ;
 }

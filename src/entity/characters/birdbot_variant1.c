@@ -1,16 +1,16 @@
-#include "frame_counter.h"
 #include "birdbot.h"
 #include "character_functions.h"
 #include "entity.h"
+#include "entity_animation_functions.h"
 #include "entity_stats.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "model_part_transform_views.h"
 #include "player.h"
 #include "struct_copies.h"
-#include "entity_animation_functions.h"
-#include "model_part_transform_views.h"
 
 /* 0x800E8A68 */
 void UpdateBirdbot_Variant1(Actor *self)

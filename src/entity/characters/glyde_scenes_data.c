@@ -1,9 +1,9 @@
 #include "bola_calls.h"
+#include "collision_shape.h"
+#include "game_functions.h"
 #include "glyde_nino_roof.h"
 #include "state_tables.h"
 #include "teisel_train_scenes.h"
-#include "game_functions.h"
-#include "collision_shape.h"
 
 void Glyde_TrainScenes_RunAction(Actor *self, void *motion, EventScene *scene);
 void Glyde_TrainScenes_Init(Actor *self, void *motion, EventScene *scene);

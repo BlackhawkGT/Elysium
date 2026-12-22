@@ -1,6 +1,6 @@
 #include "entity.h"
-#include "game_functions.h"
 #include "entity_allocators.h"
+#include "game_functions.h"
 
 /* 0x800E8A50 */
 void *GetEntityPositionByHandle(unsigned handle)

@@ -7,17 +7,17 @@
 #include "part_swap_sequence.h"
 #include "state_tables.h"
 #include "collision_shape.h"
+#include "event_scene.h"
 
 extern ActorFunc g_barrellAfterForbiddenIslandStates[];
 extern ActorSceneFunc g_barrellOpeningPart2Variants[];
-extern ActorSceneFunc g_barrellGrampsShipSceneVariants[];
+extern ActorSceneFunc g_barrellSulphurBottomSceneVariants[];
 extern ActorSceneFunc g_barrellAfterGeetzBattleVariants[];
 extern ActorSceneFunc g_barrellSulphurBottomStates[];
 extern ActorSceneFunc g_barrellVariants[];
-extern ActorSceneFunc g_sulphurBottomDeckBarrellVariants[];
 extern ActorSceneFunc g_barrellEndingStates[];
 extern ActorSceneFunc g_barrellEndingSteps[2];
-extern CollisionShape g_barrellGrampsShipSceneCollisionShape;
+extern CollisionShape g_barrellSulphurBottomSceneCollisionShape;
 extern CollisionShape g_barrellAfterGeetzBattleCollisionShape;
 extern uint16_t g_barrellEndingTalkCues[][2];
 extern ActorFunc *g_barrellAfterForbiddenIslandSceneSteps[];
@@ -36,10 +36,9 @@ void Barrell_AfterForbiddenIsland_RunSceneStepAndAnimate(Actor *self);
 void Barrell_AfterForbiddenIsland_StepPartSwap(Actor *self);
 void Barrell_OpeningPart2_SwapParts(Actor *self);
 void Barrell_SwapPartVisibility(Actor *self);
-void Barrell_GrampsShipScene_TalkOnCue2(Actor *self, EventScene *scene);
+void Barrell_SulphurBottomScene_TalkOnCue2(Actor *self, EventScene *scene);
 void Barrell_SulphurBottom_Init(Actor *self, EventScene *scene);
 void Barrell_RunVariant(Actor *self, EventScene *scene);
-void Barrell_SulphurBottomDeck_RunVariant(Actor *self, EventScene *scene);
 void UpdateBarrell_SulphurBottom(Actor *self);
 void Barrell_Ending_SwapParts(Actor *self);
 void SetSceneMotionTrackIndices(PartSwapSequence *trackData, unsigned firstIndex, unsigned secondIndex);

@@ -1,5 +1,5 @@
-#include "state_tables.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void UpdateTheMaster_FirstSpeech(Actor *self, EventScene *scene);
 void UpdateTheMaster_SecondSpeech(Actor *self, EventScene *scene);

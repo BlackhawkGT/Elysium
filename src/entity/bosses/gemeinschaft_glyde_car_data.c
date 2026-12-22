@@ -26,3 +26,8 @@ uint32_t g_glydeCarBreakSounds[4] = {
 int16_t g_glydeCarDebrisSpeeds[8] = {
     768, 352, 832, 256, 896, 224, 928, 400,
 };
+
+/* 0x800FD7C4 */
+int16_t g_glydeCarPart7DebrisSpeeds[8] = {
+    768, 352, 832, 256, 896, 224, 928, 400,
+};

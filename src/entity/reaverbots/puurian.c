@@ -4,6 +4,8 @@
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
 #include "entity_stats.h"
 #include "entity_views.h"
 #include "event_scene.h"
@@ -11,7 +13,6 @@
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
-#include "pose.h"
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
 #include "hit_record.h"
@@ -22,20 +23,21 @@
 #include "player_position_words.h"
 #include "player_struct.h"
 #include "player_views.h"
-#include "puurian_harin_miroc.h"
+#include "pose.h"
 #include "puurian_callbacks.h"
+#include "puurian_harin_miroc.h"
 #include "random.h"
 #include "reaverbot_functions.h"
 #include "scalar_types.h"
 #include "scene_spawn_helpers.h"
 #include "sera.h"
+#include "shop_menu.h"
+#include "sound_names.h"
+#include "stage_data.h"
 #include "state_tables.h"
 #include "world_functions.h"
 #include "world_units.h"
 #include "wrapped_weapon_updates.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
 
 /* 0x800F4734 */
 void Puurian_Init(Actor *self)
@@ -513,4 +515,73 @@ void Puurian_RunStep(Actor *self)
     TransformPointByModelPart(self, 3, &onPart, &partPoint);
     AddHitSphere(&partPoint.x, sideHits, self->index << 24 | (HIT_NO_LOCK_ON | 0x40000e),
                  hitKind | stats->contactDamage);
+}
+
+typedef struct {
+    uint16_t x;
+    uint16_t y;
+    uint16_t z;
+} ShortPoint;
+
+/* 0x800F55E0 */
+void Puurian_SpawnExplosivePodFromMouth(Actor *self, int variant)
+{
+    ShortPoint mouthPoint;
+    int riseJitter;
+    int headingJitter;
+    PuurianData *data;
+    SceneObject *pod;
+    pod = CreateStageObject();
+    if (pod != 0) {
+        data = PUURIAN_DATA(self);
+        GetPointAlongModelPart(self, 1, 16, &mouthPoint);
+        riseJitter = (NEXT_RANDOM2() & 0x1ff) - 256;
+        headingJitter = ((NEXT_RANDOM2() & 0x7f80) >> 6) - 256;
+        pod->flags = 1;
+        pod->type = 0xd;
+        pod->variant = variant;
+        pod->spawnFlags |= 2;
+        pod->position.components.x.parts.units = mouthPoint.x;
+        pod->position.components.y.parts.units = mouthPoint.y;
+        pod->position.components.z.parts.units = mouthPoint.z;
+        pod->rotation.pitch = 0;
+        pod->rotation.heading = (headingJitter + (self->rotation.heading + data->headTurn)) & ANGLE_MASK;
+        pod->rotation.roll = 0;
+        pod->velocity.x = 0;
+        pod->velocity.y = riseJitter + (rcossin_tbl[(data->headPitch & ANGLE_MASK) * 2] * 0x380 >> 12);
+        /* rcossin_tbl holds sine, cosine pairs; this reads the cosine. */
+        pod->velocity.z = (&rcossin_tbl[1])[(data->headPitch & ANGLE_MASK) * 2] * -0x380 >> 12;
+        if ((signed char)self->spawn.settings.spawnSetting3 == 0) {
+            pod->velocity.y += 512;
+        } else if (data->playerDistance > 512) {
+            pod->velocity.y -= 128;
+        }
+        pod->acceleration.x = 0;
+        pod->acceleration.y = 16;
+        pod->acceleration.z = 0;
+        pod->spawn.spawnSettings = 0;
+    }
+}
+
+/* 0x800F57A0 */
+void Puurian_SpawnExplosionAlongPart(Actor *self)
+{
+    short pos[3];
+    Model *model;
+    GetPointAlongModelPart(self, 1, 128, pos);
+    pos[0] += (NEXT_RANDOM2() & 0x7f) - 64;
+    pos[1] += ((NEXT_RANDOM2() & 0x7f0) >> 4) - 64;
+    pos[2] += ((NEXT_RANDOM2() & 0x7f00) >> 8) - 64;
+    model = CreateCommonModel();
+    if (model != 0) {
+        model->flags = 1;
+        model->type = 7;
+        model->variant = 0;
+        model->spawnFlags |= 2;
+        model->position.components.x.parts.units = pos[0];
+        model->position.components.y.parts.units = pos[1];
+        model->position.components.z.parts.units = pos[2];
+        model->spawn.values.spawnValue = 0x40;
+        model->spawn.values.spawnValue2 = 0;
+    }
 }

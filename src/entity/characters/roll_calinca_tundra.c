@@ -1,10 +1,11 @@
-#include "ps1_libgte.h"
 #include "angles.h"
 #include "callbacks_entity.h"
 #include "common_unit_work.h"
+#include "dialogue_event.h"
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_model_parts.h"
 #include "entity_sight_checks.h"
 #include "entity_stats.h"
 #include "event_scene.h"
@@ -18,21 +19,20 @@
 #include "player.h"
 #include "player_struct.h"
 #include "player_views.h"
+#include "pose.h"
+#include "random.h"
 #include "roll.h"
+#include "roll_tundra.h"
+#include "roll_tundra_dialogue.h"
 #include "scalar_types.h"
 #include "scene_entity_functions.h"
+#include "scene_spawn_helpers.h"
+#include "ps1_libgte.h"
 #include "stage_data.h"
 #include "state_tables.h"
-#include "weapon_functions.h"
-#include "roll_tundra_dialogue.h"
-#include "scene_spawn_helpers.h"
-#include "wrapped_weapon_updates.h"
-#include "dialogue_event.h"
-#include "roll_tundra.h"
 #include "struct_copies.h"
-#include "random.h"
-#include "pose.h"
-#include "entity_model_parts.h"
+#include "weapon_functions.h"
+#include "wrapped_weapon_updates.h"
 uint32_t Roll_CalincaTundra_TakeHit();
 uint32_t Roll_MoveWithCollision();
 
@@ -130,6 +130,23 @@ void Roll_CalincaTundra_RunKnockedOutStep(Actor *self)
             self->step = 1;
             ENTITY_RESET_PHASE(self);
         }
+    }
+}
+
+/* 0x800ECFDC */
+void Roll_CalincaTundra_CollapseKnockedOut(Actor *self)
+{
+    RollTundraData *data = ROLL_TUNDRA_DATA(self);
+    switch (self->phase) {
+        case 0:
+            data->behavior = 4;
+            ENTITY_START_PHASE(self, 1);
+        case 1:
+            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
+                self->animation = 15;
+                self->phase = 2;
+                data->behavior &= 0xfb;
+            }
     }
 }
 

@@ -1,9 +1,9 @@
+#include "bouncing_debris_functions.h"
 #include "entity.h"
+#include "entity_animation_functions.h"
 #include "game_functions.h"
 #include "player.h"
-#include "bouncing_debris_functions.h"
 #include "struct_copies.h"
-#include "entity_animation_functions.h"
 
 /* 0x80107EB4 */
 CollisionShape g_bouncingDebrisCollisionShape = { -32, 32, -32, 32, -32, 32 };

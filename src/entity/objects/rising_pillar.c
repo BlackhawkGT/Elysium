@@ -8,6 +8,7 @@
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
 #include "jagd_krabbe.h"
+#include "rising_pillar_states.h"
 #include "scalar_types.h"
 #include "state_tables.h"
 
@@ -73,4 +74,26 @@ void RisingPillar_SlideAndShakeOnCue(Model *self, void *data, EventScene *scene)
         StartCameraShake(CAMERA_SHAKE_FORCE, 3072, 256);
         StartVibration(0x501, 0x1000ac0);
     }
+}
+
+/* 0x800FC4D4 */
+void UpdateRisingPillar(Model *self)
+{
+    void *data = &self->data;
+    if (!self->state) {
+        if (!AttachEntityModelVariant(self, &self->variant)) {
+            RemoveModel(self);
+            return;
+        }
+        ZeroWordRange(data, &self->data.words[3]);
+        self->collisionShape = &g_risingPillarCollisionShape;
+        self->airborne = 0;
+        self->rotation.roll = 0;
+        self->rotation.pitch = 0;
+        self->velocity.z = 0;
+        self->velocity.y = 0;
+        self->velocity.x = 0;
+        ENTITY_START_STATE(self, 1);
+    }
+    g_risingPillarVariants[self->variant](self, data, (EventScene *)&g_eventSceneFlags);
 }

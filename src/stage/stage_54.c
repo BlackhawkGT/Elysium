@@ -1,7 +1,7 @@
-#include "background_layer_data.h"
 #include "angles.h"
 #include "area_transition.h"
 #include "audio_functions.h"
+#include "background_layer_data.h"
 #include "controller.h"
 #include "dialogue_event.h"
 #include "draw_env.h"
@@ -33,16 +33,16 @@
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "ps1_libc.h"
+#include "sound_names.h"
+#include "stage_39.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
-#include "ps1_libc.h"
 #include "units.h"
 #include "world_units.h"
 #include "yosyonke_gallery.h"
-#include "stage_39.h"
-#include "sound_names.h"
 
 /* 0x800E742C */
 void UpdateStage54(void)

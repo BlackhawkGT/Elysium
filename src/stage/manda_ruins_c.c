@@ -1,22 +1,20 @@
-#include "manda_ruins_stage.h"
-#include "message_ids.h"
-#include "stage_loading.h"
-#include "area_camera.h"
-#include "background_layers.h"
-#include "background_layer_sources.h"
-#include "entity_descriptor_creation.h"
-#include "trigger_spawner.h"
 #include "angles.h"
+#include "area_camera.h"
 #include "area_transition.h"
 #include "audio_functions.h"
+#include "background_layer_sources.h"
+#include "background_layers.h"
 #include "controller.h"
 #include "dialogue_event.h"
+#include "effect_functions.h"
 #include "effect_sprite.h"
 #include "effects_small.h"
 #include "entity.h"
 #include "entity_allocation_views.h"
 #include "entity_allocators.h"
+#include "entity_descriptor_creation.h"
 #include "entity_spawn.h"
+#include "entity_variant_dispatch.h"
 #include "entity_views.h"
 #include "event_scene.h"
 #include "event_scene_views.h"
@@ -29,36 +27,42 @@
 #include "item_ids.h"
 #include "items.h"
 #include "main_functions.h"
+#include "main_resource_bits.h"
+#include "main_resource_update_values.h"
+#include "main_resource_updates.h"
+#include "manda_ruins_stage.h"
 #include "map_piece.h"
 #include "menu_functions.h"
 #include "message_functions.h"
+#include "message_ids.h"
 #include "player.h"
 #include "player_functions.h"
 #include "player_position_words.h"
 #include "player_struct.h"
 #include "player_views.h"
 #include "race_state.h"
+#include "random.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
 #include "scene_objects.h"
 #include "shop_tables.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
+#include "stage_loading.h"
+#include "stage_spawner_data.h"
 #include "state_tables.h"
+#include "trigger_spawner.h"
 #include "units.h"
 #include "world_functions.h"
 #include "world_map.h"
 #include "world_units.h"
-#include "random.h"
-#include "stage_spawner_data.h"
-#include "effect_functions.h"
-#include "entity_variant_dispatch.h"
-#include "sound_names.h"
-#include "main_resource_bits.h"
-#include "main_resource_update_values.h"
-#include "main_resource_updates.h"
+
+extern SmallEntityFunc g_mandaRuinsCSpawnerStates[];
+
+extern SmallEntityFunc g_mandaRuinsCSpawnerVariants[];
 
 /* 0x800FF938 */
 void MandaRuinsCSpawner_Init(SmallEntity *self)
@@ -205,15 +209,11 @@ void MandaRuinsCSpawner_SpawnJakkosOnFlags(SmallEntity *self)
     }
 }
 
-extern SmallEntityFunc g_mandaRuinsCSpawnerStates[];
-
 /* 0x800FF8FC */
 void UpdateMandaRuinsCSpawner(SmallEntity *self)
 {
     g_mandaRuinsCSpawnerStates[self->state](self);
 }
-
-extern SmallEntityFunc g_mandaRuinsCSpawnerVariants[];
 
 /* 0x800FF98C */
 void MandaRuinsCSpawner_RunVariant(SmallEntity *self)
@@ -237,4 +237,67 @@ void EnterMandaRuinsC_Area(int mode)
     g_areaZones = 0;
     g_areaDoors = g_mandaRuinsCAreaDoors[g_gameplayState.location.bytes.area];
     SelectSpecialWeaponMode(1);
+}
+
+/* 0x800E7C1C */
+void MandaRuinsC_UnlockAllDoors(StageEventState *state)
+{
+    if (state->step == 0) {
+        ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
+        state->step++;
+    }
+}
+
+/* 0x800E7C64 */
+void MandaRuinsC_UnlockAllDoors2(StageEventState *state)
+{
+    if (state->step == 0) {
+        ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
+        state->step++;
+    }
+}
+
+/* 0x800E7CAC */
+void MandaRuinsC_UnlockAllDoors3(StageEventState *state)
+{
+    if (state->step == 0) {
+        ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
+        state->step++;
+    }
+}
+
+/* 0x800E7CF4 */
+void MandaRuinsC_UnlockAllDoors4(StageEventState *state)
+{
+    if (state->step == 0) {
+        ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
+        state->step++;
+    }
+}
+
+/* 0x800E7D3C */
+void MandaRuinsC_UnlockAllDoors5(StageEventState *state)
+{
+    if (state->step == 0) {
+        ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
+        state->step++;
+    }
+}
+
+/* 0x800E796C */
+void MandaRuinsC_UnlockAllDoors6(StageEventState *state)
+{
+    if (state->step == 0) {
+        ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
+        state->step++;
+    }
+}
+
+/* 0x800E79B4 */
+void MandaRuinsC_UnlockAllDoors7(StageEventState *state)
+{
+    if (state->step == 0) {
+        ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
+        state->step++;
+    }
 }

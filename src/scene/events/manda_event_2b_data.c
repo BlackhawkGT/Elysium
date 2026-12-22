@@ -10,6 +10,7 @@
 #include "player.h"
 #include "quiz.h"
 #include "scalar_types.h"
+#include "scene_event_steps.h"
 #include "scene_script.h"
 #include "state_tables.h"
 
@@ -241,4 +242,15 @@ uint8_t g_quizAnswers[211] = {
 uint16_t g_quizPrizeFlags[2][4] = {
     { 0x445, 0x44A, 0x44B, 0x44C },
     { 0x444, 0x447, 0x448, 0x449 },
+};
+
+void MandaEvent2B_SaveReturnSpotAndStart(EventScene *scene);
+void RunSkippableEventTimeline(EventScene *scene);
+void MandaEvent2B_ReturnPlayerAndFinish(EventScene *scene);
+
+/* 0x800EFFFC */
+EventSceneStepFunc g_mandaEvent2BSteps[] = {
+    MandaEvent2B_SaveReturnSpotAndStart,
+    RunSkippableEventTimeline,
+    MandaEvent2B_ReturnPlayerAndFinish,
 };

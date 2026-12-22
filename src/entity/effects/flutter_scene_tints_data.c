@@ -101,8 +101,3 @@ SpriteKeyframe g_flutterTintKeyframes[5][16] = {
         { 0x00000000, 0, 0, 0, 0, 0, 0, 0, 0 },
     },
 };
-
-/* 0x800F0774 */
-uint16_t g_flutterTintStartValues[6] = {
-    32, 64, 96, 48, 36, 0,
-};

@@ -1,10 +1,10 @@
-#include "state_tables.h"
-#include "tron_story.h"
+#include "collision_shape.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "klaymoor.h"
-#include "collision_shape.h"
 #include "scalar_types.h"
+#include "state_tables.h"
+#include "tron_story.h"
 
 void Klaymoor_TrainScenes_Init(Actor *self, void *data, EventScene *scene);
 void Klaymoor_Pokte_WalkInOnActorTime(Actor *self);
@@ -92,7 +92,7 @@ void Klaymoor_NinoRuins_Variant3_FallAndLand(Actor *self);
 void Klaymoor_NinoRuins_Variant3_PlayCuedAnimation(Actor *self);
 
 /* 0x800FA124 in DAT/ST3501T.BIN */
-ActorFunc g_klaymoorNinoRuinsVariant1States[] = {
+Handler g_klaymoorNinoRuinsVariant1States[] = {
     Klaymoor_NinoRuins_Variant1_Init,
     Klaymoor_NinoRuins_Variant1_PlayAnimationForStep,
 };
@@ -105,7 +105,7 @@ Handler g_klaymoorNinoRuinsVariant2States[] = {
 };
 
 /* 0x800FA144 in DAT/ST3501T.BIN */
-ActorFunc g_klaymoorNinoRuinsVariant3States[] = {
+Handler g_klaymoorNinoRuinsVariant3States[] = {
     Klaymoor_NinoRuins_Variant3_Init,
     Klaymoor_NinoRuins_Variant3_FallAndLand,
     Klaymoor_NinoRuins_Variant3_PlayCuedAnimation,

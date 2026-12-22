@@ -1,4 +1,3 @@
-#include "scene_data.h"
 #include "angles.h"
 #include "effect_sprite.h"
 #include "entity.h"
@@ -11,18 +10,19 @@
 #include "game_macros.h"
 #include "item_ids.h"
 #include "items.h"
+#include "main_resource_updates.h"
+#include "main_video_task.h"
 #include "message_ids.h"
 #include "player.h"
 #include "race_state.h"
 #include "scalar_types.h"
+#include "scene_data.h"
 #include "scene_functions.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
 #include "units.h"
 #include "world_units.h"
-#include "main_resource_updates.h"
-#include "main_video_task.h"
 
 /* 0x800E7910 */
 void RaceCourse_ShowStartMenu(SmallEntity *course)

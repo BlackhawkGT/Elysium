@@ -1,52 +1,110 @@
-#include "dialogue_event.h"
-#include "message_ids.h"
-#include "stage_functions.h"
-#include "stage_props_tables.h"
-#include "event_scene_views.h"
+#include "after_forbidden_props_functions.h"
 #include "angles.h"
 #include "callbacks_entity.h"
+#include "collision_angles.h"
+#include "common_model_functions.h"
+#include "dialogue_event.h"
+#include "effect_functions.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
+#include "entity_dispatch.h"
 #include "entity_stats.h"
+#include "event_scene.h"
+#include "event_scene_views.h"
+#include "explosion_particles.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "flying_ship_dock_lowered.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "hit_record.h"
+#include "icefield_prop_states.h"
+#include "kimotoma_c_prop_steps.h"
+#include "message_ids.h"
 #include "models_props.h"
 #include "packet_tags.h"
+#include "pickup_states.h"
 #include "player.h"
+#include "player_struct.h"
 #include "position_spot.h"
 #include "random.h"
+#include "rotating_ice_blade_functions.h"
 #include "scalar_types.h"
+#include "scene_entity_functions.h"
+#include "sound_names.h"
+#include "stage_event_reset.h"
+#include "stage_functions.h"
+#include "stage_prop_functions.h"
+#include "stage_props_tables.h"
 #include "state_tables.h"
 #include "struct_copies.h"
-#include "after_forbidden_props_functions.h"
-#include "kimotoma_c_prop_steps.h"
-#include "stage_event_reset.h"
-#include "stage_prop_functions.h"
-#include "icefield_prop_states.h"
-#include "yosyonke_prop_states.h"
-#include "hit_record.h"
-#include "effect_functions.h"
-#include "event_scene.h"
-#include "common_model_functions.h"
-#include "player_struct.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "entity_dispatch.h"
-#include "scene_entity_functions.h"
-#include "pickup_states.h"
-#include "explosion_particles.h"
-#include "rotating_ice_blade_functions.h"
-#include <INLINE_C.H>
-#include "flying_ship_dock_lowered.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
 #include "yosyonke_lift_functions.h"
-#include "collision_angles.h"
+#include "yosyonke_prop_states.h"
+#include <INLINE_C.H>
 void PlacePlayerRelativeToModel();
 
+
+/* 0x80105AEC */
+uint8_t g_defensePlatformBPropsModels[4] = { 0, 1, 2, 2 };
+
+/* 0x80105AC4 */
+PositionSpot g_defensePlatformBPropsVariant2LowSpot = { 1510, -2480, 1710, 0 };
+
+/* 0x80105ACC */
+PositionSpot g_defensePlatformBPropsVariant2HighSpot = { 1510, -2480, 1650, 7 };
+
+/* 0x80105AD4 */
+PositionSpot g_defensePlatformBPropsVariant3LowSpot = { 1510, -2480, 110, 0 };
+
+/* 0x80105ADC */
+PositionSpot g_defensePlatformBPropsVariant3HighSpot = { 1510, -2480, 50, 7 };
+
+extern Handler g_defensePlatformAPropsVariants[];
+
+extern ModelFunc g_defensePlatformBPropsVariants[];
+
+extern ModelFunc g_kimotomaEPropsVariants[];
+
+extern ModelFunc g_kimotomaFPropsVariants[];
+
+extern ModelFunc g_openingPart2PropsVariants[];
+
+extern ModelFunc g_defensePlatformBPropsBattleLiftSteps[];
+
+extern ModelFunc g_kitoVillagePropsStates[];
+
+extern ModelFunc g_ruminoaShopPropsStates[];
+
+extern ModelFunc g_stage00PropsStates[];
+
+extern ModelFunc g_yosyonkeBPropsStates[];
+
+extern ModelFunc g_yosyonkeLandingPadPropsStates[];
+
+extern ModelFunc g_kimotomaEPropsStates[];
+
+extern ModelFunc g_ninoHangarPropsStates[];
+
+extern void (*g_flutterBedroomPropsStates[])(Model *self);
+
+extern void (*g_flutterLivingAreaPropsStates[])(Model *self);
+
+extern ModelFunc g_flutterBridgePropsStates[];
+
+extern ModelFunc g_yosyonkeCityPropsStates[];
+
+extern ModelFunc g_ninoRuinsPressurePlateStates[];
+
+extern ModelFunc g_ninoRuinsWeightSwitchStates[];
+
+extern ModelFunc g_ninoHangarPropsVariants[];
+
+extern ModelFunc g_kimotomaFPropsStates[];
 
 /* 0x800EDC88 */
 void UpdateOpeningPart2Props_Stand(Model *self)
@@ -68,14 +126,23 @@ void UpdateOpeningPart2Props_Stand(Model *self)
     }
 }
 
-/* 0x800EBD7C */
-void YosyonkeCityProps_RunLiftState(Model *self)
+/* 0x800F5B10 */
+int DefensePlatformBProps_WaitForInteraction(Model *self)
 {
-    if (!(PROP_DATA(self)->liftFlagsData.propFlags & 4)) {
-        YosyonkeCityProps_UpdateKickedObject(self);
-        return;
+    switch ((signed char)self->spawn.settings.spawnSetting2) {
+        case 0:
+            if (TryPlayerInteractWithModel(self) == 1) {
+                self->spawn.settings.spawnSetting2 = 1;
+                SetGameFlag(0x683);
+                return 1;
+            }
+            break;
+        case 1:
+            return 1;
+        case 2:
+            return 2;
     }
-    YosyonkeCityProps_HoldWhileLifted(self);
+    return 0;
 }
 
 /* 0x800F5E10 */
@@ -85,6 +152,45 @@ void DefensePlatformBProps_BattleLiftWaitAtTop(Model *self)
         self->step = 2;
         ENTITY_RESET_PHASE(self);
     }
+}
+
+/* 0x800F2328 */
+void KimotomaEProps_TakeDamage(Model *self)
+{
+    PropData *hitResult;
+    uint32_t damage;
+    Model *smoke;
+    short center[3];
+    hitResult = PROP_DATA(self);
+    self->tint = ENTITY_TINT_NORMAL;
+    damage = hitResult->hit.flags & HIT_DAMAGE;
+    if (damage != 0) {
+        self->tint = ENTITY_TINT_FLASH;
+        if (AddEntityLife(self, -damage) != 0) {
+            smoke = CreateCommonModel();
+            if (smoke != 0) {
+                smoke->spawnFlags |= 2;
+                smoke->flags = 1;
+                smoke->type = 7;
+                smoke->variant = 0;
+                smoke->position = self->position;
+                smoke->spawn.values.spawnValue = 180;
+                smoke->spawn.values.spawnValue2 = 0;
+                smoke->position.components.y.parts.units -= 160;
+            }
+            ClearCollisionLinksForOwner(self);
+            RemoveModel(self);
+        }
+    }
+    center[0] = self->position.components.x.parts.units;
+    center[1] = self->position.components.y.parts.units - 160;
+    center[2] = self->position.components.z.parts.units;
+    hitResult->hit.flags = 0;
+    hitResult->hit.x = self->previousPosition.x.parts.units;
+    hitResult->hit.z = self->previousPosition.z.parts.units;
+    AddHitSphere(center, &hitResult->hit, (uint32_t)self->index << 24 | (HIT_NO_LOCK_ON | 0x400028),
+                 HIT_NO_DANGER_WARNING | HIT_TOUCH);
+    QueueCollisionProbe(self, 1, -1, 0);
 }
 
 /* 0x800F22E8 */
@@ -124,44 +230,6 @@ void UpdateOpeningPart2Props_Spin(Model *self)
         ENTITY_START_STATE(self, 1);
     }
     self->rotation.heading += 32;
-}
-
-/* 0x800EBC28 */
-void YosyonkeCityProps_ReactToHit(Model *self)
-{
-    ShortVector center;
-    PropData *data = PROP_DATA(self);
-    switch (self->step) {
-        case 0:
-            QueueCollisionProbe(self, 1, -1, 0);
-            if ((data->hit.flags & HIT_KNOCKDOWN) != 0) {
-                PlaySoundAt(SOUND_YOSYONKE_PROP_HIT, &self->position.coordinates);
-                AdjustReputation(-8);
-                data->riderHeightData.timer = 16;
-                self->step++;
-            }
-            data->hit.flags = 0;
-            data->hit.x = self->previousPosition.x.parts.units;
-            data->hit.z = self->previousPosition.z.parts.units;
-            center.x = self->position.components.x.parts.units;
-            center.y = self->position.components.y.parts.units - 32;
-            center.z = self->position.components.z.parts.units;
-            AddHitSphere(&center.x, &data->hit, (uint32_t)self->index << 24 | (HIT_NO_LOCK_ON | 0x400010),
-                         (HIT_NO_DANGER_WARNING | HIT_TOUCH));
-            break;
-        case 1:
-            YosyonkeCityProps_SpawnPuff(self);
-            if (data->riderHeightData.timer == 8) {
-                self->flags &= ~ENTITY_VISIBLE;
-            }
-            data->riderHeightData.timer--;
-            if (data->riderHeightData.timer == 0) {
-                YosyonkeCityProps_SpawnPropBelow(self);
-                self->state++;
-                return;
-            }
-            break;
-    }
 }
 
 /* 0x800F5818 */
@@ -1064,36 +1132,6 @@ void NinoRuinsWeightSwitch_SinkWhenRidden(Model *self)
     }
 }
 
-/* 0x800ED634 */
-void AfterForbiddenIslandProps_SpawnSparkles(Model *self)
-{
-    Unit *effect;
-    effect = CreateStageUnit();
-    if (effect != 0) {
-        effect->flags = 1;
-        effect->type = 0x19;
-        effect->spawnFlags |= SPAWN_LATE_UPDATE;
-        effect->subtype = 2;
-        effect->spawn.spawnerPosition = &self->position.coordinates;
-        effect->position.x = 0;
-        effect->position.y = -448;
-        effect->position.z = 0;
-        *(uint32_t *)g_afterForbiddenIslandPropsData = (uint32_t)(uintptr_t)effect;
-    }
-}
-
-/* 0x800EC86C */
-void KimotomaCProps_CheckLifted(Model *self, PropData *data)
-{
-    int lifted;
-    lifted = TryPlayerLiftEntity(self, 0);
-    if (lifted != 0) {
-        self->step = 2;
-        data->liftFlagsData.lift.liftFlags |= 1;
-        self->onEntity = 0;
-    }
-}
-
 /* 0x800F5974 */
 int LowerStageProp(Model *self)
 {
@@ -1207,47 +1245,6 @@ void UpdatePokteMayorsHomeProps(Model *self)
     g_pokteMayorsHomePropsStates[self->state](self);
 }
 
-/* 0x800ECA7C */
-void YosyonkeCityProps_SpawnPuff(Model *self)
-{
-    short selfZ;
-    unsigned randomBits;
-    Unit *puff;
-    puff = CreateCommonUnit();
-    if (puff != 0) {
-        puff->flags = 1;
-        puff->type = 0;
-        puff->spawnFlags |= 5;
-        puff->variant = 3;
-        randomBits = NEXT_RANDOM2();
-        puff->position.x = (self->position.components.x.parts.units - (randomBits & 0x3f)) + 32;
-        randomBits = NEXT_RANDOM2();
-        puff->position.y = (self->position.components.y.parts.units - ((randomBits & 0x3f00) >> 8)) - 64;
-        randomBits = NEXT_RANDOM2();
-        selfZ = self->position.components.z.parts.units;
-        randomBits >>= 16;
-        puff->position.z = (selfZ - ((uint16_t)randomBits & 0x3f)) + 32;
-        puff->spawn.values.spawnValue = 192;
-    }
-}
-
-/* 0x800ECB6C */
-void YosyonkeCityProps_SpawnPropBelow(Model *self)
-{
-    Model *prop;
-    prop = CreateStageModel();
-    if (prop != 0) {
-        prop->flags = 3;
-        prop->spawnFlags |= 2;
-        prop->type = 1;
-        prop->variant = 1;
-        prop->position.components.x.parts.units = self->position.components.x.parts.units;
-        prop->position.components.y.parts.units = self->position.components.y.parts.units - 16;
-        prop->position.components.z.parts.units = self->position.components.z.parts.units;
-        prop->rotation.heading = self->rotation.heading;
-    }
-}
-
 /* 0x800EBB88 */
 void YosyonkeCityProps_RunVariant(Model *self)
 {
@@ -1299,34 +1296,6 @@ void YosyonkeLandingPadProps_Init(Model *self)
     self->state = 1;
 }
 
-/* 0x800EC9B0 */
-void YosyonkeCityProps_Examine(Model *self)
-{
-    int examined;
-    ShortVector position;
-    switch (self->step) {
-        case 0:
-            examined = IsPlayerExaminingEntity(self);
-            if (examined != 0 && g_dialogueEvent.active == 0) {
-                /* The position is copied, but the dialogue uses its default position. */
-                position.x = self->position.components.x.parts.units;
-                position.y = self->position.components.y.parts.units;
-                position.z = self->position.components.z.parts.units;
-                BeginDialogueAtPosition(0, 0, 0x12, 0, MESSAGE_YOSYONKE_CITY_JUNK_SHOP_SIGN);
-                self->step = 1;
-            }
-            break;
-        case 1:
-            if (g_dialogueEvent.active == 0) {
-                self->step = 0;
-                QueueCollisionProbe(self, 1, -1, 0);
-                return;
-            }
-            break;
-    }
-    QueueCollisionProbe(self, 1, -1, 0);
-}
-
 /* 0x800ED6D8 */
 void YosyonkeLandingPadProps_Examine(Model *self)
 {
@@ -1375,21 +1344,6 @@ void NinoHangarProps_CollideAndDrawShadow(Model *self)
     QueueCollisionProbe(self, 1, 0xffff, 0);
     AddShadow((struct EntityBody *)self, 24, 256, 0);
 }
-
-/* 0x80105AEC */
-uint8_t g_defensePlatformBPropsModels[4] = { 0, 1, 2, 2 };
-
-/* 0x80105AC4 */
-PositionSpot g_defensePlatformBPropsVariant2LowSpot = { 1510, -2480, 1710, 0 };
-
-/* 0x80105ACC */
-PositionSpot g_defensePlatformBPropsVariant2HighSpot = { 1510, -2480, 1650, 7 };
-
-/* 0x80105AD4 */
-PositionSpot g_defensePlatformBPropsVariant3LowSpot = { 1510, -2480, 110, 0 };
-
-/* 0x80105ADC */
-PositionSpot g_defensePlatformBPropsVariant3HighSpot = { 1510, -2480, 50, 7 };
 
 /* 0x800E8574 */
 void PokteMayorsHomeProps_DoNothing(Model *self)
@@ -1463,121 +1417,11 @@ void KitoVillageProps_RunVariant(Model *self)
     }
 }
 
-/* 0x800EBDC0 */
-void YosyonkeCityProps_UpdateKickedObject(Model *self)
-{
-    HeadingVector vector;
-    EntityPosition *position = &self->position.coordinates;
-    PropData *data = PROP_DATA(self);
-    Player *player = &g_player;
-    int value;
-    int collision;
-    self->previousPosition = self->position.coordinates;
-    SAVE_PREVIOUS_FACING(self);
-    self->tint = ENTITY_TINT_NORMAL;
-    value = GetHeadingTo(position, &player->position.coordinates);
-    data->kickHeadingData.soundTimer = value;
-    if ((short)value >= ANGLE_180) {
-        data->kickHeadingData.soundTimer = value - ANGLE_360;
-    }
-    switch (self->step) {
-        case 0:
-            if (data->liftFlagsData.propFlags & 1) {
-                PlaySoundAt(SOUND_YOSYONKE_KICKED_PROP_HIT, position);
-                AdjustReputation(-8);
-                data->liftFlagsData.propFlags |= 2;
-                data->riderHeightData.timer = 10;
-                data->unitData.heading = player->rotation.heading;
-                self->velocity.y = 32;
-                self->velocity.z = 1024;
-                if (g_cameraState.lookPitch > 0) {
-                    self->velocity.y -= g_cameraState.lookPitch;
-                }
-                self->acceleration.z = -8;
-                self->step = 1;
-            }
-            break;
-        case 1:
-            if (--data->riderHeightData.timer == 0) {
-                data->liftFlagsData.propFlags &= ~1;
-                self->step = 0;
-            }
-            break;
-    }
-    self->velocity.y += self->acceleration.y;
-    self->velocity.z += self->acceleration.z;
-    if (self->velocity.z < 0) {
-        self->velocity.z = 0;
-        self->acceleration.z = 0;
-        if (data->liftFlagsData.propFlags & 2) {
-            data->liftFlagsData.propFlags &= ~2;
-        }
-    }
-    MovePositionAtHeading(&self->position.coordinates, data->unitData.heading, 0, -self->velocity.y, -self->velocity.z);
-    if (TestEntityMapCollision(self) < 0) {
-        collision = MoveEntityWithMapCollision((EntityBody *)self);
-        if (collision & COLLISION_WALL) {
-            PlaySoundAt(SOUND_YOSYONKE_KICKED_PROP_HIT, &self->position.coordinates);
-            AdjustReputation(-8);
-            vector.angles.pitch = 0;
-            vector.angles.heading = data->unitData.heading;
-            vector.angles.roll = 0;
-            ReflectAnglesOnCollision(&vector.angles, collision);
-            data->unitData.heading = vector.angles.heading;
-        }
-        if (collision & COLLISION_FLOOR) {
-            self->velocity.y = -self->velocity.y;
-        }
-    }
-    value = GetEntityFloorHeight((EntityBody *)self);
-    if (self->position.components.y.parts.units < value - 24) {
-        self->acceleration.y = -32;
-    } else {
-        self->velocity.y = 0;
-        self->acceleration.y = 0;
-    }
-    if (self->entityCollision != 0) {
-        if (data->liftFlagsData.propFlags & 2) {
-            PlaySoundAt(SOUND_YOSYONKE_KICKED_PROP_HIT, &self->position.coordinates);
-            AdjustReputation(-8);
-        }
-        if (self->entityCollision & (COLLISION_FLOOR | COLLISION_CEILING)) {
-            self->entityCollision &= 0xf0ff;
-        }
-        vector.angles.pitch = 0;
-        vector.angles.heading = data->unitData.heading;
-        vector.angles.roll = 0;
-        ReflectAnglesBySideFlags(&vector.angles, self->entityCollision);
-        data->unitData.heading = vector.angles.heading;
-    } else {
-        QueueCollisionBody(self);
-    }
-    self->entityCollision = 0;
-    value = data->hit.flags;
-    if (value & 0x80000) {
-        data->liftFlagsData.propFlags |= 1;
-    }
-    if (TryPlayerLiftEntity(self, 0) != 0) {
-        data->liftFlagsData.propFlags |= 4;
-    }
-    data->hit.flags = 0;
-    data->hit.x = self->previousPosition.x.parts.units;
-    data->hit.z = self->previousPosition.z.parts.units;
-    vector.point.x = self->position.components.x.parts.units;
-    vector.point.y = self->position.components.y.parts.units;
-    vector.point.z = self->position.components.z.parts.units;
-    AddHitSphere(&vector.point.x, &data->hit, (self->index << 24) | (HIT_NO_LOCK_ON | 0x40000c), HIT_BODY);
-}
-
-extern Handler g_defensePlatformAPropsVariants[];
-
 /* 0x800F6A64 */
 void DefensePlatformAProps_RunVariant(Model *self)
 {
     ENTITY_HANDLER(self, g_defensePlatformAPropsVariants, variant)(self);
 }
-
-extern ModelFunc g_defensePlatformBPropsVariants[];
 
 /* 0x800F5664 */
 void DefensePlatformBProps_RunVariant(Model *self)
@@ -1585,15 +1429,11 @@ void DefensePlatformBProps_RunVariant(Model *self)
     ENTITY_HANDLER(self, g_defensePlatformBPropsVariants, variant)(self);
 }
 
-extern ModelFunc g_kimotomaEPropsVariants[];
-
 /* 0x800F22AC */
 void KimotomaEProps_RunVariant(Model *self)
 {
     ENTITY_HANDLER(self, g_kimotomaEPropsVariants, variant)(self);
 }
-
-extern ModelFunc g_kimotomaFPropsVariants[];
 
 /* JP 0x800F6998; US 0x800F6870 */
 void KimotomaFProps_RunVariant(Model *self)
@@ -1601,15 +1441,11 @@ void KimotomaFProps_RunVariant(Model *self)
     ENTITY_HANDLER(self, g_kimotomaFPropsVariants, variant)(self);
 }
 
-extern ModelFunc g_openingPart2PropsVariants[];
-
 /* 0x800EDC4C */
 void UpdateOpeningPart2Props(Model *self)
 {
     ENTITY_HANDLER(self, g_openingPart2PropsVariants, variant)(self);
 }
-
-extern ModelFunc g_defensePlatformBPropsBattleLiftSteps[];
 
 /* 0x800F5CF4 */
 void DefensePlatformBProps_RunBattleLift(Model *self)
@@ -1617,15 +1453,11 @@ void DefensePlatformBProps_RunBattleLift(Model *self)
     ENTITY_HANDLER(self, g_defensePlatformBPropsBattleLiftSteps, step)(self);
 }
 
-extern ModelFunc g_kitoVillagePropsStates[];
-
 /* 0x800ED7C4 */
 void UpdateKitoVillageProps(Model *self)
 {
     ENTITY_HANDLER(self, g_kitoVillagePropsStates, state)(self);
 }
-
-extern ModelFunc g_ruminoaShopPropsStates[];
 
 /* 0x800E8FD4 */
 void UpdateRuminoaShopProps(Model *self)
@@ -1633,15 +1465,11 @@ void UpdateRuminoaShopProps(Model *self)
     ENTITY_HANDLER(self, g_ruminoaShopPropsStates, state)(self);
 }
 
-extern ModelFunc g_stage00PropsStates[];
-
 /* 0x800EA708 */
 void UpdateStage00Props(Model *self)
 {
     ENTITY_HANDLER(self, g_stage00PropsStates, state)(self);
 }
-
-extern ModelFunc g_yosyonkeBPropsStates[];
 
 /* 0x800EAF4C */
 void UpdateYosyonkeBProps(Model *self)
@@ -1649,15 +1477,11 @@ void UpdateYosyonkeBProps(Model *self)
     ENTITY_HANDLER(self, g_yosyonkeBPropsStates, state)(self);
 }
 
-extern ModelFunc g_yosyonkeLandingPadPropsStates[];
-
 /* 0x800ED600 */
 void UpdateYosyonkeLandingPadProps(Model *self)
 {
     ENTITY_HANDLER(self, g_yosyonkeLandingPadPropsStates, state)(self);
 }
-
-extern ModelFunc g_kimotomaEPropsStates[];
 
 /* 0x800F2168 */
 void UpdateKimotomaEProps(Model *self)
@@ -1670,8 +1494,6 @@ void UpdateKimotomaEProps(Model *self)
     g_kimotomaEPropsStates[self->state](self);
 }
 
-extern ModelFunc g_ninoHangarPropsStates[];
-
 /* 0x800EE9A0 */
 void UpdateNinoHangarProps(Model *self)
 {
@@ -1683,8 +1505,6 @@ void UpdateNinoHangarProps(Model *self)
     g_ninoHangarPropsStates[self->state](self);
 }
 
-extern void (*g_flutterBedroomPropsStates[])(Model *self);
-
 /* 0x800E8984 */
 void UpdateFlutterBedroomProps(Model *self)
 {
@@ -1694,8 +1514,6 @@ void UpdateFlutterBedroomProps(Model *self)
     self->wasOnEntity = self->onEntity;
     g_flutterBedroomPropsStates[self->state](self);
 }
-
-extern void (*g_flutterLivingAreaPropsStates[])(Model *self);
 
 /* 0x800E7914 */
 void UpdateFlutterLivingAreaProps(Model *self)
@@ -1707,15 +1525,11 @@ void UpdateFlutterLivingAreaProps(Model *self)
     g_flutterLivingAreaPropsStates[self->state](self);
 }
 
-extern ModelFunc g_flutterBridgePropsStates[];
-
 /* 0x800EAB0C */
 void UpdateFlutterBridgeProps(Model *self)
 {
     ENTITY_HANDLER(self, g_flutterBridgePropsStates, state)(self);
 }
-
-extern ModelFunc g_yosyonkeCityPropsStates[];
 
 /* 0x800EBA38 */
 void UpdateYosyonkeCityProps(Model *self)
@@ -1723,15 +1537,11 @@ void UpdateYosyonkeCityProps(Model *self)
     ENTITY_HANDLER(self, g_yosyonkeCityPropsStates, state)(self);
 }
 
-extern ModelFunc g_ninoRuinsPressurePlateStates[];
-
 /* 0x800EF630 */
 void UpdateNinoRuinsPressurePlate(Model *self)
 {
     ENTITY_HANDLER(self, g_ninoRuinsPressurePlateStates, state)(self);
 }
-
-extern ModelFunc g_ninoRuinsWeightSwitchStates[];
 
 /* 0x800F0D84 */
 void UpdateNinoRuinsWeightSwitch(Model *self)
@@ -1739,15 +1549,11 @@ void UpdateNinoRuinsWeightSwitch(Model *self)
     ENTITY_HANDLER(self, g_ninoRuinsWeightSwitchStates, state)(self);
 }
 
-extern ModelFunc g_ninoHangarPropsVariants[];
-
 /* 0x800EEB00 */
 void NinoHangarProps_RunVariant(Model *self)
 {
     ENTITY_HANDLER(self, g_ninoHangarPropsVariants, variant)(self);
 }
-
-extern ModelFunc g_kimotomaFPropsStates[];
 
 /* 0x800F6844 */
 void UpdateKimotomaFProps(Model *self)
@@ -1758,4 +1564,134 @@ void UpdateKimotomaFProps(Model *self)
     SAVE_PREVIOUS_FACING(self);
     self->wasAirborne = self->airborne;
     g_kimotomaFPropsStates[self->state](self);
+}
+
+/* 0x800F5BA0 */
+uint32_t StageProps_CarryPlayerOrJohnny(Model *self, PropData *data)
+{
+    Actor *actor;
+    short y;
+    ResidualVector ahead;
+    switch ((signed char)self->spawn.settings.spawnSetting2) {
+        case 1:
+            if (TryPlayerInteractWithModel(self) == 2) {
+                PlacePlayerRelativeToModel(self, 0, 0, 0, 88);
+                data->riderHeightData.timer = g_playerPosY.parts.units;
+                return 1;
+            }
+            self->spawn.settings.spawnSetting2 = 0;
+            break;
+        case 2:
+            actor = &g_actors[(signed char)self->spawn.settings.spawnSetting3 - ACTOR_FIRST_INDEX];
+            if ((actor->flags & ENTITY_ACTIVE) != 0 && actor->type == 0x3d) {
+                ahead = MakeHeadingVectorXZ(self->rotation.heading, 44);
+                actor->position.components.x.parts.units = self->position.components.x.parts.units + ahead.x;
+                actor->position.components.y.parts.units = self->position.components.y.parts.units + 220;
+                actor->position.components.z.parts.units = self->position.components.z.parts.units + ahead.z;
+                actor->rotation.heading = self->rotation.heading + ANGLE_180;
+                data->riderHeightData.timer = actor->position.components.y.parts.units;
+                return 1;
+            }
+            break;
+    }
+    return 0;
+}
+
+/* 0x800ECAA8 */
+void StageProps_Explode(Model *self)
+{
+    Model *explosion;
+    explosion = CreateCommonModel();
+    if (explosion != 0) {
+        explosion->flags = 1;
+        explosion->type = 7;
+        explosion->subtype = 0;
+        explosion->variant = 0;
+        explosion->spawnFlags |= 2;
+        explosion->position = self->position;
+        explosion->position.components.y.parts.units = self->position.components.y.parts.units - 90;
+        explosion->spawn.values.spawnValue = 256;
+        explosion->spawn.values.spawnValue2 = g_entityVariantStats[self->type]->attackDamage;
+    }
+    ClearCollisionLinksForOwner(self);
+    RemoveModel(self);
+}
+
+/* 0x800EA7D0 */
+void StageProps_DoNothing(Model *self)
+{
+}
+
+/* 0x800EA7D8 */
+void StageProps_DoNothing2(Model *self)
+{
+}
+
+/* 0x800EAB9C */
+void StageProps_DoNothing3(Model *self)
+{
+}
+
+/* 0x800E907C */
+void RuminoaShopProps_RunVariant(Model *self)
+{
+    self->previousPosition = self->position.coordinates;
+    SAVE_PREVIOUS_FACING(self);
+    self->tint = ENTITY_TINT_NORMAL;
+    switch (self->variant) {
+        case 0:
+            self->rotation.heading += 16;
+            if (self->rotation.heading >= ANGLE_180) {
+                self->rotation.heading -= ANGLE_360;
+            }
+            break;
+        case 1:
+            if (self->velocity.x > 0) {
+                if (self->position.components.z.parts.units > 272) {
+                    self->velocity.x = -8;
+                }
+            } else {
+                if (self->position.components.z.parts.units < -272) {
+                    self->velocity.x = 8;
+                }
+            }
+            MoveEntityLocal((struct EntityBody *)self, self->velocity.x, 0, 0);
+            self->travelHeadingData.wavePhase++;
+            if (self->travelHeadingData.wavePhase >= 256) {
+                self->travelHeadingData.wavePhase = 0;
+            }
+            self->position.components.y.value += rcossin_tbl[(self->travelHeadingData.wavePhase * 0x20) & 0x1fe0] * 8;
+            break;
+    }
+    QueueCollisionProbe(self, 1, -1, 0);
+}
+
+/* 0x800EAFCC */
+void YosyonkeBProps_SlideUntilCueTime(Model *self)
+{
+    EventScene *scene = &g_eventScene;
+    if (self->variant == 0 && self->step == 0) {
+        MoveEntityLocal((struct EntityBody *)self, 128, 0, 0);
+        if (scene->cueTime == 45) {
+            self->step = 1;
+        }
+    }
+}
+
+/* 0x800F6508 */
+void IcefieldProps_SpinAndBob(Model *self)
+{
+    short bob;
+    ResidualVector *center = &g_workPoint.parts;
+    PropData *data = PROP_DATA(self);
+    self->rotation.heading += 10;
+    bob = g_sinTable64[g_frameCounter & 0x3f];
+    self->position.components.y.value = bob << 9;
+    self->position.components.y.value += data->liftFlagsData.propFlags << 16;
+    *(uint32_t *)data = 0;
+    center->x = self->position.components.x.parts.units;
+    center->y = self->position.components.y.parts.units - 448;
+    center->z = self->position.components.z.parts.units;
+    AddHitSphere(&center->x, &data->hit, (uint32_t)self->index << 24 | (HIT_NO_LOCK_ON | 0x400067),
+                 HIT_NO_DANGER_WARNING | HIT_ARMOR | HIT_KNOCKDOWN | 0xff000000);
 }

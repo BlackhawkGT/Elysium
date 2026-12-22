@@ -2,72 +2,71 @@
 #include "callbacks.h"
 #include "callbacks_entity.h"
 #include "common_unit_work.h"
+#include "damaging_particle_work.h"
 #include "drache_ships.h"
+#include "drill_bon.h"
 #include "effect_functions.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_helpers.h"
+#include "entity_state_dispatch.h"
 #include "entity_stats.h"
 #include "entity_views.h"
 #include "event_scene.h"
 #include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
+#include "galgalfummi_bubble.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "gas_cloud_states.h"
 #include "geetz_wingtip_trail_work.h"
 #include "hit_record.h"
+#include "long_vector_views.h"
 #include "main_resource_sound_dispatch.h"
 #include "map_piece.h"
+#include "menu_data.h"
+#include "minimap_runtime_state.h"
+#include "object_functions.h"
 #include "packet_tags.h"
 #include "player.h"
+#include "player_position_words.h"
 #include "player_record.h"
+#include "player_struct.h"
+#include "player_views.h"
+#include "position_math_functions.h"
+#include "random.h"
 #include "scalar_types.h"
+#include "scene_data.h"
 #include "scene_entity_functions.h"
 #include "scene_objects.h"
+#include "sera.h"
+#include "shop_menu.h"
+#include "sound_names.h"
+#include "stage_data.h"
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "weapon_functions.h"
-#include "entity_state_dispatch.h"
-#include "long_vector_views.h"
-#include "menu_data.h"
-#include "minimap_runtime_state.h"
-#include "player_position_words.h"
-#include "player_views.h"
-#include "position_math_functions.h"
-#include "scene_data.h"
-#include "sera.h"
-#include "shop_menu.h"
-#include "stage_data.h"
+#include "wojigairon_shot_collision.h"
+#include "wojigairon_trail_work.h"
 #include "world_functions.h"
-#include "galgalfummi_bubble.h"
-#include "player_struct.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
+#include "world_units.h"
 
 /* 0x80104D30 */
 CollisionShape g_straightBulletCollisionShape = { -8, 8, -8, 8, -8, 8 };
 
-/* 0x800F8500 */
-void WojigaironShot_SpawnImpactTrail(SceneObject *self)
-{
-    SceneObject *object = CreateStageObject();
-    if (object) {
-        object->flags = 1;
-        object->type = 0xf;
-        object->spawnFlags |= 2;
-        object->subtype = 0;
-        object->variant = 1;
-        object->statsRow = 0;
-        self->rotation.roll = 0;
-        object->rotation.pitch = 0;
-        object->rotation.heading = self->rotation.heading;
-        object->position.components.x.value = self->position.components.x.value;
-        object->position.components.y.value = self->position.components.y.value;
-        object->position.components.z.value = self->position.components.z.value;
-    }
-}
+extern SceneObjectFunc g_damagingParticlesStates[];
+
+extern SceneObjectFunc g_bolaShotStates[];
+
+/* 0x80106E74 */
+CollisionShape g_galgalfummiBubbleCollisionShape = { -8, 8, -8, 8, -8, 8 };
+
+/* 0x80100EE4 */
+CollisionShape g_wojigaironShotCollisionShape = { -64, 64, -64, 64, -64, 64 };
 
 /* 0x800FDBE0 */
 void UpdateGalgalfummiBubble(SceneObject *self)
@@ -78,23 +77,98 @@ void UpdateGalgalfummiBubble(SceneObject *self)
     self->position.components.y.parts.units += 256;
 }
 
-/* 0x800FD36C */
-int GasCloud_Init(SceneObject *self, GasCloudData *data)
+/* 0x800F2544 */
+void UpdateDamagingParticles(SceneObject *self)
 {
-    self->velocity.z = -512;
-    self->flags &= ~ENTITY_VISIBLE;
-    self->engineFlags |= ENGINE_KEEP_ON_AREA_CHANGE;
-    SCENE_OBJECT_DATA(self)->velocity.xy = 0;
-    self->velocity.z = -512;
-    *(NeighborPosition *)&self->previousPosition = *(NeighborPosition *)&self->position;
-    MovePositionByRotation(&self->previousPosition, &self->rotation, 0, 0, -self->velocity.z * 2);
-    self->collisionShape = &g_gasCloudCollisionShape;
-    self->entityCollision = 0;
-    PlaySoundAt(SOUND_GAS_CLOUD, &self->position.coordinates);
-    data->hit.flags = 0;
-    data->age = 0;
-    ++self->state;
-    return 0;
+    DamagingParticleWork *data = (DamagingParticleWork *)&self->matrix;
+    DamagingParticle *particle;
+    EffectSprite *packet;
+    unsigned int k;
+    int turnAmount;
+    int verticalSpeed;
+    uint32_t left;
+    uint32_t right;
+    uint32_t shade;
+    int textureTop = 0x40;
+    int textureBottom = 0x5f;
+    switch (self->step) {
+        case 0:
+            particle = &data->particles[data->activeCount++];
+            particle->state = 1;
+            particle->position.x = self->position.components.x.parts.units;
+            particle->position.y = self->position.components.y.parts.units;
+            particle->position.z = self->position.components.z.parts.units;
+            particle->heading = self->rotation.heading;
+            particle->size = 16;
+            particle->textureU = 0;
+            particle->shade = 240;
+            particle->verticalSpeed = -16;
+            particle->forwardSpeed = -512;
+            if (data->activeCount == 3) {
+                self->step = 1;
+            }
+            break;
+        case 1:
+            if (data->activeCount == 0) {
+                RemoveObject(self);
+                return;
+            }
+            break;
+    }
+    particle = data->particles;
+    packet = (EffectSprite *)g_nextEffectPacket;
+    k = 2;
+    do {
+        if (particle->state != 0) {
+            if (particle->size > 96) {
+                particle->verticalSpeed += 16;
+                particle->forwardSpeed += 4;
+            }
+            if (particle->size > 64 && particle->shade > 23) {
+                particle->shade -= 24;
+            }
+            if (particle->state == 1 && (particle->hit.flags & HIT_BODY)) {
+                turnAmount = (NEXT_RANDOM2() & 0xf) * 4 + 512;
+                particle->heading += turnAmount * ((NEXT_RANDOM2() & 2) - 1);
+                verticalSpeed = (NEXT_RANDOM2() & 0xf) * 4 + 192;
+                particle->verticalSpeed = verticalSpeed * g_particleDriftDirections[NEXT_RANDOM2() & 3];
+                particle->state = 2;
+            }
+            MoveShortPositionAtHeading(&particle->position.x, particle->heading, 0, particle->verticalSpeed,
+                                       particle->forwardSpeed);
+            if ((particle->size += 8) > 128) {
+                particle->state = 0;
+                data->activeCount--;
+                particle++;
+                continue;
+            }
+            particle->hit.flags = 0;
+            particle->hit.x = self->position.components.x.parts.units;
+            particle->hit.z = self->position.components.z.parts.units;
+            if (particle->state == 1) {
+                AddHitSphere(&particle->position.x, &particle->hit,
+                             ((uint32_t)self->index << 24) | HIT_ARMOR | (particle->size >> 2), HIT_TOUCH | HIT_WATER);
+            }
+            shade = particle->shade;
+            left = particle->textureU;
+            right = left + 31;
+            particle->textureU += 0x20;
+            shade = shade | shade << 8 | shade << 16;
+            packet->colorCode = shade | 0x2e000000;
+            packet->xy = ((uint32_t)(uint16_t)particle->position.y << 16) | (uint16_t)particle->position.x;
+            packet->z = (uint16_t)particle->position.z;
+            packet->uv0Clut = (textureTop << 8) | 0x7c920000 | left;
+            packet->uv1Tpage = (textureTop << 8) | 0x2f0000 | right;
+            packet->uv2 = (textureBottom << 8) | left;
+            packet->uv3 = (textureBottom << 8) | right;
+            packet->sizeAngle = particle->size;
+            packet->x3y3 = 0;
+            FIEffectPlace(packet, (int)(particle - data->particles), 0); /* frame interpolation */
+            packet++;
+        }
+        particle++;
+    } while (k-- > 0);
+    g_nextEffectPacket = (uint32_t *)packet;
 }
 
 /* 0x800F24D0 */
@@ -114,6 +188,81 @@ void DamagingParticles_Init(SceneObject *self)
     ZeroWordRange(&self->matrix, &self->data.words[7]);
     ENTITY_START_STATE(self, 1);
     UpdateDamagingParticles(self);
+}
+
+/* 0x800F1C90 */
+void BazookaRocket_FlyAndHit(SceneObject *self)
+{
+    EntityStats *stats;
+    BazookaRocketData *data;
+    Unit *smoke;
+    int hit, texU, texRight;
+    uint32_t *packet;
+    PaddedPoint a, b;
+    data = BAZOOKA_ROCKET_DATA(self);
+    stats = &g_entityStats[0x2d][1];
+    MoveEntityLocal((EntityBody *)self, 0, self->velocity.y, -768);
+    self->velocity.y += 4;
+    hit = TestEntityMapCollision(self);
+    if (hit < 0 || --data->lifetime == 0 || (data->hit.flags & (HIT_TOUCH | HIT_BODY))) {
+        AllocateAuxRuntimeRecord(2, self->position.components.x.parts.units, self->position.components.y.parts.units,
+                                 self->position.components.z.parts.units);
+        if (hit < 0)
+            QueueMapPieceHit(hit, stats->attackDamage);
+        RemoveObject(self);
+        return;
+    }
+    a.x = self->position.components.x.parts.units;
+    a.y = self->position.components.y.parts.units;
+    a.z = self->position.components.z.parts.units;
+    b.x = self->previousPosition.x.parts.units;
+    b.y = self->previousPosition.y.parts.units;
+    b.z = self->previousPosition.z.parts.units;
+    data->hit.flags = 0;
+    data->hit.x = self->previousPosition.x.parts.units;
+    data->hit.z = self->previousPosition.z.parts.units;
+    AddHitCapsule(&a.x, 5, &b.x, 5, &data->hit, (uint32_t)self->index << 24 | 0x601000, stats->attackDamage | 0x180000);
+    packet = g_nextEffectPacket;
+    packet[1] = 0x2c808080;
+    packet[2] = ((uint32_t)(uint16_t)self->position.components.y.parts.units << 16) |
+                (self->position.components.x.parts.units & 0xffff);
+    packet[4] = self->position.components.z.parts.units & 0xffff;
+    packet[3] = 0x7c1180e0;
+    packet[5] = 0x2f80ff;
+    packet[7] = 0x9fe0;
+    packet[9] = 0x9fff;
+    packet[6] = 0x10;
+    packet[8] = 0;
+    packet += 10;
+    texU = data->frame << 5;
+    texRight = texU + 0x9f;
+    a.x = (self->previousPosition.x.parts.units - self->position.components.x.parts.units) >> 1;
+    a.y = (self->previousPosition.y.parts.units - self->position.components.y.parts.units) >> 1;
+    a.z = (self->previousPosition.z.parts.units - self->position.components.z.parts.units) >> 1;
+    b.x = self->position.components.x.parts.units + a.x;
+    b.y = self->position.components.y.parts.units + a.y;
+    b.z = self->position.components.z.parts.units + a.z;
+    packet[1] = 0x2e808080;
+    packet[2] = ((uint32_t)(uint16_t)b.y << 16) | (b.x & 0xffff);
+    packet[4] = b.z & 0xffff;
+    packet[3] = (texU + 0x80) | 0x7d13e000;
+    packet[5] = texRight | 0x2fe000;
+    packet[7] = (texU + 0x80) | 0xff00;
+    packet[9] = texRight | 0xff00;
+    packet[6] = 0x20;
+    packet[8] = 0;
+    data->frame = (data->frame + 1) & 3;
+    g_nextEffectPacket = packet + 10;
+
+    smoke = CreateCommonUnit();
+    if (smoke != 0) {
+        smoke->flags = 3;
+        smoke->type = 0;
+        smoke->variant = 8;
+        smoke->spawnFlags |= 2;
+        *(PaddedPoint *)&smoke->position = b;
+        smoke->spawn.values.spawnValue = 40;
+    }
 }
 
 /* 0x800F1BF4 */
@@ -235,67 +384,6 @@ void ExplosivePod_Burst(SceneObject *self)
     RemoveObject(self);
 }
 
-/* 0x800EE334 */
-void MatrixBatteryShell_ExplodeOnImpact(SceneObject *self)
-{
-    Model *spawnedModel;
-    SceneObject *spawnedObject;
-    spawnedModel = CreateCommonModel();
-    if (spawnedModel != 0) {
-        spawnedModel->flags = 1;
-        spawnedModel->spawnFlags |= 2;
-        spawnedModel->type = 7;
-        spawnedModel->variant = 0;
-        spawnedModel->position = self->position;
-        spawnedModel->spawn.values.spawnValue = 256;
-        spawnedModel->spawn.values.spawnValue2 = 16;
-    }
-    spawnedObject = CreateStageObject();
-    if (spawnedObject != 0) {
-        spawnedObject->flags = 1;
-        spawnedObject->type = 3;
-        spawnedObject->variant = 6;
-        spawnedObject->spawn.settings.spawnSetting = 1;
-        spawnedObject->spawn.settings.spawnSetting2 = 0;
-        spawnedObject->spawnFlags |= 2;
-        spawnedObject->position = self->position;
-    }
-    spawnedObject = CreateStageObject();
-    if (spawnedObject != 0) {
-        spawnedObject->flags = 1;
-        spawnedObject->type = 3;
-        spawnedObject->spawnFlags |= 2;
-        spawnedObject->variant = 6;
-        spawnedObject->spawn.settings.spawnSetting = 1;
-        spawnedObject->spawn.settings.spawnSetting2 = 1;
-        spawnedObject->position = self->position;
-    }
-    RemoveObject(self);
-}
-
-/* 0x800EE458 */
-int MatrixBatteryShell_MoveWithCollision(SceneObject *self)
-{
-    int result = 0;
-    if (TestEntityMapCollision(self) < 0) {
-        result = MoveEntityWithMapCollision((EntityBody *)self);
-        if (result < 0)
-            self->position.coordinates = self->previousPosition;
-    }
-    self->mapCollision = result;
-    return result;
-}
-
-/* 0x800EDE6C */
-void UpdateMatrixBatteryShell(SceneObject *self)
-{
-    self->previousPosition = self->position.coordinates;
-    SCENE_OBJECT_DATA(self)->facing.previous = SCENE_OBJECT_DATA(self)->facing.current;
-    self->wasAirborne = self->airborne;
-    self->wasOnEntity = self->onEntity;
-    g_matrixBatteryShellStates[self->state](self);
-}
-
 /* 0x800F1B78 */
 void UpdateBazookaRocket(SceneObject *self)
 {
@@ -319,46 +407,6 @@ int MoveAndReportWallFloorHits(SceneObject *self)
             result |= 2;
     }
     return result;
-}
-
-/* 0x800EE4C0 */
-Model *MatrixBatteryShell_SpawnAttachedSmokeTrail(void *owner)
-{
-    Model *model = CreateCommonModel();
-    if (model) {
-        model->flags = 1;
-        model->type = 6;
-        model->spawnFlags |= SPAWN_LATE_UPDATE;
-        model->variant = 3;
-        model->spawn.owner = owner;
-    }
-    return model;
-}
-
-/* 0x800F21B4 */
-void MatrixBatteryShell_DrawFlameLayers(SceneObject *self)
-{
-    MatrixBatteryShellData *data = MATRIX_BATTERY_SHELL_DATA(self);
-    uint16_t size = data->size;
-    MatrixBatteryShell_AddFlameSprite(self, 0, size - (size >> 1), 0xf0000000, 0x22007f7f);
-    size = data->size;
-    MatrixBatteryShell_AddFlameSprite(self, size - (size >> 2), size - (size >> 1), 0xf0000000, 0x22003f7f);
-    size = data->size;
-    MatrixBatteryShell_AddFlameSprite(self, size, size - (size >> 2), 0xf0000000, 0x2200007f);
-}
-
-/* 0x800F2254 */
-void MatrixBatteryShell_AddFlameSprite(SceneObject *self, uint32_t width, int height, uint32_t color, uint32_t command)
-{
-    uint32_t *packet = g_nextEffectPacket;
-    packet[1] = color;
-    packet[3] = command;
-    packet[2] =
-        *(uint16_t *)&self->position.components.x.parts.units | (uint32_t)self->position.components.y.parts.units << 16;
-    packet[4] = *(uint16_t *)&self->position.components.z.parts.units | 0x10000;
-    packet[0] = 0x4000;
-    packet[5] = width | (uint32_t)height << 16;
-    g_nextEffectPacket = packet + 6;
 }
 
 /* 0x800F8E54 */
@@ -424,51 +472,6 @@ void UpdateStraightBullet(SceneObject *self)
 void UpdateExplosivePod(SceneObject *self)
 {
     ENTITY_HANDLER(self, g_explosivePodStates, state)(self);
-}
-
-/* 0x800EE200 */
-void MatrixBatteryShell_ExplodeAlongPath(SceneObject *self)
-{
-    /* Dead code - this stack space is never used. */
-    uint8_t unused[8];
-    int framesLeft;
-    Model *explosion;
-    uint8_t spawnFlags;
-    MatrixBatteryShellData *data;
-    data = MATRIX_BATTERY_SHELL_DATA(self);
-    if (self->step == 0) {
-        data->frames = 3;
-        self->velocity.z = (uint32_t)(uint16_t)self->velocity.z << 2;
-        if ((self->mapCollision & COLLISION_WALL) != 0) {
-            self->velocity.z = 0;
-        }
-        data->size = 320;
-        self->step = 1;
-        self->flags ^= ENTITY_VISIBLE;
-    }
-    explosion = CreateCommonModel();
-    if (explosion != 0) {
-        spawnFlags = explosion->spawnFlags;
-        explosion->flags = 1;
-        explosion->type = 7;
-        explosion->variant = 0;
-        explosion->spawnFlags = spawnFlags | 2;
-        explosion->position = self->position;
-        explosion->spawn.values.spawnValue = data->size;
-        explosion->spawn.values.spawnValue2 = 64;
-    }
-    MoveEntityLocal((EntityBody *)self, 0, self->velocity.y, self->velocity.z);
-    MatrixBatteryShell_MoveWithCollision(self);
-    if (self->position.components.y.value < self->previousPosition.y.value) {
-        self->velocity.y = 0;
-        self->velocity.z = 0;
-    }
-    data->size -= 80;
-    framesLeft = data->frames - 1;
-    data->frames = framesLeft;
-    if ((signed char)framesLeft == 0) {
-        RemoveObject(self);
-    }
 }
 
 /* 0x800FB5C8 */
@@ -728,8 +731,6 @@ void BolaShot_SpinThenBounceOff(SceneObject *self)
     }
 }
 
-extern SceneObjectFunc g_damagingParticlesStates[];
-
 /* 0x800F2454 */
 void DamagingParticles_RunState(SceneObject *self)
 {
@@ -739,8 +740,6 @@ void DamagingParticles_RunState(SceneObject *self)
     g_damagingParticlesStates[self->state](self);
 }
 
-extern SceneObjectFunc g_bolaShotStates[];
-
 /* 0x800FD1E4 */
 void UpdateBolaShot(SceneObject *self)
 {
@@ -749,4 +748,98 @@ void UpdateBolaShot(SceneObject *self)
     self->wasAirborne = self->airborne;
     self->wasOnEntity = self->onEntity;
     g_bolaShotStates[self->state](self);
+}
+
+/* 0x800FDC54 */
+void GalgalfummiBubble_Init(SceneObject *self)
+{
+    int distanceXZ;
+    EntityPosition target;
+    GalgalfummiBubbleData *data = GALGALFUMMI_BUBBLE_DATA(self);
+    CollisionShape **collisionShape = &self->collisionShape;
+
+    target.x.value = g_playerEntity.position.components.x.value;
+    target.y.value = g_playerEntity.position.components.y.value - WORLD_UNITS(128);
+    target.z.value = g_playerEntity.position.components.z.value;
+    distanceXZ = GetDistanceXZ(&target, &self->position.coordinates);
+    data->distance = distanceXZ;
+    data->hit.flags = 0;
+    data->timer = 400;
+    data->frame = 0;
+    data->speed = self->velocity.z;
+    data->spin = 0;
+    *collisionShape = &g_galgalfummiBubbleCollisionShape;
+    QueueFadingSpriteAtObject(self);
+    self->state = 1;
+}
+
+/* 0x800F7F90 */
+void WojigaironShot_InitImpactTrail(SceneObject *self)
+{
+    WojigaironTrailWork *work = WOJIGAIRON_TRAIL_WORK(self);
+    signed char i;
+    self->collisionShape = &g_wojigaironShotCollisionShape;
+    work->initialTextureOffset = NEXT_RANDOM2() & 0x1f;
+    work->width = (NEXT_RANDOM2() & 0x1f) + 32;
+    i = 0;
+    work->textureOffset = 0;
+    self->acceleration.y = 192;
+    work->age = 0;
+    work->timeLeft = 60;
+    do {
+        work->points[i].position.x = self->position.coordinates.x.parts.units;
+        work->points[i].position.y = self->position.coordinates.y.parts.units;
+        work->points[i].position.z = self->position.coordinates.z.parts.units;
+        work->points[i].heading = (short)i << 9;
+        work->verticalSpeeds[i] = -768;
+        work->forwardSpeeds[i] = -768;
+        i++;
+    } while (i < 8);
+    self->state++;
+}
+
+/* 0x800F6584 */
+void QueueSpriteAtObject(SceneObject *self)
+{
+    uint32_t *packet = g_nextEffectPacket;
+    packet[1] = 0xf0008080;
+    packet[3] = 0x22000000;
+    packet[2] =
+        (uint16_t)self->position.components.x.parts.units | ((uint32_t)self->position.components.y.parts.units << 16);
+    packet[4] = (uint16_t)self->position.components.z.parts.units | 0x20000;
+    packet[5] = (uint32_t)(((self->variant & 3) << 5) + 0x30) << 16;
+    packet[0] = 0x4000;
+    packet += 6;
+    g_nextEffectPacket = packet;
+}
+
+/* 0x800FDFE0 */
+void QueueFadingSpriteAtObject(SceneObject *self)
+{
+    GalgalfummiBubbleData *data = GALGALFUMMI_BUBBLE_DATA(self);
+    int distance = data->distance;
+    unsigned shade;
+    ShortVector position;
+    uint32_t *packet;
+    if (distance < 1536)
+        shade = 128;
+    else if (distance < 3584)
+        shade = 128 - ((distance - 1536) >> 4);
+    else
+        shade = 0;
+    packet = g_nextEffectPacket;
+    position.x = self->position.components.x.parts.units;
+    position.y = self->position.components.y.parts.units;
+    position.z = self->position.components.z.parts.units;
+    packet[1] = shade | 0x2e000000 | shade << 8 | shade << 16;
+    packet[2] = (unsigned)(uint16_t)position.x | ((unsigned)(uint16_t)position.y << 16);
+    packet[3] = (unsigned)data->spin | 0x7dd3c000;
+    packet[4] = (uint16_t)position.z;
+    packet[5] = (data->spin + 0x1f) | 0x2ec000;
+    packet[6] = 0x30;
+    packet[7] = (unsigned)data->spin | 0xdf00;
+    packet[8] = 0;
+    packet[9] = (data->spin + 0x1f) | 0xdf00;
+    packet += 10;
+    g_nextEffectPacket = packet;
 }

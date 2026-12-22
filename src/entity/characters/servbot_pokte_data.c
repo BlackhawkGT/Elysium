@@ -1,10 +1,10 @@
-#include "game_globals.h"
-#include "servbot_route_callbacks.h"
-#include "state_tables.h"
 #include "character_functions.h"
 #include "entity_helpers.h"
-#include "servbot_tundra_dispatch.h"
+#include "game_globals.h"
 #include "scalar_types.h"
+#include "servbot_route_callbacks.h"
+#include "servbot_tundra_dispatch.h"
+#include "state_tables.h"
 
 void Servbot_WatchForPlayer(Actor *self);
 void Servbot_Thrower_ThrowAtPlayer(Actor *self);

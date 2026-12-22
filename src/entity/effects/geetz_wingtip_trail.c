@@ -1,11 +1,11 @@
 #include "entity.h"
 #include "fixed_point.h"
-#include "geetz_wingtip_trail_work.h"
-#include "scalar_types.h"
-#include "geetz_wingtip_trail_states.h"
 #include "game_functions.h"
 #include "game_globals.h"
+#include "geetz_wingtip_trail_states.h"
+#include "geetz_wingtip_trail_work.h"
 #include "packet_tags.h"
+#include "scalar_types.h"
 #include "world_map_marker_data.h"
 
 /* 0x800F0630 */
@@ -139,4 +139,12 @@ void GeetzWingtipTrail_TrackAndDraw(Model *self, GeetzWingtipTrailWork *trail)
     g_nextPacket = (uint32_t *)packet;
     EndFIRibbonTrail(); /* frame interpolation */
     ORIGINAL_STACK(0x1F800368) = ORIGINAL_STACK_HALVES(z, prevZ); /* original stack */
+}
+
+/* 0x800F05CC */
+void UpdateGeetzWingtipTrail(Model *self)
+{
+    g_geetzWingtipTrailStates[self->state](self, (GeetzWingtipTrailWork *)&self->rotation);
+    if (self->spawn.wingtip->removeTrail)
+        RemoveModel(self);
 }

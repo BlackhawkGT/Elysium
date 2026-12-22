@@ -1,31 +1,31 @@
-#include "frame_counter.h"
-#include "ps1_libgte.h"
-#include "crusher_blast_states.h"
-#include "crusher_blast_initialization.h"
-#include "flag_names.h"
-#include "game_globals.h"
-#include "player_struct.h"
-#include "weapon_functions.h"
-#include "weapon_shot_hit_spheres.h"
-#include "crusher_blast_functions.h"
 #include "collision_shape.h"
+#include "crusher_blast_functions.h"
+#include "crusher_blast_initialization.h"
+#include "crusher_blast_states.h"
 #include "crusher_blast_work.h"
+#include "electric_arc.h"
 #include "entity.h"
+#include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
-#include "hit_record.h"
-#include "scalar_types.h"
+#include "game_globals.h"
 #include "game_macros.h"
 #include "gpu_primitives.h"
 #include "gpu_textured_quads.h"
+#include "hit_record.h"
 #include "libgte.h"
 #include "model_part_transform_views.h"
 #include "packet_tags.h"
-#include "screen_fade_tasks.h"
+#include "player_struct.h"
 #include "random.h"
+#include "scalar_types.h"
+#include "screen_fade_tasks.h"
 #include "sky_effects.h"
-#include "electric_arc.h"
-#include <INLINE_C.H>
+#include "ps1_libgte.h"
 #include "sound_names.h"
+#include "weapon_functions.h"
+#include "weapon_shot_hit_spheres.h"
+#include <INLINE_C.H>
 
 /* 0x8010A538 */
 void UpdateCrusherBlast(Model *self)
@@ -499,4 +499,36 @@ void DrawCrusherBlastMesh(Model *self, CrusherBlastWork *data)
     }
     g_nextPacket = (uint32_t *)packet;
     EndFICrusherRings(); /* frame interpolation */
+}
+
+/* 0x8010A750 */
+void CrusherBlast_Explode(Model *self, CrusherBlastWork *state)
+{
+    int count, total, elapsed;
+    state->timeLeft--;
+    if (state->timeLeft) {
+        for (count = 0; count < 3; count++) {
+            state->orientations[count].pitch += 176;
+            state->orientations[count].heading += 176;
+        }
+        total = state->duration;
+        elapsed = total - state->timeLeft;
+        if (elapsed > 2) {
+            state->radius = (state->targetRadius * ((state->timeLeft + total) >> 1)) / total;
+        } else {
+            state->radius = (state->targetRadius * (11 - elapsed)) >> 3;
+        }
+        CrusherBlast_TestHits(self, state);
+        DrawCrusherBlastSprite(self, state);
+        DrawCrusherBlastMesh(self, state);
+        state->style--;
+        if (!state->style) {
+            PlaySoundAt(SOUND_CRUSHER_BLAST_PULSE, &self->position.coordinates);
+            state->style = 10;
+            return;
+        }
+    } else {
+        PlaySoundAt(SOUND_CRUSHER_BLAST_END, &self->position.coordinates);
+        RemoveModel(self);
+    }
 }

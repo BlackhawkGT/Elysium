@@ -1,68 +1,103 @@
 #include "angles.h"
-#include "frame_counter.h"
-#include "ps1_libgte.h"
+#include "animation_playback.h"
+#include "blade_arm_wall_flash.h"
 #include "callbacks_entity.h"
+#include "colors.h"
+#include "common_entity_dispatchers.h"
 #include "common_unit_views.h"
 #include "common_unit_work.h"
 #include "controller.h"
 #include "drache_ships.h"
 #include "dust_puff_work.h"
 #include "effect_functions.h"
+#include "effect_light.h"
 #include "effects_small.h"
+#include "electric_arc.h"
+#include "energy_blast_glow.h"
 #include "entity.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
-#include "ground_impact_ring.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
+#include "gpu_primitives.h"
+#include "gpu_textured_quads.h"
+#include "ground_impact_ring.h"
+#include "ground_impact_ring_view.h"
+#include "libgte.h"
+#include "machine_gun_unit_effects.h"
 #include "menu_data.h"
 #include "message_window.h"
+#include "minimap_runtime_state.h"
+#include "model_part_transform_views.h"
 #include "model_state_views.h"
 #include "models_misc.h"
 #include "models_props.h"
 #include "packet_tags.h"
 #include "palette_fade.h"
-#include "player_record.h"
-#include "player_struct.h"
-#include "render_data.h"
-#include "scalar_types.h"
-#include "shop_menu.h"
-#include "state_tables.h"
-#include "units.h"
-#include "weapon_functions.h"
-#include "world_functions.h"
-#include "stage_data.h"
-#include "wrapped_unit_updates.h"
-#include "wrapped_weapon_updates.h"
-#include "blade_arm_wall_flash.h"
-#include "minimap_runtime_state.h"
 #include "player.h"
 #include "player_position_words.h"
-#include "scene_data.h"
-#include "ground_impact_ring_view.h"
-#include "struct_copies.h"
-#include "effect_light.h"
-#include "gpu_primitives.h"
-#include "gpu_textured_quads.h"
-#include "libgte.h"
-#include "model_part_transform_views.h"
-#include "screen_fade_tasks.h"
-#include "sky_effects.h"
-#include <INLINE_C.H>
-#include "common_entity_dispatchers.h"
-#include "electric_arc.h"
+#include "player_record.h"
+#include "player_struct.h"
+#include "rainbow_draw.h"
 #include "random.h"
-#include "vacuum_arm_work.h"
+#include "render_data.h"
+#include "scalar_types.h"
+#include "scene_data.h"
+#include "screen_fade_tasks.h"
+#include "shop_menu.h"
+#include "sine_cosine_table.h"
+#include "sky_effects.h"
+#include "ps1_libc.h"
+#include "ps1_libgte.h"
 #include "sound_names.h"
-void DrawZetsabreBeam();
-
+#include "stage_data.h"
+#include "state_tables.h"
+#include "struct_copies.h"
+#include "units.h"
+#include "vacuum_arm_work.h"
+#include "weapon_functions.h"
+#include "world_functions.h"
+#include "wrapped_unit_updates.h"
+#include "wrapped_weapon_updates.h"
+#include <INLINE_C.H>
 
 typedef struct FlarePair {
     int16_t xSpeed, ySpeed, forwardSpeed, speedStep;
 } FlarePair;
+
+typedef union PaletteFadeWords {
+    PaletteFade fade;
+    struct {
+        uint8_t prefix[offsetof(PaletteFade, from)];
+        uint16_t from, to;
+        uint8_t dst, mode;
+    } packed;
+} PaletteFadeWords;
+
+/* 0x800DD6E0 */
+CollisionShape g_groundImpactRingFloorTestShape = { -32, 32, -176, 0, -32, 32 };
+
+extern UnitFunc g_bladeArmWallFlashStates[];
+
+extern DustPuffFunc g_dustPuffStates[];
+
+extern void (*g_groundImpactRingStates[])(Unit *self, uint16_t *data);
+
+extern EnergyBlastGlowFunc g_machineGunArmBulletGlowStates[];
+
+extern PaletteFadeFunc g_paletteFadeStates[];
+
+extern void (*g_shieldArmBlockFlashStates[])(Unit *self, uint16_t *data);
+
+extern void (*g_shiningLaserBeamStates[])(Unit *self, ShiningLaserWork *data);
+
+extern void (*g_machineGunArmHitBurstStates[])(Unit *self, uint8_t *data);
+
+#define VRAM_STAGING_BUFFER_BYTES 8192
 
 /* 0x800D8EC0 */
 void DustPuff_Init(Unit *self, DustPuffWork *data)
@@ -320,15 +355,6 @@ void ShiningLaserBeam_FireBeam(Unit *unit, ShiningLaserWork *shotData)
     }
 }
 
-typedef union PaletteFadeWords {
-    PaletteFade fade;
-    struct {
-        uint8_t prefix[offsetof(PaletteFade, from)];
-        uint16_t from, to;
-        uint8_t dst, mode;
-    } packed;
-} PaletteFadeWords;
-
 /* 0x800D89DC */
 void PaletteFade_BlendKeys(Unit *self, PaletteFade *fade)
 {
@@ -449,24 +475,6 @@ void UpdateVacuumArmVortex(Unit *unit)
     g_vacuumArmVortexStates[unit->state](unit, WEAPON_UNIT_DATA(unit)->vortex);
 }
 
-/* 0x8010A738 */
-void BladeArmBeam_Init(Unit *unit)
-{
-    unit->engineFlags |= ENGINE_KEEP_ON_AREA_CHANGE;
-    ++unit->state;
-}
-
-/* 0x8010A754 */
-void BladeArmBeam_DrawWhileFiring(Unit *self, void *data)
-{
-    Player *player = &g_player;
-    if ((player->weaponFireFlags & PLAYER_FIRING_SPECIAL) && player->specialWeaponFiring) {
-        DrawZetsabreBeam(self, data);
-        return;
-    }
-    RemoveUnit(self);
-}
-
 /* 0x8010B3A8 */
 void ShieldArmBlockFlash_Init(Unit *self, uint16_t *data)
 {
@@ -504,9 +512,6 @@ void MachineGunArmBulletGlow_Draw(Unit *self, EnergyBlastGlowData *data)
 {
     DrawEnergyBlastGlow(self, data);
 }
-
-/* 0x800DD6E0 */
-CollisionShape g_groundImpactRingFloorTestShape = { -32, 32, -176, 0, -32, 32 };
 
 /* 0x8010BB8C */
 void BladeArmWallFlash_Init(Unit *self)
@@ -761,15 +766,11 @@ void DrawRotatedCommonUnit(Unit *unit, uint16_t *data)
     g_nextPacket = (uint32_t *)packet;
 }
 
-extern UnitFunc g_bladeArmWallFlashStates[];
-
 /* 0x8010BB50 */
 void UpdateBladeArmWallFlash(Unit *unit)
 {
     g_bladeArmWallFlashStates[unit->state](unit);
 }
-
-extern DustPuffFunc g_dustPuffStates[];
 
 /* 0x800D8E84 */
 void UpdateDustPuff(Unit *self)
@@ -777,15 +778,11 @@ void UpdateDustPuff(Unit *self)
     g_dustPuffStates[self->state](self, DUST_PUFF_DATA(self));
 }
 
-extern void (*g_groundImpactRingStates[])(Unit *self, uint16_t *data);
-
 /* 0x800D92C4 */
 void UpdateGroundImpactRing(Unit *self)
 {
     g_groundImpactRingStates[self->state](self, (uint16_t *)&self->data);
 }
-
-extern EnergyBlastGlowFunc g_machineGunArmBulletGlowStates[];
 
 /* 0x8010ABB4 */
 void UpdateMachineGunArmBulletGlow(Unit *self)
@@ -793,15 +790,11 @@ void UpdateMachineGunArmBulletGlow(Unit *self)
     g_machineGunArmBulletGlowStates[self->state](self, ENERGY_BLAST_GLOW_DATA(self));
 }
 
-extern PaletteFadeFunc g_paletteFadeStates[];
-
 /* 0x800D88E8 */
 void UpdatePaletteFade(Unit *self)
 {
     g_paletteFadeStates[self->state](self, PALETTE_FADE_DATA(self));
 }
-
-extern void (*g_shieldArmBlockFlashStates[])(Unit *self, uint16_t *data);
 
 /* 0x8010B36C */
 void UpdateShieldArmBlockFlash(Unit *self)
@@ -809,26 +802,911 @@ void UpdateShieldArmBlockFlash(Unit *self)
     g_shieldArmBlockFlashStates[self->state](self, (uint16_t *)&self->data);
 }
 
-extern Handler g_bladeArmBeamStates[];
-
-/* 0x8010A6F8 */
-void UpdateBladeArmBeam(Unit *self)
-{
-    g_bladeArmBeamStates[self->state](self, WEAPON_UNIT_DATA(self)->trail);
-}
-
-extern void (*g_shiningLaserBeamStates[])(Unit *self, ShiningLaserWork *data);
-
 /* 0x8010A5E8 */
 void UpdateShiningLaserBeam(Unit *self)
 {
     g_shiningLaserBeamStates[self->state](self, WEAPON_UNIT_DATA(self)->laser);
 }
 
-extern void (*g_machineGunArmHitBurstStates[])(Unit *self, uint8_t *data);
-
 /* 0x8010B87C */
 void UpdateMachineGunArmHitBurst(Unit *self)
 {
     g_machineGunArmHitBurstStates[self->state](self, self->data.bytes);
+}
+
+/* 0x8010A6FC */
+void ShiningLaserBeam_ChargeUp(Unit *unit, ShiningLaserWork *shotData)
+{
+    if (*(uint16_t *)&g_weaponFireStatus & PLAYER_FIRING_SPECIAL) {
+        DrawShiningLaserBeam(unit, shotData);
+        ++shotData->age;
+        if (shotData->age == 8) {
+            shotData->age = 16;
+            shotData->soundTimer = 6;
+            shotData->firing = 1;
+            AddShiningLaserBeamSprite(unit, shotData);
+            PlaySoundAtPlayer(SOUND_SHINING_LASER_BEAM);
+            ++unit->state;
+            return;
+        }
+    } else {
+        shotData->age = 0;
+        RemoveUnit(unit);
+    }
+}
+
+/* 0x800D8BFC */
+void PaletteFade_Finish(Unit *unit, PaletteFade *request)
+{
+    uint32_t *from, *to;
+    int count;
+    if (unit->variant == 1) {
+        from = (uint32_t *)(g_vramStagingRows + request->dst * 32);
+        to = (uint32_t *)((uintptr_t)g_vramStagingRows + VRAM_STAGING_BUFFER_BYTES + request->dst * 32);
+        count = request->mode & 6;
+        switch (count) {
+            case 0:
+                count = 8;
+                break;
+            case 2:
+                count = 64;
+                break;
+            case 4:
+                count = 128;
+                break;
+            default:
+                count = 8;
+                break;
+        }
+        do {
+            uint32_t value = *from;
+            *to = value;
+            ++from;
+            ++to;
+        } while (--count);
+    }
+    RemoveUnit(unit);
+}
+
+/* 0x800D8CA0 */
+uint32_t LerpPackedColor(uint32_t fromColor, uint32_t toColor, uint32_t t)
+{
+    uint32_t red;
+    uint32_t green;
+    uint32_t blue;
+    int difference;
+    uint32_t high;
+
+    red = EXPAND_TO_8_BITS(fromColor >> 18, fromColor >> 13);
+    difference = red - EXPAND_TO_8_BITS(toColor >> 18, toColor >> 13);
+    red -= (difference * t + 0x800) >> 12;
+    green = EXPAND_TO_8_BITS(fromColor >> 23, fromColor >> 18);
+    difference = green - EXPAND_TO_8_BITS(toColor >> 23, toColor >> 18);
+    green -= (difference * t + 0x800) >> 12;
+    blue = EXPAND_TO_8_BITS(fromColor >> 28, fromColor >> 23);
+    difference = blue - EXPAND_TO_8_BITS(toColor >> 28, toColor >> 23);
+    blue -= (difference * t + 0x800) >> 12;
+    high = (blue & 0xf8) << 23;
+    high |= (green & 0xf8) << 18;
+    high |= (red & 0xf8) << 13;
+    red = EXPAND_TO_8_BITS((uint16_t)fromColor >> 2, (uint16_t)fromColor << 3);
+    difference = red - EXPAND_TO_8_BITS((uint16_t)toColor >> 2, (uint16_t)toColor << 3);
+    red -= (difference * t + 0x800) >> 12;
+    green = EXPAND_TO_8_BITS((uint16_t)fromColor >> 7, (uint16_t)fromColor >> 2);
+    difference = green - EXPAND_TO_8_BITS((uint16_t)toColor >> 7, (uint16_t)toColor >> 2);
+    green -= (difference * t + 0x800) >> 12;
+    blue = EXPAND_TO_8_BITS((uint16_t)fromColor >> 12, (uint16_t)fromColor >> 7);
+    difference = blue - EXPAND_TO_8_BITS((uint16_t)toColor >> 12, (uint16_t)toColor >> 7);
+    blue -= (difference * t + 0x800) >> 12;
+    return high | ((fromColor | toColor) & 0x80008000 | (blue & 0xf8) << 7 | (green & 0xf8) << 2 | (red & 0xf8) >> 3);
+}
+
+/* 0x8010BE40 */
+void BuildBladeArmWallFlashColors(uint32_t *out, uint32_t level)
+{
+    uint32_t scaled;
+    uint32_t value;
+    if (level > 7) {
+        level = 7;
+    }
+    out[0] = level << 5;
+    scaled = (level << 13) - out[0];
+    value = scaled >> 8;
+    out[1] = scaled >> 9 | value << 8 | (value & 0xfe) << 15;
+    value = scaled >> 8;
+    out[0] = scaled >> 10 | (value & 0xff) << 8 | (value & 0xfc) << 14;
+}
+
+/* 0x8010B8B8 */
+void MachineGunArmHitBurst_Init(Unit *self, uint8_t *data)
+{
+    int i;
+    self->engineFlags |= ENGINE_KEEP_ON_AREA_CHANGE;
+    for (i = 0; i < 8; i++) {
+        data[i] = i * 8 + (NEXT_RANDOM2() & 7);
+        data[8 + i] = NEXT_RANDOM2() & 0xf;
+    }
+    self->spawn.settings.spawnSetting = 5;
+    DrawMachineGunArmHitBurst(self, data);
+    self->state++;
+}
+
+/* 0x8010ABF0 */
+void MachineGunArmBulletGlow_Init(Unit *self, EnergyBlastGlowData *data)
+{
+    self->engineFlags |= ENGINE_KEEP_ON_AREA_CHANGE;
+    self->position.x = (NEXT_RANDOM2() & 0x1f) - 16;
+    self->position.y = (NEXT_RANDOM2() & 0x1f) - 16;
+    self->position.z = 0;
+    AddMachineGunArmBulletGlowSprite(self, data);
+    self->state++;
+}
+
+/* 0x8010A628 */
+void ShiningLaserBeam_Init(Unit *self, ShiningLaserWork *data)
+{
+    int i;
+    self->engineFlags |= ENGINE_KEEP_ON_AREA_CHANGE;
+    data->age = 1;
+    for (i = 0; i < 32; i++) {
+        data->spikeRadii[i] = (NEXT_RANDOM2() & 0x3f) + 16;
+        data->spikeAngles[i] = NEXT_RANDOM2() & 0x3f;
+    }
+    PlaySoundAtPlayer(SOUND_SHINING_LASER_START);
+    DrawShiningLaserBeam(self, data);
+    self->state++;
+}
+
+/* 0x8010A8B8 */
+void DrawShiningLaserBeam(Unit *unit, ShiningLaserWork *data)
+{
+    ModelPartMatrixCopy identity;
+    LongVector center;
+    PaddedShortVector corners[4];
+    uint32_t *light;
+    uint32_t *packet;
+    uint32_t *ot;
+    int glowSize;
+    int scaleShift;
+    unsigned ray;
+    uint32_t angle;
+    int leftAngle;
+    int rightAngle;
+    int spikeLength;
+    int shortLength;
+    int longLength;
+    int depth;
+    glowSize = data->age * 2;
+    light = g_nextEffectPacket;
+    light[1] = 0xf0ffffff;
+    light[3] = 0x22000000;
+    light[2] = SHINING_LASER_WORK_DATA(data)->sprite.xy;
+    light[4] = SHINING_LASER_WORK_DATA(data)->sprite.z | 0x20000;
+    light[5] = glowSize << 16;
+    light[0] = 0x4000;
+    light += 6;
+    light[1] = 0xf0ffffff;
+    light[3] = 0x22000000;
+    light[2] = SHINING_LASER_WORK_DATA(data)->sprite.xy;
+    light[4] = SHINING_LASER_WORK_DATA(data)->sprite.z | 0x20000;
+    light[5] = glowSize << 17;
+    light[0] = 0x4000;
+    light += 6;
+    light[1] = 0xf078b858;
+    light[3] = 0x22000000;
+    light[2] = SHINING_LASER_WORK_DATA(data)->sprite.xy;
+    light[4] = SHINING_LASER_WORK_DATA(data)->sprite.z | 0x20000;
+    light[5] = glowSize * 0x30000;
+    light[0] = 0x4000;
+    light += 6;
+    light[1] = 0xf00c1808;
+    light[3] = 0x220c1808;
+    light[2] = SHINING_LASER_WORK_DATA(data)->sprite.xy;
+    light[4] = SHINING_LASER_WORK_DATA(data)->sprite.z | 0x10000;
+    light[5] = glowSize * 4 | (glowSize * 4 + 1) << 16;
+    light[0] = 0x4000;
+    light += 6;
+    g_nextEffectPacket = light;
+    SetRotMatrix(&g_viewMatrix);
+    SetTransMatrix(&g_viewMatrix);
+    gte_ldv0(&data->position);
+    gte_rt();
+    gte_stlvnl(&center);
+    if (center.z > (int)(g_pointDrawDistance * 4))
+        return;
+    if (center.z < 48)
+        return;
+    identity.copy.v[0] = 4096;
+    identity.copy.v[1] = 0;
+    identity.copy.v[2] = 4096;
+    identity.copy.v[3] = 0;
+    identity.copy.v[4] = 4096;
+    identity.copy.v[5] = 0;
+    identity.copy.v[6] = 0;
+    identity.copy.v[7] = 0;
+    SetRotMatrix(&identity.matrix);
+    SetTransMatrix(&identity.matrix);
+    packet = g_nextPacket;
+    light = packet;
+    packet[1] = 0xe1000220;
+    packet[2] = 0;
+    packet[0] = PACKET_TAG(packet + 3, 2);
+    packet += 3;
+    scaleShift = 12 - g_mapScaleShift;
+    corners[2].x = center.x;
+    corners[2].y = center.y;
+    corners[0].z = corners[1].z = corners[2].z = center.z;
+    for (ray = 0; ray < 4; ray++) {
+        NEXT_RANDOM2();
+        angle = g_randomSeed & ANGLE_MASK;
+        leftAngle = angle - ANGLE_90 & ANGLE_MASK;
+        rightAngle = angle + ANGLE_90 & ANGLE_MASK;
+        NEXT_RANDOM2();
+        glowSize = (g_randomSeed & 0x7f) + 96;
+        longLength = 4;
+        corners[0].x = (longLength * (rcossin_tbl + 1)[(leftAngle & ANGLE_MASK) * 2] >> scaleShift) + center.x;
+        corners[0].y = (longLength * rcossin_tbl[(leftAngle & ANGLE_MASK) * 2] >> scaleShift) + center.y;
+        corners[1].x = (glowSize * (rcossin_tbl + 1)[(angle & ANGLE_MASK) * 2] >> scaleShift) + center.x;
+        corners[1].y = (glowSize * rcossin_tbl[(angle & ANGLE_MASK) * 2] >> scaleShift) + center.y;
+        gte_ldv3c(corners);
+        GPU_PACKET_FIELD(packet, POLY_G4, r0) = GPU_PACKET_FIELD(packet, POLY_G4, r3) = 0x3a0c1808;
+        gte_rtpt_b();
+        GPU_PACKET_FIELD(packet, POLY_G4, r2) = 0x303030;
+        GPU_PACKET_FIELD(packet, POLY_G4, r1) = 0;
+        gte_stsxy3_g3(packet);
+        corners[0].x = (longLength * (rcossin_tbl + 1)[(rightAngle & ANGLE_MASK) * 2] >> scaleShift) + center.x;
+        corners[0].y = (longLength * rcossin_tbl[(rightAngle & ANGLE_MASK) * 2] >> scaleShift) + center.y;
+        gte_ldv0(corners);
+        gte_rtps();
+        packet[0] = PACKET_TAG(packet + 9, 8);
+        gte_stsxy(packet + 8);
+        packet += 9;
+    }
+    depth = (center.z - ((glowSize > longLength ? glowSize : longLength) >> 1)) >> 2;
+    if (depth < 0)
+        depth = 1;
+    ot = g_orderingTable + depth;
+    ((POLY_G4 *)packet)[-1].tag = *ot | 0x8000000;
+    *ot = PACKET_ADDRESS(light);
+    if (unit->state == 1) {
+        light = packet;
+        packet[1] = 0xe1000220;
+        packet[2] = 0;
+        packet[0] = PACKET_TAG(packet + 3, 2);
+        packet += 3;
+        corners[0].z = corners[1].z = corners[2].z = center.z;
+        for (ray = 0; ray < 32; ray++, packet += 18) {
+            angle = data->spikeAngles[ray] << 6;
+            leftAngle = angle - 0x10 & ANGLE_MASK;
+            rightAngle = angle + 0x10 & ANGLE_MASK;
+            spikeLength = data->spikeRadii[ray] * (9 - data->age);
+            shortLength = spikeLength - (spikeLength >> 2);
+            longLength = spikeLength + (spikeLength >> 2);
+            corners[2].x = (spikeLength * (rcossin_tbl + 1)[(angle & ANGLE_MASK) * 2] >> scaleShift) + center.x;
+            corners[2].y = (spikeLength * rcossin_tbl[(angle & ANGLE_MASK) * 2] >> scaleShift) + center.y;
+            corners[0].x = (spikeLength * (rcossin_tbl + 1)[(leftAngle & ANGLE_MASK) * 2] >> scaleShift) + center.x;
+            corners[0].y = (spikeLength * rcossin_tbl[(leftAngle & ANGLE_MASK) * 2] >> scaleShift) + center.y;
+            corners[1].x = (shortLength * (rcossin_tbl + 1)[(angle & ANGLE_MASK) * 2] >> scaleShift) + center.x;
+            corners[1].y = (shortLength * rcossin_tbl[(angle & ANGLE_MASK) * 2] >> scaleShift) + center.y;
+            gte_ldv3c(corners);
+            GPU_PACKET_FIELD(packet, POLY_G4, r0) = GPU_PACKET_FIELD(packet, POLY_G4, r3) = 0x3a000000;
+            gte_rtpt_b();
+            GPU_PACKET_FIELD(packet, POLY_G4, r1) = 0xc1808;
+            GPU_PACKET_FIELD(packet, POLY_G4, r2) = 0x404040;
+            gte_stsxy3_g3(packet);
+            corners[0].x = (spikeLength * (rcossin_tbl + 1)[(rightAngle & ANGLE_MASK) * 2] >> scaleShift) + center.x;
+            corners[0].y = (spikeLength * rcossin_tbl[(rightAngle & ANGLE_MASK) * 2] >> scaleShift) + center.y;
+            gte_ldv0(corners);
+            gte_rtps();
+            packet[0] = PACKET_TAG(packet + 9, 8);
+            gte_stsxy(packet + 8);
+            corners[0].x = (spikeLength * (rcossin_tbl + 1)[(leftAngle & ANGLE_MASK) * 2] >> scaleShift) + center.x;
+            corners[0].y = (spikeLength * rcossin_tbl[(leftAngle & ANGLE_MASK) * 2] >> scaleShift) + center.y;
+            corners[1].x = (longLength * (rcossin_tbl + 1)[(angle & ANGLE_MASK) * 2] >> scaleShift) + center.x;
+            corners[1].y = (longLength * rcossin_tbl[(angle & ANGLE_MASK) * 2] >> scaleShift) + center.y;
+            gte_ldv3c(corners);
+            GPU_PACKET_FIELD(packet + GPU_PACKET_WORDS(POLY_G4), POLY_G4, r0) =
+                GPU_PACKET_FIELD(packet + GPU_PACKET_WORDS(POLY_G4), POLY_G4, r3) = 0x3a000000;
+            gte_rtpt_b();
+            GPU_PACKET_FIELD(packet + GPU_PACKET_WORDS(POLY_G4), POLY_G4, r1) = 0xc1808;
+            GPU_PACKET_FIELD(packet + GPU_PACKET_WORDS(POLY_G4), POLY_G4, r2) = 0x404040;
+            gte_stsxy3_g3(packet + 9);
+            corners[0].x = (spikeLength * (rcossin_tbl + 1)[(rightAngle & ANGLE_MASK) * 2] >> scaleShift) + center.x;
+            corners[0].y = (spikeLength * rcossin_tbl[(rightAngle & ANGLE_MASK) * 2] >> scaleShift) + center.y;
+            gte_ldv0(corners);
+            gte_rtps();
+            packet[9] = PACKET_TAG(packet + 18, 8);
+            gte_stsxy(packet + 17);
+        }
+        depth = (center.z - ((shortLength > longLength ? shortLength : longLength) >> 1)) >> 2;
+        if (depth < 0)
+            depth = 1;
+        ot = g_orderingTable + depth;
+        ((POLY_G4 *)packet)[-1].tag = *ot | 0x8000000;
+        *ot = PACKET_ADDRESS(light);
+    }
+    g_nextPacket = packet;
+}
+
+/* 0x8010B830 */
+void DrawShiningLaserBeamGlow(const void *self, ShiningLaserWork *glow)
+{
+    uint32_t *light;
+    int age;
+    uint32_t red;
+    uint32_t blue;
+    uint32_t green;
+    int sparkCount;
+    int i;
+    int distance;
+    int angle;
+    int size;
+    int x;
+    int z;
+    LongVector sparkPos;
+
+    light = g_nextEffectPacket;
+    age = glow->age;
+    red = (age * 88) >> 2;
+    green = (age * 184) >> 2;
+    blue = (age * 120) >> 2;
+    light[1] = red | 0xf0000000 | (green << 8) | (blue << 16);
+    light[3] = 0x22000000;
+    light[2] = SHINING_LASER_WORK_DATA(glow)->sprite.xy;
+    light[4] = SHINING_LASER_WORK_DATA(glow)->sprite.z | 0x20000;
+    light[5] = 0x400000;
+    light[0] = 0x4000;
+    light += 6;
+    red >>= 2;
+    green >>= 2;
+    blue >>= 2;
+    sparkCount = glow->ringCount * 2;
+    if (sparkCount > 32) {
+        sparkCount = 32;
+    }
+    for (i = 0; i < sparkCount; i++) {
+        distance = glow->spikeRadii[i] >> 3;
+        angle = glow->spikeAngles[i];
+        sparkPos = RotateVectorYXZ(&glow->rotation, distance * g_cosTable64[angle] >> 8,
+                                   distance * g_sinTable64[angle] >> 8, (i * -256 - ((4 - glow->age) << 7)) << 4);
+        light[1] = red | 0xf0000000 | (green << 8) | (blue << 16);
+        light[3] = 0x22000000;
+        x = glow->position.x + (sparkPos.x >> 16);
+        light[2] = (x & 0xffff) | ((glow->position.y + (sparkPos.y >> 16)) << 16);
+        z = glow->position.z + (sparkPos.z >> 16);
+        light[4] = (z & 0xffff) | 0x30000;
+        light[5] = ((NEXT_RANDOM2() & 0x1f) + 4) << 16;
+        light[0] = 0x4000;
+        light += 6;
+    }
+    red = (red * 2) / 3;
+    green = (green * 2) / 3;
+    blue = (blue * 2) / 3;
+    light[1] = red | 0xf0000000 | (green << 8) | (blue << 16);
+    light[3] = red | 0x22000000 | (green << 8) | (blue << 16);
+    light[2] = SHINING_LASER_WORK_DATA(glow)->sprite.xy;
+    light[4] = SHINING_LASER_WORK_DATA(glow)->sprite.z | 0x10000;
+    size = (5 - glow->age) << 6;
+    light[5] = size | ((size - 1) << 16);
+    light[0] = 0x4000;
+    light += 6;
+    g_nextEffectPacket = light;
+}
+
+/* 0x8010B110 */
+void DrawShiningLaserBeamGeometry(void *self, ShiningLaserWork *data)
+{
+    ModelPartMatrixCopy rotation;
+    MATRIX transform;
+    VECTOR translated;
+    PaddedShortVector a;
+    PaddedShortVector b;
+    ScreenPoint sxy0;
+    ScreenPoint sxy1;
+    int otz;
+    int opz;
+    uint32_t *ot;
+    POLY_GT4 *packet;
+    int ring;
+    int side;
+    int n;
+    short phase;
+    int radius;
+    uint16_t textureV;
+    uint16_t textureVEnd;
+    short angleIndex;
+
+    BeginFILaserBeam(&data->position, &data->rotation, data->level, data->ringCount); /* frame interpolation */
+    rotation.copy.v[0] = 4096;
+    rotation.copy.v[1] = 0;
+    rotation.copy.v[2] = 4096;
+    rotation.copy.v[3] = 0;
+    rotation.copy.v[4] = 4096;
+    rotation.copy.v[5] = 0;
+    rotation.copy.v[6] = 0;
+    rotation.copy.v[7] = 0;
+    RotMatrixZYX_gte((SVECTOR *)&data->rotation, &rotation.matrix);
+    MulMatrix0(&g_viewMatrix, &rotation.matrix, &transform);
+    ApplyMatrix(&g_viewMatrix, (SVECTOR *)&data->position, &translated);
+    transform.translation[0] = g_viewMatrix.translation[0] + translated.x;
+    transform.translation[1] = g_viewMatrix.translation[1] + translated.y;
+    transform.translation[2] = g_viewMatrix.translation[2] + translated.z;
+    SetRotMatrix(&transform);
+    SetTransMatrix(&transform);
+    packet = (POLY_GT4 *)g_nextPacket;
+    radius = (data->level + 4) * 4;
+    phase = g_frameCounter & 7;
+    a.z = 0;
+    for (ring = 0; ring < data->ringCount; ring++) {
+        b.z = -(ring + 1) * 256;
+        b.x = (uint32_t)(g_cosTable64[phase + 56] * radius) >> 12;
+        b.y = (uint32_t)(g_sinTable64[phase + 56] * radius) >> 12;
+        *(uint32_t *)&a = ring ? *(uint32_t *)&b : 0;
+        gte_ldv0(&a);
+        gte_rtps();
+        if ((textureV = ((ring << 5) - (g_frameCounter & 0xf) * 8) & 0x7f) >= 0x60) {
+            textureV -= 0x60;
+        }
+        gte_stsxy(&sxy0);
+        gte_ldv0(&b);
+        gte_rtps();
+        textureVEnd = textureV + 0x1f;
+        gte_stsxy(&sxy1);
+        for (side = 0; side < 64; side += 8) {
+            b.x = (uint32_t)(g_cosTable64[phase + side] * radius) >> 12;
+            b.y = (uint32_t)(g_sinTable64[phase + side] * radius) >> 12;
+            *(uint32_t *)&a = ring ? *(uint32_t *)&b : 0;
+            gte_ldv0(&a);
+            CopyScreenPoint(&PRIM_XY(packet, 0), &sxy0); /* frame interpolation */
+            gte_rtps_b();
+            PRIM_RGBC(packet) = PRIM_VERTEX_COLOR(packet, 1) = 0x3e808080;
+            PRIM_UV(packet) = (uint32_t)textureV << 8 | 0x7d5100e0;
+            PRIM_VERTEX_UV(packet, 1) = (uint32_t)textureVEnd << 8 | 0x2e00e0;
+            gte_stsxy(&sxy0);
+            gte_ldv0(&b);
+            CopyScreenPoint(&PRIM_XY(packet, 1), &sxy1); /* frame interpolation */
+            gte_rtps_b();
+            PRIM_VERTEX_COLOR(packet, 2) = PRIM_VERTEX_COLOR(packet, 3) = COLOR_NEUTRAL;
+            PRIM_VERTEX_UV(packet, 2) = (uint32_t)textureV << 8 | 0xef;
+            PRIM_VERTEX_UV(packet, 3) = (uint32_t)textureVEnd << 8 | 0xef;
+            gte_stsxy(&sxy1);
+            gte_nclip();
+            CopyScreenPoint(&PRIM_XY(packet, 2), &sxy0); /* frame interpolation */
+            CopyScreenPoint(&PRIM_XY(packet, 3), &sxy1); /* frame interpolation */
+            gte_stopz(&opz);
+            gte_avsz4();
+            if (opz >= 0) {
+                gte_stszotz(&otz);
+                otz -= 32;
+                if (otz < 0) {
+                    otz = 0;
+                }
+                ot = g_orderingTable + otz;
+                packet->tag = *ot | 0x0c000000;
+                *ot = PACKET_ADDRESS(packet);
+                packet++;
+            }
+        }
+        a.z = b.z;
+    }
+    for (ring = g_frameCounter & 3; ring < data->ringCount; ring += 4) {
+        a.x = (uint32_t)(g_cosTable64[phase + 56] * radius) >> 12;
+        a.y = (uint32_t)(g_sinTable64[phase + 56] * radius) >> 12;
+        a.z = -(ring + 1) * 256;
+        gte_ldv0(&a);
+        gte_rtps();
+        gte_stsxy(&sxy0);
+        b.x = (uint32_t)(g_cosTable64[(phase + 60) & 0x3f] * (radius + 64)) >> 12;
+        b.y = (uint32_t)(g_sinTable64[(phase + 60) & 0x3f] * (radius + 64)) >> 12;
+        b.z = -(ring * 256) - 384;
+        gte_ldv0(&b);
+        gte_rtps();
+        gte_stsxy(&sxy1);
+        for (n = 0; n < 64; n += 8) {
+            a.x = (uint32_t)(g_cosTable64[phase + n] * radius) >> 12;
+            a.y = (uint32_t)(g_sinTable64[phase + n] * radius) >> 12;
+            gte_ldv0(&a);
+            CopyScreenPoint(&PRIM_XY(packet, 0), &sxy0); /* frame interpolation */
+            gte_rtps_b();
+            PRIM_RGBC(packet) = PRIM_VERTEX_COLOR(packet, 2) = 0x3e404040;
+            PRIM_UV(packet) = 0x7d526000;
+            PRIM_VERTEX_UV(packet, 1) = 0x2e7f00;
+            gte_stsxy(&sxy0);
+            angleIndex = (phase + n + 4) & 0x3f;
+            b.x = (uint32_t)(g_cosTable64[angleIndex] * (radius + 64)) >> 12;
+            b.y = (uint32_t)(g_sinTable64[angleIndex] * (radius + 64)) >> 12;
+            gte_ldv0(&b);
+            CopyScreenPoint(&PRIM_XY(packet, 1), &sxy1); /* frame interpolation */
+            gte_rtps_b();
+            PRIM_VERTEX_COLOR(packet, 1) = PRIM_VERTEX_COLOR(packet, 3) = 0x404040;
+            PRIM_VERTEX_UV(packet, 2) = 0x601f;
+            PRIM_VERTEX_UV(packet, 3) = 0x7f1f;
+            gte_stsxy(&sxy1);
+            gte_avsz4();
+            CopyScreenPoint(&PRIM_XY(packet, 2), &sxy0); /* frame interpolation */
+            CopyScreenPoint(&PRIM_XY(packet, 3), &sxy1); /* frame interpolation */
+            gte_stszotz(&otz);
+            ot = g_orderingTable + otz;
+            packet->tag = *ot | 0x0c000000;
+            *ot = PACKET_ADDRESS(packet);
+            packet++;
+        }
+    }
+    g_nextPacket = (uint32_t *)packet;
+    EndFILaserBeam(); /* frame interpolation */
+}
+
+/* 0x8010A1FC */
+void VacuumArmVortex_Init(Unit *self, ParticleSet *data)
+{
+    uint32_t i;
+    self->spawn.settings.spawnSetting3 = 1;
+    self->engineFlags |= ENGINE_KEEP_ON_AREA_CHANGE;
+    self->spawn.settings.spawnSetting4 = 0x1a;
+    for (i = 0; i < 16; i++) {
+        data->angle[i] = NEXT_RANDOM2() & 0x3f;
+        data->radius[i] = (NEXT_RANDOM2() & 0x7f) + 64;
+        data->timeLeft[i] = (NEXT_RANDOM2() & 0xf) + 16;
+        data->size[i] = 4;
+    }
+    DrawVacuumArmVortex(self, data);
+    PlaySoundAtPlayer(SOUND_VACUUM_ARM_START);
+    self->state++;
+}
+
+/* 0x8010AD0C */
+void DrawEnergyBlastGlow(Unit *self, EnergyBlastGlowData *data)
+{
+    ModelPartMatrixCopy rotation;
+    EntityMatrix transform;
+    LongVector viewPosition;
+    PaddedShortVector vectors[4];
+    EnergyBlastScreenPoints screen;
+    int facing;
+    int otz;
+    unsigned side;
+    uint32_t *packet;
+    uint32_t *layer;
+    unsigned angle;
+    unsigned count;
+
+    vectors[0].x = (uint32_t)data->owner->position.components.x.parts.units << g_mapScaleShift;
+    vectors[0].y = (uint32_t)data->owner->position.components.y.parts.units << g_mapScaleShift;
+    vectors[0].z = (uint32_t)data->owner->position.components.z.parts.units << g_mapScaleShift;
+    gte_SetRotMatrix(&g_viewMatrix);
+    gte_SetTransMatrix(&g_viewMatrix);
+    gte_ldv0(&vectors[0]);
+    gte_rt();
+    gte_stlvnl(&viewPosition);
+    if (viewPosition.z > g_pointDrawDistance * 4 || viewPosition.z < 48) {
+        return;
+    }
+    gte_rtps_b();
+    gte_stsxy(&screen.edges[0]);
+    if (!IN_WIDE_RANGE(screen.edges[0].components.x, 352, 1024) || /* widescreen */
+        (uint16_t)(screen.edges[0].components.y + 136) > 1024) {
+        return;
+    }
+    rotation.copy.v[0] = 4096;
+    rotation.copy.v[1] = 0;
+    rotation.copy.v[2] = 4096;
+    rotation.copy.v[3] = 0;
+    rotation.copy.v[4] = 4096;
+    rotation.copy.v[5] = 0;
+    rotation.copy.v[6] = 0;
+    rotation.copy.v[7] = 0;
+    RotMatrixZYX_gte((SVECTOR *)&data->owner->rotation, &rotation.matrix);
+    gte_SetRotMatrix(&g_viewMatrix);
+    gte_ldclmv(&rotation.matrix.rotation[0][0]);
+    gte_rtir();
+    gte_stclmv(&transform.rotation[0][0]);
+    gte_ldclmv(&rotation.matrix.rotation[0][1]);
+    gte_rtir();
+    gte_stclmv(&transform.rotation[0][1]);
+    gte_ldclmv(&rotation.matrix.rotation[0][2]);
+    gte_rtir();
+    gte_stclmv(&transform.rotation[0][2]);
+    gte_SetRotMatrix(&g_viewMatrix);
+    gte_ldv0(&vectors[0]);
+    gte_rtv0();
+    gte_stlvnl(&viewPosition);
+    transform.translation[0] = g_viewMatrix.translation[0] + viewPosition.x;
+    transform.translation[1] = g_viewMatrix.translation[1] + viewPosition.y;
+    transform.translation[2] = g_viewMatrix.translation[2] + viewPosition.z;
+    gte_SetRotMatrix(&transform);
+    gte_SetTransMatrix(&transform);
+    angle = 0;
+    packet = g_nextPacket;
+    vectors[0].z = self->position.z - 96;
+    vectors[1].z = self->position.z + 96;
+    vectors[0].x = (g_cosTable64[0] >> 9) + self->position.x;
+    vectors[0].y = (g_sinTable64[0] >> 9) + self->position.y;
+    gte_ldv0(&vectors[0]);
+    gte_rtps();
+    vectors[1].x = (g_cosTable64[0] >> 9) + self->position.x;
+    vectors[1].y = (g_sinTable64[0] >> 9) + self->position.y;
+    gte_stsxy(&screen.edges[0]);
+    gte_ldv0(&vectors[1]);
+    gte_rtps();
+    gte_stsxy(&screen.edges[1]);
+    count = 0;
+    do {
+        angle = (angle + 16) & 0x3f;
+        vectors[0].x = (g_cosTable64[angle] >> 9) + self->position.x;
+        vectors[0].y = (g_sinTable64[angle] >> 9) + self->position.y;
+        gte_ldv0(&vectors[0]);
+        CopyScreenPoints(&GPU_PACKET_FIELD(packet, POLY_G4, x0), &screen.edges[0], sizeof(screen.edges[0])); /* frame interpolation */
+        gte_rtps_b();
+        GPU_PACKET_FIELD(packet, POLY_G4, r2) = 0x38ffffff;
+        GPU_PACKET_FIELD(packet, POLY_G4, r0) = 0x38ffffff;
+        gte_stsxy(&screen.edges[0]);
+        gte_nclip();
+        vectors[1].x = (g_cosTable64[angle] >> 9) + self->position.x;
+        vectors[1].y = (g_sinTable64[angle] >> 9) + self->position.y;
+        gte_stopz(&facing);
+        gte_ldv0(&vectors[1]);
+        CopyScreenPoints(&GPU_PACKET_FIELD(packet, POLY_G4, x1), &screen.edges[1], sizeof(screen.edges[1])); /* frame interpolation */
+        gte_rtps_b();
+        GPU_PACKET_FIELD(packet, POLY_G4, r3) = 0x90ff;
+        GPU_PACKET_FIELD(packet, POLY_G4, r1) = 0x90ff;
+        gte_stsxy(&screen.edges[1]);
+        if (facing >= 0) {
+            gte_avsz4();
+            CopyScreenPoints(&GPU_PACKET_FIELD(packet, POLY_G4, x2), &screen.edges[0], sizeof(screen.edges[0])); /* frame interpolation */
+            CopyScreenPoints(&GPU_PACKET_FIELD(packet, POLY_G4, x3), &screen.edges[1], sizeof(screen.edges[1])); /* frame interpolation */
+            gte_stotz(&otz);
+            if (otz < 1) {
+                otz = 1;
+            }
+            layer = &g_orderingTable[otz];
+            packet[0] = *layer | 0x8000000;
+            *layer = PACKET_ADDRESS(packet);
+            packet += GPU_PACKET_WORDS(POLY_G4);
+        }
+        count++;
+    } while (count < 4);
+    gte_ldv0(&self->position);
+    gte_rtps();
+    vectors[0].z = self->position.z - 192;
+    vectors[1].z = self->position.z + 192;
+    gte_stsxy(&screen.edges[0]);
+    count = 0;
+    do {
+        vectors[0].x = (g_cosTable64[angle] >> 8) + self->position.x;
+        vectors[0].y = (g_sinTable64[angle] >> 8) + self->position.y;
+        gte_ldv0(&vectors[0]);
+        CopyScreenPoints(&GPU_PACKET_FIELD(packet + 2, POLY_G3, x0), &screen.edges[0], sizeof(screen.edges[0])); /* frame interpolation */
+        gte_rtps_b();
+        vectors[1].x = vectors[0].x;
+        vectors[1].y = vectors[0].y;
+        gte_stsxy(&screen.edges[1]);
+        gte_ldv0(&vectors[1]);
+        CopyScreenPoints(&GPU_PACKET_FIELD(packet + 2, POLY_G3, x1), &screen.edges[1], sizeof(screen.edges[1])); /* frame interpolation */
+        gte_rtps_b();
+        GPU_PACKET_FIELD(packet + 2, POLY_G3, r0) = 0x320090ff;
+        GPU_PACKET_FIELD(packet + 2, POLY_G3, r2) = 0;
+        GPU_PACKET_FIELD(packet + 2, POLY_G3, r1) = 0;
+        gte_stsxy(&screen.edges[1]);
+        gte_avsz4();
+        CopyScreenPoints(&GPU_PACKET_FIELD(packet + 2, POLY_G3, x2), &screen.edges[1], sizeof(screen.edges[1])); /* frame interpolation */
+        gte_stotz(&otz);
+        packet[1] = 0xe1000220;
+        packet[0] = PACKET_TAG(packet + 2, 1);
+        if (otz < 1) {
+            otz = 1;
+        }
+        layer = &g_orderingTable[otz];
+        packet[2] = *layer | 0x6000000;
+        *layer = PACKET_ADDRESS(packet);
+        packet += 2 + GPU_PACKET_WORDS(POLY_G3);
+        angle = (angle + 16) & 0x3f;
+        count++;
+    } while (count < 4);
+    vectors[2].x = self->position.x;
+    vectors[2].y = self->position.y;
+    vectors[2].z = self->position.z - 320;
+    gte_ldv0(&vectors[2]);
+    gte_rtps();
+    gte_stsxy(&screen.caps[0]);
+    vectors[2].z = self->position.z + 320;
+    gte_ldv0(&vectors[2]);
+    gte_rtps();
+    gte_stsxy(&screen.caps[1]);
+    count = 0;
+    do {
+        side = (count >> 1) & 1;
+        vectors[side].x = (g_cosTable64[angle] >> 8) + self->position.x;
+        vectors[side].y = (g_sinTable64[angle] >> 8) + self->position.y;
+        gte_ldv0(&vectors[side]);
+        CopyScreenPoints(&GPU_PACKET_FIELD(packet + 2, POLY_G4, x1), &screen.edges[0], sizeof(screen.edges[0])); /* frame interpolation */
+        gte_rtps_b();
+        vectors[side].x = (g_cosTable64[(angle + 32) & 0x3f] >> 8) + self->position.x;
+        vectors[side].y = (g_sinTable64[(angle + 32) & 0x3f] >> 8) + self->position.y;
+        gte_stsxy(&screen.edges[1]);
+        gte_ldv0(&vectors[side]);
+        CopyScreenPoints(&GPU_PACKET_FIELD(packet + 2, POLY_G4, x0), &screen.edges[1], sizeof(screen.edges[1])); /* frame interpolation */
+        gte_rtps_b();
+        packet[1] = 0xe1000220;
+        packet[0] = PACKET_TAG(packet + 2, 1);
+        gte_stsxy(&screen.edges[1]);
+        CopyScreenPoints(&GPU_PACKET_FIELD(packet + 2, POLY_G4, x2), &screen.caps[side], sizeof(screen.caps[side])); /* frame interpolation */
+        CopyScreenPoints(&GPU_PACKET_FIELD(packet + 2, POLY_G4, x3), &screen.edges[1], sizeof(screen.edges[1])); /* frame interpolation */
+        gte_avsz4();
+        GPU_PACKET_FIELD(packet + 2, POLY_G4, r0) = 0x3a000000;
+        GPU_PACKET_FIELD(packet + 2, POLY_G4, r1) = 0x90ff;
+        GPU_PACKET_FIELD(packet + 2, POLY_G4, r3) = 0;
+        GPU_PACKET_FIELD(packet + 2, POLY_G4, r2) = 0;
+        gte_stotz(&otz);
+        if (otz < 1) {
+            otz = 1;
+        }
+        layer = &g_orderingTable[otz];
+        packet[2] = *layer | 0x8000000;
+        *layer = PACKET_ADDRESS(packet);
+        packet += 2 + GPU_PACKET_WORDS(POLY_G4);
+        angle = (angle + 16) & 0x3f;
+        count++;
+    } while (count < 4);
+    vectors[0].x = (g_cosTable64[0] >> 9) + self->position.x;
+    vectors[0].y = (g_sinTable64[0] >> 9) + self->position.y;
+    vectors[1].x = (g_cosTable64[ANGLE_90 / 64] >> 9) + self->position.x;
+    vectors[1].y = (g_sinTable64[ANGLE_90 / 64] >> 9) + self->position.y;
+    vectors[2].x = (g_cosTable64[ANGLE_270 / 64] >> 9) + self->position.x;
+    vectors[2].y = (g_sinTable64[ANGLE_270 / 64] >> 9) + self->position.y;
+    vectors[0].z = vectors[1].z = vectors[2].z = self->position.z + 96;
+    gte_ldv3c(vectors);
+    gte_rtpt();
+    packet[1] = 0xe1000220;
+    packet[0] = PACKET_TAG(packet + 2, 1);
+    gte_stsxy3c(&screen);
+    CopyScreenPoints(&GPU_PACKET_FIELD(packet + 2, POLY_G4, x0), &screen.edges[0], sizeof(screen.edges[0])); /* frame interpolation */
+    CopyScreenPoints(&GPU_PACKET_FIELD(packet + 2, POLY_G4, x1), &screen.edges[1], sizeof(screen.edges[1])); /* frame interpolation */
+    CopyScreenPoints(&GPU_PACKET_FIELD(packet + 2, POLY_G4, x2), &screen.caps[0], sizeof(screen.caps[0])); /* frame interpolation */
+    vectors[2].x = (g_cosTable64[ANGLE_180 / 64] >> 9) + self->position.x;
+    vectors[2].y = (g_sinTable64[ANGLE_180 / 64] >> 9) + self->position.y;
+    gte_ldv0(&vectors[2]);
+    gte_rtps();
+    GPU_PACKET_FIELD(packet + 2, POLY_G4, r1) = 0x380090ff;
+    GPU_PACKET_FIELD(packet + 2, POLY_G4, r0) = 0x380090ff;
+    GPU_PACKET_FIELD(packet + 2, POLY_G4, r3) = 0x90ff;
+    GPU_PACKET_FIELD(packet + 2, POLY_G4, r2) = 0x90ff;
+    gte_stsxy(&screen.caps[0]);
+    gte_avsz4();
+    CopyScreenPoints(&GPU_PACKET_FIELD(packet + 2, POLY_G4, x3), &screen.caps[0], sizeof(screen.caps[0])); /* frame interpolation */
+    gte_stotz(&otz);
+    if (otz < 1) {
+        otz = 1;
+    }
+    layer = &g_orderingTable[otz];
+    packet[2] = *layer | 0x8000000;
+    *layer = PACKET_ADDRESS(packet);
+    packet += 2 + GPU_PACKET_WORDS(POLY_G4);
+    g_nextPacket = packet;
+}
+
+/* 0x8010B9C0 */
+void DrawMachineGunArmHitBurst(Unit *self, uint8_t *data)
+{
+    uint8_t unused[8]; /* Dead code - this stack space is never used. */
+    ScreenPoint center;
+    ScreenPoint point;
+    short projectedDepth;
+    short depth;
+    int size;
+    uint32_t *firstPacket;
+    uint32_t *packet;
+    uint32_t *orderingTable;
+    uint32_t color1;
+    uint32_t color2;
+    int i;
+    uint32_t angle;
+    int radius;
+    int outerRadius;
+    int middleRadius;
+    int cosine;
+    int sine;
+    if (TransformPlayerRenderVector(&self->position.x, &center.x) >= 0) {
+        size = ProjectRenderVector(&self->position.x, (8 - (signed char)self->spawn.settings.spawnSetting) << 7,
+                                   &projectedDepth);
+        if (size != 0) {
+            depth = projectedDepth - (size >> 4);
+            if (depth <= 0) {
+                depth = 1;
+            }
+            packet = g_nextPacket;
+            firstPacket = packet;
+            packet[1] = 0xe1000220;
+            packet[0] = PACKET_TAG(packet + 2, 1);
+            packet += 2;
+            i = (signed char)self->spawn.settings.spawnSetting * 16;
+            color1 = i * 12 >> 6 | (i * 24 >> 6 & 0xff) << 8 | (i * 8 >> 6 & 0xff) << 16;
+            color2 = i * 64 >> 6 | (i * 96 >> 6 & 0xff) << 8 | (i * 32 >> 6 & 0xff) << 16;
+            for (i = 0; i < 8; i++) {
+                packet[1] = packet[7] = packet[10] = packet[16] = 0x3a000000;
+                packet[3] = packet[12] = color1;
+                packet[5] = packet[14] = color2;
+                angle = data[i] << 6;
+                cosine = *(rcossin_tbl + (angle & ANGLE_MASK) * 2 + 1);
+                sine = rcossin_tbl[(angle & ANGLE_MASK) * 2];
+                radius = size * data[i + 8] * 3;
+                outerRadius = radius >> 8;
+                middleRadius = radius >> 9;
+                radius >>= 10;
+                point.x = (outerRadius * cosine >> 12) + center.x;
+                point.y = (outerRadius * sine >> 12) + center.y;
+                packet[4] = *(uint32_t *)&point;
+                point.x = (middleRadius * cosine >> 12) + center.x;
+                point.y = (middleRadius * sine >> 12) + center.y;
+                packet[6] = packet[15] = *(uint32_t *)&point;
+                point.x = (radius * cosine >> 12) + center.x;
+                point.y = (radius * sine >> 12) + center.y;
+                packet[13] = *(uint32_t *)&point;
+                angle -= 32;
+                cosine = *(rcossin_tbl + (angle & ANGLE_MASK) * 2 + 1);
+                sine = rcossin_tbl[(angle & ANGLE_MASK) * 2];
+                point.x = (middleRadius * cosine >> 12) + center.x;
+                point.y = (middleRadius * sine >> 12) + center.y;
+                packet[2] = packet[11] = *(uint32_t *)&point;
+                angle += 64;
+                cosine = *(rcossin_tbl + (angle & ANGLE_MASK) * 2 + 1);
+                sine = rcossin_tbl[(angle & ANGLE_MASK) * 2];
+                point.x = (middleRadius * cosine >> 12) + center.x;
+                point.y = (middleRadius * sine >> 12) + center.y;
+                packet[8] = packet[17] = *(uint32_t *)&point;
+                HookCornersMadeFrom(packet, 15, &center); /* frame interpolation */
+                HookCornersMadeFrom(packet + 9, 15, &center); /* frame interpolation */
+                packet[0] = PACKET_TAG(packet + 9, 8);
+                packet[9] = PACKET_TAG(packet + 18, 8);
+                packet += 18;
+            }
+            i = (signed char)self->spawn.settings.spawnSetting * 16;
+            color1 = i | 0x26000000 | i << 8 | i << 16;
+            for (i = 0; i < 16; i++) {
+                packet[1] = color1;
+                packet[6] = ((PackedScreenPoint *)&center)->word;
+                packet[3] = 0x7d1020e0;
+                packet[5] = 0x2f20ef;
+                packet[7] = 0x3fe8;
+                outerRadius = (size * (data[i] & 0xf) * 3 >> 9) + 1;
+                point.x = (outerRadius * g_cosTable64[i * 4] >> 12) + center.x;
+                point.y = (outerRadius * g_sinTable64[i * 4] >> 12) + center.y;
+                packet[2] = *(uint32_t *)&point;
+                cosine = (i + 1) * 4 & 0x3c;
+                point.x = (outerRadius * g_cosTable64[cosine] >> 12) + center.x;
+                point.y = (outerRadius * g_sinTable64[cosine] >> 12) + center.y;
+                packet[4] = *(uint32_t *)&point;
+                HookCornersMadeFrom(packet, 7, &center); /* frame interpolation */
+                packet[0] = PACKET_TAG(packet + 8, 7);
+                packet += 8;
+            }
+            orderingTable = g_orderingTable + depth;
+            packet[-8] = *orderingTable | 0x7000000;
+            *orderingTable = PACKET_ADDRESS(firstPacket);
+            g_nextPacket = packet;
+        }
+    }
+}
+
+/* 0x8010B974 */
+void MachineGunArmHitBurst_DrawUntilExpired(Unit *unit, uint8_t *data)
+{
+    if (--*(signed char *)&unit->spawn.settings.spawnSetting) {
+        DrawMachineGunArmHitBurst(unit, data);
+        return;
+    }
+    RemoveUnit(unit);
+}
+
+/* 0x8010A3CC */
+void VacuumArmVortex_FadeOut(Unit *self, ParticleSet *data)
+{
+    if (--*(signed char *)&self->spawn.settings.spawnSetting3) {
+        Player *player = &g_player;
+        self->position.x = player->partPositions[4].x;
+        self->position.y = player->partPositions[4].y;
+        self->position.z = player->partPositions[4].z;
+        DrawVacuumArmVortex(self, data);
+        return;
+    }
+    RemoveUnit(self);
 }

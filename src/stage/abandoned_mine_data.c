@@ -1,27 +1,27 @@
-#include "background_layer_data.h"
 #include "abandoned_mine.h"
+#include "area_camera.h"
+#include "area_door.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
+#include "callbacks.h"
 #include "entity.h"
 #include "entity_pool_updates.h"
 #include "entity_spawn.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
+#include "map_render_settings.h"
 #include "message_ids.h"
 #include "message_trigger_controllers.h"
-#include "stage_tables.h"
-#include "state_tables.h"
-#include "stage_palette_fades.h"
-
 #include "player.h"
-#include "callbacks.h"
-#include "treasure_chest_contents.h"
-#include "area_camera.h"
-#include "map_render_settings.h"
 #include "scalar_types.h"
 #include "scene_script.h"
-#include "area_door.h"
+#include "stage_palette_fades.h"
+#include "stage_tables.h"
+#include "state_tables.h"
+#include "treasure_chest_contents.h"
+
 void UpdateJumpingHorokko(Actor *self);
 void UpdateGiwan(Actor *self);
 void UpdateFingerii(Actor *self);
@@ -153,17 +153,6 @@ ActorFunc g_abandonedMineJoeSubtypes[] = {
     UpdateJoe,
     UpdateJoe,
 };
-
-extern ActorFunc g_abandonedMineJumpingHorokkoSubtypes[];
-extern ActorFunc g_abandonedMineGiwanSubtypes[];
-extern ActorFunc g_abandonedMineFingeriiSubtypes[];
-extern ActorFunc g_abandonedMineTreasureChestSubtypes[];
-extern ActorFunc g_abandonedMineJoeSubtypes[];
-extern ActorFunc g_abandonedMineRollSubtypes[];
-extern ActorFunc g_abandonedMineFloatingTreasureSubtypes[];
-extern ModelFunc g_abandonedMineRisingSmokeSubtypes[];
-extern ModelFunc g_abandonedMineGroundShockwaveSubtypes[];
-extern ModelFunc g_abandonedMineRuinsElevatorSubtypes[];
 
 /* 0x800FF4E0 */
 ActorFunc *g_abandonedMineActorTypes[112] = {
@@ -604,7 +593,7 @@ StageAreaUpdate *g_abandonedMineStageAreaEvents[] = {
     g_abandonedMineAreaScriptsStory1To20, g_abandonedMineAreaScriptsStory1To20, g_abandonedMineAreaScriptsStory1To20,
 };
 
-extern const TreasureChestContents g_treasureChestContents0[];
+extern TreasureChestContents g_treasureChestContents0[];
 
 /* 0x80100E30 */
 const TreasureChestContents *g_treasureChestContents[1] = {
@@ -794,7 +783,7 @@ EntitySpawn g_abandonedMineArea11Entities[3] = {
 /* clang-format on */
 
 /* 0x80100BD0 */
-const TreasureChestContents g_treasureChestContents0[76] = {
+TreasureChestContents g_treasureChestContents0[76] = {
     { 0x3E4, MESSAGE_MANDA_RUINS_A_FOUND_BLUE_CARD_KEY, 5 << 24 },
     { 0x280, MESSAGE_MANDA_RUINS_C_FOUND_NORMAL_HELMET, 6 << 24 | 0x3B9 },
     { 0x281, MESSAGE_MANDA_RUINS_C_FOUND_RUSTED_MINE, 6 << 24 | 0x41B },

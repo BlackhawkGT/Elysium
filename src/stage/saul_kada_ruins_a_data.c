@@ -1,28 +1,30 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
+#include "collision_shape.h"
 #include "entity.h"
 #include "entity_spawn.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
+#include "main_disc.h"
+#include "map_render_settings.h"
 #include "message_ids.h"
 #include "message_trigger_controllers.h"
 #include "miitan_callbacks.h"
+#include "player.h"
+#include "saul_kada_group_triggers.h"
+#include "saul_kada_ruins_map.h"
+#include "scalar_types.h"
+#include "scene_resource_allocators.h"
+#include "scene_script.h"
 #include "stage_event_state.h"
+#include "stage_palette_fades.h"
 #include "stage_tables.h"
 #include "state_tables.h"
-#include "scalar_types.h"
-#include "stage_palette_fades.h"
 
-#include "player.h"
-#include "collision_shape.h"
-#include "map_render_settings.h"
-#include "scene_script.h"
-#include "main_disc.h"
-#include "saul_kada_ruins_map.h"
 void UpdateDrillBon_SaulKadaRuinsB_Variant2(Actor *self);
 void UpdateShoebafunSparkle(Unit *self);
 void UpdateAttachedGlow(Unit *state);
@@ -37,10 +39,6 @@ void UpdateRisingSmoke(Model *self);
 void UpdateBouncingDebris(Model *self);
 void UpdateRuinsElevator(Model *self);
 void UpdateFlameSpray(SceneObject *self);
-void UpdateAnimatedSpriteUnit(Unit *state);
-void UpdateAnimatedSpriteUnit_Stage00(Unit *state);
-void UpdateAnimatedSpriteUnit_KitoVillage(Unit *state);
-void UpdateColorBurstUnit(Unit *unit);
 void UpdateSightCheck(SmallEntity *self);
 void UpdateSaulKadaRuinsAGroupTrigger(SmallEntity *self);
 void UpdateLockedDoorPaletteFades(SmallEntity *self);
@@ -70,11 +68,8 @@ void UpdateTreasureChest(Actor *self);
 void UpdateTreasureChest_Tutorial(Actor *self);
 void UpdateNakel(Actor *self);
 void UpdateDrillBon_SaulKadaRuinsB_Variant1(Actor *self);
-void UpdateDrillBon_Variant1(Actor *self);
 void UpdateSharukurusu(Actor *self);
 void UpdateSharukurusu_Variant1(Actor *self);
-void UpdateBalKacche_SaulKada(Actor *self);
-void UpdateBalKacche_Sleeper(Actor *self);
 void UpdateEnemyRespawner(Model *self);
 void UpdateSaulKadaRuinsB_Area0_Story13(StageEventState *state);
 void UpdateSaulKadaRuinsB_Area1(StageEventState *state);
@@ -317,16 +312,7 @@ StageAreaUpdate g_saulKadaRuinsCAreaUpdatesStory14To20[] = {
     SaulKadaRuins_DoNothing5,
 };
 
-extern ActorFunc g_saulKadaRuinsAGolbeshSubtypes[];
-extern ActorFunc g_saulKadaRuinsAPohSubtypes[];
-extern ActorFunc g_saulKadaRuinsAWolfonSubtypes[];
-extern ActorFunc g_saulKadaRuinsAWojigaironSubtypes[];
-extern ActorFunc g_saulKadaRuinsAShoebafunSubtypes[];
-extern ActorFunc g_saulKadaRuinsAKoniSubtypes[];
-extern ModelFunc g_saulKadaRuinsARisingSmokeSubtypes[];
-extern ModelFunc g_saulKadaRuinsAMiitanSubtypes[];
 extern ModelFunc g_saulKadaRuinsABouncingDebrisSubtypes[];
-extern ModelFunc g_saulKadaRuinsARuinsElevatorSubtypes[];
 
 /* 0x800F94D0 */
 ActorFunc *g_saulKadaRuinsAActorTypes[101] = {
@@ -1266,6 +1252,52 @@ MapItemMarker g_saulKadaRuinsRoom26MapMarkers[3] = {
     { 0x2C5, 0, -512, -896 },
     { 0x2C2, 0, 512, -896 },
     { MAP_MARKERS_END },
+};
+
+/* 0x800FB618 in DAT/ST26T.BIN */
+SmallEntityFunc g_saulKadaRuinsASpawnSteps[] = {
+    SaulKadaRuinsA_StartGroup8Or9ByX,
+    SaulKadaRuinsA_RunSpawnStep_SpawnWojigaironOnEntry,
+    DoNothing,
+};
+
+/* 0x800FB63C in DAT/ST26T.BIN */
+SmallEntityFunc g_saulKadaRuinsASpawnerVariants[] = {
+    SpawnTriggerGroup0Once,
+    SpawnTriggerGroup3Once,
+    SpawnTriggerGroup5Once,
+    SaulKadaRuinsA_StartGroup6Or7ByX,
+};
+
+void InitializeSaulKadaRuinsAGroupTrigger(SmallEntity *trigger);
+void RunSaulKadaRuinsAGroupTrigger(SmallEntity *self);
+void SaulKadaRuinsA_RunSpawnerKind(SmallEntity *self);
+
+/* 0x800FB608 */
+SmallEntityFunc g_saulKadaRuinsAGroupTriggerVariants[] = {
+    SaulKadaRuinsA_StartGroup1Or2ByZ,
+    SaulKadaRuinsA_StartGroup3Or4,
+    SaulKadaRuinsA_StartGroup5ByFlags,
+    SaulKadaRuinsA_RunSpawnStep,
+};
+
+/* 0x800FB5FC */
+SmallEntityFunc g_saulKadaRuinsAGroupTriggerStates[] = {
+    InitializeSaulKadaRuinsAGroupTrigger,
+    RunSaulKadaRuinsAGroupTrigger,
+    SaulKadaRuinsA_RunSpawnerKind,
+};
+
+/* 0x800FB624 */
+SaulKadaWojigaironSpot g_saulKadaRuinsAWojigaironSpots[2] = {
+    { 881, 1472, -256, 3072 },
+    { 656, 1472, -256, 1024 },
+};
+
+/* 0x800FB634 */
+CellArea g_saulKadaRuinsAWojigaironAreas[2] = {
+    { 6, 3, 2, 1 },
+    { -6, 1, 1, 2 },
 };
 
 /* The tables a load of their file puts back */

@@ -1,7 +1,7 @@
-#include "ps1_libds.h"
 #include "main_disc_read_callback.h"
 #include "main_disc_sector_destinations.h"
 #include "main_disc_sector_ring.h"
+#include "ps1_libds.h"
 
 /* 0x800181AC */
 void StartDiscSectorRing(uint8_t interrupt, uint8_t *result)

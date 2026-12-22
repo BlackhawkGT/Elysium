@@ -5,6 +5,9 @@
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
+#include "entity_model_parts.h"
 #include "event_scene.h"
 #include "face_animation.h"
 #include "fixed_point.h"
@@ -16,29 +19,27 @@
 #include "jagd_krabbe.h"
 #include "main_tables.h"
 #include "menu_data.h"
+#include "minimap_runtime_state.h"
 #include "models_misc.h"
+#include "player.h"
+#include "player_position_words.h"
+#include "player_record.h"
 #include "player_struct.h"
 #include "player_views.h"
 #include "scalar_types.h"
 #include "scene_actors.h"
 #include "scene_entity_functions.h"
+#include "servbot_helpers.h"
 #include "stage_data.h"
+#include "stage_spawn_record_views.h"
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "tanks.h"
 #include "townsperson.h"
+#include "tron_story.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "tron_story.h"
-#include "minimap_runtime_state.h"
-#include "player.h"
-#include "player_position_words.h"
-#include "player_record.h"
-#include "stage_spawn_record_views.h"
 #include "wrapped_weapon_updates.h"
-#include "servbot_helpers.h"
-#include "entity_animation_functions.h"
-#include "entity_model_parts.h"
 
 /* 0x800EA80C */
 void Tron_Pokte_Variant1_Init(Actor *self, SceneActorData *track, EventScene *scene)
@@ -570,6 +571,23 @@ void UpdateTron_Pokte_Variant1(Actor *self)
     }
 }
 
+/* 0x800EB208 */
+void Tron_Pokte_Variant1_SpawnDustPuffAt(uint16_t *position, int angle, uint8_t variant)
+{
+    Unit *unit;
+    unit = CreateCommonUnit();
+    if (unit != 0) {
+        unit->type = 3;
+        unit->flags |= ENTITY_ACTIVE;
+        unit->subtype = 0;
+        unit->variant = variant;
+        unit->spawn.values.spawnValue = angle;
+        unit->position.x = *position;
+        unit->position.y = position[1];
+        unit->position.z = position[2];
+    }
+}
+
 /* 0x800EADD8 */
 void Tron_Pokte_Variant1_KickUpDustOnCue3(Actor *self, SceneActorData *track, EventScene *scene)
 {
@@ -583,7 +601,8 @@ void Tron_Pokte_Variant1_KickUpDustOnCue3(Actor *self, SceneActorData *track, Ev
         spot.x = part->x;
         spot.y = part->y;
         spot.z = part->z;
-        Servbot_SpawnDustPuffAt((unsigned short *)&spot, (self->rotation.heading + ANGLE_270) & ANGLE_MASK, 5);
+        Tron_Pokte_Variant1_SpawnDustPuffAt((unsigned short *)&spot, (self->rotation.heading + ANGLE_270) & ANGLE_MASK,
+                                            5);
     }
     track->shadowXData.dust.dustTimer++;
 }
@@ -619,7 +638,7 @@ void Tron_Pokte_Variant1_TalkKickingUpDustOnCue4(Actor *self, SceneActorData *tr
         spot[0] = part->x;
         spot[1] = part->y;
         spot[2] = part->z;
-        Servbot_SpawnDustPuffAt(spot, (self->rotation.heading + ANGLE_270) & ANGLE_MASK, 5);
+        Tron_Pokte_Variant1_SpawnDustPuffAt(spot, (self->rotation.heading + ANGLE_270) & ANGLE_MASK, 5);
     }
     track->shadowXData.dust.dustTimer++;
 }
@@ -675,6 +694,12 @@ void UpdateTron_SulphurBottom(Actor *self)
     AdvanceFaceAnimation(self, &track->faceData.face);
 }
 
+/* 0x800E8220 */
+void Tron_SulphurBottom_RunVariant(Actor *self, EventScene *scene)
+{
+    g_tronSulphurBottomCueScripts[self->variant](self, &g_eventScene);
+}
+
 /* 0x800E80F8 */
 void Tron_SulphurBottom_Init(Actor *self, EventScene *scene)
 {
@@ -718,29 +743,6 @@ void Tron_SulphurBottom_Init(Actor *self, EventScene *scene)
 
 /* 0x800E74CC */
 void UpdateTron_TrainScenes(Actor *self)
-{
-    SceneActorData *track = SCENE_ACTOR_DATA(self);
-    self->previousPosition = self->position.coordinates;
-    SAVE_PREVIOUS_FACING(self);
-    self->previousAnimation = self->animation;
-    g_tronTrainScenesStates[self->state](self, track, &g_eventScene);
-    if ((self->flags & ENTITY_ACTIVE) != 0) {
-        AdvanceFaceAnimation(self, &track->faceData.face);
-        if (self->animation != self->previousAnimation) {
-            SetPrimaryAnimationFrameAndUpdate(self, self->animation,
-                                              track->motionCueIndicesData.animation.animationFrame);
-        } else {
-            if ((track->motionCueIndicesData.animation.animationFlags & SCENE_ACTOR_HOLD_ANIMATION) != 0) {
-                ProcessPrimaryAnimationFrame(self);
-            } else {
-                StepPrimaryAnimation(self);
-            }
-        }
-        AddShadow((struct EntityBody *)self, 48, 256, 0);
-    }
-}
-
-void UpdateTron_Stage5301_TrainScenes(Actor *self)
 {
     SceneActorData *track = SCENE_ACTOR_DATA(self);
     self->previousPosition = self->position.coordinates;
@@ -1002,6 +1004,12 @@ void Tron_TrainScenes_Variant2_TalkOnCue0(Actor *self, SceneActorData *track, Ev
             SetEyeAnimation(track, 0, 0);
             break;
     }
+}
+
+/* 0x800E7DE4 */
+void Tron_Ending_RunStep(Actor *self, void *context)
+{
+    g_tronEndingSteps[self->step](self, &g_eventScene);
 }
 
 /* 0x800E7CEC */
@@ -1368,7 +1376,7 @@ void Tron_Pokte_Variant1_TumbleAndLandOnCue1(Actor *self, SceneActorData *track,
         spot.x = part->x;
         spot.y = part->y;
         spot.z = part->z;
-        Servbot_SpawnDustPuffAt((short *)&spot, (self->rotation.heading + ANGLE_270) & ANGLE_MASK, 5);
+        Tron_Pokte_Variant1_SpawnDustPuffAt((short *)&spot, (self->rotation.heading + ANGLE_270) & ANGLE_MASK, 5);
     }
     track->shadowXData.dust.dustTimer++;
 }

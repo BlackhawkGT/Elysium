@@ -1,5 +1,7 @@
 #include "angles.h"
 #include "entity.h"
+#include "entity_dispatch.h"
+#include "game_functions.h"
 #include "game_globals.h"
 #include "models_misc.h"
 #include "player_struct.h"
@@ -70,4 +72,52 @@ void SlidingDoubleDoorFixedWidth_Slide(Model *self)
             self->position.components.z.parts.units += self->velocity.z;
         }
     }
+}
+
+/* 0x800D25F4 */
+void SlidingDoubleDoorFixedWidth_Remove(Model *self)
+{
+    RemoveModel(self);
+}
+
+/* 0x800D220C */
+void SlidingDoubleDoorFixedWidth_Init(Model *self)
+{
+    Player *player = &g_player;
+    short quarter;
+    enum { HALF_WIDTH = 160 };
+    int dx;
+    int dz;
+    uint8_t *variant = &self->variant;
+    if (AttachEntityModelVariant(self, variant) == 0) {
+        self->state = 0;
+        return;
+    }
+    quarter = (player->rotation.heading & ANGLE_MASK) >> 10;
+    if ((self->variant & 1) != 0) {
+        dx = g_slidingDoubleDoorFixedWidthSines[quarter] * -HALF_WIDTH;
+        dz = g_slidingDoubleDoorFixedWidthSines[quarter + 1] * -HALF_WIDTH;
+    } else {
+        dx = g_slidingDoubleDoorFixedWidthSines[quarter] * HALF_WIDTH;
+        dz = g_slidingDoubleDoorFixedWidthSines[quarter + 1] * HALF_WIDTH;
+    }
+    self->position.components.x.parts.units += dx;
+    self->position.components.z.parts.units += dz;
+    self->rotation.roll = 0;
+    self->rotation.pitch = 0;
+    self->rotation.heading = (player->rotation.heading + ANGLE_180) & ANGLE_MASK;
+    self->velocity.z = 0;
+    self->velocity.y = 0;
+    self->velocity.x = 0;
+    SAVE_PREVIOUS_FACING(self);
+    self->previousPosition = self->position.coordinates;
+    self->state++;
+}
+
+extern ModelFunc g_slidingDoubleDoorFixedWidthStates[];
+
+/* 0x800D21D0 */
+void UpdateSlidingDoubleDoorFixedWidth(Model *self)
+{
+    ENTITY_HANDLER(self, g_slidingDoubleDoorFixedWidthStates, state)(self);
 }

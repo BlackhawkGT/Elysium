@@ -1,6 +1,12 @@
 #include "angles.h"
+#include "area_camera.h"
 #include "area_transition.h"
 #include "audio_functions.h"
+#include "background_layer_sources.h"
+#include "background_layers.h"
+#include "calinca_ruins_stage.h"
+#include "callbacks.h"
+#include "callbacks_entity.h"
 #include "controller.h"
 #include "dialogue_event.h"
 #include "draw_env.h"
@@ -9,6 +15,7 @@
 #include "entity.h"
 #include "entity_allocation_views.h"
 #include "entity_allocators.h"
+#include "entity_descriptor_creation.h"
 #include "entity_spawn.h"
 #include "entity_views.h"
 #include "event_scene.h"
@@ -39,31 +46,24 @@
 #include "random.h"
 #include "scalar_types.h"
 #include "scene_data.h"
+#include "scene_event_runners.h"
 #include "scene_functions.h"
 #include "scene_objects.h"
 #include "screen_fade_state.h"
 #include "shop_tables.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
+#include "stage_loading.h"
 #include "state_tables.h"
+#include "trigger_spawner.h"
 #include "units.h"
+#include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_map.h"
 #include "world_map_views.h"
 #include "world_units.h"
-#include "area_camera.h"
-#include "background_layer_sources.h"
-#include "background_layers.h"
-#include "calinca_ruins_stage.h"
-#include "callbacks.h"
-#include "callbacks_entity.h"
-#include "entity_descriptor_creation.h"
-#include "scene_event_runners.h"
-#include "stage_loading.h"
-#include "trigger_spawner.h"
-#include "weapon_functions.h"
-#include "sound_names.h"
 
 /* 0x800E78F0 */
 void UpdateCalincaRuinsA_Area7(StageEventState *state)
@@ -247,6 +247,20 @@ void UpdateCalincaRuinsA_Area6(StageEventState *state)
     }
 }
 
+/* 0x800E7368 */
+void PrepareCalincaRuinsA_Area(void)
+{
+    unsigned hasKey = 0;
+    int slot;
+    if (IsGameFlagSet(ITEM_FLAG_BASE + ITEM_BLUE_BARRIER_KEY))
+        hasKey = 1;
+    slot = g_calincaRuinsAAreaCountingGroups[g_currentArea][hasKey];
+    if (slot >= 0)
+        SpawnCountingGroup(slot);
+    STAGE_EVENT_SET_STEP(&g_stageEventState, 0);
+    SetAreaAutoNav(255, 0, 0);
+}
+
 /* 0x800E7238 */
 void EnterCalincaRuinsA_Area(int mode)
 {
@@ -263,4 +277,32 @@ void EnterCalincaRuinsA_Area(int mode)
     g_areaZones = 0;
     g_areaDoors = g_calincaRuinsAAreaDoors[g_gameplayState.location.bytes.area];
     SelectSpecialWeaponMode(1);
+}
+
+/* 0x800E7590 */
+void CalincaRuinsA_CheckEventSceneRequest(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E763C */
+void CalincaRuinsA_CheckEventSceneRequest2(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E766C */
+void CalincaRuinsA_CheckEventSceneRequest3(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E795C */
+void CalincaRuinsA_CheckEventSceneRequest4(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
 }

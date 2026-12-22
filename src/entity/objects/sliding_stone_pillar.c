@@ -3,6 +3,7 @@
 #include "callbacks_entity.h"
 #include "common_unit_work.h"
 #include "entity.h"
+#include "entity_shadows.h"
 #include "entity_stats.h"
 #include "event_scene.h"
 #include "fixed_point.h"
@@ -12,11 +13,14 @@
 #include "game_macros.h"
 #include "hit_record.h"
 #include "models_misc.h"
+#include "player.h"
 #include "random.h"
 #include "scalar_types.h"
+#include "sliding_stone_pillar_states.h"
 #include "sliding_stone_pillar_tables.h"
-#include "state_tables.h"
 #include "sound_names.h"
+#include "state_tables.h"
+#include "struct_copies.h"
 
 /* 0x800FBBC4 */
 /* The two spawn bits select half-turn and quarter-turn offsets. */
@@ -165,5 +169,23 @@ void SlidingStonePillar_SlideBackAndForth(Model *self)
         dust->phase = (NEXT_RANDOM2() & 7) + 7;
         dust->subPhase = 23 - (NEXT_RANDOM2() & 7);
         PlaySoundAt(SOUND_SLIDING_STONE_PILLAR_DUST, position);
+    }
+}
+
+/* 0x800FBAE0 */
+void UpdateSlidingStonePillar(Model *self)
+{
+    ShortVector shadowSpot;
+    self->previousPosition = self->position.coordinates;
+    SAVE_PREVIOUS_FACING(self);
+    self->wasAirborne = self->airborne;
+    self->wasOnEntity = self->onEntity;
+    g_slidingStonePillarStates[self->state](self);
+    if ((self->flags & ENTITY_ACTIVE) != 0) {
+        shadowSpot.x = self->position.components.x.parts.units;
+        shadowSpot.y = self->position.components.y.parts.units + 768;
+        shadowSpot.z = self->position.components.z.parts.units;
+        AddShadowAt((struct EntityBody *)self, &shadowSpot.x, 96, 256, 0);
+        QueueCollisionProbe(self, 1, -1, 0);
     }
 }

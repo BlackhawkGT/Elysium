@@ -1,5 +1,6 @@
-#include "background_layer_data.h"
+#include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
 #include "entity.h"
 #include "entity_pool_updates.h"
@@ -8,17 +9,17 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
+#include "map_render_settings.h"
+#include "message_ids.h"
 #include "miitan_callbacks.h"
 #include "player.h"
+#include "scalar_types.h"
 #include "spawn_group_triggers.h"
+#include "spawner_initializers.h"
 #include "staff_roll_steps.h"
 #include "stage_55.h"
 #include "stage_tables.h"
 #include "state_tables.h"
-#include "area_camera.h"
-#include "map_render_settings.h"
-#include "message_ids.h"
-#include "scalar_types.h"
 
 void UpdateGolbesh(Actor *self);
 void UpdateKuruguru(Actor *self);
@@ -730,6 +731,24 @@ extern uint16_t g_commonMapRoomCells0[8];
 
 /* 0x800F8FDC */
 extern uint16_t g_commonMapRoomCells2[12];
+
+void DrawLicenseExamTimer(SmallEntity *self);
+
+/* 0x800F8DD0 */
+SmallEntityFunc g_licenseExamTimerStates[] = {
+    ResetSpawnerAndStart,
+    DrawLicenseExamTimer,
+};
+
+/* 0x800F8DD8 */
+uint16_t g_timerFrameTextureSpots[24] = {
+    144, 28, 148, 32, 176, 128, 180, 132, 144, 20, 148, 24, 176, 128, 180, 132, 164, 28, 168, 32, 176, 128, 180, 132,
+};
+
+/* 0x800F8E08 */
+uint16_t g_timerDigitColumns[6] = {
+    128, 136, 148, 156, 168, 176,
+};
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_stage_55_data[] = {

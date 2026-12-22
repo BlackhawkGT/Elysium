@@ -2,6 +2,7 @@
 #include "message_ids.h"
 #include "player.h"
 #include "position_spot.h"
+#include "scene_event_steps.h"
 #include "state_tables.h"
 
 /* 0x801017B8 */
@@ -34,4 +35,15 @@ PositionSpot g_saulKadaRuinsEvent41RisingSmokeSpots[3] = {
     { -768, 48, -1152, 0 },
     { -1008, 32, -1136, 0 },
     { -1376, 64, -1248, 0 },
+};
+
+void SaulKadaRuinsEvent41_StartAndSpawnStalactites(EventScene *scene);
+void SaulKadaRuinsEvent40_RunSkippableTimeline(EventScene *scene);
+void SaulKadaRuinsEvent41_RespawnEntitiesAndFinish(EventScene *scene);
+
+/* 0x80101ABC */
+EventSceneStepFunc g_saulKadaRuinsEvent41Steps[] = {
+    SaulKadaRuinsEvent41_StartAndSpawnStalactites,
+    SaulKadaRuinsEvent40_RunSkippableTimeline,
+    SaulKadaRuinsEvent41_RespawnEntitiesAndFinish,
 };

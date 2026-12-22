@@ -1,7 +1,7 @@
-#include "rocket.h"
-#include "state_tables.h"
 #include "collision_shape.h"
+#include "rocket.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void Rocket_LiftOff(Actor *self);
 void Rocket_FlyAndExplode(Actor *self);

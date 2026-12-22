@@ -1,12 +1,28 @@
-#include "ps1_libgte.h"
-#include "gemeinschaft_energy_ball_motion.h"
+#include "angles.h"
+#include "callbacks.h"
+#include "callbacks_entity.h"
+#include "effect_sprite.h"
 #include "entity.h"
+#include "fixed_point.h"
 #include "game_functions.h"
+#include "game_globals.h"
+#include "game_macros.h"
+#include "geetz_wingtip_trail_work.h"
+#include "gemeinschaft_energy_ball_init.h"
+#include "gemeinschaft_energy_ball_motion.h"
 #include "gemeinschaft_energy_ball_states.h"
 #include "gemeinschaft_energy_ball_work.h"
-#include "scalar_types.h"
-#include "sound_names.h"
+#include "libgte.h"
+#include "map_piece.h"
+#include "models_misc.h"
+#include "packet_tags.h"
 #include "position_math_functions.h"
+#include "random.h"
+#include "scalar_types.h"
+#include "scene_entity_functions.h"
+#include "ps1_libgte.h"
+#include "sound_names.h"
+#include "state_tables.h"
 
 typedef struct ExtendedPosition {
     uint32_t x, y, z;
@@ -189,4 +205,112 @@ void GemeinschaftEnergyBall_FadeInAndShootAtPlayer(Model *self)
         GemeinschaftEnergyBall_DrawSprite(self);
     }
     QueueCollisionBody(self);
+}
+
+/* 0x800F9D58 */
+void GemeinschaftEnergyBall_DrawSpriteAt(Model *self, const int16_t *position, signed char index)
+{
+    EffectSprite *packet = (EffectSprite *)g_nextEffectPacket;
+    unsigned z;
+    packet->colorCode = GEMEINSCHAFT_ENERGY_BALL_DATA(self)->colorCode;
+    packet->xy = ((uint32_t)(uint16_t)position[1] << 16) | (uint16_t)position[0];
+    z = position[2] & 0xffff;
+    packet->uv0Clut = 0x7d902020;
+    packet->z = z;
+    packet->uv1Tpage = 0x2f203f;
+    packet->uv2 = 0x3f20;
+    packet->uv3 = 0x3f3f;
+    packet->sizeAngle = GEMEINSCHAFT_ENERGY_BALL_WORK(self)->values.sprites.spriteSizes[index];
+    packet->x3y3 = 0;
+    g_nextEffectPacket += 10;
+}
+
+/* 0x800F9CE4 */
+void GemeinschaftEnergyBall_DrawSprite(Model *self)
+{
+    unsigned z;
+    EffectSprite *packet;
+    GemeinschaftEnergyBallData *data = GEMEINSCHAFT_ENERGY_BALL_DATA(self);
+    packet = (EffectSprite *)g_nextEffectPacket;
+    packet->colorCode = data->colorCode;
+    packet->xy = ((uint32_t)(uint16_t)self->position.coordinates.y.parts.units << 16 |
+                  (uint16_t)self->position.coordinates.x.parts.units);
+    z = (uint16_t)self->position.coordinates.z.parts.units;
+    packet->uv0Clut = 0x7d902020;
+    packet->z = z;
+    packet->uv1Tpage = 0x2f203f;
+    packet->uv2 = 0x3f20;
+    packet->uv3 = 0x3f3f;
+    packet->sizeAngle = data->size;
+    packet->x3y3 = 0;
+    g_nextEffectPacket += 10;
+}
+
+/* 0x800F9DD4 */
+void GemeinschaftEnergyBall_DrawSpriteRing(Model *self)
+{
+    signed char i;
+    int radius;
+    int cosine;
+    uint16_t width;
+    short x;
+    short y;
+    short z;
+    EffectSprite *packet;
+    GemeinschaftEnergyBallData *data = GEMEINSCHAFT_ENERGY_BALL_DATA(self);
+    GemeinschaftEnergyBallWork *work = GEMEINSCHAFT_ENERGY_BALL_WORK(self);
+    for (i = 0; i < 16; i++) {
+        width = 48 - (i << 1);
+        cosine = rcos(g_gemeinschaftEnergyBallRingAngles[i] + data->ringAngle);
+        radius = work->ringRadius - 1;
+        x = (cosine * radius >> g_gemeinschaftEnergyBallRingShifts[i]) + self->position.components.x.parts.units;
+        y = (g_gemeinschaftEnergyBallRingHeights[i] << 4) * radius + self->position.components.y.parts.units;
+        z = (rsin(g_gemeinschaftEnergyBallRingAngles[i] + data->ringAngle) * (work->ringRadius - 1) >>
+             g_gemeinschaftEnergyBallRingShifts[i]) +
+            self->position.components.z.parts.units;
+        packet = (EffectSprite *)g_nextEffectPacket;
+        packet->colorCode = data->colorCode;
+        packet->xy = (uint32_t)(uint16_t)y << 16 | (uint16_t)x;
+        packet->uv0Clut = 0x7d902020;
+        packet->z = (uint16_t)z;
+        packet->uv1Tpage = 0x2f203f;
+        packet->uv2 = 0x3f20;
+        packet->uv3 = 0x3f3f;
+        packet->sizeAngle = width;
+        packet->x3y3 = 0;
+        g_nextEffectPacket = (uint32_t *)(packet + 1);
+    }
+    work->ringRadius++;
+}
+
+/* 0x800FDA98 */
+CollisionShape g_gemeinschaftEnergyBallCollisionShape = { -32, 32, -32, 32, -32, 32 };
+
+/* 0x800F95EC */
+void GemeinschaftEnergyBall_Init(Model *self)
+{
+    signed char i;
+    GemeinschaftEnergyBallWork *work = GEMEINSCHAFT_ENERGY_BALL_WORK(self);
+    GemeinschaftEnergyBallData *data = (GemeinschaftEnergyBallData *)&self->data;
+    data->size = 0;
+    data->colorCode = 0x2e808080;
+    self->collisionShape = &g_gemeinschaftEnergyBallCollisionShape;
+    self->state++;
+    i = 0;
+    do {
+        work->delays[i] = i << 1;
+        work->values.sprites.spriteSizes[i] = (short)((NEXT_RANDOM2() & 0xf) + 32);
+        work->values.sprites.yawAngles[i] = (i * 256 + ANGLE_315) & ANGLE_MASK;
+        work->values.sprites.pitchAngles[i] = (short)((NEXT_RANDOM2() & 0x1ff) - 255);
+        work->values.sprites.distances[i] = 384;
+        i++;
+    } while (i < 5);
+    work->ringRadius = 1;
+    data->ringAngle = NEXT_RANDOM2() & ANGLE_MASK;
+    data->hit.flags = 0;
+    data->hit.x = self->previousPosition.x.parts.units;
+    data->hit.z = self->previousPosition.z.parts.units;
+    work->collisionTimer = 60;
+    GemeinschaftEnergyBall_FadeInAndShootAtPlayer(self);
+    PlaySoundAt(SOUND_GEMEINSCHAFT_ENERGY_BALL_APPEAR, &self->position.coordinates);
 }

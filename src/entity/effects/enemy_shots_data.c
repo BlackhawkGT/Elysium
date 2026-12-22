@@ -1,18 +1,11 @@
+#include "collision_shape.h"
 #include "effect_functions.h"
 #include "entity_state_dispatch.h"
 #include "explosion_blast.h"
-#include "object_state_dispatch.h"
-#include "state_tables.h"
 #include "hit_record.h"
-#include "collision_shape.h"
+#include "object_state_dispatch.h"
 #include "scalar_types.h"
-
-void MatrixBatteryShell_Init(SceneObject *self);
-void MatrixBatteryShell_FlyInArc(SceneObject *self);
-void MatrixBatteryShell_ExplodeAlongPath(SceneObject *self);
-void MatrixBatteryShell_ExplodeOnImpact(SceneObject *self);
-void SeraMissileBlast_Init(SceneObject *self);
-void SeraMissileBlast_ExpandAndPushPlayer(SceneObject *self);
+#include "state_tables.h"
 
 /* 0x800F410C in DAT/ST2BT.BIN */
 SceneObjectFunc g_pokteVillageExplosionBlastStates[] = {
@@ -80,23 +73,6 @@ SceneObjectFunc g_motherZoneFExplosionBlastStates[] = {
     ExplosionBlast_Update,
 };
 
-/* 0x800F4120 */
-SceneObjectFunc g_matrixBatteryShellStates[] = {
-    MatrixBatteryShell_Init,
-    MatrixBatteryShell_FlyInArc,
-    MatrixBatteryShell_ExplodeAlongPath,
-    MatrixBatteryShell_ExplodeOnImpact,
-};
-
-/* 0x801012D4 */
-SceneObjectFunc g_seraMissileBlastStates[] = {
-    SeraMissileBlast_Init,
-    SeraMissileBlast_ExpandAndPushPlayer,
-};
-
-void GeetzWingShot_Init(SceneObject *self);
-void GeetzWingShot_Fly(SceneObject *self);
-void GeetzWingShot_BurstAndRemove(SceneObject *self);
 void GalgalfummiBubble_Init(SceneObject *self);
 void GalgalfummiBubble_HomeInOnPlayer(SceneObject *self);
 void GalgalfummiBubble_FadeOutAndRemove(SceneObject *self);
@@ -143,13 +119,6 @@ StraightBulletFunc g_straightBulletStates[2] = {
     StraightBullet_FlyMissile,
 };
 
-/* 0x800F9A38 in DAT/ST4BT.BIN */
-SceneObjectFunc g_geetzWingShotStates[] = {
-    GeetzWingShot_Init,
-    GeetzWingShot_Fly,
-    GeetzWingShot_BurstAndRemove,
-};
-
 /* 0x80104D44 in DAT/ST15T.BIN */
 CollisionShape g_bazookaRocketCollisionShape = { -16, 16, -16, 0, -16, 16 };
 
@@ -164,8 +133,13 @@ CollisionShape g_damagingParticlesCollisionShape = { -16, 16, -16, 0, -16, 16 };
 /* 0x80105300 in DAT/ST13T.BIN */
 CollisionShape g_explosivePodCollisionShape = { -8, 8, -8, 8, -8, 8 };
 
-/* 0x80106E40 in DAT/ST14T.BIN */
-CollisionShape g_gasCloudCollisionShape = { -8, 8, -8, 8, -8, 8 };
-
 /* 0x801081A8 in DAT/ST12T.BIN */
 CollisionShape g_bolaShotCollisionShape = { -8, 8, -8, 8, -8, 8 };
+
+/* 0x80104D98 in DAT/ST15T.BIN */
+signed char g_particleDriftDirections[4] = {
+    0,
+    1,
+    0,
+    -1,
+};

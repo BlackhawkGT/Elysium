@@ -1,13 +1,13 @@
-#include "flag_names.h"
 #include "angles.h"
 #include "callbacks_entity.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "fixed_point.h"
+#include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "scalar_types.h"
-#include "entity_allocators.h"
 
 /* 0x800EF208 */
 void UpdateSulphurBottomCannon(Model *self)

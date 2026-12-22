@@ -6,13 +6,13 @@
 void UpdateBirdbot_Demo(Actor *self);
 
 /* 0x800B1008 */
-ActorFunc g_titleScenePuurianUpdaters[] = {
+ActorFunc g_titleSceneBirdbotUpdaters[] = {
     UpdateBirdbot_Demo,
 };
 
 /* 0x800B100C */
 ActorFunc *g_titleSceneActorTypes[] = {
-    g_titleScenePuurianUpdaters,
+    g_titleSceneBirdbotUpdaters,
 };
 
 /* 0x800B1010 */

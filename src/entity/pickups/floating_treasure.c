@@ -4,6 +4,8 @@
 #include "dialogue_event.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_animation_functions.h"
+#include "entity_dispatch.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
@@ -17,8 +19,6 @@
 #include "small_actors.h"
 #include "state_tables.h"
 #include "struct_copies.h"
-#include "entity_dispatch.h"
-#include "entity_animation_functions.h"
 
 /* 0x800F1CEC */
 void FloatingTreasure_WaitToBeExamined(Actor *self, FloatingTreasureData *data)

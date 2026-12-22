@@ -1,8 +1,8 @@
+#include "collision_shape.h"
 #include "effect_functions.h"
 #include "otomarn_states.h"
 #include "reaverbot_functions.h"
 #include "state_tables.h"
-#include "collision_shape.h"
 
 void Otomarn_Init(Model *self);
 void Otomarn_Emerge(Model *self);
@@ -26,4 +26,23 @@ ModelFunc g_otomarnCarriedSteps[] = {
 /* 0x80107574 in DAT/ST14T.BIN */
 CollisionCylinder g_otomarnExtraCollisionShapes[1] = {
     { 0, 0, 0, 128, -256, -16 },
+};
+
+void Otomarn_Wander(Model *self);
+void Otomarn_ChasePlayer(Model *self);
+void Otomarn_FlipOverStunned(Model *self);
+
+/* 0x80107550 in DAT/ST14T.BIN */
+ModelFunc g_otomarnSwimSteps[] = {
+    Otomarn_Wander,
+    Otomarn_ChasePlayer,
+    Otomarn_FlipOverStunned,
+};
+
+/* 0x80107588 in DAT/ST14T.BIN */
+signed char g_otomarnTurnRates[4] = {
+    48,
+    48,
+    64,
+    64,
 };

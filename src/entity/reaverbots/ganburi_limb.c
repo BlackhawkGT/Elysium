@@ -1,10 +1,11 @@
-#include "ps1_libc.h"
 #include "angles.h"
 #include "callbacks_entity.h"
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "electric_ball.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_model_parts.h"
 #include "entity_stats.h"
 #include "entity_views.h"
 #include "fixed_point.h"
@@ -13,10 +14,12 @@
 #include "game_globals.h"
 #include "game_macros.h"
 #include "ganburi.h"
+#include "ganburi_limb_callbacks.h"
+#include "ganburi_limb_steps.h"
+#include "hit_record.h"
 #include "menu_data.h"
 #include "models_misc.h"
 #include "models_props.h"
-#include "packet_tags.h"
 #include "packet_tags.h"
 #include "player.h"
 #include "player_data.h"
@@ -26,13 +29,13 @@
 #include "reaverbot_functions.h"
 #include "scalar_types.h"
 #include "sera.h"
+#include "ps1_libc.h"
+#include "sound_names.h"
 #include "stage_data.h"
+#include "struct_copies.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "wrapped_weapon_updates.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_model_parts.h"
 
 /* 0x800F3438 */
 void GanburiLimb_Die(Model *self)
@@ -504,4 +507,47 @@ void GanburiLimb_AnimateEffect(Model *self, GanburiLimbData *data)
     packet->tex = 0x80;
     packet->tag = 0x4000;
     g_nextEffectPacket = (void *)++packet;
+}
+
+/* 0x800F260C */
+void UpdateGanburiLimb(Model *self)
+{
+    self->tint = ENTITY_TINT_NORMAL;
+    self->previousPosition = self->position.coordinates;
+    SAVE_PREVIOUS_FACING(self);
+    self->wasAirborne = self->airborne;
+    self->wasOnEntity = self->onEntity;
+    g_ganburiLimbStates[self->state](self);
+    GanburiLimb_AnimateEffect(self, GANBURI_LIMB_DATA(self));
+    SetGanburiLimbHitSphere(self);
+}
+
+/* 0x800F28EC */
+void GanburiLimb_RunStep(Model *self)
+{
+    unsigned damage;
+    GanburiLimbData *data = GANBURI_LIMB_DATA(self);
+    g_ganburiLimbSteps[self->step](self);
+    damage = data->hit.flags & HIT_DAMAGE;
+    if (damage) {
+        self->tint = ENTITY_TINT_FLASH;
+        if (AddEntityLife(self, -damage))
+            ENTITY_START_STATE(self, 2);
+    }
+}
+
+/* 0x800F3380 */
+void SetGanburiLimbHitSphere(Model *limb)
+{
+    ShortVector center;
+    GanburiLimbData *data = GANBURI_LIMB_DATA(limb);
+    data->hit.flags = 0;
+    data->hit.x = limb->previousPosition.x.parts.units;
+    data->hit.z = limb->previousPosition.z.parts.units;
+    center.x = limb->position.components.x.parts.units;
+    center.y = limb->position.components.y.parts.units;
+    center.z = limb->position.components.z.parts.units;
+    MoveShortPositionAtHeading(&center.x, (int)limb->rotation.heading, 0, 0, -1600);
+    AddHitSphere(&center.x, &data->hit, (uint32_t)limb->index << 24 | 0x400e1b,
+                 g_entityVariantStats[limb->type]->contactDamage | HIT_BODY);
 }

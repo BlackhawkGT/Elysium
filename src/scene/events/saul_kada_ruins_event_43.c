@@ -1,34 +1,46 @@
 #include "angles.h"
+#include "audio_functions.h"
 #include "camera.h"
 #include "controller.h"
 #include "drache_ships.h"
 #include "effect_sprite.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
 #include "item_ids.h"
 #include "items.h"
 #include "main_disc.h"
+#include "main_resource_updates.h"
+#include "main_state_words.h"
 #include "menu_functions.h"
 #include "message_functions.h"
 #include "minimap_runtime_state.h"
 #include "player.h"
 #include "player_functions.h"
 #include "player_position_words.h"
+#include "player_struct.h"
 #include "player_views.h"
 #include "random.h"
 #include "render_functions.h"
 #include "saul_kada_model_row_spots.h"
+#include "saul_kada_ruins_endings.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "screen_fade_state.h"
 #include "sera.h"
 #include "shop_menu.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
@@ -38,18 +50,6 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "saul_kada_ruins_endings.h"
-#include "player_struct.h"
-#include "event_scene_views.h"
-#include "audio_functions.h"
-#include "screen_fade_state.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "game_bin_functions.h"
-#include "game_player_animation.h"
-#include "game_player_status.h"
-#include "main_resource_updates.h"
-#include "main_state_words.h"
 
 /* 0x80102900 */
 void SaulKadaRuinsEvent43_ChangePlayerFace(EventScene *scene)
@@ -364,4 +364,24 @@ void SaulKadaRuinsEvent43_SpawnStageModelRow(void)
         }
         i++;
     } while (i < 3);
+}
+
+/* 0x801029F0 */
+void SaulKadaRuinsEvent43_PlacePlayer(EventScene *scene)
+{
+    Player *player = &g_player;
+    if (scene->phase == 0) {
+        FIObjectPlaced(&g_player); /* frame interpolation */
+        player->position.components.x.value = 0xfc000000;
+        player->position.components.y.value = 0x100000;
+        player->position.components.z.value = 0x2000000;
+        player->rotation.heading = 3072;
+        scene->phase++;
+    }
+    if (scene->cueTime == 5) {
+        RequestPlayerAnimation(0x85, 0, PLAYER_ANIMATION_RESTART);
+    }
+    if (scene->cueTime == 35) {
+        RequestPlayerAnimation(0x86, 0, PLAYER_ANIMATION_RESTART);
+    }
 }

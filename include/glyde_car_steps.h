@@ -3,7 +3,7 @@
 
 #include "state_tables.h"
 
-extern ActorFunc g_glydeCarStates[3];
-extern ActorFunc g_glydeCarSteps[4];
+extern ActorFunc g_gemeinschaftGlydeCarCalincaTundraStates[3];
+extern ActorFunc g_gemeinschaftGlydeCarCalincaTundraSteps[4];
 
 #endif

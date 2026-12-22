@@ -1,7 +1,7 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
 #include "area_door.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "entity.h"
 #include "entity_spawn.h"
 #include "game_functions.h"
@@ -417,71 +417,6 @@ extern signed char g_quadrantDirections[5];
 /* 0x800ED9F9 - unused bytes */
 extern uint8_t g_quadrantDirectionsPadding;
 extern uint16_t g_quadrantDirectionsPadding2;
-
-/* 0x800EDA54 */
-EntitySpawn g_sulphurBottomEvent64Slot0Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x00, 0x00, 1, 0, 0, { 4, 0, 0, 255 }, -104, 0, 128, 65408 },
-};
-
-/* 0x800EDA68 */
-EntitySpawn g_sulphurBottomEvent64Slot1Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_ACTOR, 0x00, 0x00, 1, 1, 0, { 4, 0, 0, 255 }, 104, 0, 96, 128 },
-};
-
-/* 0x800EDA7C */
-EntitySpawn g_sulphurBottomEvent64Slot2Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 2, SPAWN_ACTOR, 0x00, 0x00, 1, 3, 0, { 4, 0, 0, 127 }, 392, 0, 400, 0 },
-};
-
-/* 0x800EDC38 */
-EntitySpawn g_sulphurBottomEvent64RepeatSlot0Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x00, 0x00, 1, 2, 0, { 4, 0, 0, 255 }, 0, 0, 768, 2048 },
-};
-
-/* 0x800EDCCC */
-EntitySpawn g_sulphurBottomEvent65Slot0Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x00, 0x00, 1, 0, 0, { 4, 0, 0, 255 }, -104, 0, 128, 65408 },
-};
-
-/* 0x800EDCE0 */
-EntitySpawn g_sulphurBottomEvent65Slot1Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_ACTOR, 0x00, 0x00, 1, 1, 0, { 4, 0, 0, 255 }, 104, 0, 96, 128 },
-};
-
-/* 0x800EDCF4 */
-EntitySpawn g_sulphurBottomEvent65Slot2Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 2, SPAWN_ACTOR, 0x00, 0x00, 1, 3, 0, { 4, 0, 0, 127 }, 392, 0, 400, 0 },
-};
-
-/* 0x800EDDF8 */
-EntitySpawn g_sulphurBottomEvent66Slot0Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x00, 0x00, 1, 0, 0, { 4, 0, 0, 255 }, -104, 0, 128, 65408 },
-};
-
-/* 0x800EDE0C */
-EntitySpawn g_sulphurBottomEvent66Slot1Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_ACTOR, 0x00, 0x00, 1, 1, 0, { 4, 0, 0, 255 }, 104, 0, 96, 128 },
-};
-
-/* 0x800EDE20 */
-EntitySpawn g_sulphurBottomEvent66Slot2Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 2, SPAWN_ACTOR, 0x00, 0x00, 1, 3, 0, { 4, 0, 0, 127 }, 392, 0, 400, 0 },
-};
-
-/* 0x800EDF24 */
-EntitySpawn g_sulphurBottomEvent67Slot0Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x00, 0x00, 1, 0, 0, { 4, 0, 0, 255 }, -104, 0, 128, 65408 },
-};
-
-/* 0x800EDF38 */
-EntitySpawn g_sulphurBottomEvent67Slot1Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_ACTOR, 0x00, 0x00, 1, 1, 0, { 4, 0, 0, 255 }, 104, 0, 96, 128 },
-};
-
-/* 0x800EDF4C */
-EntitySpawn g_sulphurBottomEvent67Slot2Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 2, SPAWN_ACTOR, 0x00, 0x00, 1, 3, 0, { 4, 0, 0, 127 }, 392, 0, 400, 0 },
-};
 
 /* 0x800EE050 */
 extern MapSpriteEntry g_sulphurBottomFloor0MapSprites[6];

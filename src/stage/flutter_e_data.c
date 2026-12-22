@@ -1,8 +1,10 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
+#include "callbacks.h"
 #include "entity.h"
 #include "entity_spawn.h"
+#include "flutter_fire.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
@@ -15,15 +17,14 @@
 #include "scene_effect_state_runners.h"
 #include "scene_message_triggers.h"
 #include "staff_roll_steps.h"
+#include "stage_event_state.h"
 #include "stage_tables.h"
 #include "state_tables.h"
 
 void RunDoorScene0(EventScene *scene);
 void UpdateData_FlutterFire(Actor *self);
-void UpdateBarrell_AfterForbiddenIsland(Actor *self);
 void UpdateFlutterFire(Model *self);
 void UpdateFlutterExplosionFire(Model *self);
-void UpdateRisingSmoke(Model *self);
 
 /* 0x800EEAD0 */
 ModelFunc g_flutterEFireSubtypes[] = {
@@ -125,7 +126,6 @@ SpawnTrigger *g_flutterESpawnTriggers[3] = {
 
 /* clang-format on */
 
-void UpdateData_FlutterFire(Actor *self);
 void UpdateData_FlutterFire_Variant1(Actor *self);
 
 /* 0x800EE938 */
@@ -525,4 +525,36 @@ EntitySpawn g_flutterEvent0DScript0Entity[1] = {
 /* 0x800F0C3C */
 EntitySpawn g_flutterEvent0DScript1Entity[1] = {
     { ENTITY_ACTIVE, 1, SPAWN_ACTOR, 0x0A, 0x63, 1, 1, 0, { 0, 0, 0, 0 }, 160, 0, 304, 3072 },
+};
+
+void UpdateFlutterE_Deck(StageEventState *state);
+void UpdateFlutterE_LivingRoom(StageEventState *state);
+void UpdateFlutterE_Kitchen(StageEventState *state);
+
+/* 0x800EF1E4 */
+StageAreaUpdate g_flutterEAreaScripts[] = {
+    UpdateFlutterE_Deck,
+    UpdateFlutterE_LivingRoom,
+    UpdateFlutterE_Kitchen,
+};
+
+/* 0x800F0E5C */
+FlutterFireState *g_flutterFireCounters = 0;
+
+/* 0x800EF3BC */
+EntitySpawn g_flutterEKitchenData[1] = {
+    { ENTITY_ACTIVE, 0, SPAWN_ACTOR, 0x0A, 0x63, 0, 0, 0, { 0, 0, 0, 0 }, 168, 0, 144, 2048 },
+};
+
+/* clang-format off */
+/* 0x800EF3D0 */
+EntitySpawn g_flutterEUnusedKitchenDialogueTrigger[1] = {
+    { ENTITY_ACTIVE, 2, SPAWN_SMALL, SPAWN_STAGE_TYPE, 0x1D, 0, 0, 0, { MESSAGE_FLUTTER_E_FIRE_EXTINGUISHER_ASK, 0, 1, 0 }, 0, 0, 0, 0 },
+};
+/* clang-format on */
+
+/* The tables a load of their file puts back */
+const FileTable g_fileTables_stage_flutter_e_data[] = {
+    {"DAT/ST1ET.BIN", &g_flutterFireCounters, sizeof(g_flutterFireCounters)},
+    {0},
 };

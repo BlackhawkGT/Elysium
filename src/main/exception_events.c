@@ -1,9 +1,9 @@
-#include "ps1_libgpu.h"
-#include "ps1_libetc.h"
-#include "ps1_libapi.h"
-#include "main_exception_events.h"
-#include "main_exception_display.h"
 #include "disc_restart_task.h"
+#include "main_exception_display.h"
+#include "main_exception_events.h"
+#include "ps1_libapi.h"
+#include "ps1_libetc.h"
+#include "ps1_libgpu.h"
 
 static long g_exceptionEvent;
 

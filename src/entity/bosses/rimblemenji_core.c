@@ -1,5 +1,13 @@
+#include "angles.h"
+#include "effect_functions.h"
 #include "entity.h"
+#include "entity_dispatch.h"
+#include "flag_names.h"
 #include "game_functions.h"
+#include "game_macros.h"
+#include "models_misc.h"
+#include "scalar_types.h"
+#include "struct_copies.h"
 
 /* 0x800FAA38 */
 void RimblemenjiCore_Init(Model *self)
@@ -10,15 +18,6 @@ void RimblemenjiCore_Init(Model *self)
     }
     self->state = 1;
 }
-
-#include "angles.h"
-#include "flag_names.h"
-#include "models_misc.h"
-#include "struct_copies.h"
-#include "effect_functions.h"
-#include "game_macros.h"
-#include "scalar_types.h"
-#include "entity_dispatch.h"
 
 /* 0x800FAA7C */
 void RimblemenjiCore_TurnTowardTarget(Model *self)

@@ -1,11 +1,11 @@
+#include "entity_allocators.h"
 #include "entity_descriptor_creation.h"
-#include "player_initialization.h"
-#include "player_struct.h"
-#include "gameplay_state.h"
+#include "entity_spawn.h"
 #include "game_functions.h"
 #include "game_globals.h"
-#include "entity_allocators.h"
-#include "entity_spawn.h"
+#include "gameplay_state.h"
+#include "player_initialization.h"
+#include "player_struct.h"
 
 /* 0x8003D3F4 */
 void SpawnAreaEntities(const Descriptor *source, int mode)

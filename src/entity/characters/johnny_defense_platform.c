@@ -1,32 +1,42 @@
-#include "character_functions.h"
 #include "angles.h"
 #include "callbacks_entity.h"
+#include "character_attack_tables.h"
+#include "character_functions.h"
 #include "common_unit_work.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_stats.h"
+#include "entity_views.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
 #include "johnny_defense_platform_data.h"
+#include "johnny_defense_platform_dispatch.h"
 #include "johnny_defense_platform_functions.h"
+#include "johnny_defense_platform_paths.h"
 #include "long_vector_views.h"
+#include "model_part_transform_views.h"
 #include "nino_gun_crewman.h"
 #include "player.h"
+#include "player_position_words.h"
+#include "player_struct.h"
 #include "random.h"
 #include "scalar_types.h"
 #include "scene_entity_functions.h"
+#include "sound_names.h"
+#include "stage_data.h"
 #include "state_tables.h"
 #include "struct_copies.h"
-#include "entity_allocators.h"
-#include "model_part_transform_views.h"
-#include "sound_names.h"
-void Johnny_DefensePlatform_DropLinkedModel();
+#include "walk_routes.h"
+#include "world_units.h"
 
+void Johnny_DefensePlatform_DropLinkedModel(Actor *self, JohnnyDefensePlatformData *data);
 
 /* 0x800F1020 */
 uint32_t Johnny_DefensePlatform_MoveWithCollision(Actor *self)
@@ -510,10 +520,6 @@ void UpdateJohnny_DefensePlatform(Actor *self)
     }
 }
 
-#include "stage_data.h"
-#include "player_struct.h"
-#include "entity_views.h"
-
 /* 0x800EF31C */
 int Johnny_DefensePlatform_IsTargetCrateUnavailable(Actor *self, JohnnyDefensePlatformData *data)
 {
@@ -633,5 +639,592 @@ void Johnny_DefensePlatform_TurnFromWall(Actor *self)
             self->step = 11;
         }
         ENTITY_RESET_PHASE(self);
+    }
+}
+
+/* 0x800F0040 */
+void Johnny_DefensePlatform_TumbleAndBounce(Actor *self)
+{
+    EntityStats *stats;
+    uint32_t landed;
+    JohnnyDefensePlatformData *data = JOHNNY_DEFENSE_PLATFORM_DATA(self);
+    stats = g_entityStats[self->type];
+    if (self->phase == 0) {
+        self->rotation.pitch += 64;
+        if (self->rotation.pitch > ANGLE_45) {
+            self->rotation.pitch = ANGLE_45;
+        }
+        if ((data->contact & 1) != 0) {
+            self->animation = 8;
+            data->animationFrame = 16;
+            self->velocity.z >>= 1;
+            self->rotation.pitch = 0;
+            ENTITY_START_PHASE(self, 1);
+        }
+    }
+    if ((data->hit.flags & HIT_BODY) != 0 && self->animation != 8) {
+        self->animation = 8;
+        data->animationFrame = 16;
+        self->velocity.z >>= 1;
+        self->headPitchData.travelHeading += ANGLE_180;
+        self->rotation.pitch = 0;
+        data->status |= JOHNNY_DEFENSE_PLATFORM_NO_HIT_SPHERE;
+        ENTITY_START_PHASE(self, 1);
+        if (self->life >= 0) {
+            if (AddEntityLife(self, -stats->attackDamage) != 0) {
+                NinoGunCrewman_SpawnRisingSmoke(self, 0, 0);
+                data->smoking = 1;
+            }
+        }
+    }
+    landed = Johnny_DefensePlatform_Bounce(self, self->headPitchData.travelHeading);
+    if (landed != 0) {
+        self->airborne = 0;
+        ENTITY_START_STATE(self, 0x901);
+    }
+    Johnny_DefensePlatform_MoveWithCollision(self);
+}
+
+/* 0x800EFCA0 */
+void Johnny_DefensePlatform_RunAroundSmoking(Actor *self)
+{
+    uint32_t random;
+    int headingToPlayer;
+    int turnSpeed;
+    JohnnyDefensePlatformData *data = JOHNNY_DEFENSE_PLATFORM_DATA(self);
+    switch (self->phase) {
+        case 0:
+            self->animation = 2;
+            *(uint32_t *)&self->velocity = 0;
+            self->velocity.z = -320;
+            self->headTurnData.running = 1;
+            data->status = 0;
+            random = NEXT_RANDOM2();
+            turnSpeed = ((uint8_t)(0xaaaaaaaa >> (random & 0x1f)) & 1) ? 1536 : -1536;
+            self->turnSpeed = turnSpeed;
+            ENTITY_START_PHASE(self, 1);
+        case 1:
+            headingToPlayer = GetHeadingTo(&g_player.position.coordinates, &self->position.coordinates);
+            TurnEntityTowardNoSnap((EntityBody *)self, headingToPlayer + self->turnSpeed, 64);
+            break;
+    }
+    MoveEntityLocal((EntityBody *)self, 0, 0, self->velocity.z);
+    if ((data->contact & 1) != 0) {
+        self->step = 2;
+        ENTITY_RESET_PHASE(self);
+    }
+    if ((data->target & 7) == 0) {
+        random = NEXT_RANDOM2();
+        if ((int32_t)(0x15c200u << (random & 0x1f)) < 0) {
+            NinoGunCrewman_SpawnRisingSmoke(self, -140, 8);
+        }
+    }
+    data->target++;
+}
+
+/* 0x800F0490 */
+Model *Johnny_DefensePlatform_GetLinkedModel(Actor *self)
+{
+    SmallEntity *unit;
+    Model *model;
+
+    unit = g_smallEntities + (self->spawn.settings.spawnSetting3 - SMALL_ENTITY_FIRST_INDEX);
+    if (unit->flags & ENTITY_ACTIVE) {
+        model = &g_models[*(signed char *)&unit->spawn.settings.spawnSetting - MODEL_FIRST_INDEX];
+        if (model->flags & ENTITY_ACTIVE)
+            return model;
+    }
+    return 0;
+}
+
+/* 0x800EE4B8 */
+int Johnny_DefensePlatform_IsLinkedModelAwayFromPlayer(Actor *self, JohnnyDefensePlatformData *unusedData)
+{
+    Model *linkedModel = Johnny_DefensePlatform_GetLinkedModel(self);
+    SmallEntity *group = &g_smallEntities[self->spawn.settings.spawnSetting3 - SMALL_ENTITY_FIRST_INDEX];
+    if (linkedModel != 0 && *(signed char *)&group->spawn.settings.spawnSetting4 != 0 &&
+        GetDistanceXZ(&g_player.position.coordinates, &linkedModel->position.coordinates) > 512 &&
+        (linkedModel->flags & ENTITY_ACTIVE) != 0 && *(signed char *)&linkedModel->spawn.settings.spawnSetting2 == 0) {
+        return 1;
+    }
+    return 0;
+}
+
+/* 0x800EE410 */
+void Johnny_DefensePlatform_SetPathPoint(JohnnyDefensePlatformData *data, int variant, int pointNumber)
+{
+    int16_t *point;
+    JohnnyDefensePlatformPath *path;
+    pointNumber--;
+    path = &g_johnnyDefensePlatformPaths[variant];
+    data->target = pointNumber;
+    point = path->targets[pointNumber];
+    data->goalX = point[0];
+    data->goalZ = point[1];
+}
+
+/* 0x800EEA18 */
+void Johnny_DefensePlatform_Init(Actor *self)
+{
+    EntityStats *stats;
+    int life;
+    int attached;
+    Model *linkedModel;
+    attached = AttachEntityModelDefault(self);
+    if (attached == 0) {
+        RemoveActor(self);
+        return;
+    }
+    self->flags |= ENTITY_VISIBLE;
+    self->animation = 0;
+    self->previousAnimation = ANIMATION_NONE;
+    stats = EntityStatsOf(self->type);
+    life = (uint16_t)stats->life;
+    *(uint32_t *)&self->velocity = 0;
+    *(uint32_t *)&self->velocity.z = 0;
+    *(uint32_t *)&self->pitchSpeed = 0;
+    self->rotation.roll = 0;
+    self->rotation.pitch = 0;
+    self->moveHeading = 0;
+    self->collisionShape = &g_johnnyDefensePlatformCollisionShape;
+    self->extraCollisionShapes = g_johnnyDefensePlatformExtraCollisionShapes;
+    self->extraCollisionShapeCount = 2;
+    self->airborne = 0;
+    self->onEntity = 0;
+    self->headTurnData.running = 0;
+    self->maxLife = life;
+    self->life = life;
+    ZeroWordRange(&self->data, &self->data.words[7]);
+    if (self->variant != 0) {
+        linkedModel = Johnny_DefensePlatform_GetLinkedModel(self);
+        if (linkedModel != 0) {
+            linkedModel->spawn.settings.spawnSetting3 = self->index;
+        }
+    }
+    ENTITY_START_STATE(self, 1);
+}
+
+/* 0x80104C1C */
+CollisionShape g_johnnyDefensePlatformCollisionShape = { -32, 32, -180, 0, -32, 32 };
+
+/* 0x800F0D50 */
+int Johnny_DefensePlatform_FindNearestPoint(Actor *self)
+{
+    JohnnyDefensePlatformPath *path;
+    int i;
+    int mask;
+    int distance;
+    int nearestDistance;
+    int nearest;
+    path = &g_johnnyDefensePlatformPaths[self->variant];
+    nearestDistance = 0x7fffffff;
+    nearest = 0;
+    i = path->count;
+    mask = 0x10 << (i - 1);
+    for (; i != 0; i--) {
+        if (((signed char)self->spawn.settings.spawnSetting & mask) != 0) {
+            distance = GetDistanceXZ(&self->position.coordinates, &path->points[i - 1]);
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearest = i;
+            }
+        }
+        mask = (unsigned)mask >> 1;
+    }
+    if (nearest != 0) {
+        return nearest;
+    }
+    nearestDistance = 0x7fffffff;
+    i = path->count;
+    mask = 1 << (i - 1);
+    for (; i != 0; i--) {
+        if (((signed char)self->spawn.settings.spawnSetting & mask) != 0) {
+            distance = GetDistanceXZ(&self->position.coordinates, &path->points[i - 1]);
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearest = i;
+            }
+        }
+        mask = (unsigned)mask >> 1;
+    }
+    return nearest;
+}
+
+/* 0x800EF0CC */
+uint32_t Johnny_DefensePlatform_FindCrateToCarry(Actor *self)
+{
+    DefensePlatformBSpawnerData *group;
+    Player *player = &g_player;
+    Model *model;
+    uint16_t *ids;
+    uint32_t id;
+    uint32_t modelKey;
+    int x;
+    int coordinate;
+    unsigned int modelCount;
+    unsigned int i;
+    uint32_t groupModels[4];
+
+    group = &(
+        (DefensePlatformBSpawnerData *)g_smallEntities)[self->spawn.settings.spawnSetting3 - SMALL_ENTITY_FIRST_INDEX];
+    if ((group->object.flags & ENTITY_ACTIVE) != 0) {
+        modelCount = 0;
+        ids = group->models.crates.modelIds;
+        i = 3;
+        do {
+            id = *ids++;
+            if (id != 0) {
+                model = &g_models[id - MODEL_FIRST_INDEX];
+                if ((signed char)model->onEntity != 0) {
+                    groupModels[modelCount++] = (uintptr_t)model->groundEntity & 0x1fffff;
+                }
+            }
+        } while (i-- > 0);
+        i = group->models.crates.modelIds[g_frameCounter % 4];
+        if (i != 0) {
+            model = &g_models[i - MODEL_FIRST_INDEX];
+            modelKey = (uintptr_t)model & 0x1fffff;
+            if ((model->flags & ENTITY_ACTIVE) != 0 && (uint16_t)model->spawn.values.spawnValue == 0 &&
+                ((signed char)player->onEntity == 0 || ((uintptr_t)player->groundEntity & 0x1fffff) != modelKey)) {
+                coordinate = (model->position.components.y.value - self->position.components.y.value) >> 16;
+                if ((uint32_t)(coordinate + 16) < 32) {
+                    x = model->position.components.x.parts.units;
+                    coordinate = model->position.components.z.parts.units;
+                    if (x < 1280 || (uint32_t)coordinate > 1024) {
+                        while (modelCount-- > 0) {
+                            if (groupModels[modelCount] == modelKey) {
+                                return 0;
+                            }
+                        }
+                        return i;
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+/* 0x800EFB3C */
+void Johnny_DefensePlatform_DropLinkedModel(Actor *self, JohnnyDefensePlatformData *data)
+{
+    Model *model;
+    if ((data->status & JOHNNY_DEFENSE_PLATFORM_CARRYING) != 0) {
+        model = &g_models[data->target - MODEL_FIRST_INDEX];
+        if ((model->flags & ENTITY_ACTIVE) != 0 && (signed char)model->spawn.settings.spawnSetting2 == 0) {
+            model->spawn.settings.spawnSetting = 2;
+            model->velocity.y = -512;
+            model->velocity.z = -256;
+        }
+    }
+}
+
+/* 0x800EFE20 */
+void Johnny_DefensePlatform_CarriedOrThrown(Actor *self)
+{
+    if (self->step == 0) {
+        Johnny_DefensePlatform_HoldWhileLifted(self);
+        return;
+    }
+    Johnny_DefensePlatform_TumbleAndBounce(self);
+}
+
+/* 0x800F0750 */
+int Johnny_DefensePlatform_TakeDamage(Actor *self)
+{
+    uint32_t hit;
+    EntityStats *stats;
+    int32_t damage;
+    int hitResult;
+    JohnnyDefensePlatformData *data = JOHNNY_DEFENSE_PLATFORM_DATA(self);
+    hitResult = 0;
+    stats = g_entityStats[self->type];
+    hit = data->hit.flags;
+    damage = hit & HIT_DAMAGE;
+    if ((data->status & JOHNNY_DEFENSE_PLATFORM_IGNORES_HITS) != 0) {
+        return 0;
+    }
+    if ((damage != 0 && (hit & (HIT_BODY | HIT_FROM_PLAYER | HIT_ATTACK)) != 0) || (hit & 0x6080000) != 0) {
+        self->spawn.settings.spawnSetting4 = (char)(hit >> 16);
+        if (data->waitTimer + damage >= 16 || (hit & 0x6120000) != 0) {
+            hitResult = 1;
+            data->waitTimer = 0;
+        } else {
+            data->waitTimer += damage;
+        }
+        self->tint = ENTITY_TINT_FLASH;
+        if ((hit & HIT_FROM_PLAYER) != 0 && hitResult != 0) {
+            if ((hit & HIT_HEAVY) == 0) {
+                AdjustReputation(-(uint32_t)stats->hitRadiusData.hitReputationCost);
+            } else {
+                AdjustReputation(-(uint32_t)stats->reputationCost);
+                hitResult = 1;
+                data->waitTimer = 0;
+            }
+        }
+        if (AddEntityLife(self, -damage) != 0) {
+            hitResult = 2;
+        }
+    }
+    return hitResult;
+}
+
+/* 0x800F1444 (ST15T), 0x800F0924 (ST16T) */
+void Johnny_DefensePlatform_LowerReputation(Actor *self)
+{
+    SmallEntity *smallEntity;
+    int hit = (signed char)self->spawn.settings.spawnSetting4 << 16;
+    if (self->state == 2) {
+        /* AdjustReputation never reads the second argument, the saved hit flags. */
+        ((int (*)())AdjustReputation)(-10000, hit);
+        smallEntity = CreateSmallEntity();
+        if (smallEntity != 0) {
+            smallEntity->flags = 1;
+            smallEntity->type = 0x1b;
+            smallEntity->variant = 0;
+            smallEntity->spawn.values.spawnValue = 0x16;
+            smallEntity->spawn.settings.spawnSetting3 = 0x7f;
+            smallEntity->extra.gameFlag = -1;
+        }
+    }
+}
+
+/* 0x800EF980 */
+void Johnny_DefensePlatform_StandWhilePlayerNear(Actor *self)
+{
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[24];
+    JohnnyDefensePlatformData *data;
+    int angleToPlayer;
+    int distanceXZ;
+    uint32_t value;
+    Player *player;
+
+    data = JOHNNY_DEFENSE_PLATFORM_DATA(self);
+    player = &g_player;
+    switch (self->phase) {
+        case 0:
+            data->status = 0;
+            self->animation = 0;
+            value = GetHeadingTo(&player->position.coordinates, &self->position.coordinates);
+            angleToPlayer = ShortestAngleDelta12(self->rotation.heading, value);
+            self->turnSpeed = ((angleToPlayer <= 0) - 1 & -64) + 32;
+            data->frameCount = 0;
+            ENTITY_START_PHASE(self, 1);
+        case 1:
+            distanceXZ = GetDistanceXZ(&self->position.coordinates, &player->position.coordinates);
+            value = GetHeadingTo(&player->position.coordinates, &self->position.coordinates);
+            angleToPlayer = ShortestAngleDelta12(self->rotation.heading, value);
+            value = distanceXZ + 256;
+            if (value > 512 || (uint32_t)(angleToPlayer + 1152) > 2304) {
+                self->step = 0;
+                ENTITY_RESET_PHASE(self);
+            }
+            break;
+        case 2:
+            break;
+    }
+    if ((signed char)self->spawn.settings.spawnSetting != 0) {
+        Johnny_DefensePlatform_StartPathToNearestPoint(self, data);
+    }
+    if (self->variant != 0 && Johnny_DefensePlatform_HeadToFixedPoint(self, data) == 0) {
+        Johnny_DefensePlatform_HeadToPlayerModel(self, data);
+    }
+}
+
+/* 0x800EEC4C */
+void Johnny_DefensePlatform_WalkRoute(Actor *self)
+{
+    JohnnyDefensePlatformData *data;
+    WalkRoutePoint *point;
+    int linkCount;
+    unsigned i;
+    int nextPoint;
+    int targetHeading;
+    EntityPosition waypoint;
+
+    data = JOHNNY_DEFENSE_PLATFORM_DATA(self);
+    switch (self->phase) {
+        case 0:
+            data->status = 0;
+            self->animation = 1;
+            self->velocity.z = -128;
+            if (self->headTurnData.running != 0) {
+                self->animation = 2;
+                self->velocity.z = -320;
+                data->status |= 0x20;
+            }
+            point = &g_stageWalkRoutes[0][(signed char)data->routePoint];
+            data->goalX = point->x;
+            data->goalZ = point->z;
+            ENTITY_START_PHASE(self, 1);
+        case 1:
+            /* The waypoint's height is never set. */
+            waypoint.x.value = (uint32_t)data->goalX << 16;
+            waypoint.z.value = (uint32_t)data->goalZ << 16;
+            targetHeading = GetHeadingTo(&waypoint, &self->position.coordinates);
+            TurnEntityTowardNoSnap((EntityBody *)self, targetHeading, 32);
+            MoveEntityLocal((EntityBody *)self, 0, 0, self->velocity.z);
+            i = waypoint.x.parts.units - self->position.components.x.parts.units;
+            if (i + 128 < 256) {
+                i = waypoint.z.parts.units - self->position.components.z.parts.units;
+                if (i + 128 < 256) {
+                    ENTITY_START_PHASE(self, 2);
+                }
+            }
+            break;
+        case 2:
+            point = &g_stageWalkRoutes[0][(signed char)data->routePoint];
+            linkCount = 0;
+            i = 3;
+            do {
+                linkCount += ((uint8_t)point->next[i] ^ 0x80) >> 7;
+            } while (i-- > 0);
+            if (linkCount <= 1) {
+                nextPoint = point->next[0];
+            } else {
+                i = (uint16_t)NEXT_RANDOM2() % linkCount;
+                if (point->next[i] == (signed char)data->previousRoutePoint) {
+                    i = (int)(i + 1) % linkCount;
+                }
+                nextPoint = point->next[i];
+            }
+            data->previousRoutePoint = data->routePoint;
+            data->routePoint = nextPoint;
+            ENTITY_RESET_PHASE(self);
+            MoveEntityLocal((EntityBody *)self, 0, 0, self->velocity.z);
+            break;
+    }
+    if ((data->contact & 1) != 0) {
+        self->step = 2;
+        ENTITY_RESET_PHASE(self);
+    }
+    Johnny_DefensePlatform_CheckPlayerInFront(self);
+    if ((signed char)self->spawn.settings.spawnSetting != 0) {
+        Johnny_DefensePlatform_StartPathToNearestPoint(self, data);
+    }
+    if (self->variant != 0 && Johnny_DefensePlatform_HeadToPlayerModel(self, data) == 0) {
+        Johnny_DefensePlatform_HeadToFixedPoint(self, data);
+    }
+}
+
+/* 0x800EEB14 */
+void Johnny_DefensePlatform_RunStep(Actor *self)
+{
+    int result;
+    JohnnyDefensePlatformData *data = JOHNNY_DEFENSE_PLATFORM_DATA(self);
+    if (self->entityCollision != 0) {
+        Johnny_DefensePlatform_UpdateCollisionFlags(self);
+    }
+    if ((((signed char)self->wasOnEntity != 0) && ((signed char)self->onEntity == 0)) &&
+        ((JOHNNY_DEFENSE_PLATFORM_DATA(self)->status & 8) == 0)) {
+        self->step = 7;
+        ENTITY_RESET_PHASE(self);
+    }
+    result = Johnny_DefensePlatform_TakeDamage(self);
+    if (result != 0) {
+        self->step = 8;
+        ENTITY_RESET_PHASE(self);
+    }
+    g_johnnyDefensePlatformSteps[self->step](self);
+    result = Johnny_DefensePlatform_MoveWithCollision(self);
+    if ((result != 0) && ((data->status & 8) == 0)) {
+        self->step = 7;
+        ENTITY_RESET_PHASE(self);
+    }
+    if ((data->status & JOHNNY_DEFENSE_PLATFORM_CARRYING) == 0) {
+        result = TryPlayerLiftEntity(self, 0);
+        if (result != 0) {
+            ENTITY_START_STATE(self, 2);
+        }
+    }
+    if (((g_frameCounter & 1) != 0) && (data->waitTimer != 0)) {
+        data->waitTimer--;
+    }
+}
+
+/* 0x800EF530 */
+void Johnny_DefensePlatform_RunToGoal(Actor *self)
+{
+    EntityPosition *position;
+    uint8_t nextStep;
+    EntityPosition *routePoint;
+    JohnnyDefensePlatformPath *path;
+    Model *model;
+    int angle;
+    int distance;
+    EntityPosition goal = {0}; /* original stack */
+    JohnnyDefensePlatformData *data = JOHNNY_DEFENSE_PLATFORM_DATA(self);
+
+    goal.x.parts.units = data->goalX;
+    goal.z.parts.units = data->goalZ;
+    ReadDefensePlatformFractions(&goal, 0x1F800370); /* original stack */
+    position = &self->position.coordinates;
+    angle = GetHeadingTo(&goal, position);
+    if (self->phase == 0) {
+        self->animation = 2;
+        data->status = 0x20;
+        self->velocity.z = -320;
+        self->headTurnData.running = 1;
+        ENTITY_START_PHASE(self, 1);
+    }
+    angle = TurnEntityToward((EntityBody *)self, angle, 64);
+    if (angle + 512U <= 1024) {
+        MoveEntityLocal((EntityBody *)self, 0, 0, -320);
+    }
+    if ((data->contact & 1) != 0) {
+        self->step = 2;
+        ENTITY_RESET_PHASE(self);
+    }
+    distance = GetDistanceXZ(position, &goal);
+    if (distance <= 32) {
+        self->step = data->nextStep;
+        ENTITY_RESET_PHASE(self);
+    }
+    nextStep = data->nextStep;
+    switch (nextStep) {
+        case 4:
+            path = &g_johnnyDefensePlatformPaths[self->variant];
+            routePoint = &path->points[data->target];
+            distance = GetDistanceXZ(position, routePoint);
+            if (distance < 512) {
+                self->step = data->nextStep;
+                ENTITY_RESET_PHASE(self);
+            }
+            if (angle + 256U >= 512) {
+                return;
+            }
+            if ((*(signed char *)&self->spawn.settings.spawnSetting & 0x11 << data->target) != 0) {
+                return;
+            }
+            if (*(signed char *)&self->spawn.settings.spawnSetting != 0) {
+                Johnny_DefensePlatform_StartPathToNearestPoint(self, data);
+                return;
+            }
+            self->step = 0;
+            ENTITY_RESET_PHASE(self);
+            return;
+        case 5:
+            if (Johnny_DefensePlatform_IsLinkedModelAwayFromPlayer(self, data) != 0) {
+                return;
+            }
+            self->step = 0;
+            ENTITY_RESET_PHASE(self);
+            return;
+        case 6:
+            model = &g_models[data->target - MODEL_FIRST_INDEX];
+            if ((model->flags & ENTITY_ACTIVE) == 0 || model->type != 0x25) {
+                self->step = 0;
+                ENTITY_RESET_PHASE(self);
+                return;
+            }
+            /* Compares the addresses without their memory segment bits. */
+            if (((uintptr_t)model->touchedEntity & 0x1fffff) == ((uintptr_t)self & 0x1fffff)) {
+                self->step = 6;
+                ENTITY_RESET_PHASE(self);
+            }
+            data->goalX = model->position.components.x.parts.units;
+            data->goalZ = model->position.components.z.parts.units;
+            return;
     }
 }

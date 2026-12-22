@@ -6,8 +6,8 @@
 #include "golbesh_controllers.h"
 #include "golbesh_steps.h"
 #include "model_variant_data.h"
-#include "state_tables.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void Golbesh_WaitForPlayer(Actor *self);
 void Golbesh_ChooseMoveBySight(Actor *self);
@@ -50,7 +50,6 @@ ActorFunc g_golbeshDefeatSteps[] = {
     Golbesh_FlashAndExplode,
 };
 
-void EndingBird_FlyInArc(Actor *self);
 void Golbesh_Init(Actor *self);
 void Golbesh_RunStep(Actor *self);
 void Golbesh_RunLiftedStep(Actor *self);
@@ -91,74 +90,28 @@ ActorFunc g_golbeshAttackPhases[4] = {
 /* 0x80107714 in DAT/ST12T.BIN */
 int16_t g_unusedGolbeshHalfwords[2] = { -8192, 8192 };
 
-/* 0x800F0388 - the step for mode 4, after the four in g_horokkoModeSteps */
-uint8_t g_jumpingHorokkoMode4StepTutorial[4] = {
-    13,
-    0,
-    0,
-    0,
-};
-
-/* 0x800FDFC4 - the step for mode 4, after the four in g_horokkoModeSteps */
-uint8_t g_jumpingHorokkoMode4StepElysium[4] = {
-    13,
-    0,
-    0,
-    0,
-};
-
-/* 0x800FE374 - the step for mode 4, after the four in g_horokkoModeSteps */
-uint8_t g_jumpingHorokkoMode4StepCalincaRuinsA[4] = {
-    13,
-    0,
-    0,
-    0,
-};
-
 /* 0x80100A5C in DAT/ST0FT.BIN */
-uint8_t g_abandonedMineHorokkoModeSteps[4] = {
+uint8_t g_abandonedMineHorokkoModeSteps[5] = {
+    4, 10, 12, 4, 13,
+};
+
+/* 0x801076A0 in DAT/ST12T.BIN */
+CollisionCylinder g_golbeshExtraCollisionShapes[1] = {
+    { 0, 0, 0, 64, -64, 64 },
+};
+
+/* 0x80107730 in DAT/ST12T.BIN */
+uint8_t g_golbeshModeAnimations[4] = {
+    0,
+    6,
+    1,
+    0,
+};
+
+/* 0x80107734 in DAT/ST12T.BIN */
+uint8_t g_golbeshModeStartFrames[4] = {
+    29,
+    7,
     4,
-    10,
-    12,
-    4,
-};
-
-/* 0x80100A60 - the step for mode 4, after the four in g_horokkoModeSteps */
-uint8_t g_jumpingHorokkoMode4StepAbandonedMine[4] = {
-    13,
-    0,
-    0,
-    0,
-};
-
-/* 0x80100ED0 - the step for mode 4, after the four in g_horokkoModeSteps */
-uint8_t g_jumpingHorokkoMode4StepDefenseAreaA[4] = {
-    13,
-    0,
-    0,
-    0,
-};
-
-/* 0x801034A8 - the step for mode 4, after the four in g_horokkoModeSteps */
-uint8_t g_jumpingHorokkoMode4StepCalincaRuinsB[4] = {
-    13,
-    0,
-    0,
-    0,
-};
-
-/* 0x801041B0 - the step for mode 4, after the four in g_horokkoModeSteps */
-uint8_t g_jumpingHorokkoMode4StepDefenseAreaB[4] = {
-    13,
-    0,
-    0,
-    0,
-};
-
-/* 0x80106730 in DAT/ST28T.BIN - the step for mode 4, after the four in g_horokkoModeSteps */
-uint8_t g_jumpingHorokkoMode4StepSaulKadaRuinsC[4] = {
-    13,
-    0,
-    0,
     0,
 };

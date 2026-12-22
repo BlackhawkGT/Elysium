@@ -1,33 +1,54 @@
-#include "area_transition.h"
-#include "message_ids.h"
-#include "player_struct.h"
 #include "angles.h"
+#include "area_transition.h"
+#include "audio_functions.h"
 #include "camera.h"
 #include "controller.h"
 #include "dialogue_event.h"
 #include "effect_sprite.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "flat_triangle_drawing.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
 #include "item_ids.h"
 #include "items.h"
+#include "long_vector_views.h"
 #include "main_disc.h"
+#include "main_resource_updates.h"
+#include "main_video_task.h"
+#include "menu_data.h"
 #include "menu_functions.h"
+#include "message_data.h"
 #include "message_functions.h"
+#include "message_ids.h"
 #include "minimap_runtime_state.h"
+#include "packet_tags.h"
 #include "player.h"
 #include "player_functions.h"
+#include "player_position_words.h"
+#include "player_struct.h"
 #include "player_views.h"
+#include "position_spot.h"
 #include "random.h"
 #include "render_functions.h"
+#include "save_state_views.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "scene_script.h"
+#include "sound_names.h"
+#include "staff_roll.h"
+#include "staff_roll_steps.h"
+#include "stage57_scene.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
@@ -37,27 +58,6 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "entity_allocators.h"
-#include "position_spot.h"
-#include "flat_triangle_drawing.h"
-#include "audio_functions.h"
-#include "event_scene_views.h"
-#include "long_vector_views.h"
-#include "menu_data.h"
-#include "message_data.h"
-#include "packet_tags.h"
-#include "player_position_words.h"
-#include "save_state_views.h"
-#include "stage57_scene.h"
-#include "staff_roll.h"
-#include "staff_roll_steps.h"
-#include "scene_script.h"
-#include "sound_names.h"
-#include "game_bin_functions.h"
-#include "game_player_animation.h"
-#include "game_player_status.h"
-#include "main_resource_updates.h"
-#include "main_video_task.h"
 
 /* 0x800FA028 */
 void ForbiddenIslandEvent28_QuakeAndShowMessage(EventScene *scene)
@@ -371,5 +371,56 @@ void ForbiddenIsland_SpawnSmokePuff(PaddedShortVector *position, int16_t setting
         unit->variant = 3;
         ((UnitPlacementData *)unit)->spawn.position = *position;
         unit->spawn.values.spawnValue = settings;
+    }
+}
+
+/* 0x800FA160 */
+void ForbiddenIslandEvent28_BlowPlayerBack(EventScene *scene)
+{
+    Player *player = &g_player;
+    short *data = scene->actorTimeData.data.halves;
+    switch (scene->cuePhase) {
+        case 0:
+            if (scene->cueTime == 30) {
+                player->acceleration.y = 48;
+                player->velocity.z = 1536;
+                player->velocity.y = -512;
+                player->rotation.heading = 2048;
+                player->airborne = 1;
+                RequestPlayerAnimation(0x22, 0, PLAYER_ANIMATION_RESTART);
+                PlaySoundPanned(0x174, 0, 0);
+                StartScreenFade(FADE_OUT_TO_WHITE, 0);
+                scene->flags |= EVENT_SKIP_LOCKED;
+                scene->cuePhase++;
+            }
+            break;
+        case 1:
+            player->velocity.y = player->velocity.y + player->acceleration.y;
+            MoveEntityLocal((struct EntityBody *)player, 0, (int)player->velocity.y, (int)player->velocity.z);
+            if (scene->cueTime == 40) {
+                data[0] = player->position.components.x.parts.units;
+                data[1] = player->position.components.y.parts.units;
+                data[2] = player->position.components.z.parts.units;
+                scene->cuePhase++;
+            }
+            break;
+        case 2:
+            if ((signed char)g_screenFadeDirection == 0) {
+                PlaySoundPanned(SOUND_QUAKE_RUMBLE_END, 0, 0);
+                PlaySoundAlways(0x1f);
+                scene->cueSubPhase = 1;
+                StartCameraShake(CAMERA_SHAKE_FORCE, 0, 0);
+                scene->cuePhase = 0;
+                AdvanceEventSceneCue(1);
+            }
+            break;
+    }
+    if ((scene->cueTime < 30) && ((scene->time & 1) != 0)) {
+        PaddedShortVector *workPoint = &g_workPoint.point;
+        uint32_t seed = NEXT_RANDOM2();
+        workPoint->x = 768 - (seed & 0x1ff);
+        workPoint->y = ((seed >> 9) & 0xff) + (uint16_t)-1260;
+        workPoint->z = ((seed >> 17) & 0x3f) + 4309;
+        ForbiddenIsland_SpawnSmokePuff(workPoint, ((seed >> 23) & 0x1f) + 128);
     }
 }

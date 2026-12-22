@@ -1,6 +1,7 @@
 #include "flutter_event_74_steps.h"
-#include "scene_event_steps.h"
 #include "scalar_types.h"
+#include "scene_event_steps.h"
+#include "state_tables.h"
 
 void FlutterEvent74_StartDiary(EventScene *scene);
 void FlutterEvent74_RunDiaryUntilClosed(EventScene *scene);
@@ -24,8 +25,17 @@ uint8_t g_diaryMenuEntries[36] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 };
 
+/* 0x800EB6FC */
+signed char g_diaryCursorBob[16] = {
+    2, 2, 2, 1, 1, 0, -1, -1, -2, -2, -2, -1, -1, 0, 1, 1,
+};
+
+/* 0x800EB8E8 */
+DiaryMenuStateWord g_diaryMenu = { { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, { 0, 0 }, 0, { 0, 0 } } };
+
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_scene_events_flutter_event_74_data[] = {
+    {"DAT/ST05T.BIN", &g_diaryMenu, sizeof(g_diaryMenu)},
     {"DAT/ST05T.BIN", &g_diaryMenuEntries, sizeof(g_diaryMenuEntries)},
     {0},
 };

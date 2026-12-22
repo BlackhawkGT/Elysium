@@ -367,72 +367,72 @@ FaceAnimation g_yunaFrontOfBaseMouthAnimations[] = {
 };
 
 /* 0x800F552C */
-FaceStep g_yunaGrampsShipSceneEyeAnimation0[] = {
+FaceStep g_yunaSulphurBottomSceneEyeAnimation0[] = {
     FACE_SHOW(1, 3),
     FACE_SHOW(2, 3),
     FACE_SHOW_STOP(0, 1),
 };
 
 /* 0x800F5538 */
-FaceStep g_yunaGrampsShipSceneEyeAnimation1[] = {
+FaceStep g_yunaSulphurBottomSceneEyeAnimation1[] = {
     FACE_SHOW(1, 3),
     FACE_SHOW(2, 3),
     FACE_SHOW_STOP(3, 1),
 };
 
 /* 0x800F5544 */
-FaceStep g_yunaGrampsShipSceneEyeAnimation2[] = {
+FaceStep g_yunaSulphurBottomSceneEyeAnimation2[] = {
     FACE_SHOW(7, 3),
     FACE_SHOW(8, 3),
     FACE_SHOW_STOP(6, 1),
 };
 
 /* 0x800F5550 */
-FaceStep g_yunaGrampsShipSceneEyeAnimation3[] = {
+FaceStep g_yunaSulphurBottomSceneEyeAnimation3[] = {
     FACE_SHOW(7, 3),
     FACE_SHOW(8, 3),
     FACE_SHOW_STOP(9, 1),
 };
 
 /* 0x800F555C */
-FaceStep g_yunaGrampsShipSceneEyeAnimation4[] = {
+FaceStep g_yunaSulphurBottomSceneEyeAnimation4[] = {
     FACE_SHOW(7, 3),
     FACE_SHOW(8, 3),
     FACE_SHOW_STOP(11, 1),
 };
 
 /* 0x800F5568 in DAT/ST3AT.BIN */
-FaceAnimation g_yunaGrampsShipSceneEyeAnimations[] = {
-    /* 0 */ g_yunaGrampsShipSceneEyeAnimation0,
-    /* 1 */ g_yunaGrampsShipSceneEyeAnimation1,
-    /* 2 */ g_yunaGrampsShipSceneEyeAnimation2,
-    /* 3 */ g_yunaGrampsShipSceneEyeAnimation3,
-    /* 4 */ g_yunaGrampsShipSceneEyeAnimation4,
+FaceAnimation g_yunaSulphurBottomSceneEyeAnimations[] = {
+    /* 0 */ g_yunaSulphurBottomSceneEyeAnimation0,
+    /* 1 */ g_yunaSulphurBottomSceneEyeAnimation1,
+    /* 2 */ g_yunaSulphurBottomSceneEyeAnimation2,
+    /* 3 */ g_yunaSulphurBottomSceneEyeAnimation3,
+    /* 4 */ g_yunaSulphurBottomSceneEyeAnimation4,
 };
 
 /* 0x800F557C */
-FaceStep g_yunaGrampsShipSceneMouthAnimation0[] = {
+FaceStep g_yunaSulphurBottomSceneMouthAnimation0[] = {
     FACE_SHOW(2, 4), FACE_SHOW(0, 4), FACE_SHOW(1, 4), FACE_SHOW(0, 4),
     FACE_SHOW(2, 4), FACE_SHOW(1, 4), FACE_SHOW(2, 4), FACE_SHOW_LOOP(0, 4),
 };
 
 /* 0x800F559C */
-FaceStep g_yunaGrampsShipSceneMouthAnimation1[] = {
+FaceStep g_yunaSulphurBottomSceneMouthAnimation1[] = {
     FACE_SHOW(5, 4), FACE_SHOW(3, 4), FACE_SHOW(4, 4), FACE_SHOW(3, 4),
     FACE_SHOW(5, 4), FACE_SHOW(4, 4), FACE_SHOW(5, 4), FACE_SHOW_LOOP(3, 4),
 };
 
 /* 0x800F55BC */
-FaceStep g_yunaGrampsShipSceneMouthAnimation2[] = {
+FaceStep g_yunaSulphurBottomSceneMouthAnimation2[] = {
     FACE_SHOW(9, 4), FACE_SHOW(7, 4), FACE_SHOW(8, 4), FACE_SHOW(7, 4),
     FACE_SHOW(9, 4), FACE_SHOW(8, 4), FACE_SHOW(9, 4), FACE_SHOW_LOOP(7, 4),
 };
 
 /* 0x800F55DC in DAT/ST3AT.BIN */
-FaceAnimation g_yunaGrampsShipSceneMouthAnimations[] = {
-    /* 0 */ g_yunaGrampsShipSceneMouthAnimation0,
-    /* 1 */ g_yunaGrampsShipSceneMouthAnimation1,
-    /* 2 */ g_yunaGrampsShipSceneMouthAnimation2,
+FaceAnimation g_yunaSulphurBottomSceneMouthAnimations[] = {
+    /* 0 */ g_yunaSulphurBottomSceneMouthAnimation0,
+    /* 1 */ g_yunaSulphurBottomSceneMouthAnimation1,
+    /* 2 */ g_yunaSulphurBottomSceneMouthAnimation2,
 };
 
 /* 0x80100ECC */

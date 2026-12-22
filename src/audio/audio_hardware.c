@@ -1,7 +1,7 @@
-#include "ps1_libspu.h"
-#include "audio_shutdown.h"
-#include "audio_hardware.h"
 #include "audio_data.h"
+#include "audio_hardware.h"
+#include "audio_shutdown.h"
+#include "ps1_libspu.h"
 
 /* 0x8001D444 */
 void InitializeAudioHardware(void)

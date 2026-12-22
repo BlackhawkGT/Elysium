@@ -1,10 +1,11 @@
+#include "character_functions.h"
+#include "collision_shape.h"
 #include "entity_helpers.h"
+#include "face_animation.h"
+#include "scalar_types.h"
+#include "scene_actors.h"
 #include "state_tables.h"
 #include "tron_opening_scenes.h"
-#include "scene_actors.h"
-#include "face_animation.h"
-#include "collision_shape.h"
-#include "scalar_types.h"
 
 void Tron_AfterForbiddenIsland_Init(Actor *self);
 
@@ -26,7 +27,7 @@ SceneActorFunc g_tronOpeningPart1Scenes[] = {
 };
 
 /* 0x800F5490 */
-ActorSceneFunc g_tronGrampsShipSceneVariants[] = {
+ActorSceneFunc g_tronSulphurBottomSceneVariants[] = {
     Tron_RunTalkingSceneFromAnimation0,
     Tron_RunTalkingSceneFromAnimation2,
 };
@@ -34,159 +35,6 @@ ActorSceneFunc g_tronGrampsShipSceneVariants[] = {
 /* 0x800F5D6C */
 ActorSceneFunc g_tronOpeningPart2Variants[] = {
     Tron_RunSceneFromAnimation1,
-};
-
-/* 0x800F33E8 */
-FaceStep g_bluecherInitSceneActorEyeAnimation0[1] = {
-    FACE_SHOW_STOP(0, 1),
-};
-
-/* 0x800F33EC */
-FaceStep g_bluecherInitSceneActorEyeAnimation1[4] = {
-    FACE_SHOW(0, 3),
-    FACE_SHOW(2, 3),
-    FACE_SHOW(1, 3),
-    FACE_SHOW_STOP(0, 1),
-};
-
-/* 0x800F33FC */
-FaceStep g_bluecherInitSceneActorEyeAnimation2[4] = {
-    FACE_SHOW(0, 3),
-    FACE_SHOW(2, 3),
-    FACE_SHOW(1, 3),
-    FACE_SHOW_STOP(3, 1),
-};
-
-/* 0x800F340C */
-FaceStep g_bluecherInitSceneActorEyeAnimation3[7] = {
-    FACE_SHOW(0, 2), FACE_SHOW(2, 2), FACE_SHOW(3, 2),      FACE_SHOW(4, 25),
-    FACE_SHOW(2, 2), FACE_SHOW(1, 2), FACE_SHOW_STOP(0, 2),
-};
-
-/* 0x800F3428 */
-FaceStep g_bluecherInitSceneActorEyeAnimation4[1] = {
-    FACE_SHOW_STOP(5, 1),
-};
-
-/* 0x800F342C */
-FaceStep g_bluecherInitSceneActorEyeAnimation5[4] = {
-    FACE_SHOW(5, 3),
-    FACE_SHOW(7, 3),
-    FACE_SHOW(6, 3),
-    FACE_SHOW_STOP(5, 3),
-};
-
-/* 0x800F343C */
-FaceStep g_bluecherInitSceneActorEyeAnimation6[1] = {
-    FACE_SHOW_STOP(8, 1),
-};
-
-/* 0x800F3440 */
-FaceStep g_bluecherInitSceneActorEyeAnimation7[1] = {
-    FACE_SHOW_STOP(11, 1),
-};
-
-/* 0x800F3444 */
-FaceStep g_bluecherInitSceneActorEyeAnimation8[1] = {
-    FACE_SHOW_STOP(14, 24),
-};
-
-/* 0x800F3448 */
-FaceStep g_bluecherInitSceneActorEyeAnimation9[2] = {
-    FACE_SHOW(3, 3),
-    FACE_SHOW_STOP(4, 3),
-};
-
-/* 0x800F3450 */
-FaceStep g_bluecherInitSceneActorEyeAnimation10[1] = {
-    FACE_SHOW_STOP(8, 1),
-};
-
-/* 0x800F3454 */
-FaceStep g_bluecherInitSceneActorEyeAnimation11[4] = {
-    FACE_SHOW(8, 3),
-    FACE_SHOW(10, 3),
-    FACE_SHOW(9, 3),
-    FACE_SHOW_STOP(8, 1),
-};
-
-/* 0x800F3464 */
-FaceAnimation g_bluecherInitSceneActorEyeAnimations[] = {
-    g_bluecherInitSceneActorEyeAnimation0,  g_bluecherInitSceneActorEyeAnimation1,
-    g_bluecherInitSceneActorEyeAnimation2,  g_bluecherInitSceneActorEyeAnimation3,
-    g_bluecherInitSceneActorEyeAnimation4,  g_bluecherInitSceneActorEyeAnimation5,
-    g_bluecherInitSceneActorEyeAnimation6,  g_bluecherInitSceneActorEyeAnimation7,
-    g_bluecherInitSceneActorEyeAnimation8,  g_bluecherInitSceneActorEyeAnimation9,
-    g_bluecherInitSceneActorEyeAnimation10, g_bluecherInitSceneActorEyeAnimation11,
-};
-
-/* 0x800F3494 */
-FaceStep g_bluecherInitSceneActorMouthAnimation0[1] = {
-    FACE_SHOW_STOP(0, 1),
-};
-
-/* 0x800F3498 */
-FaceStep g_bluecherInitSceneActorMouthAnimation1[8] = {
-    FACE_SHOW(2, 3), FACE_SHOW(0, 3), FACE_SHOW(1, 3), FACE_SHOW(0, 3),
-    FACE_SHOW(2, 3), FACE_SHOW(1, 3), FACE_SHOW(2, 3), FACE_SHOW_LOOP(0, 3),
-};
-
-/* 0x800F34B8 */
-FaceStep g_bluecherInitSceneActorMouthAnimation2[3] = {
-    FACE_SHOW(0, 1),
-    FACE_SHOW(2, 15),
-    FACE_SHOW_STOP(0, 1),
-};
-
-/* 0x800F34C4 */
-FaceStep g_bluecherInitSceneActorMouthAnimation3[4] = {
-    FACE_SHOW(2, 2),
-    FACE_SHOW(0, 6),
-    FACE_SHOW(2, 2),
-    FACE_SHOW_STOP(0, 6),
-};
-
-/* 0x800F34D4 */
-FaceStep g_bluecherInitSceneActorMouthAnimation4[1] = {
-    FACE_SHOW_STOP(14, 24),
-};
-
-/* 0x800F34D8 */
-FaceStep g_bluecherInitSceneActorMouthAnimation5[8] = {
-    FACE_SHOW(1, 3), FACE_SHOW(0, 3), FACE_SHOW(3, 3), FACE_SHOW(0, 3),
-    FACE_SHOW(1, 3), FACE_SHOW(3, 3), FACE_SHOW(1, 3), FACE_SHOW_LOOP(0, 3),
-};
-
-/* 0x800F34F8 */
-FaceStep g_bluecherInitSceneActorMouthAnimation6[8] = {
-    FACE_SHOW(7, 3), FACE_SHOW(5, 3), FACE_SHOW(6, 3), FACE_SHOW(5, 3),
-    FACE_SHOW(7, 3), FACE_SHOW(6, 3), FACE_SHOW(7, 3), FACE_SHOW_LOOP(5, 3),
-};
-
-/* 0x800F3518 */
-FaceStep g_bluecherInitSceneActorMouthAnimation7[8] = {
-    FACE_SHOW(13, 3), FACE_SHOW(11, 3), FACE_SHOW(12, 3), FACE_SHOW(11, 3),
-    FACE_SHOW(13, 3), FACE_SHOW(12, 3), FACE_SHOW(13, 3), FACE_SHOW_LOOP(11, 3),
-};
-
-/* 0x800F3538 */
-FaceStep g_bluecherInitSceneActorMouthAnimation8[8] = {
-    FACE_SHOW(10, 3), FACE_SHOW(8, 3), FACE_SHOW(9, 3),  FACE_SHOW(8, 3),
-    FACE_SHOW(10, 3), FACE_SHOW(9, 3), FACE_SHOW(10, 3), FACE_SHOW_LOOP(8, 3),
-};
-
-/* 0x800F3558 */
-FaceStep g_bluecherInitSceneActorMouthAnimation9[1] = {
-    FACE_SHOW_STOP(11, 1),
-};
-
-/* 0x800F355C */
-FaceAnimation g_bluecherInitSceneActorMouthAnimations[] = {
-    g_bluecherInitSceneActorMouthAnimation0, g_bluecherInitSceneActorMouthAnimation1,
-    g_bluecherInitSceneActorMouthAnimation2, g_bluecherInitSceneActorMouthAnimation3,
-    g_bluecherInitSceneActorMouthAnimation4, g_bluecherInitSceneActorMouthAnimation5,
-    g_bluecherInitSceneActorMouthAnimation6, g_bluecherInitSceneActorMouthAnimation7,
-    g_bluecherInitSceneActorMouthAnimation8, g_bluecherInitSceneActorMouthAnimation9,
 };
 
 /* 0x800F3DA8 */
@@ -364,6 +212,36 @@ CollisionShape g_tronSceneCollisionShape = { -32, 32, -160, 0, -32, 32 };
 
 /* 0x800F62B4 */
 SceneActorData *g_tronMotionTrack = 0;
+
+void Tron_SceneAnimation11(Actor *self);
+void Tron_SceneAnimation12To13(Actor *self);
+void Tron_SceneRandomIdle(Actor *self);
+void Tron_SceneAnimationFrom4(Actor *self);
+void Tron_SceneAnimation5To7(Actor *self);
+void Tron_SceneAnimation9To10(Actor *self);
+
+/* 0x800F3D7C */
+ActorFunc g_tronAfterForbiddenIslandVariant0SceneSteps[] = {
+    Tron_SceneAnimation11,
+    Tron_SceneAnimation12To13,
+};
+
+/* 0x800F3D84 */
+ActorFunc g_tronAfterForbiddenIslandVariant1SceneSteps[] = {
+    Tron_SceneRandomIdle,
+};
+
+/* 0x800F3D88 */
+ActorFunc g_tronAfterForbiddenIslandVariant2SceneSteps[] = {
+    Tron_SceneAnimationFrom4, 0, Tron_SceneAnimation5To7, 0, Tron_SceneAnimation9To10,
+};
+
+/* 0x800F3D9C */
+ActorFunc *g_tronAfterForbiddenIslandSceneSteps[3] = {
+    g_tronAfterForbiddenIslandVariant0SceneSteps,
+    g_tronAfterForbiddenIslandVariant1SceneSteps,
+    g_tronAfterForbiddenIslandVariant2SceneSteps,
+};
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_characters_tron_opening_scenes_data[] = {

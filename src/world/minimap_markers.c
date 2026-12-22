@@ -1,25 +1,27 @@
-#include "frame_counter.h"
-#include "ps1_libgte.h"
-#include "ps1_libgpu.h"
 #include "angles.h"
-#include "gpu_primitives.h"
-#include "minimap_runtime_state.h"
-#include "map_window_constants.h"
+#include "auto_nav.h"
+#include "auto_nav_functions.h"
 #include "entity.h"
 #include "fixed_point.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
-#include "packet_tags.h"
-#include "scalar_types.h"
-#include "world_functions.h"
-#include "sulphur_bottom_deck_effect_data.h"
+#include "gpu_primitives.h"
 #include "libgte.h"
 #include "map_trigger_search.h"
-#include "player_struct.h"
-#include <INLINE_C.H>
+#include "map_window_constants.h"
 #include "minimap_markers.h"
+#include "minimap_runtime_state.h"
+#include "packet_tags.h"
+#include "player_struct.h"
 #include "render_functions.h"
+#include "scalar_types.h"
+#include "ps1_libgpu.h"
+#include "ps1_libgte.h"
+#include "sulphur_bottom_deck_effect_data.h"
+#include "world_functions.h"
+#include <INLINE_C.H>
 
 /* 0x800BB4E8 */
 uint32_t *DrawMapPlayerArrow(uint32_t *packet, int x, int y)
@@ -254,4 +256,61 @@ uint32_t *DrawEntranceMarker(uint32_t *packet, short x, short y)
     packet[6] = corner2;
     packet[0] = PACKET_TAG(packet + 7, 6);
     return packet + 7;
+}
+
+typedef union MapScreenRuntimeData {
+    MapScreenRuntimeState state;
+    struct {
+        uint8_t _00[3];
+        uint8_t autoNavMarkerShown;
+    } bytes;
+} MapScreenRuntimeData;
+
+#define MAP_SCREEN_DATA ((MapScreenRuntimeData *)&g_mapScreenRuntimeState)
+
+/* 0x800BB11C */
+void ResetMapMarkers(void)
+{
+    MapScreenRuntimeData *map;
+    AutoNav *autoNav;
+    int state;
+
+    map = MAP_SCREEN_DATA;
+    autoNav = &g_autoNav;
+    g_minimapRuntimeState.flags.word = 0;
+    g_minimapRuntimeState.position.word = 0;
+    g_minimapRuntimeState.position.halves.x = -136;
+    g_minimapRuntimeState.startup.word = 0;
+    g_minimapRuntimeState.unusedAreaEntranceValue = 0;
+    g_minimapRuntimeState.stage.word = 0;
+    g_minimapRuntimeState.areaEntranceHeading.heading = g_player.rotation.heading & 0xc00;
+    g_minimapRuntimeState.entrance.halves.x = g_player.position.components.x.parts.units;
+    g_minimapRuntimeState.entrance.halves.z = g_player.position.components.z.parts.units;
+    state = GetAutoNavState();
+    if (state == 1) {
+        map->state.autoNavMarker = FindAutoNavMarker(autoNav->routeState.bytes.stage, autoNav->routeState.bytes.area);
+        map->bytes.autoNavMarkerShown = state;
+        return;
+    }
+    map->state.autoNavMarker = 0;
+    map->bytes.autoNavMarkerShown = 0;
+}
+
+/* 0x800BB1D8 */
+void UpdateAutoNavMarker(void)
+{
+    MapScreenRuntimeData *map;
+    AutoNav *autoNav;
+    int state;
+
+    map = MAP_SCREEN_DATA;
+    autoNav = &g_autoNav;
+    state = GetAutoNavState();
+    if (state == 1) {
+        map->state.autoNavMarker = FindAutoNavMarker(autoNav->routeState.bytes.stage, autoNav->routeState.bytes.area);
+        map->bytes.autoNavMarkerShown = state;
+        return;
+    }
+    map->state.autoNavMarker = 0;
+    map->bytes.autoNavMarkerShown = 0;
 }

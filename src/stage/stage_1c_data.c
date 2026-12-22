@@ -1,5 +1,5 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
+#include "background_layer_data.h"
 #include "entity.h"
 #include "entity_spawn.h"
 #include "game_functions.h"
@@ -479,7 +479,7 @@ MapRenderSettings g_stage1CAreaDrawSettings[6] = {
 
 #if MML2_REGION_JP
 /* 0x800F32A8 */
-MainDiscSegment g_stage1CStageVoiceClipList[30] = {
+MainDiscSegment g_stageVoiceClipList[30] = {
     { 2, 0, 0, { { 0, 0, 21104 } } },       { 2, 0, 21104, { { 0, 0, 38288 } } },
     { 2, 0, 38288, { { 0, 1, 5168 } } },    { 2, 0, 0, { { 0x1, 0, 7145 } } },
     { 2, 0, 7144, { { 0x1, 0, 13545 } } },  { 2, 0, 13544, { { 0x1, 1, 6953 } } },
@@ -498,7 +498,7 @@ MainDiscSegment g_stage1CStageVoiceClipList[30] = {
 };
 #else
 /* 0x800F32A8 */
-MainDiscSegment g_stage1CStageVoiceClipList[30] = {
+MainDiscSegment g_stageVoiceClipList[30] = {
     { 2, 0, 0, { { 0, 0, 21104 } } },       { 2, 0, 21104, { { 0, 0, 38288 } } },
     { 2, 0, 38288, { { 0, 1, 5168 } } },    { 2, 0, 0, { { 0x1, 0, 7145 } } },
     { 2, 0, 7144, { { 0x1, 0, 13721 } } },  { 2, 0, 13720, { { 0x1, 1, 7129 } } },
@@ -518,7 +518,7 @@ MainDiscSegment g_stage1CStageVoiceClipList[30] = {
 #endif
 
 /* 0x800F3398 */
-MainDiscSegment g_stage1CEmptyVoiceClipsHigh[1] = {
+MainDiscSegment g_emptyVoiceClipsHigh[1] = {
     { 0, 0, 0, { { 0, 0, 0 } } },
 };
 

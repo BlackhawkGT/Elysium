@@ -1,5 +1,5 @@
-#include "state_tables.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void GlydeTochka_PickAttackForVariant(Actor *self);
 void GlydeTochka_AimAndLobArcShots(Actor *self);
@@ -28,4 +28,15 @@ uint8_t g_glydeTochkaStepByVariant[4] = {
     2,
     0,
     0,
+};
+
+void GlydeTochka_Init(Actor *self);
+void GlydeTochka_RunStep(Actor *self);
+void GlydeTochka_ExplodeAndDropPickups(Actor *self);
+
+/* 0x801034C4 in DAT/ST1F01T.BIN */
+ActorFunc g_glydeTochkaStates[] = {
+    GlydeTochka_Init,
+    GlydeTochka_RunStep,
+    GlydeTochka_ExplodeAndDropPickups,
 };

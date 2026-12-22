@@ -1,12 +1,12 @@
-#include "background_layer_data.h"
 #include "area_transition.h"
+#include "background_layer_data.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
-#include "stage_52.h"
 #include "scene_data.h"
-#include "stage_49.h"
 #include "sound_names.h"
+#include "stage_49.h"
+#include "stage_52.h"
 
 /* 0x800E7038 */
 void SetupStage52(void)

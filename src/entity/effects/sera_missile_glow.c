@@ -1,4 +1,5 @@
 #include "entity.h"
+#include "game_functions.h"
 #include "random.h"
 #include "sera_missile_glow_callbacks.h"
 #include "sera_missile_glow_work.h"
@@ -29,4 +30,29 @@ void SeraMissileGlow_InitGlowParticles(Model *self, SeraMissileGlowWork *data)
     }
     SeraMissileGlow_DrawRays(self, data);
     self->state++;
+}
+
+/* 0x800ED4A4 */
+void SeraMissileGlow_UpdateGlow(Model *self, SeraMissileGlowWork *data)
+{
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[8];
+
+    if ((signed char)data->owner->flags != 0) {
+        if (self->variant < 2) {
+            SeraMissileGlow_DrawParticles(self, data);
+        } else {
+            SeraMissileGlow_DrawRays(self, data);
+        }
+    } else {
+        RemoveModel(self);
+    }
+}
+
+extern SeraMissileGlowFunc g_seraMissileGlowStates[];
+
+/* 0x800ED254 */
+void UpdateSeraMissileGlow(Model *self)
+{
+    g_seraMissileGlowStates[self->state](self, (SeraMissileGlowWork *)&self->rotation);
 }

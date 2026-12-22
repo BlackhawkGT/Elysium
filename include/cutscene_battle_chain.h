@@ -8,8 +8,6 @@ typedef struct ChainSpacing {
 } ChainSpacing;
 
 typedef ShortVector ChainPoint;
-typedef PaddedShortVector PaddedPoint;
-
 extern ChainSpacing g_cutsceneBattleEffectCloudStreakStyles[4];
 extern int g_cutsceneBattleEffectCloudStreakFrameUVs[4];
 

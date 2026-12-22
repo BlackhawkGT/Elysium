@@ -2,6 +2,8 @@
 #include "player.h"
 #include "position_spot.h"
 #include "scalar_types.h"
+#include "scene_event_steps.h"
+#include "scene_functions.h"
 #include "state_tables.h"
 
 /* 0x800FDFFC */
@@ -41,4 +43,24 @@ int16_t g_saulKadaFallingDebrisSettings[8][6] = {
     { 2048, -32, -64, -256, -256, 512 }, { 2048, -128, -128, -128, -512, 512 }, { 2048, 32, -48, 32, -640, 256 },
     { 2048, 16, 32, -384, -384, 64 },    { 2048, 32, 16, 448, -512, 128 },      { 2048, 32, 64, 32, -384, 384 },
     { 2048, 16, 128, -384, -256, 96 },   { 2048, 32, -96, 448, -256, 192 },
+};
+
+void SaulKadaEvent5C_StartAndPlayVoice(EventScene *scene);
+void SaulKadaEvent5C_RunSkippableTimeline(EventScene *scene);
+
+/* 0x800FE20C */
+EventSceneStepFunc g_saulKadaEvent5CSteps[] = {
+    SaulKadaEvent5C_StartAndPlayVoice,
+    SaulKadaEvent5C_RunSkippableTimeline,
+    SaulKadaEvent5C_PlacePlayerAndFinish,
+};
+
+/* 0x800FDFD4 */
+EntitySpawn g_saulKadaEvent5CSpawn1[1] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_MODEL, 0x0A, 0x49, 0, 0, 0, { 0, 0, 0, 0 }, 1792, 0, 2560, 3072 },
+};
+
+/* 0x800FDFE8 */
+EntitySpawn g_saulKadaEvent5CSpawn2[1] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_ACTOR, 0x02, 0x00, 1, 0, 0, { 0, 0, 0, 0 }, 2048, 0, 2304, 3712 },
 };

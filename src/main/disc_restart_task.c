@@ -1,7 +1,7 @@
-#include "ps1_libgpu.h"
 #include "disc_restart_task.h"
 #include "game_functions.h"
 #include "message_ids.h"
+#include "ps1_libgpu.h"
 
 DiscScreenRestoreState g_discScreenRestoreState;
 MainTaskModeBlock g_savedMainTaskModes;

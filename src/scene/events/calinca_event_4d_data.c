@@ -3,6 +3,8 @@
 #include "game_functions.h"
 #include "message_ids.h"
 #include "player.h"
+#include "scene_event_steps.h"
+#include "state_tables.h"
 
 void CalincaEvent4D_WarnJoeNotToDig(EventScene *scene);
 void CalincaEvent4D_JoeSaysGoodbye(EventScene *scene);
@@ -32,3 +34,14 @@ EntitySpawn g_calincaEvent4DEntity[1] = {
     { ENTITY_ACTIVE | ENTITY_VISIBLE, 3, SPAWN_ACTOR, 0x00, 0x00, 0, 3, 0, { 0, 128, 0, MESSAGE_YOSYONKE_B_ABOUT_JOE }, -200, 0, -256, 3072 },
 };
 /* clang-format on */
+
+void CalincaEvent4D_StartAndPlacePlayer(EventScene *scene);
+void RunEventTimelineAndTurnPlayerHead(EventScene *scene);
+void CalincaEvent4D_SpawnEntityAndFinish(EventScene *scene);
+
+/* 0x800EFA74 */
+EventSceneStepFunc g_calincaEvent4DSteps[] = {
+    CalincaEvent4D_StartAndPlacePlayer,
+    RunEventTimelineAndTurnPlayerHead,
+    CalincaEvent4D_SpawnEntityAndFinish,
+};

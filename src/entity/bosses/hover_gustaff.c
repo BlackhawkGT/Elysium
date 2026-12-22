@@ -1,50 +1,57 @@
-#include "hover_gustaff_state_calls.h"
-#include "machine_master_callbacks.h"
-#include "hover_gustaff_calls.h"
 #include "angles.h"
 #include "attached_flame_work.h"
 #include "boss_functions.h"
+#include "boss_scene_variants.h"
+#include "carryable_actor_data.h"
 #include "common_unit_work.h"
 #include "drache_ships.h"
 #include "drill_bon.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
+#include "entity_stats.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
 #include "hangekal.h"
 #include "hover_gustaff.h"
+#include "hover_gustaff_calls.h"
+#include "hover_gustaff_placement.h"
+#include "hover_gustaff_state_calls.h"
+#include "hover_gustaff_steps.h"
+#include "life_and_energy.h"
+#include "machine_master_callbacks.h"
+#include "main_tables.h"
 #include "mammoo.h"
 #include "menu_data.h"
+#include "model_part_transform_views.h"
 #include "model_state_views.h"
 #include "models_misc.h"
 #include "player.h"
 #include "player_record.h"
+#include "player_struct.h"
 #include "player_views.h"
 #include "random.h"
 #include "render_data.h"
 #include "save_state_views.h"
 #include "scalar_types.h"
 #include "scene_data.h"
+#include "scene_entity_functions.h"
 #include "scene_objects.h"
 #include "servbot_mole.h"
 #include "shop_menu.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "carryable_actor_data.h"
-#include "hover_gustaff_placement.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
-#include "life_and_energy.h"
-#include "model_part_transform_views.h"
 
 /* 0x800F2A5C */
 void HoverGustaff_FireFlameSpray(Actor *self, short pitchChange, short headingChange, uint8_t shotSetting)
@@ -135,6 +142,156 @@ void HoverGustaff_SaulKadaRuinsB_Variant2_Init(Actor *self)
     self->state = 1;
     self->step = 0;
     ENTITY_RESET_PHASE(self);
+}
+
+/* 0x800EDC08 */
+void HoverGustaff_SaulKadaRuinsB_Variant2_RunVariant(Actor *self, EventScene *scene)
+{
+    g_hoverGustaffSaulKadaRuinsBVariant2Variants[self->variant](self, &g_eventScene);
+}
+
+/* 0x800EDC48 */
+void HoverGustaff_SaulKadaRuinsB_Variant2_UpdateMotion(Actor *self, EventScene *scene)
+{
+    HoverGustaffSaulKadaRuinsBVariant2Data *data = (HoverGustaffSaulKadaRuinsBVariant2Data *)&self->data;
+    switch (scene->cue) {
+        case 4:
+            if (scene->cueTime >= 6 && scene->cueTime < 18) {
+                self->rotation.heading -= 128;
+            }
+            break;
+        case 7:
+            switch (self->step) {
+                case 0:
+                    if (scene->cueTime == 5) {
+                        self->animation = 30;
+                        self->step++;
+                        return;
+                    }
+                    return;
+                case 1:
+                    if (*(signed char *)&self->animationStatus & ANIMATION_FINISHED) {
+                        self->animation = 31;
+                        data->timer = 0;
+                        self->step++;
+                        return;
+                    }
+                    break;
+                case 2:
+                    if (++data->timer >= 101) {
+                        if (*(signed char *)&self->animationStatus & ANIMATION_FINISHED) {
+                            self->animation = 32;
+                            data->timer = 0;
+                            self->step++;
+                            return;
+                        }
+                    }
+                    break;
+                case 3:
+                    if (*(signed char *)&self->animationStatus & ANIMATION_FINISHED) {
+                        self->animation = 33;
+                        self->step = 0;
+                        return;
+                    }
+                    break;
+            }
+            break;
+        case 8:
+            switch (self->step) {
+                case 0:
+                    if (scene->cueTime == 10) {
+                        self->animation = 34;
+                        self->step++;
+                        return;
+                    }
+                    break;
+                case 1:
+                    if (*(signed char *)&self->animationStatus & ANIMATION_FINISHED) {
+                        self->animation = 35;
+                        self->step = 0;
+                        return;
+                    }
+                    break;
+            }
+            break;
+        case 10:
+            switch (self->step) {
+                case 0:
+                    if (scene->cueTime == 10) {
+                        self->animation = 36;
+                        self->step++;
+                        return;
+                    }
+                    break;
+                case 1:
+                    if (*(signed char *)&self->animationStatus & ANIMATION_FINISHED) {
+                        self->animation = 29;
+                        self->step++;
+                        return;
+                    }
+                    break;
+                case 2:
+                    if (scene->cueTime >= 641 && scene->cueTime < 664) {
+                        self->rotation.heading += 64;
+                    }
+                    break;
+            }
+            break;
+    }
+}
+
+/* 0x800EDEA4 */
+void HoverGustaff_SaulKadaRuinsB_Variant2_UpdateMovement(Actor *self, EventScene *scene)
+{
+    switch (scene->cue) {
+        case 2:
+            if (scene->cueTime >= 341 && scene->cueTime < 350) {
+                self->rotation.heading += 64;
+            }
+            break;
+        case 4:
+            if (scene->cueTime >= 6 && scene->cueTime < 18) {
+                self->rotation.heading += 64;
+            }
+            break;
+        case 6:
+            if (scene->cueTime == 1) {
+                FIObjectPlaced(self); /* frame interpolation */
+                self->position.coordinates.x.parts.units = -1024;
+                self->rotation.heading = 2048;
+                FIObjectPlaced(self); /* frame interpolation */
+                self->position.coordinates.z.parts.units = 0;
+                self->velocity.z = -256;
+            }
+            MoveEntityLocal((EntityBody *)self, 0, 0, self->velocity.z);
+            break;
+        case 7:
+            self->state = 2;
+            break;
+    }
+}
+
+/* 0x800EDF8C */
+void HoverGustaff_SaulKadaRuinsB_Variant2_UpdateEntrance(Actor *self, EventScene *scene)
+{
+    switch (scene->cue) {
+        case 0:
+            if (scene->cueTime >= 11 && scene->cueTime < 22) {
+                self->rotation.heading -= 128;
+            }
+            break;
+        case 1:
+            if (self->step == 0) {
+                if (scene->cueTime == 1) {
+                    FIObjectPlaced(self); /* frame interpolation */
+                    self->position.coordinates.x.parts.units = -1024;
+                    self->position.coordinates.z.parts.units = 768;
+                    self->rotation.heading = 2048;
+                    self->step++;
+                }
+            }
+            break;
+    }
 }
 
 /* 0x800F1668 */
@@ -988,7 +1145,7 @@ uint8_t HoverGustaff_PickTarget(Actor *self)
     }
 }
 
-extern void (*g_hoverGustaffSaulKadaRuinsBVariant2States[])(Actor *self, EventScene *scene);
+extern Handler g_hoverGustaffSaulKadaRuinsBVariant2States[];
 
 /* 0x800EDA6C */
 void UpdateHoverGustaff_SaulKadaRuinsB_Variant2(Actor *self)
@@ -1010,4 +1167,373 @@ void UpdateHoverGustaff_SaulKadaRuinsB_Variant2(Actor *self)
     if ((self->flags & ENTITY_VISIBLE) != 0) {
         AddShadow((struct EntityBody *)self, 128, 192, 0);
     }
+}
+
+/* 0x800F26C8 */
+void AimHoverGustaffPartAtPlayer(Actor *self, short *localPoint, int part, int aimMode)
+{
+    struct {
+        union {
+            EntityPosition coordinates;
+            LongVector value;
+        } pos;
+        union {
+            EntityPosition coordinates;
+            LongVector value;
+        } vec;
+        short out[4];
+    } points;
+    int delta;
+    int step;
+    int angle;
+    points.pos.coordinates = g_player.position.coordinates;
+    points.pos.coordinates.y.parts.units -= 90;
+    TransformPointByModelPart(self, part, localPoint, points.out);
+    points.vec.coordinates.x.value = points.out[0] << 16;
+    points.vec.coordinates.y.value = points.out[1] << 16;
+    points.vec.coordinates.z.value = points.out[2] << 16;
+    if (aimMode != 1) {
+        delta = ShortestAngleDelta12(self->rotation.pitch,
+                                     (short)(ANGLE_180 - GetPitchTo(&points.pos.coordinates, &points.vec.coordinates)));
+        if (delta >= 16) {
+            self->rotation.pitch += 16;
+        } else if (delta <= -16) {
+            self->rotation.pitch -= 16;
+        } else {
+            self->rotation.pitch += (short)delta;
+        }
+    }
+    step = 64;
+    if (aimMode == 2)
+        step = 24;
+    angle = (int)GetHeadingTo(&points.pos.coordinates, &points.vec.coordinates);
+    delta = ShortestAngleDelta12(self->rotation.heading, (short)angle);
+    if (delta >= step) {
+        self->rotation.heading += (short)step;
+    } else if (delta <= -step) {
+        self->rotation.heading -= (short)step;
+    } else {
+        self->rotation.heading += (short)delta;
+    }
+}
+
+/* 0x800ED8AC */
+signed char HoverGustaff_ApproachTarget(Actor *self)
+{
+    int heading;
+    HoverGustaffData *data = (HoverGustaffData *)&self->data;
+    if ((signed char)IsInFacingArc((struct EntityBody *)self, &g_actors[data->target].position.coordinates, 64) != 0) {
+        self->rotation.heading =
+            GetHeadingTo(&g_actors[data->target].position.coordinates, &self->position.coordinates);
+        if (GetDistanceXZ(&self->position.coordinates, &g_actors[data->target].position.coordinates) < 224) {
+            self->step = 3;
+            self->phase = 0;
+            self->animation = 25;
+            g_actors[data->target].spawn.settings.spawnSetting4 = 8;
+            data->savedHeadingData.heading.savedHeading = self->rotation.heading;
+        }
+        return 0;
+    }
+    heading = GetHeadingTo(&g_actors[data->target].position.coordinates, &self->position.coordinates);
+    TurnEntityToward((struct EntityBody *)self, heading, 32);
+    if (self->velocity.z < -160) {
+        self->velocity.z += 4;
+        MoveEntityLocal((struct EntityBody *)self, 0, 0, self->velocity.z);
+        MoveEntityWithMapCollision((struct EntityBody *)self);
+    } else {
+        self->velocity.z = -160;
+    }
+    return 1;
+}
+
+/* 0x800F2124 */
+void HoverGustaff_SetHitSpheres(Actor *self)
+{
+    HoverGustaffData *data;
+    EntityStats *stats;
+    struct {
+        PaddedShortVector local;
+        PaddedShortVector world;
+    } points;
+    data = (HoverGustaffData *)&self->data;
+    stats = g_entityStats[self->type] + self->variant;
+    data->hit.x = self->previousPosition.x.parts.units;
+    data->hit.z = self->previousPosition.z.parts.units;
+    data->hit.flags = 0;
+    data->secondHit.x = self->previousPosition.x.parts.units;
+    data->secondHit.z = self->previousPosition.z.parts.units;
+    data->secondHit.flags = 0;
+    points.local.x = 0;
+    points.local.y = 0;
+    points.local.z = 0;
+    TransformPointByModelPart(self, 0, &points.local, &points.world);
+    AddHitSphere(
+        &points.world.x, &data->hit,
+        (((uint32_t)self->index << 24) | ((((uint32_t)stats->hitStrength << 9) | HIT_CLASS_ENEMY) & 0x00FFFFFF)) | 0x28,
+        stats->contactDamage | HIT_BODY);
+    points.local.x = 0;
+    points.local.y = 128;
+    points.local.z = 0;
+    TransformPointByModelPart(self, 4, &points.local, &points.world);
+    AddHitSphere(&points.world.x, &data->hit,
+                 (((uint32_t)self->index << 24) |
+                  ((((uint32_t)stats->hitStrength << 9) | (HIT_NO_LOCK_ON | HIT_CLASS_ENEMY)) & 0x00FFFFFF)) |
+                     0x18,
+                 stats->contactDamage | HIT_BODY);
+    points.local.x = 80;
+    points.local.y = 96;
+    points.local.z = 0;
+    TransformPointByModelPart(self, 6, &points.local, &points.world);
+    AddHitSphere(&points.world.x, &data->secondHit,
+                 (((uint32_t)self->index << 24) |
+                  ((((uint32_t)stats->hitStrength << 9) | (HIT_NO_LOCK_ON | HIT_CLASS_ENEMY)) & 0x00FFFFFF)) |
+                     0x20,
+                 stats->contactDamage | HIT_ARMOR);
+    points.local.x = -96;
+    points.local.y = 16;
+    points.local.z = 0;
+    TransformPointByModelPart(self, 7, &points.local, &points.world);
+    AddHitSphere(&points.world.x, &data->hit,
+                 (((uint32_t)self->index << 24) |
+                  ((((uint32_t)stats->hitStrength << 9) | (HIT_NO_LOCK_ON | HIT_CLASS_ENEMY)) & 0x00FFFFFF)) |
+                     0x18,
+                 stats->contactDamage | HIT_BODY);
+    points.local.x = 96;
+    points.local.y = 16;
+    points.local.z = 0;
+    TransformPointByModelPart(self, 7, &points.local, &points.world);
+    AddHitSphere(&points.world.x, &data->hit,
+                 (((uint32_t)self->index << 24) |
+                  ((((uint32_t)stats->hitStrength << 9) | (HIT_NO_LOCK_ON | HIT_CLASS_ENEMY)) & 0x00FFFFFF)) |
+                     0x18,
+                 stats->contactDamage | HIT_BODY);
+    points.local.x = 0;
+    points.local.y = 0;
+    points.local.z = 0;
+    TransformPointByModelPart(self, 8, &points.local, &points.world);
+    AddHitSphere(&points.world.x, &data->hit,
+                 (((uint32_t)self->index << 24) |
+                  ((((uint32_t)stats->hitStrength << 9) | (HIT_NO_LOCK_ON | HIT_CLASS_ENEMY)) & 0x00FFFFFF)) |
+                     0x18,
+                 stats->contactDamage | HIT_BODY);
+}
+
+/* 0x800EC980 */
+void HoverGustaff_SaulKadaRuinsB_Variant1_RunStep(Actor *self)
+{
+    HoverGustaffData *data;
+    EntityStats *stats;
+    struct {
+        PaddedShortVector local;
+        PaddedShortVector world;
+    } points;
+    data = (HoverGustaffData *)&self->data;
+    stats = g_entityStats[self->type] + self->subtype;
+    if (self->life <= 0) {
+        data->statusData.bytes.statusLow |= HOVER_GUSTAFF_CHASES_PLAYER;
+    }
+    if ((data->hit.flags & HIT_FROM_PLAYER) != 0 && (data->statusData.bytes.statusLow & 2) == 0) {
+        self->tint = ENTITY_TINT_FLASH;
+        PlaySoundAt(SOUND_ENEMY_HIT, &self->position.coordinates);
+        if (AddEntityLife(self, -(int)(data->hit.flags & HIT_DAMAGE)) == 0) {
+            if (self->step == 3) {
+                g_actors[data->target].spawn.settings.spawnSetting4 &= 0xf3;
+                data->statusData.bytes.statusLow &= ~HOVER_GUSTAFF_CARRYING_TARGET;
+            }
+            data->statusData.bytes.statusLow |= 2;
+            self->step = 2;
+            self->phase = 0;
+            if (IsCurrentStreamStopped() != 0) {
+                PlayVoiceClip(0x8039);
+            }
+        }
+    }
+    g_hoverGustaffSaulKadaRuinsBVariant1Steps[self->step](self);
+    data->hit.x = data->secondHit.x = self->previousPosition.x.parts.units;
+    data->hit.z = data->secondHit.z = self->previousPosition.z.parts.units;
+    data->hit.flags = data->secondHit.flags = 0;
+    points.local.x = 0;
+    points.local.y = 0;
+    points.local.z = 0;
+    TransformPointByModelPart(self, 0, &points.local, &points.world);
+    AddHitSphere(&points.world.x, &data->hit,
+                 ((uint32_t)self->index << 24) |
+                     (((uint32_t)stats->hitStrength << 9 | HIT_NO_LOCK_ON | HIT_CLASS_ENEMY) & 0x00FFFFFFu) | 0x28,
+                 stats->contactDamage | HIT_BODY);
+    points.local.x = 0;
+    points.local.y = 128;
+    points.local.z = 0;
+    TransformPointByModelPart(self, 4, &points.local, &points.world);
+    AddHitSphere(&points.world.x, &data->hit,
+                 ((uint32_t)self->index << 24) |
+                     (((uint32_t)stats->hitStrength << 9 | HIT_NO_LOCK_ON | HIT_CLASS_ENEMY) & 0x00FFFFFFu) | 0x18,
+                 stats->contactDamage | HIT_BODY);
+    points.local.x = 80;
+    points.local.y = 96;
+    points.local.z = 0;
+    TransformPointByModelPart(self, 6, &points.local, &points.world);
+    AddHitSphere(&points.world.x, &data->secondHit,
+                 ((uint32_t)self->index << 24) |
+                     (((uint32_t)stats->hitStrength << 9 | HIT_NO_LOCK_ON | HIT_CLASS_ENEMY) & 0x00FFFFFFu) | 0x20,
+                 stats->contactDamage | HIT_ARMOR);
+    points.local.x = -96;
+    points.local.y = 16;
+    points.local.z = 0;
+    TransformPointByModelPart(self, 7, &points.local, &points.world);
+    AddHitSphere(&points.world.x, &data->hit,
+                 ((uint32_t)self->index << 24) |
+                     (((uint32_t)stats->hitStrength << 9 | HIT_NO_LOCK_ON | HIT_CLASS_ENEMY) & 0x00FFFFFFu) | 0x18,
+                 stats->contactDamage | HIT_BODY);
+    points.local.x = 96;
+    points.local.y = 16;
+    points.local.z = 0;
+    TransformPointByModelPart(self, 7, &points.local, &points.world);
+    AddHitSphere(&points.world.x, &data->hit,
+                 ((uint32_t)self->index << 24) |
+                     (((uint32_t)stats->hitStrength << 9 | HIT_NO_LOCK_ON | HIT_CLASS_ENEMY) & 0x00FFFFFFu) | 0x18,
+                 stats->contactDamage | HIT_BODY);
+    points.local.x = 0;
+    points.local.y = 0;
+    points.local.z = 0;
+    TransformPointByModelPart(self, 8, &points.local, &points.world);
+    AddHitSphere(&points.world.x, &data->hit,
+                 ((uint32_t)self->index << 24) |
+                     (((uint32_t)stats->hitStrength << 9 | HIT_NO_LOCK_ON | HIT_CLASS_ENEMY) & 0x00FFFFFFu) | 0x18,
+                 stats->contactDamage | HIT_BODY);
+}
+
+/* 0x800ECE50 */
+void HoverGustaff_SaulKadaRuinsB_Variant1_HeadForTarget(Actor *self)
+{
+    HoverGustaffData *data = HOVER_GUSTAFF_DATA(self);
+    uint16_t savedHeading;
+    uint8_t targetIndex;
+    uint32_t facingTarget;
+    uint32_t collision;
+    int distanceXZ;
+    uint32_t result;
+    switch (self->phase) {
+        case 0:
+            data->target = HoverGustaff_PickTarget(self);
+            if (data->target == 0xff)
+                break;
+            self->phase++;
+            break;
+        case 1:
+            targetIndex = data->target;
+            if ((signed char)g_actors[targetIndex].flags != 0) {
+                targetIndex = HoverGustaff_PickTarget(self);
+                if (targetIndex == 0xff)
+                    break;
+                if (data->target != targetIndex) {
+                    facingTarget =
+                        IsInFacingArc((struct EntityBody *)self, &g_actors[targetIndex].position.coordinates, 256);
+                    if ((((signed char)facingTarget != 0) || ((data->statusData.bytes.statusLow & 4) != 0)) ||
+                        ((g_actors[data->target].spawn.settings.spawnSetting4 & 1) != 0)) {
+                        data->target = targetIndex;
+                    }
+                }
+                distanceXZ = GetDistanceXZ(&self->position.coordinates, &g_actors[data->target].position.coordinates);
+                if (((int)distanceXZ < 512) && ((g_actors[data->target].spawn.settings.spawnSetting4 & 2) != 0)) {
+                    result = HoverGustaff_ApproachTarget(self);
+                    if ((signed char)result != 0)
+                        break;
+                }
+                result = GetHeadingTo(&g_actors[data->target].position.coordinates, &self->position.coordinates);
+                TurnEntityToward((struct EntityBody *)self, (int)(short)result, 32);
+                MoveEntityLocal((struct EntityBody *)self, 0, 0, -320);
+                collision = MoveEntityWithMapCollision((struct EntityBody *)self);
+                if ((collision & COLLISION_WALL) == 0)
+                    break;
+                savedHeading = self->rotation.heading;
+                ReflectAnglesOnCollision(&self->rotation, collision);
+                data->savedHeadingData.heading.targetHeading = self->rotation.heading;
+                self->rotation.heading = savedHeading;
+                self->phase++;
+                break;
+            }
+            self->phase = 0;
+            break;
+        case 2:
+            if (TurnEntityToward((struct EntityBody *)self, data->savedHeadingData.heading.targetHeading, 32) == 0)
+                self->phase = 0;
+            break;
+    }
+    RaiseAreaSignal(data->areaSignal, 1 << data->target);
+}
+
+/* 0x800F1B3C */
+void HoverGustaff_SprayFlames(Actor *self)
+{
+    uint32_t shotSetting;
+    HoverGustaffData *data = HOVER_GUSTAFF_DATA(self);
+    uint32_t random;
+    uint32_t nextRandom;
+    int firstSpread;
+    int secondSpread;
+    signed char *spreads;
+    short aimPoint[4];
+    aimPoint[0] = 0;
+    aimPoint[1] = 240;
+    aimPoint[2] = 0;
+    AimHoverGustaffPartAtPlayer(self, aimPoint, 4, 0);
+    switch (self->phase) {
+        case 0:
+            self->animation = 12;
+            data->timer = 60;
+            self->phase = 1;
+            return;
+        case 1:
+            if ((*(signed char *)&self->animationStatus & ANIMATION_FINISHED) != 0) {
+                self->animation = 13;
+                self->phase = 2;
+                return;
+            }
+            break;
+        case 2:
+            spreads = g_hoverGustaffShotSpreads;
+            random = NEXT_RANDOM2();
+            firstSpread = spreads[random & 3];
+            nextRandom = NEXT_RANDOM_SEED2(random);
+            g_randomSeed = nextRandom;
+            secondSpread = spreads[nextRandom & 3];
+            if ((g_frameCounter & 1) != 0) {
+                shotSetting = g_frameCounter & 2;
+                HoverGustaff_FireFlameSpray(self, firstSpread, secondSpread, shotSetting != 0);
+            }
+            data->timer--;
+            if (*(signed char *)&data->timer == 0) {
+                self->animation = 14;
+                self->phase = 3;
+                return;
+            }
+            break;
+        case 3:
+            if ((*(signed char *)&self->animationStatus & ANIMATION_FINISHED) != 0) {
+                self->step = 0;
+                ENTITY_RESET_PHASE(self);
+                self->animation = 0;
+            }
+    }
+}
+
+signed char g_hoverGustaffShotSpreads[4] = {
+    0,
+    -32,
+    0,
+    32,
+};
+
+extern ActorSceneFunc g_hoverGustaffVariant1SceneVariants[];
+
+/* 0x800F2FF0 */
+void HoverGustaff_Variant1_RunVariant(Actor *self, EventScene *scene)
+{
+    g_hoverGustaffVariant1SceneVariants[self->variant](self, &g_eventScene);
+}
+
+/* 0x800EE020 */
+void HoverGustaff_RemoveActorState(Actor *self)
+{
+    RemoveActor(self);
 }

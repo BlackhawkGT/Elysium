@@ -1,8 +1,8 @@
+#include "flag_names.h"
+#include "game_bin_flags.h"
 #include "game_flag_load.h"
 #include "game_functions.h"
 #include "game_task_loop.h"
-#include "game_bin_flags.h"
-#include "flag_names.h"
 #include "stage_event_reset.h"
 
 

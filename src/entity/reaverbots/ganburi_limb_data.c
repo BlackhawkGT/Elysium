@@ -1,4 +1,9 @@
 #include "collision_shape.h"
+#include "entity_pool_updates.h"
+#include "game_functions.h"
+#include "ganburi_limb_callbacks.h"
+#include "ganburi_limb_steps.h"
+#include "reaverbot_functions.h"
 #include "scalar_types.h"
 #include "state_tables.h"
 
@@ -21,4 +26,28 @@ uint8_t g_ganburiLimbHitPatternStarts[16] = {
 /* 0x80101480 in DAT/ST41T.BIN */
 uint16_t g_ganburiLimbStrikeFrames[16] = {
     12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42,
+};
+
+void GanburiLimb_Init(Model *self);
+void GanburiLimb_Die(Model *self);
+
+/* 0x80101430 in DAT/ST41T.BIN */
+ModelFunc g_ganburiLimbStates[] = {
+    GanburiLimb_Init,
+    GanburiLimb_RunStep,
+    GanburiLimb_Die,
+    RemoveModelState,
+};
+
+void GanburiLimb_FlyOut(Model *self);
+void GanburiLimb_HoverNearBody(Model *self);
+void GanburiLimb_StrikeAtPlayer(Model *self);
+void GanburiLimb_ReturnToBody(Model *self);
+
+/* 0x80101440 in DAT/ST41T.BIN */
+ModelFunc g_ganburiLimbSteps[] = {
+    GanburiLimb_FlyOut,
+    GanburiLimb_HoverNearBody,
+    GanburiLimb_StrikeAtPlayer,
+    GanburiLimb_ReturnToBody,
 };

@@ -1,11 +1,12 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
 #include "callbacks.h"
 #include "entity.h"
 #include "entity_pool_updates.h"
 #include "entity_spawn.h"
+#include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
@@ -15,8 +16,10 @@
 #include "miitan_callbacks.h"
 #include "player.h"
 #include "pokte_caverns.h"
+#include "saul_kada_group_triggers.h"
 #include "scalar_types.h"
 #include "scene_script.h"
+#include "spawner_initializers.h"
 #include "stage_tables.h"
 #include "state_tables.h"
 #include "treasure_chest_contents.h"
@@ -538,7 +541,7 @@ SmallEntityFunc g_pokteCavernsASmallTypes[] = {
     UpdateMirumijeeAmbushSpawner,
 };
 
-extern const TreasureChestContents g_treasureChestContents0[];
+extern TreasureChestContents g_treasureChestContents0[];
 
 /* 0x80101008 */
 extern const TreasureChestContents *g_treasureChestContents[1];
@@ -900,7 +903,7 @@ AreaSignal g_pokteCavernsAAreaSignals[3] = {
 };
 
 /* 0x80100DA8 */
-extern const TreasureChestContents g_treasureChestContents0[76];
+extern TreasureChestContents g_treasureChestContents0[76];
 
 /* 0x80101088 */
 extern uint8_t g_mimicWakeSteps[8];
@@ -927,6 +930,72 @@ MapScreenRoom g_pokteCavernsMapRooms[14] = {
     { 58, 56, 5, 7, -152, -128 }, { 53, 55, 10, 8, -112, -24 }, { 60, 53, 3, 10, -24, -56 },
     { 60, 59, 3, 4, -8, -152 },   { 60, 57, 3, 6, -8, -136 },   { 58, 56, 5, 7, -8, -48 },
     { 60, 59, 3, 4, -8, 24 },     { 0, 0, 0, 0, 0, 0 },
+};
+
+/* clang-format off */
+/* 0x801015C4 */
+FlaggedEntitySpawn g_pokteCavernsAGroup4Spawn = {
+    ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x56, 0, 1, 0, { 0, 0, 0, 0 }, 512, 0, -2560, 0, STAGE_FLAG_POKTE_CAVERNS_A_MIROC_DEFEATED
+};
+/* clang-format on */
+
+/* 0x80101564 */
+FlaggedEntitySpawn g_pokteCavernsABombSchematicChestAmbush[4] = {
+    { ENTITY_ACTIVE, 0, SPAWN_ACTOR, 0x02, 0x31, 0, 0, 0, { 0, 0, 0, 0 }, 1024, -512, 1536, 3072, 31 },
+    { ENTITY_ACTIVE, 0, SPAWN_ACTOR, 0x02, 0x31, 0, 0, 0, { 0, 0, 0, 0 }, 1024, -512, -512, 3072, 31 },
+    { ENTITY_ACTIVE, 0, SPAWN_ACTOR, 0x02, 0x31, 0, 0, 0, { 0, 0, 0, 0 }, 3072, -512, -512, 2048, 31 },
+    { ENTITY_ACTIVE, 0, SPAWN_ACTOR, 0x02, 0x31, 0, 0, 0, { 0, 0, 0, 0 }, 3072, -512, 1536, 0, 31 },
+};
+
+/* 0x801015DC */
+FlaggedEntitySpawn g_pokteCavernsAZennyChestAmbush[5] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x2A, 0, 2, 0, { 0, 0, 0, 0 }, 3840, 0, 2304, 1024, 15 },
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x2A, 0, 2, 0, { 0, 0, 0, 0 }, 3584, 0, 1536, 3072, 15 },
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x2A, 0, 2, 0, { 0, 0, 0, 0 }, 3584, 0, 768, 2048, 15 },
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x2A, 0, 2, 0, { 0, 0, 0, 0 }, 4096, 0, 512, 2048, 15 },
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x2A, 0, 2, 0, { 0, 0, 0, 0 }, 4608, 0, 1792, 1024, 15 },
+};
+
+/* clang-format off */
+/* 0x801014D4 */
+FlaggedEntitySpawn g_pokteCavernsAMimic[1] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x15, 1, 3, 0, { 0, 0, 0, 0 }, 0, 0, 0, 0, STAGE_FLAG_POKTE_CAVERNS_A_MIMIC_DEFEATED },
+};
+/* clang-format on */
+
+/* 0x801014EC */
+FlaggedEntitySpawn g_pokteCavernsAMimicAmbush[5] = {
+    { ENTITY_ACTIVE, 0, SPAWN_ACTOR, 0x02, 0x31, 0, 0, 0, { 0, 0, 0, 0 }, 0, -512, -1024, 2048, 10 },
+    { ENTITY_ACTIVE, 0, SPAWN_ACTOR, 0x02, 0x31, 0, 0, 0, { 0, 0, 0, 0 }, -768, -512, -512, 3072, 11 },
+    { ENTITY_ACTIVE, 0, SPAWN_ACTOR, 0x02, 0x31, 0, 0, 0, { 0, 0, 0, 0 }, 512, -512, -768, 1024, 12 },
+    { ENTITY_ACTIVE, 0, SPAWN_ACTOR, 0x02, 0x31, 0, 0, 0, { 0, 0, 0, 0 }, 256, -512, 512, 0, 13 },
+    { ENTITY_ACTIVE, 0, SPAWN_ACTOR, 0x02, 0x31, 0, 0, 0, { 0, 0, 0, 0 }, -768, -512, 512, 1024, 14 },
+};
+
+void PokteCavernsA_AmbushAtMimic(SmallEntity *trigger);
+void PokteCavernsA_AmbushAtBombSchematicChest(SmallEntity *trigger);
+void PokteCavernsA_SpawnGroup4AndMirumijeeAmbushSpawner(SmallEntity *spawner);
+void PokteCavernsA_AmbushAtZennyChest(SmallEntity *trigger);
+void PokteCavernsA_RunSpawnerKind(SmallEntity *self);
+
+/* 0x8010165C */
+SmallEntityFunc g_pokteCavernsASpawnerVariants[] = {
+    SpawnTriggerGroup0Once,
+    PokteCavernsA_AmbushAtMimic,
+    PokteCavernsA_SpawnMirumijeeAmbushByPlayerZ,
+    PokteCavernsA_AmbushAtBombSchematicChest,
+    PokteCavernsA_SpawnGroup4AndMirumijeeAmbushSpawner,
+    SpawnTriggerGroup5Once,
+    SpawnTriggerGroup6Once,
+    PokteCavernsA_AmbushAtZennyChest,
+    PokteCavernsA_SpawnGroup8Once,
+    DoNothing,
+};
+
+/* 0x80101654 */
+SmallEntityFunc g_pokteCavernsASpawnerStates[] = {
+    ResetSpawnerAndStart,
+    PokteCavernsA_RunSpawnerKind,
 };
 
 /* The tables a load of their file puts back */

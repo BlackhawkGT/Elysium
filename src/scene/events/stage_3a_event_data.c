@@ -1,6 +1,9 @@
-#include "state_tables.h"
+#include "entity_spawn.h"
+#include "player.h"
 #include "position_spot.h"
 #include "scene_data.h"
+#include "scene_event_steps.h"
+#include "state_tables.h"
 
 void Stage3AEvent_HideLayerAndGoToArea1(EventScene *scene);
 void Stage3AEvent_GoToArea0_2(EventScene *scene);
@@ -76,4 +79,43 @@ ModelSpot g_stage3AExplosionSpots[3] = {
     { 320, 0, -3072, 576 },
     { 400, 0, -3080, 512 },
     { 384, 0, -3048, -32000 },
+};
+
+/* 0x800F6798 */
+PositionSpot g_stage3ACutsceneBattleEffectSpots[8] = {
+    { -384, -2304, -192, 64 },   { 256, -1856, 64, 67 },   { -512, -896, -1152, 193 }, { 256, -800, -928, 201 },
+    { -256, -1152, -1088, 202 }, { 128, -928, -768, 202 }, { 160, -844, -832, 206 },   { 256, -896, -1088, 203 },
+};
+
+/* 0x800F5BDC */
+EntitySpawn g_stage3AEventGeetz[1] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 12, SPAWN_ACTOR, 0x00, 0x3F, 0, 3, 0, { 0, 0, 0, 0 }, 0, -1024, 0, 0 },
+};
+
+void Stage3AEvent_FixRandomSeedAndStart(EventScene *scene);
+void Stage3AEvent_RunSkippableTimeline(EventScene *scene);
+void Stage3AEvent_RestoreRandomSeedAndFinish(EventScene *scene);
+
+/* 0x800F678C */
+EventSceneStepFunc g_stage3AEventSteps[] = {
+    Stage3AEvent_FixRandomSeedAndStart,
+    Stage3AEvent_RunSkippableTimeline,
+    Stage3AEvent_RestoreRandomSeedAndFinish,
+};
+
+/* clang-format off */
+/* 0x800F5B3C */
+EntitySpawn g_stage3AEventPart1SulphurBottomShip[1] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE | ENTITY_DRAWN_OFF_SCREEN, 4, SPAWN_ACTOR, 0x00, 0x27, 0, 3, 0, { 0, 0, 0, 0 }, 0, 0, 0, 2048 },
+};
+/* clang-format on */
+
+/* 0x800F5B50 */
+EntitySpawn g_stage3AEventPart1ForbiddenIslandStorm[1] = {
+    { ENTITY_ACTIVE, 5, SPAWN_MODEL, 0x0C, 0x12, 0, 2, 0, { 1, 0, 0, 7 }, 0, 512, 2688, 0 },
+};
+
+/* 0x800F5B64 */
+EntitySpawn g_stage3AEventPart1Bluecher[1] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 6, SPAWN_ACTOR, 0x00, 0x16, 0, 2, 0, { 0, 0, 0, 0 }, 0, -256, 1696, 2048 },
 };

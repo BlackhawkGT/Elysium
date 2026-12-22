@@ -101,7 +101,7 @@ void BonneDrache_SaulKada_HoverAtHeight(struct Model *self);
 void BonneDrache_SaulKada_TurnTowardPlayer(struct Model *self, uint32_t maxTurnSpeed, int turnAcceleration);
 int BonneDrache_TurnTowardPlayer(struct Model *self, int maxTurnSpeed, int turnAcceleration, int tolerance);
 int BonneDrache_KeepDistanceFromPlayer(struct Model *self, int speed);
-uint32_t BonneTank_SpotPlayerInFront(struct Actor *self, int distanceToPlayer);
+uint32_t Leopordo_SpotPlayerInFront(struct Actor *self, int distanceToPlayer);
 struct Actor *GlydeDrache_SpawnBirdbotPilotBehind(struct Model *self, uint8_t variant);
 int GlydeDrache_TurnTowardPoint(struct Model *self, const EntityPosition *target, int limit, int acceleration);
 uint8_t *GlydeTank_SpawnObjectFromPart(Actor *self, EntityBody *target, int pitchBias, int targetVisible);
@@ -121,7 +121,7 @@ extern CollisionShape g_bonneDracheCollisionShape;
 extern uint8_t g_bonneDracheFlybyBurstLengths[16];
 extern void (*g_bonneDracheSaulKadaStates[])(struct Model *);
 #define BONNE_TANK_TURRET_AT_LIMIT 0x1
-extern uint8_t g_bonneTankTurnSpeeds[16];
+extern uint8_t g_leopordoTurnSpeeds[16];
 extern CollisionShape g_flutterTalkScenesCollisionShape;
 extern int16_t g_ninoProtectedStructureHitCapsules[7][8];
 extern void (*g_ninoProtectedStructureStates[])(struct Model *);
@@ -140,7 +140,7 @@ extern void (*g_machineGunCannonStates[])(Actor *self, struct MachineGunCannonDa
 extern uint32_t g_servbotMoleVoices[8];
 extern CollisionShape g_zimmermanCollisionShape;
 extern PilotSetup g_zimmermanPilotSetups[];
-extern CollisionShape g_bonneDracheGrampsShipSceneCollisionShape;
+extern CollisionShape g_bonneDracheSulphurBottomSceneCollisionShape;
 extern ActorFunc g_glydeTankStates[];
 extern void (*g_leopordoStates[])(Actor *);
 extern ActorFunc g_matrixBatteryStates[];
@@ -155,8 +155,8 @@ void SulphurBottomShip_SpawnSmokePuffRandomly(Actor *self);
 int MatrixBattery_FireShell(Actor *self, EntityPosition *muzzle, ShortVector *velocity, int kind);
 #define MATRIX_BATTERY_GAUGE_COLOR 0x80FF20
 uint32_t Quailbon_CheckAdjacentCells(Actor *self);
-void BonneTank_TurnToPlayerAfterDelay(struct Actor *self);
-uint32_t BonneTank_CanSeePlayer(struct Actor *self, int distanceToPlayer);
+void Leopordo_TurnToPlayerAfterDelay(struct Actor *self);
+uint32_t Leopordo_CanSeePlayer(struct Actor *self, int distanceToPlayer);
 void NinoDefenseGun_TurnAimToward(void *self, int targetAngle, int maxStep);
 void SetGlydeTochkaScale(struct Actor *self);
 uint32_t Quailbon_IsAlignedToGrid(struct Actor *self);

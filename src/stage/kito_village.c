@@ -1,11 +1,10 @@
-#include "frame_counter.h"
-#include "ps1_libgpu.h"
 #include "angles.h"
 #include "area_camera.h"
 #include "area_marker_lists.h"
 #include "area_transition.h"
 #include "background_layer_sources.h"
 #include "background_layers.h"
+#include "calbania_island_map.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
 #include "draw_env.h"
@@ -17,6 +16,7 @@
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
@@ -25,17 +25,20 @@
 #include "item_ids.h"
 #include "items.h"
 #include "kito_village.h"
-#include "stage_loading.h"
 #include "kito_village_state.h"
 #include "libgpu.h"
 #include "map_piece.h"
+#include "message_ids.h"
 #include "packet_tags.h"
 #include "player.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "ps1_libgpu.h"
+#include "sound_names.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
+#include "stage_loading.h"
 #include "state_tables.h"
 #include "trigger_spawner.h"
 #include "units.h"
@@ -44,9 +47,16 @@
 #include "world_functions.h"
 #include "world_units.h"
 #include "yosyonke_city.h"
-#include "sound_names.h"
-#include "calbania_island_map.h"
-#include "message_ids.h"
+
+/* clang-format off */
+/* 0x800F1B9C */
+EntitySpawn g_kitoVillageVillagersAfterSchoolSupplies[4] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x00, 0, 13, 0, { 0, 1, 0, MESSAGE_KITO_VILLAGE_KIDS_LIKE_STUDYING },  936, -640,  480, 1392 }, /* Townsperson (Kito Village) */
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x00, 0, 17, 0, { 0, 0, 0, MESSAGE_KITO_VILLAGE_ABC_SONG }, -621, -640, 1216, 3328 }, /* Townsperson (Kito Village) */
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x00, 0, 18, 0, { 0, 0, 0, MESSAGE_KITO_VILLAGE_SHU_IS_STRICT },  757, -640,  560, 1104 }, /* Townsperson (Kito Village) */
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x0A, 0,  2, 0, { 0, 0, 0, 0 } ,  828, -640,  911,  868 }, /* pig */
+};
+/* clang-format on */
 
 /* 0x800E7494 */
 void PrepareKitoVillageArea(void)
@@ -174,16 +184,6 @@ void UpdateKitoVillageArea0_Story17To20(StageEventState *state)
     }
 }
 
-/* clang-format off */
-/* 0x800F1B9C */
-EntitySpawn g_kitoVillageVillagersAfterSchoolSupplies[4] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x00, 0, 13, 0, { 0, 1, 0, MESSAGE_KITO_VILLAGE_KIDS_LIKE_STUDYING },  936, -640,  480, 1392 }, /* Townsperson (Kito Village) */
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x00, 0, 17, 0, { 0, 0, 0, MESSAGE_KITO_VILLAGE_ABC_SONG }, -621, -640, 1216, 3328 }, /* Townsperson (Kito Village) */
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x00, 0, 18, 0, { 0, 0, 0, MESSAGE_KITO_VILLAGE_SHU_IS_STRICT },  757, -640,  560, 1104 }, /* Townsperson (Kito Village) */
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x0A, 0,  2, 0, { 0, 0, 0, 0 } ,  828, -640,  911,  868 }, /* pig */
-};
-/* clang-format on */
-
 /* 0x800E7694 */
 void UpdateKitoVillageArea0_Story9(StageEventState *state)
 {
@@ -251,4 +251,28 @@ void UpdateKitoVillageWavingTexture(void)
                 pageY + g_kitoVillageWavingTexture.destinationY);
     *packet = PACKET_TAG(PACKET_AT(*ot), 5);
     *ot = PACKET_ADDRESS(packet);
+}
+
+/* 0x800E7734 */
+void KitoVillage_UpdateAreaDefault(StageEventState *state)
+{
+    if (state->step == 0) {
+        state->step = 1;
+    }
+}
+
+/* 0x800E77B0 */
+void KitoVillage_UpdateAreaDefault2(StageEventState *state)
+{
+    if (state->step == 0) {
+        state->step = 1;
+    }
+}
+
+/* 0x800E7810 */
+void KitoVillage_UpdateAreaDefault3(StageEventState *state)
+{
+    if (state->step == 0) {
+        state->step = 1;
+    }
 }

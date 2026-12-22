@@ -1,16 +1,19 @@
-#include "game_functions.h"
-#include "random.h"
-#include "sera_shot_charge_states.h"
-#include "electric_ball.h"
-#include "game_macros.h"
-#include "packet_tags.h"
-#include "sera_particle_work.h"
-#include "struct_copies.h"
-#include "screen_fade_tasks.h"
 #include "angles.h"
+#include "effect_functions.h"
+#include "electric_ball.h"
+#include "entity.h"
+#include "game_functions.h"
 #include "game_globals.h"
+#include "game_macros.h"
 #include "gpu_primitives.h"
 #include "libgpu.h"
+#include "packet_tags.h"
+#include "random.h"
+#include "scalar_types.h"
+#include "screen_fade_tasks.h"
+#include "sera_particle_work.h"
+#include "sera_shot_charge_states.h"
+#include "struct_copies.h"
 
 /* 0x800ED7AC */
 void SeraShotChargeGlow_InitGlowParticles(Model *self, SeraParticleWork *data)
@@ -250,4 +253,12 @@ void DrawPartsMidpointGlowPolys(Model *self, SeraParticleWork *data)
             *depthList = PACKET_ADDRESS(firstPacket);
         }
     }
+}
+
+extern SeraParticleFunc g_seraShotChargeGlowStates[];
+
+/* 0x800ED770 */
+void UpdateSeraShotChargeGlow(Model *self)
+{
+    g_seraShotChargeGlowStates[self->state](self, (SeraParticleWork *)&self->rotation);
 }

@@ -14,8 +14,8 @@
 #include "packet_tags.h"
 #include "player_struct.h"
 #include "render_data.h"
-#include "struct_copies.h"
 #include "sound_names.h"
+#include "struct_copies.h"
 
 /* 0x8010A004 */
 void UpdateBladeArmEffect(Effect *self)

@@ -2,6 +2,7 @@
 #include "callbacks_entity.h"
 #include "common_unit_work.h"
 #include "entity.h"
+#include "entity_animation_functions.h"
 #include "fixed_point.h"
 #include "game_functions.h"
 #include "game_globals.h"
@@ -9,7 +10,6 @@
 #include "player.h"
 #include "scalar_types.h"
 #include "state_tables.h"
-#include "entity_animation_functions.h"
 
 /* 0x801E0ED0 */
 void UpdateWeaponDevelopmentPreview(Actor *self)

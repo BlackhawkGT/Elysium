@@ -1,10 +1,10 @@
 #include "audio_functions.h"
 #include "game_functions.h"
+#include "main_disc_requests.h"
+#include "main_state_words.h"
 #include "message_data.h"
 #include "message_flags.h"
 #include "message_functions.h"
-#include "main_disc_requests.h"
-#include "main_state_words.h"
 
 /* 0x80048F34 */
 void StopMessageVoices(void)

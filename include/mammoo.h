@@ -3,6 +3,7 @@
 
 #include "scalar_types.h"
 #include "hit_record.h"
+#include "entity.h"
 
 typedef struct MammooData {
     HitRecord hit;
@@ -96,5 +97,7 @@ struct RushMammooWeakSpot {
 #define RUSH_MAMMOO_PLAYER_IN_ARENA 0x00000200
 
 #define RUSH_MAMMOO_STUNNED 0x00008000
+
+void Mammoo_JumpWhenPlayerNear(Actor *self);
 
 #endif

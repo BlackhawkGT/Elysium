@@ -1,68 +1,88 @@
-#include "frame_counter.h"
 #include "angles.h"
+#include "area_camera.h"
+#include "background_layer_sources.h"
+#include "background_layers.h"
+#include "calinca_tundra_stage.h"
 #include "callbacks.h"
 #include "camera.h"
 #include "colors.h"
 #include "controller.h"
+#include "defense_platform_glow.h"
 #include "dialogue_event.h"
+#include "draw_env.h"
+#include "effect_functions.h"
 #include "effect_sprite.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_descriptor_creation.h"
 #include "entity_spawn.h"
+#include "entity_variant_dispatch.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "flutter_fire.h"
+#include "frame_counter.h"
+#include "game_bin_gameplay.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "gameplay_runtime_state.h"
+#include "gameplay_state.h"
 #include "item_ids.h"
 #include "items.h"
 #include "main_disc.h"
+#include "main_resource_bits.h"
+#include "map_piece.h"
+#include "map_streams.h"
 #include "menu_functions.h"
 #include "message_functions.h"
 #include "message_ids.h"
+#include "nino_roof_spawners.h"
+#include "nino_roof_tables.h"
+#include "nino_stage_loading.h"
+#include "nino_stage_updates.h"
+#include "packet_tags.h"
 #include "player.h"
 #include "player_functions.h"
 #include "player_views.h"
+#include "quiz.h"
+#include "race_state.h"
+#include "random.h"
 #include "render_functions.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
-#include "state_tables.h"
-#include "units.h"
-#include "world_units.h"
-#include "nino_stage_loading.h"
-#include "map_piece.h"
-#include "nino_roof_spawners.h"
-#include "defense_platform_glow.h"
-#include "struct_copies.h"
-#include "draw_env.h"
-#include "packet_tags.h"
-#include "nino_roof_tables.h"
-#include "gameplay_state.h"
-#include "gameplay_runtime_state.h"
-#include "random.h"
-#include "race_state.h"
-#include "flutter_fire.h"
-#include "quiz.h"
-#include "effect_functions.h"
-#include "entity_variant_dispatch.h"
-#include "entity_allocators.h"
-#include "area_camera.h"
-#include "background_layer_sources.h"
-#include "background_layers.h"
-#include "entity_descriptor_creation.h"
-#include "map_streams.h"
 #include "stage_loading.h"
+#include "state_tables.h"
+#include "struct_copies.h"
 #include "trigger_spawner.h"
+#include "units.h"
 #include "world_functions.h"
-#include "sound_names.h"
-#include "calinca_tundra_stage.h"
-#include "game_bin_gameplay.h"
-#include "main_resource_bits.h"
+#include "world_units.h"
+
+/* clang-format off */
+/* 0x800FF848 */
+EntitySpawn g_ninoRoofHangarEntities[2] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x5E, 1, 3, 0, { 0, 0, 0, 0 }   , -128, -1,   0, 3072 }, /* parabola gun */
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_ACTOR, 0x02, 0x00, 0, 6, 0, { 0, 128, 0, MESSAGE_NINO_ROOF_HANGAR_WORKER_TALK }, -640, -1, 512, 3072 }, /* Townsperson (Nino Island) */
+};
+/* clang-format on */
+
+/* clang-format off */
+/* 0x800FF870 */
+EntitySpawn g_ninoRoofFloorGrate[1] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_MODEL, SPAWN_STAGE_TYPE, 0x2D, 1, 0, 0, { 0, 0, 0, 0 }, 0, -2656, 0, 0 },
+};
+/* clang-format on */
+
+extern SmallEntityFunc g_ninoRoofSpawnerVariants[];
+
+extern SmallEntityFunc g_ninoRoofSpawnerStates[];
 
 /* 0x800F9A30 */
 void NinoRoofSpawner_Variant1(SmallEntity *self)
@@ -321,36 +341,6 @@ uint32_t TriggerListedModel(const void *unused, uint8_t *modelList, int index)
     }
     return 0;
 }
-
-/* 0x800E7B60 */
-void UpdateDefensePlatformC_Area0_Story7To9(StageEventState *state)
-{
-    if (state->step == 0) {
-        ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
-        SetGameFlag(FLAG_DOOR_LOCKED(1));
-        SetGameFlag(FLAG_DOOR_LOCKED(2));
-        ClearGameFlag(FLAG_DOOR_LOCKED(3));
-        ClearGameFlag(FLAG_DOOR_LOCKED(4));
-        ClearGameFlag(FLAG_DOOR_LOCKED(5));
-        SpawnDefensePlatformAttachedGlow(&g_defensePlatformCAttachedGlowSpot3);
-        state->step = 1;
-    }
-}
-
-/* clang-format off */
-/* 0x800FF848 */
-EntitySpawn g_ninoRoofHangarEntities[2] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x5E, 1, 3, 0, { 0, 0, 0, 0 }   , -128, -1,   0, 3072 }, /* parabola gun */
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_ACTOR, 0x02, 0x00, 0, 6, 0, { 0, 128, 0, MESSAGE_NINO_ROOF_HANGAR_WORKER_TALK }, -640, -1, 512, 3072 }, /* Townsperson (Nino Island) */
-};
-/* clang-format on */
-
-/* clang-format off */
-/* 0x800FF870 */
-EntitySpawn g_ninoRoofFloorGrate[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_MODEL, SPAWN_STAGE_TYPE, 0x2D, 1, 0, 0, { 0, 0, 0, 0 }, 0, -2656, 0, 0 },
-};
-/* clang-format on */
 
 /* 0x800F99C0 */
 int SetListedModelSpawnSetting2(const void *unused, uint8_t *modelList, int index)
@@ -627,18 +617,82 @@ void RespawnGlydeDracheFromStageFlags(SmallEntity *spawner)
     }
 }
 
-extern SmallEntityFunc g_ninoRoofSpawnerVariants[];
-
 /* 0x800F9708 */
 void NinoRoofSpawner_RunVariant(SmallEntity *self)
 {
     ENTITY_HANDLER(self, g_ninoRoofSpawnerVariants, variant)(self);
 }
 
-extern SmallEntityFunc g_ninoRoofSpawnerStates[];
-
 /* 0x800F94A0 */
 void UpdateNinoRoofSpawner(SmallEntity *self)
 {
     g_ninoRoofSpawnerStates[self->state](self);
 }
+
+/* 0x800E7934 */
+void UpdateNinoRoofArea1(StageEventState *state)
+{
+    if (g_eventSceneFlags != 0) {
+        return;
+    }
+    switch (state->step) {
+        case 0:
+            SetGameFlag(FLAG_ALL_DOORS_LOCKED);
+            if (IsGameFlagSet(FLAG_NINO_ROOF_HANGAR_SCENE_SEEN)) {
+                SetNinoRoofCenterPieces(2);
+                SpawnStageEntities(g_ninoRoofArea1Entities, 2);
+                PlaySoundAlways(MUSIC_PARABOLA_GUN_MISSION);
+                PlayMissionStart(state, MESSAGE_NINO_ROOF_PARABOLA_GUN_MISSION);
+                STAGE_EVENT_DATA(state)->pairs.stepAndSubStep = 1;
+                return;
+            }
+            state->step = 3;
+            break;
+        case 1:
+            if (!PlayMissionStart(state, MESSAGE_NINO_ROOF_PARABOLA_GUN_MISSION)) {
+                return;
+            }
+            state->step = 2;
+            break;
+        case 2:
+            if (IsGameFlagSet(FLAG_NINO_ROOF_COUNTER_FULL) && g_dialogueEvent.active == 0) {
+                IncrementSceneCommandCounter();
+                StartEventScene(EVENT_SCENE_NINO_3B);
+                ClearGameFlag(FLAG_PARABOLA_GUN_DESTROYED);
+                state->step = 3;
+                break;
+            }
+            if (!IsGameFlagSet(FLAG_PARABOLA_GUN_DESTROYED)) {
+                return;
+            }
+            if (g_playerLife < 0) {
+                return;
+            }
+            BeginDialogueAtPosition(0, 0, 11, 0, MESSAGE_NINO_ROOF_WARP_TO_STAGE_46);
+            state->step = 3;
+            break;
+    }
+}
+
+/* 0x800E760C */
+void UpdateNinoRoof(void)
+{
+    StageEventState *state = &g_stageEventState;
+    StageAreaUpdate **areaUpdates = g_ninoRoofAreaUpdates;
+    areaUpdates[g_gameplayState.storyProgress][g_gameplayState.location.bytes.area](state);
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E782C */
+void NinoRoof_DoNothing(StageEventState *state)
+{
+}
+
+/* clang-format off */
+/* 0x800FF884 */
+EntitySpawn g_ninoRoofArea1Entities[2] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x00            , 0x5E, 0, 0, 0, { 0, 0, 0, 0 }, -128, -3393, 0, 3072 }, /* parabola gun */
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_MODEL, SPAWN_STAGE_TYPE, 0x38, 0, 0, 0, { 0, 0, 0, 0 }, 9728, -3328, 0,  128 }, /* Glyde's missile launcher */
+};
+/* clang-format on */

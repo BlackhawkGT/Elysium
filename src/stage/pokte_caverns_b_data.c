@@ -1,6 +1,6 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "entity.h"
 #include "entity_pool_updates.h"
 #include "entity_spawn.h"
@@ -21,7 +21,20 @@ void UpdateGiwan(Actor *self);
 void UpdateFloatingTreasure(Actor *self);
 void UpdateRisingSmoke(Model *self);
 void UpdateRuinsElevator(Model *self);
+void UpdateExplosionBlast(SceneObject *self);
+void UpdateExplosionBlast_SulphurBottomDeck(SceneObject *self);
+void UpdateExplosionBlast_PokteVillage(SceneObject *self);
 void UpdateExplosionBlast_PokteCavernsB(SceneObject *self);
+void UpdateExplosionBlast_MotherZoneF(SceneObject *self);
+void UpdateExplosionBlast_MotherZoneD(SceneObject *self);
+void UpdateExplosionBlast_MotherZoneA(SceneObject *self);
+void UpdateExplosionBlast_MandaRuinsC(SceneObject *self);
+void UpdateExplosionBlast_MandaRuinsA(SceneObject *self);
+void UpdateExplosionBlast_KimotomaE(SceneObject *self);
+void UpdateExplosionBlast_KimotomaC(SceneObject *self);
+void UpdateExplosionBlast_DefenseAreaB(SceneObject *self);
+void UpdateExplosionBlast_DefenseAreaA(SceneObject *self);
+void UpdateExplosionBlast_AbandonedMine(SceneObject *self);
 void UpdateBlastRing(Unit *self);
 void UpdateAttachedGlow(Unit *self);
 void UpdateSightCheck(SmallEntity *self);
@@ -302,4 +315,15 @@ MapScreenRoom g_pokteCavernsBPokteCavernsMapRooms[13] = {
     { 58, 56, 5, 7, -152, -128 }, { 53, 55, 10, 8, -112, -24 }, { 60, 53, 3, 10, -24, -56 },
     { 60, 59, 3, 4, -8, -152 },   { 60, 57, 3, 6, -8, -136 },   { 58, 56, 5, 7, -8, -48 },
     { 60, 59, 3, 4, -8, 24 },
+};
+
+void CheckEventSceneRequest(StageEventState *state);
+void UpdatePokteCavernsB_Area1(StageEventState *state);
+void UpdatePokteCavernsB_Area2(StageEventState *state);
+
+/* 0x800EED48 */
+StageAreaUpdate g_pokteCavernsBAreaUpdates[] = {
+    CheckEventSceneRequest,
+    UpdatePokteCavernsB_Area1,
+    UpdatePokteCavernsB_Area2,
 };

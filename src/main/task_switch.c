@@ -1,8 +1,8 @@
-#include "ps1_libetc.h"
-#include "ps1_libapi.h"
-#include "main_thread_scheduler.h"
-#include "main_task_switch.h"
 #include "main_display_state.h"
+#include "main_task_switch.h"
+#include "main_thread_scheduler.h"
+#include "ps1_libapi.h"
+#include "ps1_libetc.h"
 
 uintptr_t g_taskRestartEntry;
 uint32_t g_taskRestartPending;

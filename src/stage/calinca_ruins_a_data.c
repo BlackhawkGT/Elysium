@@ -1,9 +1,10 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
 #include "area_door.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "calinca_ruins_stage.h"
 #include "callback_adapters.h"
+#include "callbacks.h"
 #include "entity.h"
 #include "entity_pool_updates.h"
 #include "entity_spawn.h"
@@ -12,6 +13,7 @@
 #include "handler_tables.h"
 #include "main_disc.h"
 #include "map_render_settings.h"
+#include "message_ids.h"
 #include "message_trigger_controllers.h"
 #include "player.h"
 #include "scalar_types.h"
@@ -21,12 +23,7 @@
 #include "stage_tables.h"
 #include "state_tables.h"
 #include "treasure_chest_contents.h"
-#include "callbacks.h"
-#include "message_ids.h"
 
-void CheckEventSceneRequest(StageEventState *state);
-void UpdatePokteCavernsB_Area1(StageEventState *state);
-void UpdatePokteCavernsB_Area2(StageEventState *state);
 void UpdateGolbesh(Actor *self);
 void UpdateJumpingHorokko(Actor *self);
 void UpdateTreasureChest(Actor *self);
@@ -48,13 +45,6 @@ void UpdateSightCheck(SmallEntity *self);
 void RunDoorScene6(EventScene *scene);
 void RunEventScene8(EventScene *scene);
 void RunEventScene14(EventScene *scene);
-
-/* 0x800EED48 */
-StageAreaUpdate g_pokteCavernsBAreaUpdates[] = {
-    CheckEventSceneRequest,
-    UpdatePokteCavernsB_Area1,
-    UpdatePokteCavernsB_Area2,
-};
 
 /* 0x800FCBC8 */
 ActorFunc g_calincaRuinsAGolbeshSubtypes[] = {
@@ -145,17 +135,6 @@ Handler g_calincaRuinsASmallTypes[] = {
 EventSceneStepFunc g_calincaRuinsAEventScenes[] = {
     0, 0, 0, 0, 0, 0, RunDoorScene6, 0, RunEventScene8, 0, 0, 0, 0, 0, RunEventScene14,
 };
-
-void UpdateMotherZoneE_Area1(StageEventState *state);
-
-extern ActorFunc g_calincaRuinsAGolbeshSubtypes[];
-extern ActorFunc g_calincaRuinsAJumpingHorokkoSubtypes[];
-extern ActorFunc g_calincaRuinsATreasureChestSubtypes[];
-extern ActorFunc g_calincaRuinsAMammooSubtypes[];
-extern ActorFunc g_calincaRuinsASukarittSubtypes[];
-extern ActorFunc g_calincaRuinsAAmistalSubtypes[];
-extern ActorFunc g_calincaRuinsABarrierSubtypes[];
-extern ActorFunc g_calincaRuinsAMirocSubtypes[];
 
 /* 0x800FCBC4 */
 /* Unused actor type 0 has one null subtype. */
@@ -494,7 +473,7 @@ AreaDoor *g_calincaRuinsAAreaDoors[] = {
     g_calincaRuinsAArea8Doors, g_calincaRuinsANoDoors,
 };
 
-extern const TreasureChestContents g_treasureChestContents0[];
+extern TreasureChestContents g_treasureChestContents0[];
 
 /* 0x800FE5D8 */
 extern const TreasureChestContents *g_treasureChestContents[1];
@@ -1043,7 +1022,7 @@ MainDiscSegment g_calincaRuinsAVoiceClipsHigh[61] = {
 #endif
 
 /* 0x800FE378 */
-extern const TreasureChestContents g_treasureChestContents0[76];
+extern TreasureChestContents g_treasureChestContents0[76];
 
 /* 0x800FE658 */
 uint8_t g_mimicWakeSteps[8] = {
@@ -1065,22 +1044,18 @@ extern SceneWord g_eventScene14CameraScript2[10];
 /* 0x800FEE34 */
 extern SceneWord g_eventScene14CameraScript3[10];
 
-/* 0x800FF0E4 */
-EntitySpawn g_calincaRuinsEvent48Area7Entity[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x52, 0, 1, 0, { 0, 0, 0, 0 }, 0, -512, 0, 0 },
-};
-
-/* 0x800FF0F8 */
-EntitySpawn g_calincaRuinsEvent48Area9Entity[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x52, 0, 1, 0, { 1, 0, 0, 0 }, 0, 0, 0, 0 },
-};
-
 /* 0x800FD48C */
 EntitySpawn g_calincaRuinsAArea8Entities[4] = {
     { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_PLAYER, 0x01, 0x00, 0, 0, 0, { 0, 0, 0, 0 }, 0, -513, 0, 0 },
     { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_SMALL, 0x00, 0x19, 0, 0, 0, { 0, 0, 0, 0 }, 0, 0, 0, 0 },
     { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_MODEL, 0x00, 0x19, 0, 0, 0, { 7, 1, 0, 0 }, 0, -512, -1024, 2048 },
     { LIST_END },
+};
+
+/* 0x800FE190 */
+signed char g_calincaRuinsAAreaCountingGroups[10][4] = {
+    { -1, -1, -1, -1 }, { 0, -1, -1, -1 }, { 5, 5, 5, 5 },   { -1, -1, -1, -1 }, { -1, -1, -1, -1 },
+    { 6, 6, 6, 6 },     { 4, 1, 1, -1 },   { -1, 3, 3, -1 }, { -1, -1, -1, -1 }, { -1, -1, -1, -1 },
 };
 
 /* The tables a load of their file puts back */

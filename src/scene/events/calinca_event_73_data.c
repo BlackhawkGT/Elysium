@@ -1,4 +1,6 @@
+#include "calinca_event_73_steps.h"
 #include "scalar_types.h"
+#include "scene_event_steps.h"
 #include "state_tables.h"
 
 void CalincaEvent73_Part0Cue0(EventScene *scene);
@@ -28,4 +30,14 @@ EventStep g_calincaEvent73Timeline[10] = {
 /* 0x800ED060 */
 signed char g_calincaEvent73DoorDirections[8] = {
     -1, 0, 1, 0, -1, 0, 0, 0,
+};
+
+void CalincaEvent73_PlaceDoorAndPlayer(EventScene *scene);
+void RunEventTimelineAndAnimatePlayerFace(EventScene *scene);
+
+/* 0x800ED054 */
+EventSceneStepFunc g_calincaEvent73Steps[] = {
+    CalincaEvent73_PlaceDoorAndPlayer,
+    RunEventTimelineAndAnimatePlayerFace,
+    CalincaEvent73_ChangeStageAndUnlockDoors,
 };

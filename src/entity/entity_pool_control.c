@@ -1,11 +1,11 @@
-#include "entity_pool_updates.h"
-#include "game_globals.h"
-#include "game_functions.h"
-#include "entity_lifetime_functions.h"
-#include "collision_links.h"
-#include "entity_position_shift.h"
-#include "entity_pool_control.h"
 #include "background_layers.h"
+#include "collision_links.h"
+#include "entity_lifetime_functions.h"
+#include "entity_pool_control.h"
+#include "entity_pool_updates.h"
+#include "entity_position_shift.h"
+#include "game_functions.h"
+#include "game_globals.h"
 
 #define ACTIVE(mask, index) ((int32_t)((mask) << (index)) < 0)
 
@@ -380,6 +380,26 @@ void UpdateModels(void)
                 g_commonModelTypes[g_currentModel->type](g_currentModel);
             }
             EndFIObjectTurn(); /* frame interpolation */
+        }
+    }
+}
+
+/* 0x8003C950 */
+void UpdateMenuActors(void)
+{
+    for (g_currentActor = g_actors + 24; g_currentActor < g_actors + 32; ++g_currentActor) {
+        if (((signed char)g_currentActor->flags & g_currentActor->engineFlags & ENGINE_UPDATE) != 0) {
+            g_actorTypes[g_currentActor->type][g_currentActor->subtype](g_currentActor);
+        }
+    }
+}
+
+/* 0x8003CA10 */
+void UpdateEffects(void)
+{
+    for (g_currentEffect = g_effects; g_currentEffect < g_effects + 16; ++g_currentEffect) {
+        if (((signed char)g_currentEffect->flags & g_currentEffect->engineFlags & ENGINE_UPDATE) != 0) {
+            FI_OBJECT_TURN(g_currentEffect, TURN_PLACE_FIXED, g_effectTypes[g_currentEffect->type](g_currentEffect)); /* frame interpolation */
         }
     }
 }

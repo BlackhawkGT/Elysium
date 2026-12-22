@@ -1,9 +1,9 @@
+#include "effect_functions.h"
 #include "game_functions.h"
 #include "handler_tables.h"
-#include "state_tables.h"
-#include "effect_functions.h"
-#include "sera_room_chair.h"
 #include "scalar_types.h"
+#include "sera_room_chair.h"
+#include "state_tables.h"
 
 /* 0x800F48A4 */
 Handler g_seraRoomChairScene0Steps[] = {

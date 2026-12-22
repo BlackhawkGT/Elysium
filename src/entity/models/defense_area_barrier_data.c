@@ -1,6 +1,6 @@
+#include "collision_shape.h"
 #include "game_functions.h"
 #include "state_tables.h"
-#include "collision_shape.h"
 
 void DefenseAreaBarrier_Init(Model *self);
 void DefenseAreaBarrier_Block(Model *self);

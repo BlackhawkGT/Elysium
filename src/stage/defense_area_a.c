@@ -1,10 +1,12 @@
-#include "background_layer_data.h"
 #include "angles.h"
 #include "area_transition.h"
 #include "audio_functions.h"
+#include "background_layer_data.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
 #include "controller.h"
+#include "defense_area_map.h"
+#include "defense_area_stage.h"
 #include "dialogue_event.h"
 #include "draw_env.h"
 #include "effect_sprite.h"
@@ -21,11 +23,13 @@
 #include "game_macros.h"
 #include "item_ids.h"
 #include "items.h"
+#include "manda_ruins_stage.h"
 #include "map_piece.h"
 #include "menu_functions.h"
 #include "message_data.h"
 #include "message_functions.h"
 #include "message_ids.h"
+#include "mother_zone.h"
 #include "packet_tags.h"
 #include "player.h"
 #include "player_functions.h"
@@ -34,20 +38,27 @@
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
 #include "units.h"
 #include "world_units.h"
-#include "defense_area_stage.h"
-#include "mother_zone.h"
-#include "manda_ruins_stage.h"
-#include "sound_names.h"
-#include "defense_area_map.h"
 #include "background_layer_sources.h"
 #include "entity_descriptor_creation.h"
 
+
+extern StageAreaUpdate g_defenseAreaAAreaScripts[];
+
+extern MapTileTextures g_defenseAreaAMapTileTextures;
+extern uint32_t g_defenseAreaAAreaFogLevels[];
+extern MapRenderSettings g_defenseAreaAAreaDrawSettings[];
+extern BackgroundLayerSettings **g_defenseAreaABackgroundLayers[];
+extern uint32_t *g_defenseAreaABackdrops[];
+extern EntitySpawn *g_defenseAreaAAreaEntities[];
+extern AreaCamera g_defenseAreaAAreaCameras[];
+extern AreaDoor *g_defenseAreaAAreaDoors[];
 
 /* 0x800E7594 */
 void UpdateDefenseAreaA_Area2(StageEventState *state)
@@ -279,8 +290,6 @@ void SetupDefenseAreaA(void)
     g_minimapDrawer = DrawMinimapDefenseArea;
 }
 
-extern StageAreaUpdate g_defenseAreaAAreaScripts[];
-
 /* 0x800E7398 */
 void UpdateDefenseAreaA(void)
 {
@@ -293,15 +302,6 @@ void UpdateDefenseAreaA(void)
     }
     g_defenseAreaAAreaScripts[g_currentArea](&g_stageEventState);
 }
-
-extern MapTileTextures g_defenseAreaAMapTileTextures;
-extern uint32_t g_defenseAreaAAreaFogLevels[];
-extern MapRenderSettings g_defenseAreaAAreaDrawSettings[];
-extern BackgroundLayerSettings **g_defenseAreaABackgroundLayers[];
-extern uint32_t *g_defenseAreaABackdrops[];
-extern EntitySpawn *g_defenseAreaAAreaEntities[];
-extern AreaCamera g_defenseAreaAAreaCameras[];
-extern AreaDoor *g_defenseAreaAAreaDoors[];
 
 /* 0x800E71E8 */
 void EnterDefenseAreaA_Area(int mode)
@@ -319,4 +319,32 @@ void EnterDefenseAreaA_Area(int mode)
     g_areaZones = 0;
     g_areaDoors = g_defenseAreaAAreaDoors[g_gameplayState.location.bytes.area];
     SelectSpecialWeaponMode(1);
+}
+
+/* 0x800E793C */
+void DefenseAreaA_CheckEventSceneRequest(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E796C */
+void DefenseAreaA_CheckEventSceneRequest2(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E7A58 */
+void DefenseAreaA_CheckEventSceneRequest3(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E7A88 */
+void DefenseAreaA_CheckEventSceneRequest4(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
 }

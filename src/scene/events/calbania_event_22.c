@@ -1,43 +1,54 @@
-#include "ps1_libc.h"
 #include "angles.h"
 #include "audio_functions.h"
+#include "calbania_event_22_data.h"
 #include "camera.h"
 #include "controller.h"
+#include "drache_ships.h"
 #include "effect_sprite.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_status.h"
 #include "item_ids.h"
 #include "items.h"
+#include "main_calls.h"
 #include "main_disc.h"
+#include "main_resource_updates.h"
+#include "main_state_words.h"
+#include "main_tables.h"
+#include "main_video_task.h"
 #include "map_piece.h"
 #include "menu_functions.h"
 #include "message_functions.h"
 #include "minimap_runtime_state.h"
 #include "player.h"
 #include "player_functions.h"
+#include "player_struct.h"
 #include "player_views.h"
 #include "render_functions.h"
+#include "save_state_views.h"
 #include "scalar_types.h"
 #include "scene_data.h"
+#include "scene_event_effects.h"
 #include "scene_functions.h"
-#include "event_scene_views.h"
+#include "ps1_libc.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
 #include "townsperson.h"
 #include "units.h"
+#include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "calbania_event_22_data.h"
-#include "entity_allocators.h"
-#include "main_calls.h"
 
 /* 0x800FFFA4 */
 void CalbaniaEvent22_RunExplosionSchedule(EventScene *scene)
@@ -209,4 +220,46 @@ int CalbaniaEvent22_RunSpawnSchedule(void)
         }
     }
     return 0;
+}
+
+/* 0x800FFCA0 */
+void CalbaniaEvent22_ChangeMapPiecesAndFinish(EventScene *scene)
+{
+    Player *player = &g_player;
+    int streamStatus;
+    switch (scene->phase) {
+        case 0:
+            FadeOutAudioChannels(AUDIO_CHANNELS_ALL_STREAMS, 2047, 0);
+            streamStatus = IsCurrentStreamPlaying();
+            if (streamStatus != 0) {
+                BeginCurrentStreamFade(8);
+            }
+            scene->phase++;
+            break;
+        case 1:
+            streamStatus = IsCurrentStreamStopped();
+            if (streamStatus != 0 && g_screenFadeDirection == 0) {
+                scene->phase++;
+                return;
+            }
+            break;
+        case 2:
+            if ((scene->flags & EVENT_SKIPPED) != 0) {
+                StartScreenFade(FADE_IN_FROM_BLACK_FAST, 0);
+            }
+            player->flags |= ENTITY_ACTIVE | ENTITY_VISIBLE;
+            player->position.components.y.parts.units = GetEntityFloorHeight((EntityBody *)player);
+            ControlEntityPools(0xfbe, POOLS_REMOVE);
+            ControlEntityPools(POOLS_GROUP1_MODELS, POOLS_ENABLE_DRAW | POOLS_ENABLE_UPDATE);
+            SetMapPieceState(g_mapCells[g_mapCellCountX * (65 - g_mapCellMinZ) + (59 - g_mapCellMinX)].attribute, 1);
+            SetMapPieceState(g_mapCells[g_mapCellCountX * (67 - g_mapCellMinZ) + (59 - g_mapCellMinX)].attribute, 1);
+            SetMapPieceState(g_mapCells[g_mapCellCountX * (69 - g_mapCellMinZ) + (59 - g_mapCellMinX)].attribute, 1);
+            SetMapPieceState(g_mapCells[g_mapCellCountX * (67 - g_mapCellMinZ) + (61 - g_mapCellMinX)].attribute, 1);
+            SetMapPieceState(g_mapCells[g_mapCellCountX * (69 - g_mapCellMinZ) + (61 - g_mapCellMinX)].attribute, 1);
+            SetMapPieceState(g_mapCells[g_mapCellCountX * (69 - g_mapCellMinZ) + (63 - g_mapCellMinX)].attribute, 1);
+            ReleasePlayerFromEvent();
+            RestoreSceneControlLock();
+            FinishEventScene();
+            break;
+    }
 }

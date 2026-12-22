@@ -12,3 +12,14 @@ int16_t g_beamStripHeights[2] = {
     16,
     -16,
 };
+
+void DrillBonBombTether_SaulKadaRuinsC_Init(Unit *unit);
+void DrillBonBombTether_SaulKadaRuinsC_DrawWhileAttached(Unit *unit);
+void DespawnUnit2(Unit *unit);
+
+/* 0x80107170 */
+UnitFunc g_drillBonBombTetherSaulKadaRuinsCStates[3] = {
+    DrillBonBombTether_SaulKadaRuinsC_Init,
+    DrillBonBombTether_SaulKadaRuinsC_DrawWhileAttached,
+    DespawnUnit2,
+};

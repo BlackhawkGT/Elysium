@@ -1,7 +1,8 @@
 #include "frongel_manda_variant_steps.h"
-#include "reaverbot_functions.h"
-#include "state_tables.h"
 #include "game_globals.h"
+#include "reaverbot_functions.h"
+#include "scalar_types.h"
+#include "state_tables.h"
 
 void Frongel_Variant1_Init(Actor *self);
 void Frongel_Variant1_RunStep(Actor *self);
@@ -92,4 +93,14 @@ ActorFunc g_frongelMandaRuinsSteps[] = {
     Frongel_MandaRuins_JumpHigh,    Frongel_MandaRuins_RollTowardPlayer,  Frongel_MandaRuins_JumpToLinkedActor,
     Frongel_MandaRuins_FallToFloor, Frongel_MandaRuins_WaitWhileSignaled, Frongel_MandaRuins_LeapUp,
     Frongel_MandaRuins_KnockedBack, Frongel_MandaRuins_KnockedOutOfAir,
+};
+
+/* 0x80105150 */
+CollisionCylinder g_frongelExtraCollisionShapes[1] = {
+    { 0, 0, 0, 64, -64, 64 },
+};
+
+/* 0x80107D8C in DAT/ST12T.BIN */
+CollisionCylinder g_frongelVariant1ExtraCollisionShapes[1] = {
+    { 0, 0, 0, 64, -64, 64 },
 };

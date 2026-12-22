@@ -1,5 +1,5 @@
-#include "state_tables.h"
 #include "object_state_dispatch.h"
+#include "state_tables.h"
 
 void JanfodenBomb_Fly(SceneObject *self);
 

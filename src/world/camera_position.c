@@ -1,10 +1,10 @@
-#include "ps1_libgte.h"
 #include "angles.h"
 #include "animation_playback.h"
 #include "camera.h"
 #include "camera_orbit.h"
 #include "game_globals.h"
 #include "libgte.h"
+#include "ps1_libgte.h"
 #include "struct_copies.h"
 
 /* 0x80015F9C */

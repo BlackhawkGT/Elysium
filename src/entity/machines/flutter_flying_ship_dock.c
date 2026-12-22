@@ -1,34 +1,109 @@
 #include "angles.h"
+#include "collision_shape.h"
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
 #include "entity_stats.h"
 #include "entity_views.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
+#include "game_macros.h"
 #include "hit_record.h"
 #include "machine_functions.h"
+#include "machine_hit_state_callbacks.h"
 #include "machines_small.h"
+#include "main_resource_bits.h"
 #include "message_ids.h"
 #include "models_misc.h"
 #include "player.h"
 #include "player_views.h"
-#include "scalar_types.h"
-#include "weapon_functions.h"
-#include "world_functions.h"
-#include "machine_hit_state_callbacks.h"
-#include "game_macros.h"
-#include "sound_names.h"
-#include "collision_shape.h"
-#include "struct_copies.h"
 #include "random.h"
 #include "rotating_ice_blade_functions.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
-#include "main_resource_bits.h"
+#include "scalar_types.h"
+#include "sound_names.h"
+#include "struct_copies.h"
+#include "weapon_functions.h"
+#include "world_functions.h"
+
+/* 0x80107144 */
+CollisionShape g_flyingShipDockCollisionShape = { -32, 32, -180, 0, -32, 32 };
+
+extern CollisionShape g_flutterCollisionShape;
+
+typedef struct DustRingData {
+    int32_t floorHeight;
+} DustRingData;
+
+/* 0x800ECF4C */
+void UpdateFlutter(Actor *self)
+{
+    int attached;
+    self->previousPosition = self->position.coordinates;
+    SAVE_PREVIOUS_FACING(self);
+    if (self->state == 0) {
+        attached = AttachEntityModelVariant(self, &self->variant);
+        if (attached == 0) {
+            RemoveActor(self);
+            return;
+        }
+        self->collisionShape = &g_flutterCollisionShape;
+        ZeroWordRange(&self->data, &self->data.words[7]);
+        ENTITY_START_STATE(self, 1);
+        self->animation = 0;
+        self->previousAnimation = ANIMATION_NONE;
+        self->airborne = 1;
+        SetPrimaryAnimationFrameAndUpdate(self, 0, 0);
+    } else {
+        StepPrimaryAnimation(self);
+    }
+    QueueCollisionProbe(self, 1, -1, 0);
+}
+
+/* 0x800ED430 */
+void Flutter_SpawnDustRing(Actor *self)
+{
+    DustRingData *data;
+    Unit *unit;
+    int i;
+    int radius;
+    int angle;
+    data = (DustRingData *)&self->data;
+    if (self->subPhase == 0) {
+        data->floorHeight = FindFloorHeightAt(&self->position.coordinates, 0, 0, 0xffff);
+        self->subPhase++;
+    }
+    if ((signed char)self->spawn.settings.spawnSetting2 != 0) {
+        if ((self->spawn.settings.spawnSetting2 & 7) == 0) {
+            i = 0;
+            do {
+                unit = CreateCommonUnit();
+                if (unit != 0) {
+                    unit->type = 3;
+                    unit->subtype = 0;
+                    unit->variant = 7;
+                    unit->flags |= ENTITY_ACTIVE;
+                    radius = (NEXT_RANDOM2() & 0xf) + 512;
+                    angle = (i * 256 + (signed char)self->spawn.settings.spawnSetting2 * 16 + (NEXT_RANDOM2() & 0x1f)) &
+                            ANGLE_MASK;
+                    unit->spawn.values.spawnValue = angle;
+                    unit->position.x =
+                        self->position.components.x.parts.units + (g_sinCosPairs[angle][0] * radius >> 12);
+                    unit->position.y = data->floorHeight - (NEXT_RANDOM2() & 0xf);
+                    unit->position.z =
+                        self->position.components.z.parts.units + (g_sinCosPairs[angle][1] * radius >> 12);
+                }
+                i++;
+            } while (i < 16);
+        }
+        self->spawn.settings.spawnSetting2--;
+    }
+}
 
 /* 0x800F0724 */
 void Flutter_FlyingShipDock_WaitForDamageStage(Actor *self)
@@ -86,7 +161,7 @@ void UpdateFlutter_FlyingShipDock_Variant1(Actor *self)
     self->tint = ENTITY_TINT_NORMAL;
     self->wasAirborne = self->airborne;
     self->wasOnEntity = self->onEntity;
-    g_flyingShipDockAirshipStates[self->state](self);
+    g_flutterFlyingShipDockVariant1States[self->state](self);
     if ((self->flags & ENTITY_ACTIVE) != 0) {
         data->hit.flags = 0;
         data->hit.x = self->previousPosition.x.parts.units;
@@ -208,9 +283,6 @@ void Flutter_FlyingShipDock_SpawnRisingSmoke(short *spot)
     }
 }
 
-/* 0x80107144 */
-CollisionShape g_flyingShipDockCollisionShape = { -32, 32, -180, 0, -32, 32 };
-
 /* 0x800F0380 */
 void Flutter_FlyingShipDock_Variant1_RunStep(Actor *self)
 {
@@ -264,7 +336,7 @@ void Flutter_FlyingShipDock_Variant1_RunStep(Actor *self)
     if (data->hitCooldown != 0) {
         data->hitCooldown--;
     }
-    g_flyingShipDockAirshipSteps[self->step](self);
+    g_flutterFlyingShipDockVariant1Steps[self->step](self);
     self->velocity.y += self->acceleration.y;
     if (self->velocity.y > 32) {
         self->velocity.y = 32;
@@ -279,73 +351,36 @@ void Flutter_FlyingShipDock_Variant1_RunStep(Actor *self)
     Flutter_FlyingShipDock_EmitRisingSmoke(self, data->emitStage);
 }
 
-extern CollisionShape g_flutterCollisionShape;
-
-/* 0x800ECF4C */
-void UpdateFlutter(Actor *self)
+/* 0x800F05BC */
+void Flutter_FlyingShipDock_EmitRisingSmoke(Actor *self, int damageLevel)
 {
-    int attached;
-    self->previousPosition = self->position.coordinates;
-    SAVE_PREVIOUS_FACING(self);
-    if (self->state == 0) {
-        attached = AttachEntityModelVariant(self, &self->variant);
-        if (attached == 0) {
-            RemoveActor(self);
-            return;
-        }
-        self->collisionShape = &g_flutterCollisionShape;
-        ZeroWordRange(&self->data, &self->data.words[7]);
-        ENTITY_START_STATE(self, 1);
-        self->animation = 0;
-        self->previousAnimation = ANIMATION_NONE;
-        self->airborne = 1;
-        SetPrimaryAnimationFrameAndUpdate(self, 0, 0);
-    } else {
-        StepPrimaryAnimation(self);
-    }
-    QueueCollisionProbe(self, 1, -1, 0);
-}
-
-typedef struct DustRingData {
-    int32_t floorHeight;
-} DustRingData;
-
-/* 0x800ED430 */
-void Flutter_SpawnDustRing(Actor *self)
-{
-    DustRingData *data;
-    Unit *unit;
-    int i;
-    int radius;
-    int angle;
-    data = (DustRingData *)&self->data;
-    if (self->subPhase == 0) {
-        data->floorHeight = FindFloorHeightAt(&self->position.coordinates, 0, 0, 0xffff);
-        self->subPhase++;
-    }
-    if ((signed char)self->spawn.settings.spawnSetting2 != 0) {
-        if ((self->spawn.settings.spawnSetting2 & 7) == 0) {
-            i = 0;
-            do {
-                unit = CreateCommonUnit();
-                if (unit != 0) {
-                    unit->type = 3;
-                    unit->subtype = 0;
-                    unit->variant = 7;
-                    unit->flags |= ENTITY_ACTIVE;
-                    radius = (NEXT_RANDOM2() & 0xf) + 512;
-                    angle = (i * 256 + (signed char)self->spawn.settings.spawnSetting2 * 16 + (NEXT_RANDOM2() & 0x1f)) &
-                            ANGLE_MASK;
-                    unit->spawn.values.spawnValue = angle;
-                    unit->position.x =
-                        self->position.components.x.parts.units + (g_sinCosPairs[angle][0] * radius >> 12);
-                    unit->position.y = data->floorHeight - (NEXT_RANDOM2() & 0xf);
-                    unit->position.z =
-                        self->position.components.z.parts.units + (g_sinCosPairs[angle][1] * radius >> 12);
-                }
-                i++;
-            } while (i < 16);
-        }
-        self->spawn.settings.spawnSetting2--;
+    ResidualVector smokeSpot;
+    switch (damageLevel) {
+        case 1:
+            if ((g_frameCounter & 7) == 0) {
+                smokeSpot.x = self->position.components.x.parts.units;
+                smokeSpot.y = self->position.components.y.parts.units - 384;
+                smokeSpot.z = self->position.components.z.parts.units;
+                Flutter_FlyingShipDock_SpawnRisingSmoke(&smokeSpot.x);
+            }
+            break;
+        case 2:
+            if ((g_frameCounter & 7) == 0) {
+                smokeSpot.x = self->position.components.x.parts.units;
+                smokeSpot.y = self->position.components.y.parts.units - 384;
+                smokeSpot.z = self->position.components.z.parts.units;
+                Flutter_FlyingShipDock_SpawnRisingSmoke(&smokeSpot.x);
+                smokeSpot = MakeHeadingVectorXZ((short)(self->rotation.heading + ANGLE_45), 384);
+                smokeSpot.x += self->position.components.x.parts.units;
+                smokeSpot.y = self->position.components.y.parts.units - 384;
+                smokeSpot.z += self->position.components.z.parts.units;
+                Flutter_FlyingShipDock_SpawnRisingSmoke(&smokeSpot.x);
+                smokeSpot = MakeHeadingVectorXZ((short)(self->rotation.heading + ANGLE_135), 640);
+                smokeSpot.x += self->position.components.x.parts.units;
+                smokeSpot.y = self->position.components.y.parts.units;
+                smokeSpot.z += self->position.components.z.parts.units;
+                Flutter_FlyingShipDock_SpawnRisingSmoke(&smokeSpot.x);
+            }
+            break;
     }
 }

@@ -3,12 +3,13 @@
 
 #include "entity.h"
 #include "face_animation.h"
+#include "handler_tables.h"
 #include "scene_actors.h"
 #include "state_tables.h"
 
 extern ActorFunc g_geetzHumanFormAfterForbiddenIslandStates[3];
 extern ActorFunc *g_geetzHumanFormAfterForbiddenIslandSceneSteps[3];
-extern ActorDataFunc g_geetzHumanFormAfterGeetzBattleScripts[1];
+extern Handler g_geetzHumanFormAfterGeetzBattleScripts[1];
 extern FaceAnimation g_geetzHumanFormAfterForbiddenIslandEyeAnimations[6];
 extern FaceAnimation g_geetzHumanFormAfterForbiddenIslandMouthAnimations[7];
 extern FaceCue g_geetzHumanFormAfterForbiddenIslandVariant2EyeCues[2];

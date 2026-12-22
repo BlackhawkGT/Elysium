@@ -1,9 +1,9 @@
 #include "entity.h"
+#include "entity_allocators.h"
 #include "game_functions.h"
+#include "ground_dust_spawns.h"
 #include "random.h"
 #include "scalar_types.h"
-#include "ground_dust_spawns.h"
-#include "entity_allocators.h"
 
 /* 0x80045D90 */
 void SpawnSmokePuffVariant5At(int spawnX, int spawnY, int spawnZ, int unused)

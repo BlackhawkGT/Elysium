@@ -1,27 +1,29 @@
-#include "background_layer_data.h"
+#include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
 #include "entity.h"
 #include "entity_pool_updates.h"
+#include "entity_spawn.h"
+#include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
+#include "map_render_settings.h"
+#include "message_ids.h"
 #include "message_trigger_controllers.h"
+#include "message_triggers_near_player.h"
 #include "player.h"
+#include "scalar_types.h"
 #include "staff_roll_steps.h"
 #include "stage_tables.h"
 #include "state_tables.h"
 #include "sulphur_bottom_stage.h"
-#include "entity_spawn.h"
-#include "flag_names.h"
 #include "treasure_chest_contents.h"
-#include "area_camera.h"
-#include "map_render_settings.h"
-#include "message_ids.h"
-#include "scalar_types.h"
 
 void UpdateTownsperson(Actor *self);
 void UpdateJumpingHorokko(Actor *self);
+void UpdateTreasureChest(Actor *self);
 void UpdateTreasureChest_Tutorial(Actor *self);
 void UpdateCrate(Model *self);
 void RunDoorScene6(EventScene *scene);
@@ -70,11 +72,6 @@ StageAreaUpdate g_tutorialAreaUpdates[] = {
     UpdateTutorialArea0, Tutorial_UnlockDoors0To2,   UpdateTutorialArea2, Tutorial_UnlockDoors0To2_2,
     UpdateTutorialArea4, Tutorial_UnlockDoors0To2_3, UpdateTutorialArea6,
 };
-
-extern ActorFunc g_tutorialTownspersonSubtypes[];
-extern ActorFunc g_tutorialJumpingHorokkoSubtypes[];
-extern ActorFunc g_tutorialTreasureChestSubtypes[];
-extern ModelFunc g_tutorialCrateSubtypes[];
 
 /* 0x800EF328 */
 ActorFunc *g_tutorialActorTypes[32] = {
@@ -314,7 +311,7 @@ SpawnTrigger *g_tutorialSpawnTriggers[7] = {
     g_tutorialArea6SpawnTriggers,
 };
 
-extern const TreasureChestContents g_tutorialTreasureChestContents[];
+extern TreasureChestContents g_tutorialTreasureChestContents[];
 
 /* 0x800F05EC */
 const TreasureChestContents *g_stage4ATreasureChestContents[1] = {
@@ -487,7 +484,7 @@ EntitySpawn g_tutorialArea2SmallEntity[1] = {
 /* clang-format on */
 
 /* 0x800F038C */
-const TreasureChestContents g_tutorialTreasureChestContents[76] = {
+TreasureChestContents g_tutorialTreasureChestContents[76] = {
     { 996, MESSAGE_MANDA_RUINS_A_FOUND_BLUE_CARD_KEY, 0x5000000 },
     { 640, MESSAGE_MANDA_RUINS_C_FOUND_NORMAL_HELMET, 0x60003B9 },
     { 641, MESSAGE_MANDA_RUINS_C_FOUND_RUSTED_MINE, 0x600041B },
@@ -574,6 +571,31 @@ extern uint16_t g_commonMapRoomCells0[8];
 
 /* 0x800F07C4 */
 extern uint16_t g_commonMapRoomCells2[12];
+
+void TutorialHints_StartDialogueNow(SmallEntity *trigger);
+void TutorialHints_StartDialogueOnCrossingXForward(SmallEntity *trigger);
+void TutorialHints_StartDialogueOnCrossingXBack(SmallEntity *trigger);
+void TutorialHints_StartDialogueOnCrossingZForward(SmallEntity *trigger);
+void TutorialHints_StartDialogueOnCrossingZBack(SmallEntity *trigger);
+void TutorialHints_StartDialogueWhenAllFlagsSet(SmallEntity *self);
+void TutorialHints_StartDialogueForEquippedWeapon(SmallEntity *trigger);
+
+/* 0x800F0670 */
+SmallEntityFunc g_tutorialHintVariants[] = {
+    TutorialHints_StartDialogueNow,
+    TutorialHints_StartDialogueIfPlayerNearXZ,
+    TutorialHints_StartDialogueIfPlayerNear3D,
+    TutorialHints_StartDialogueOnCrossingXForward,
+    TutorialHints_StartDialogueOnCrossingXBack,
+    TutorialHints_StartDialogueOnCrossingZForward,
+    TutorialHints_StartDialogueOnCrossingZBack,
+    TutorialHints_StartDialogueWhenAllFlagsSet,
+    TutorialHints_StartDialogueOnCrossingXForward,
+    TutorialHints_StartDialogueOnCrossingXBack,
+    TutorialHints_StartDialogueOnCrossingZForward,
+    TutorialHints_StartDialogueOnCrossingZBack,
+    TutorialHints_StartDialogueForEquippedWeapon,
+};
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_tutorial_data[] = {

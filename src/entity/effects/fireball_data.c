@@ -1,10 +1,10 @@
-#include "handler_tables.h"
-#include "state_tables.h"
-#include "entity_variant_dispatch.h"
-#include "effect_functions.h"
-#include "game_globals.h"
 #include "collision_shape.h"
+#include "effect_functions.h"
+#include "entity_variant_dispatch.h"
+#include "game_globals.h"
+#include "handler_tables.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void Fireball_Init(SceneObject *self);
 void Fireball_RunVariant(SceneObject *self);
@@ -38,3 +38,8 @@ CollisionShape g_fireballCollisionShapes[5] = {
 /* Nothing reads these words; the fireball's five collision shapes end just before them. */
 /* 0x80100240 */
 uint32_t g_unusedFireballWords[4] = { 0x8020, 0x300000, 0x606060, 0x80C0FF };
+
+/* 0x801012DC */
+uint32_t g_pulseColors[6] = {
+    0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0,
+};

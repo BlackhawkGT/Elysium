@@ -1,9 +1,14 @@
 #include "angles.h"
+#include "area_camera.h"
 #include "area_transition.h"
+#include "audio_reverb.h"
+#include "background_layer_sources.h"
+#include "background_layers.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
 #include "effect_sprite.h"
 #include "entity.h"
+#include "entity_descriptor_creation.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
 #include "fixed_point.h"
@@ -11,65 +16,31 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "gameplay_state.h"
 #include "item_ids.h"
 #include "items.h"
 #include "map_piece.h"
 #include "message_ids.h"
+#include "nino_ruins_b_ambush.h"
+#include "nino_ruins_bubbles.h"
+#include "nino_ruins_currents.h"
+#include "nino_ruins_map.h"
+#include "nino_ruins_stage.h"
 #include "player.h"
+#include "player_struct.h"
 #include "random.h"
 #include "scalar_types.h"
-#include "stage_event_state.h"
-#include "state_tables.h"
-#include "units.h"
-#include "world_units.h"
-#include "area_camera.h"
-#include "audio_reverb.h"
-#include "background_layer_sources.h"
-#include "background_layers.h"
-#include "entity_descriptor_creation.h"
-#include "gameplay_state.h"
-#include "nino_ruins_stage.h"
 #include "scene_data.h"
+#include "sound_names.h"
+#include "stage_event_reset.h"
+#include "stage_event_state.h"
 #include "stage_loading.h"
+#include "state_tables.h"
 #include "trigger_spawner.h"
+#include "units.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "nino_ruins_bubbles.h"
-#include "nino_ruins_b_ambush.h"
-#include "nino_ruins_currents.h"
-#include "player_struct.h"
-#include "stage_event_reset.h"
-#include "sound_names.h"
-#include "nino_ruins_map.h"
-
-/* 0x800E7598 */
-void UpdateNinoRuinsB_Area2(StageEventState *state)
-{
-    if (state->step == 0) {
-        SpawnTriggerGroup(1);
-        state->step++;
-    }
-}
-
-/* 0x800E75FC */
-void UpdateNinoRuinsB_Area4(StageEventState *state)
-{
-    if (IsGameFlagSet(FLAG_NINO_RUINS_B_AREA4_BLOCK_DESTROYED) == 0) {
-        if ((short)GetMapPieceLife(
-                g_mapCells[g_mapCellCountX * (60 - g_mapCellMinZ) + (59 - g_mapCellMinX)].attribute) < 0) {
-            SetGameFlag(FLAG_NINO_RUINS_B_AREA4_BLOCK_DESTROYED);
-        }
-    }
-    if (state->step == 0) {
-        if (IsGameFlagSet(FLAG_NINO_RUINS_B_FLOODED) != 0) {
-            SpawnTriggerGroup(3);
-            state->step++;
-        } else {
-            SpawnTriggerGroup(2);
-            state->step++;
-        }
-    }
-}
+#include "world_units.h"
 
 /* 0x800E7074 */
 void SetupNinoRuinsB(void)
@@ -200,4 +171,170 @@ void EnterNinoRuinsB_Area(int mode)
     g_areaDoors = g_ninoRuinsBAreaDoors[g_gameplayState.location.bytes.area];
     SelectSpecialWeaponMode(1);
     g_areaZones = 0;
+}
+
+/* 0x800E72EC */
+void PrepareNinoRuinsB_Area(void)
+{
+    STAGE_EVENT_SET_STEP(&g_stageEventState, 0);
+    SetAreaAutoNav(0xff, 0, 0);
+    switch (g_gameplayState.location.bytes.area) {
+        case 4:
+            if (IsGameFlagSet(FLAG_NINO_RUINS_B_AREA4_BLOCK_DESTROYED) != 0) {
+                SetMapPieceState(g_mapCells[59 - g_mapCellMinX + g_mapCellCountX * (60 - g_mapCellMinZ)].attribute, 1);
+            }
+            break;
+        case 10:
+            if (IsGameFlagSet(FLAG_NINO_RUINS_B_AREA10_BLOCK_DESTROYED) != 0) {
+                SetMapPieceState(g_mapCells[63 - g_mapCellMinX + g_mapCellCountX * (63 - g_mapCellMinZ)].attribute, 1);
+            }
+            break;
+    }
+    if (IsGameFlagSet(FLAG_NINO_RUINS_B_FLOODED) != 0 && g_gameplayState.location.bytes.area != 0xd) {
+        /* No position is passed, so PlaySoundAt reads whatever is left in that register. */
+        PlaySoundAt(0x1e4, GameFlagBytesAsPosition(0x90)); /* PS1 wrap */
+    }
+}
+
+/* 0x800E7598 */
+void UpdateNinoRuinsB_Area2(StageEventState *state)
+{
+    if (state->step == 0) {
+        SpawnTriggerGroup(1);
+        state->step++;
+    }
+}
+
+/* 0x800E75FC */
+void UpdateNinoRuinsB_Area4(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_NINO_RUINS_B_AREA4_BLOCK_DESTROYED) == 0) {
+        if ((short)GetMapPieceLife(
+                g_mapCells[g_mapCellCountX * (60 - g_mapCellMinZ) + (59 - g_mapCellMinX)].attribute) < 0) {
+            SetGameFlag(FLAG_NINO_RUINS_B_AREA4_BLOCK_DESTROYED);
+        }
+    }
+    if (state->step == 0) {
+        if (IsGameFlagSet(FLAG_NINO_RUINS_B_FLOODED) != 0) {
+            SpawnTriggerGroup(3);
+            state->step++;
+        } else {
+            SpawnTriggerGroup(2);
+            state->step++;
+        }
+    }
+}
+
+/* 0x800E7534 */
+void NinoRuinsB_UpdateAreaDefault(StageEventState *state)
+{
+    if (state->step == 0) {
+        state->step = 1;
+    }
+}
+
+/* 0x800E75E0 */
+void NinoRuinsB_UpdateAreaDefault2(StageEventState *state)
+{
+    if (state->step == 0) {
+        state->step = 1;
+    }
+}
+
+/* 0x800E7728 */
+void NinoRuinsB_UpdateAreaDefault3(StageEventState *state)
+{
+    if (state->step == 0) {
+        state->step = 1;
+    }
+}
+
+/* 0x800E7744 */
+void NinoRuinsB_UpdateAreaDefault4(StageEventState *state)
+{
+    if (state->step == 0) {
+        state->step = 1;
+    }
+}
+
+/* 0x800E7760 */
+void NinoRuinsB_UpdateAreaDefault5(StageEventState *state)
+{
+    if (state->step == 0) {
+        state->step = 1;
+    }
+}
+
+/* 0x800E777C */
+void NinoRuinsB_UpdateAreaDefault6(StageEventState *state)
+{
+    if (state->step == 0) {
+        state->step = 1;
+    }
+}
+
+/* 0x800E7868 */
+void NinoRuinsB_UpdateAreaDefault7(StageEventState *state)
+{
+    if (state->step == 0) {
+        state->step = 1;
+    }
+}
+
+/* 0x800E7884 */
+void NinoRuinsB_UpdateAreaDefault8(StageEventState *state)
+{
+    if (state->step == 0) {
+        state->step = 1;
+    }
+}
+
+/* 0x800E78A0 */
+void NinoRuinsB_UpdateAreaDefault9(StageEventState *state)
+{
+    if (state->step == 0) {
+        state->step = 1;
+    }
+}
+
+/* 0x800E76CC */
+void UpdateNinoRuinsB_Area5(StageEventState *state)
+{
+    if (state->step == 0) {
+        if (IsGameFlagSet(FLAG_NINO_RUINS_B_FLOODED)) {
+            SpawnTriggerGroup(6);
+            state->step++;
+            return;
+        }
+        SpawnTriggerGroup(5);
+        state->step++;
+    }
+}
+
+/* 0x800E7798 */
+void UpdateNinoRuinsB_Area10(StageEventState *state)
+{
+    if (!IsGameFlagSet(FLAG_NINO_RUINS_B_AREA10_BLOCK_DESTROYED)) {
+        if ((int16_t)GetMapPieceLife(
+                g_mapCells[g_mapCellCountX * (63 - g_mapCellMinZ) + (63 - g_mapCellMinX)].attribute) < 0) {
+            SetGameFlag(FLAG_NINO_RUINS_B_AREA10_BLOCK_DESTROYED);
+        }
+    }
+    if (state->step == 0) {
+        if (IsGameFlagSet(FLAG_NINO_RUINS_B_FLOODED)) {
+            SpawnTriggerGroup(8);
+            state->step++;
+            return;
+        }
+        SpawnTriggerGroup(7);
+        state->step++;
+    }
+}
+
+extern SmallEntityFunc g_ninoRuinsBEnvironmentStates[];
+
+/* 0x800F67F4 */
+void UpdateNinoRuinsBEnvironment(SmallEntity *self)
+{
+    g_ninoRuinsBEnvironmentStates[self->state](self);
 }

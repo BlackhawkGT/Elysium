@@ -1,13 +1,13 @@
 #include "frame_counter.h"
-#include "ps1_libgpu.h"
-#include "sub_screen_open.h"
 #include "game_functions.h"
 #include "game_macros.h"
-#include "render_functions.h"
-#include "menus.h"
-#include "sub_screen_menu_state.h"
-#include "menu_functions.h"
 #include "load_game_screen.h"
+#include "menu_functions.h"
+#include "menus.h"
+#include "render_functions.h"
+#include "ps1_libgpu.h"
+#include "sub_screen_menu_state.h"
+#include "sub_screen_open.h"
 
 ScreenRect g_highlightPaletteRect = { 304, 508, 8, 1 };
 

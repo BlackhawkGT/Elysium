@@ -1,27 +1,34 @@
-#include "entity.h"
-#include "game_functions.h"
-#include "game_globals.h"
-#include "scene_objects.h"
-#include "struct_copies.h"
+#include "angles.h"
 #include "callbacks_entity.h"
 #include "drache_ships.h"
+#include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
+#include "entity_model_parts.h"
+#include "entity_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_functions.h"
+#include "game_globals.h"
 #include "game_macros.h"
 #include "hit_record.h"
+#include "math_macros.h"
 #include "menu_data.h"
+#include "player_data.h"
 #include "player_position_words.h"
 #include "player_struct.h"
-#include "math_macros.h"
 #include "player_views.h"
 #include "position_math_functions.h"
 #include "scalar_types.h"
+#include "scene_entity_functions.h"
+#include "scene_objects.h"
 #include "sera.h"
+#include "sera_homing_shot_update.h"
 #include "stage_data.h"
+#include "struct_copies.h"
 #include "weapon_functions.h"
+#include "world_units.h"
 #include "wrapped_weapon_updates.h"
-#include "entity_allocators.h"
-#include "entity_model_parts.h"
 
 /* 0x800F1744 */
 void SeraHomingShot_SpawnExplosionAndRemove(SceneObject *self)
@@ -124,4 +131,68 @@ int SeraHomingShot_HomeOnPlayer(SceneObject *self, HomingShotData *data)
         return 0;
     }
     return 1;
+}
+
+/* 0x800F135C */
+void UpdateSeraHomingShot(SceneObject *self)
+{
+    HomingShotData *shotData = (HomingShotData *)&self->data;
+    int result = g_seraHomingShotStates[self->state](self, shotData);
+    int collision;
+    switch (result) {
+        case 0:
+            collision = TestEntityMapCollision((EntityBody *)self);
+            if (collision < 0) {
+                QueueMapPieceHit(collision, shotData->attack << 4);
+                MoveEntityWithMapCollision((EntityBody *)self);
+                SeraHomingShot_SpawnExplosionAndRemove(self);
+                return;
+            }
+            if (!(self->variant & 0x80))
+                QueueCollisionBody(self);
+            break;
+        case 1:
+            SeraHomingShot_SpawnExplosionAndRemove(self);
+            return;
+        case 2:
+            RemoveObject(self);
+            return;
+    }
+}
+
+/* 0x800F1450 */
+int SeraHomingShot_Init(SceneObject *self, HomingShotData *data)
+{
+    EntityPosition target;
+    EntityPosition out;
+    EntityPosition *pos;
+    if (AttachEntityModelDefault(self) == 0) {
+        RemoveObject(self);
+        return 2;
+    }
+    self->flags |= ENTITY_VISIBLE;
+    data->owner = self->spawn.owner;
+    out = SeraHomingShot_ExtendPartPoints(self, data);
+    pos = &self->position.coordinates;
+    *pos = out;
+    target.x.value = g_player.position.components.x.value;
+    target.y.value = g_player.position.components.y.value - WORLD_UNITS(128);
+    target.z.value = g_player.position.components.z.value;
+    data->angles.pitch = ANGLE_180 - GetPitchTo(&target, pos);
+    data->angles.heading = data->owner->rotation.heading + self->variant * 512 - 1024;
+    data->angles.roll = 0;
+    *(uint32_t *)&self->rotation = 0;
+    *(uint32_t *)&self->rotation.roll = 0;
+    SCENE_OBJECT_DATA(self)->velocity.xy = 0;
+    SCENE_OBJECT_DATA(self)->velocity.tail.zAndTypeWork = 0xfffffc00;
+    *(FixedPosition *)&self->previousPosition = *(FixedPosition *)&self->position;
+    MovePositionByRotation(&self->previousPosition, &data->angles, 0, 0, -self->velocity.z * 2);
+    self->collisionShape = &g_seraHomingShotCollisionShape;
+    self->entityCollision = 0;
+    data->timer = 64;
+    data->attack = g_entityStats[data->owner->type]->attackDamage;
+    data->hit.flags = 0;
+    SetSecondaryMotionModeBits(self, 1, 1);
+    self->state++;
+    return 0;
 }

@@ -1,11 +1,11 @@
-#include "entity_spawn.h"
-#include "player.h"
-#include "scene_script.h"
-#include "scene_data.h"
-#include "game_functions.h"
-#include "scene_functions.h"
-#include "message_ids.h"
 #include "calinca_city_scene_entities.h"
+#include "entity_spawn.h"
+#include "game_functions.h"
+#include "message_ids.h"
+#include "player.h"
+#include "scene_data.h"
+#include "scene_functions.h"
+#include "scene_script.h"
 
 /* Roll and Maria's daughter. The camera script spawns Roll and the scene spawns the daughter; at its end, the scene
    swaps both for the last two records. */

@@ -3,6 +3,7 @@
 
 #include "entity.h"
 
-uint32_t Golbesh_FlyUntilWallHit(Actor *self, uint32_t heading);
+void Horokko_FlyAfterThrow(Actor *self);
+uint32_t Horokko_FlyUntilWallHit(Actor *self, uint32_t heading);
 
 #endif

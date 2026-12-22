@@ -1,8 +1,8 @@
-#include "ps1_libc.h"
 #include "callbacks_entity.h"
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_stats.h"
 #include "entity_views.h"
 #include "event_scene.h"
@@ -12,27 +12,31 @@
 #include "game_globals.h"
 #include "game_macros.h"
 #include "hit_record.h"
+#include "life_and_energy.h"
+#include "machine_functions.h"
+#include "math_macros.h"
+#include "miitan_callbacks.h"
 #include "models_misc.h"
+#include "player.h"
+#include "player_record.h"
+#include "player_struct.h"
 #include "player_views.h"
 #include "random.h"
 #include "reaverbot_functions.h"
 #include "save_state_views.h"
 #include "scalar_types.h"
+#include "scene_objects.h"
+#include "ps1_libc.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "struct_copies.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "player_record.h"
-#include "scene_objects.h"
-#include "miitan_callbacks.h"
-#include "player.h"
-#include "player_struct.h"
-#include "math_macros.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "life_and_energy.h"
 #include "collision_functions.h"
 
+
+/* 0x800FB4CC */
+CollisionShape g_miitanCollisionShape = { -40, 40, -160, 0, -40, 40 };
 
 /* 0x800F452C */
 void Miitan_SpawnChildUnits(Model *self)
@@ -219,9 +223,6 @@ void UpdateMiitan(Model *self)
     }
 }
 
-/* 0x800FB4CC */
-CollisionShape g_miitanCollisionShape = { -40, 40, -160, 0, -40, 40 };
-
 /* 0x800F4668 */
 int Miitan_IsPlayerNear(Model *self)
 {
@@ -385,4 +386,105 @@ void Miitan_Explode(Model *self)
         explosion->spawn.values.spawnValue2 = explosionDamage * 2;
     }
     RemoveModel(self);
+}
+
+/* 0x800F3CFC */
+/* This halfword of the actor's data holds a heading here and a timer in later states. */
+void Miitan_LookAround(Model *self)
+{
+    MiitanData *data = MIITAN_DATA(self);
+    EntityBody *player = (EntityBody *)&g_player;
+    int playerNear;
+    short swing;
+
+    self->velocity.z = 0;
+    playerNear = Miitan_IsPlayerNear(self);
+    switch (self->phase) {
+        case 0:
+            swing = self->turnAcceleration;
+            if ((swing < 0 ? -swing : swing) > 256) {
+                self->turnSpeed = -self->turnSpeed;
+            }
+            self->rotation.heading += self->turnSpeed;
+            self->turnAcceleration += self->turnSpeed;
+            if ((data->flags & MIITAN_WAS_HIT) != 0) {
+                self->phase = 1;
+                data->extra.timer = (short)GetHeadingTo(&player->position.coordinates, &self->position.coordinates);
+                TurnEntityToward((struct EntityBody *)self, data->extra.timer, 48);
+                Miitan_SpawnChildUnits(self);
+            }
+            break;
+        case 1:
+            if (TurnEntityToward((struct EntityBody *)self, data->extra.timer, 48) <= 48) {
+                playerNear = 1;
+            }
+            break;
+    }
+    if (playerNear == 0) {
+        return;
+    }
+    self->step = 2;
+    self->phase = 0;
+    data->extra.timer = 0;
+    Miitan_SpawnChildUnits(self);
+}
+
+/* 0x800F4884 */
+int Miitan_TakeDamage(Model *self)
+{
+    int died;
+    uint32_t damage;
+    MiitanData *data = MIITAN_DATA(self);
+    damage = data->hit.flags & HIT_DAMAGE;
+    if ((damage != 0) && ((data->hit.flags & (HIT_FROM_PLAYER | HIT_BODY)) != 0)) {
+        self->tint = ENTITY_TINT_FLASH;
+        data->flags |= MIITAN_WAS_HIT;
+        PlaySoundAt(SOUND_ENEMY_HIT, &self->position.coordinates);
+        died = AddEntityLife(self, -damage);
+        if (died != 0) {
+            return 2;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+/* 0x800F42AC */
+void Miitan_ReturnToHoverHeight(Model *self)
+{
+    short floorHeight;
+    int playerNear;
+    MiitanData *data = MIITAN_DATA(self);
+    self->velocity.z = 0;
+    switch (self->phase) {
+        case 0:
+            data->flags &= ~MIITAN_WAS_HIT;
+            self->phase++;
+            Miitan_RemoveLinkedUnits(self);
+            floorHeight = GetEntityFloorHeight(self);
+            self->travelHeadingData.targetHeight = floorHeight - 384;
+        case 1:
+            if (data->baseHeight <= self->travelHeadingData.targetHeight) {
+                self->velocity.y = 0;
+                self->phase++;
+            } else {
+                self->velocity.y = 48;
+            }
+            break;
+        case 2:
+            self->step = 0;
+            self->phase = 0;
+            break;
+    }
+    if ((data->flags & MIITAN_WAS_HIT) != 0) {
+        self->step = 1;
+        self->phase = 0;
+    }
+    playerNear = Miitan_IsPlayerNear(self);
+    if (playerNear != 0) {
+        self->step = 2;
+        self->phase = 0;
+        data->extra.timer = 0;
+        Miitan_SpawnChildUnits(self);
+    }
 }

@@ -1,14 +1,14 @@
-#include "ps1_libgpu.h"
-#include "render_data.h"
+#include "angles.h"
 #include "draw_env.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "gpu_primitives.h"
-#include "packet_tags.h"
-#include "screen_fade_tasks.h"
-#include "rotating_ice_blade_functions.h"
 #include "main_task_dispatch.h"
-#include "angles.h"
+#include "packet_tags.h"
+#include "render_data.h"
+#include "rotating_ice_blade_functions.h"
+#include "screen_fade_tasks.h"
+#include "ps1_libgpu.h"
 
 ScreenPoint g_spinningWipeCorners[4];
 /* There is one row per wipe version. Each holds the value for most frames, then the one for every fourth frame. */

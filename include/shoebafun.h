@@ -3,6 +3,6 @@
 
 struct Actor;
 
-int Shoebafun_HoldPlayerUntilMashedFree(struct Actor *self, short *mashesLeft, int hidePlayer);
+int HoldPlayerUntilMashedFree(struct Actor *self, short *mashesLeft, int hidePlayer);
 
 #endif

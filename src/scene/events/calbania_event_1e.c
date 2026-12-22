@@ -1,4 +1,3 @@
-#include "player_struct.h"
 #include "angles.h"
 #include "camera.h"
 #include "controller.h"
@@ -7,25 +6,32 @@
 #include "entity.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
 #include "item_ids.h"
 #include "items.h"
 #include "main_disc.h"
+#include "main_resource_updates.h"
+#include "main_state_words.h"
+#include "main_video_task.h"
 #include "menu_functions.h"
 #include "message_functions.h"
 #include "player.h"
 #include "player_functions.h"
+#include "player_struct.h"
 #include "player_views.h"
 #include "render_functions.h"
 #include "save_state_views.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
-#include "event_scene_views.h"
 #include "scene_timeline_blocks.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
@@ -35,12 +41,6 @@
 #include "units.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "game_bin_functions.h"
-#include "game_player_animation.h"
-#include "game_player_status.h"
-#include "main_resource_updates.h"
-#include "main_state_words.h"
-#include "main_video_task.h"
 
 /* 0x800FD960 */
 void CalbaniaEvent1E_WalkPlayerForward(EventScene *scene)
@@ -235,5 +235,31 @@ void CalbaniaEvent1E_PlacePlayerWalkInAndFinish(EventScene *scene)
             break;
         case 2:
             break;
+    }
+}
+
+/* 0x800FD8BC */
+void CalbaniaEvent1E_PlacePlayer(EventScene *scene)
+{
+    switch (scene->cuePhase) {
+        case 0:
+            RequestPlayerAnimation(0x80, 0, PLAYER_ANIMATION_RESTART);
+            PLAYER_DATA(&g_player)->rotation.words.pitchAndHeading = 0;
+            FIObjectPlaced(&g_player); /* frame interpolation */
+            g_player.position.components.x.parts.units = 5200;
+            g_player.position.components.y.parts.units = -430;
+            g_player.position.components.z.parts.units = 1600;
+            PLAYER_DATA(&g_player)->rotation.words.rollAndMoveHeading = 0;
+            g_player.rotation.heading = 3976;
+            scene->cuePhase = 1;
+            break;
+        case 1:
+            break;
+        default:
+            return;
+    }
+    if (scene->cueTime == 15) {
+        EVENT_RESET_CUE_PHASES(scene);
+        AdvanceEventSceneCue(1);
     }
 }

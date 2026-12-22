@@ -1,13 +1,15 @@
-#include "dialogue_event.h"
-#include "pig_behavior.h"
-#include "pig_movement.h"
+#include "actor_state_views.h"
 #include "angles.h"
 #include "callbacks_entity.h"
 #include "carryable_actor_data.h"
 #include "common_unit_work.h"
+#include "dialogue_event.h"
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
+#include "entity_dispatch.h"
 #include "entity_stats.h"
 #include "event_scene.h"
 #include "fixed_point.h"
@@ -20,30 +22,51 @@
 #include "mammoo.h"
 #include "menu_data.h"
 #include "model_state_views.h"
+#include "pig_behavior.h"
+#include "pig_movement.h"
+#include "pig_update.h"
+#include "pig_variant1_motion.h"
 #include "player.h"
 #include "player_position_words.h"
 #include "player_record.h"
 #include "player_views.h"
 #include "random.h"
+#include "reaverbot_functions.h"
 #include "render_data.h"
 #include "save_state_views.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "shop_menu.h"
+#include "ps1_libc.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "zimmerman_glyde_gun.h"
-#include "actor_state_views.h"
-#include "pig_update.h"
-#include "pig_variant1_motion.h"
-#include "entity_dispatch.h"
-#include "reaverbot_functions.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
+
+/* 0x800F05B4 */
+signed char g_pigWanderTimes[16] = {
+    60, 30, 60, 90, 60, 30, 60, 90, 30, 60, 90, 60, 30, 60, 90, 60,
+};
+
+/* 0x800F0608 */
+signed char g_pigIdleTimes[16] = {
+    60, 30, 60, 90, 60, 30, 60, 90, 30, 60, 90, 60, 30, 60, 90, 60,
+};
+
+/* 0x800F93E4 */
+unsigned char g_pigWalkTimes[16] = {
+    60, 30, 60, 90, 60, 30, 60, 90, 30, 60, 90, 60, 30, 60, 90, 60,
+};
+
+/* 0x800F93F4 */
+unsigned char g_pigDazedTimes[16] = {
+    15, 30, 15, 30, 15, 15, 30, 15, 15, 30, 45, 15, 15, 30, 15, 30,
+};
+
+extern ActorFunc g_pigCarriedSteps[];
 
 /* 0x800EAC50 */
 void Pig_SquealAndRemove(Actor *self)
@@ -64,98 +87,47 @@ void Pig_SquealAndRemove(Actor *self)
     self->state = 4;
 }
 
-/* 0x800ED1A8 */
-void UpdatePig_Variant1(Actor *self)
+/* 0x800EAF28 */
+uint32_t Pig_MoveWithCollision(Actor *self)
 {
-    uint16_t floorHeight;
-    self->previousPosition = self->position.coordinates;
-    SAVE_PREVIOUS_FACING(self);
-    self->previousAnimation = self->animation;
-    g_pigVariant1Actors[self->variant](self, &g_eventScene);
-    if ((self->flags & ENTITY_ACTIVE) != 0) {
-        if (self->variant == 0) {
-            floorHeight = GetEntityFloorHeight(self);
-            self->position.components.y.parts.units = floorHeight;
-            AddShadow((struct EntityBody *)self, 48, 160, 0);
+    int floorY;
+    CarryableActorData *data = PIG_DATA(self);
+    QueueCollisionBody(self);
+    self->mapCollision = 0;
+    floorY = TestEntityMapCollision((EntityBody *)self);
+    if (floorY < 0) {
+        self->mapCollision = MoveEntityWithMapCollision((EntityBody *)self);
+        if ((int)self->mapCollision < 0) {
+            self->position.coordinates = self->previousPosition;
         }
-        if (self->animation != self->previousAnimation) {
-            SetPrimaryAnimationFrameAndUpdate(self, self->animation,
-                                              (uint32_t)PIG_DATA(self)->parentData.second.animationFrame);
-            return;
+        if ((self->mapCollision & COLLISION_WALL) != 0 &&
+            (data->headingData.bytes.status & PIG_BOUNCES_OFF_WALLS) != 0) {
+            ReflectAnglesOnCollision(&self->rotation, self->mapCollision);
+            data->headingData.bytes.status &= ~PIG_BOUNCES_OFF_WALLS;
+            self->velocity.z >>= 1;
         }
-        StepPrimaryAnimation(self);
+        if ((self->mapCollision & COLLISION_CEILING) != 0 && self->velocity.y < 0) {
+            self->velocity.y = -(self->velocity.y >> 2);
+        }
     }
-}
-
-/* 0x800EC32C */
-void Pig_Variant1_KnockedBack(Actor *self)
-{
-    uint8_t phase;
-    int landed;
-    CarryableActorData *data = (CarryableActorData *)&self->data;
-    phase = self->phase;
-    switch (phase) {
-        case 0:
-            self->animation = 16;
-            SetEyesFrame(self, 6);
-            data->animationStartFrameData.animation.animationStartFrame = 14;
-            data->moodData.behavior.mood = 0;
-            data->moodData.behavior.startled = 1;
-            self->velocity.y = -512;
-            self->velocity.z = -256;
-            self->acceleration.y = 64;
-            self->rotation.heading = data->headingData.heading;
+    floorY = GetEntityFloorHeight((EntityBody *)self);
+    if ((signed char)self->airborne != 0) {
+        if (self->velocity.y > 0 && self->position.components.y.parts.units >= floorY) {
+            self->velocity.y = 0;
+            self->position.components.y.parts.units = (short)floorY;
+            self->airborne = 0;
+        } else {
+            self->velocity.y += self->acceleration.y;
+        }
+    } else {
+        if (floorY - self->position.components.y.parts.units > 16) {
+            data->headingData.bytes.status |= PIG_BOUNCES_OFF_WALLS;
             self->airborne = 1;
-            AllocateAuxRuntimeRecord(2, self->position.components.x.parts.units,
-                                     self->position.components.y.parts.units, self->position.components.z.parts.units);
-            ENTITY_START_PHASE(self, 1);
-        case 1:
-            landed = FallAndBounceOnGround(self, self->rotation.heading);
-            if (landed != 0) {
-                if (self->subPhase == 0) {
-                    MoveEntityLocal((struct EntityBody *)self, 0, self->velocity.y, self->velocity.z);
-                    self->velocity.y += self->acceleration.y;
-                    self->subPhase = 1;
-                    return;
-                }
-                self->animation = 17;
-                self->airborne = 0;
-                data->moodData.behavior.mood = 2;
-                data->animationStartFrameData.animation.animationStartFrame &= 0xf1;
-                ENTITY_START_PHASE(self, 2);
-            }
-            break;
-        case 2:
-            if ((*(signed char *)&self->animationStatus & ANIMATION_FINISHED) == 0) {
-                return;
-            }
-            self->step = 10;
-            ENTITY_RESET_PHASE(self);
-            break;
-    }
-}
-
-/* 0x800ED2A4 */
-void Pig_Variant1_InitPosed(Actor *self)
-{
-    CarryableActorData *work = PIG_DATA(self);
-    int attached;
-    if (self->state == 0) {
-        attached = AttachEntityModelDefault(self);
-        if (attached == 0) {
-            RemoveActor(self);
-            return;
+            return 0xffffffff;
         }
-        ZeroWordRange(&self->data, &self->data.words[7]);
-        self->collisionShape = &g_pigVariant1CollisionShape;
-        self->scale.x = 416;
-        self->scale.y = 416;
-        self->scale.z = 416;
-        self->animation = 3;
-        self->previousAnimation = ANIMATION_NONE;
-        work->parentData.second.animationFrame = self->spawn.settings.spawnSetting;
-        self->state++;
+        self->position.components.y.value = (uint32_t)floorY << 16;
     }
+    return 0;
 }
 
 /* 0x800EAAC0 */
@@ -202,26 +174,6 @@ void Pig_SlideAfterThrow(Actor *self)
     MovePositionAtHeading(&self->position.coordinates, self->rotation.heading, 0, self->velocity.y, self->velocity.z);
     data->headingData.bytes.status |= PIG_BOUNCES_OFF_WALLS;
     Pig_MoveWithCollision(self);
-}
-
-/* 0x800EC8B0 */
-void Pig_Variant2_BounceAndLand(Actor *self)
-{
-    int landed;
-    CarryableActorData *data = PIG_DATA(self);
-    landed = FallAndBounceOnGround(self, self->rotation.heading);
-    if (landed != 0) {
-        if (self->subPhase == 0) {
-            MoveEntityLocal((struct EntityBody *)self, 0, self->velocity.y, self->velocity.z);
-            self->velocity.y += self->acceleration.y;
-            self->subPhase = 1;
-            return;
-        }
-        self->airborne = 0;
-        data->animationStartFrameData.animation.animationStartFrame &= 0xf7;
-        self->step = 3;
-        ENTITY_RESET_PHASE(self);
-    }
 }
 
 /* 0x800E97AC */
@@ -509,9 +461,165 @@ void Pig_KnockedFlying(Actor *self)
                           self->velocity.z);
 }
 
+/* 0x800E95A8 */
+void Pig_Init(Actor *self)
+{
+    CarryableActorData *data = (CarryableActorData *)&self->data;
+    EntityStats *stats;
+    int attached;
+    attached = AttachEntityModelDefault(self);
+    if (attached == 0) {
+        RemoveActor(self);
+        return;
+    }
+    ZeroWordRange(data, &self->data.words[7]);
+    self->animation = 2;
+    self->previousAnimation = ANIMATION_NONE;
+    self->rotation.roll = 0;
+    self->rotation.pitch = 0;
+    self->acceleration.z = 0;
+    self->acceleration.x = 0;
+    self->acceleration.y = 64;
+    stats = EntityStatsOf(self->type);
+    self->maxLife = stats->life;
+    self->life = self->maxLife;
+    self->collisionShape = &g_pigCollisionShape;
+    self->extraCollisionShapes = g_pigExtraCollisionShapes;
+    self->extraCollisionShapeCount = 2;
+    if (self->variant == 1) {
+        self->extraCollisionShapeCount = 3;
+    }
+    self->airborne = 0;
+    self->onEntity = 0;
+    self->mapCollision = 0;
+    self->entityCollision = 0;
+    data->moodData.home.homeX = self->position.components.x.parts.units;
+    data->moodData.home.homeZ = self->position.components.z.parts.units;
+    data->headingData.bytes.status |= PIG_UNSEEN;
+    ENTITY_START_STATE(self, 1);
+}
+
+/* 0x800EA8B0 */
+void Pig_RunCarriedStep(Actor *self)
+{
+    ENTITY_HANDLER(self, g_pigCarriedSteps, step)(self);
+}
+
+/* 0x800EC294 */
+void Pig_NoticePlayerAndTurnAway(Actor *self)
+{
+    int turnLeft;
+    int turnSize;
+    CarryableActorData *data = (CarryableActorData *)&self->data;
+    switch (self->phase) {
+        case 0:
+            self->velocity.x = 0;
+            self->velocity.y = 0;
+            self->velocity.z = 0;
+            self->animation = 0;
+            data->animationStartFrameData.animation.animationStartFrame = 0;
+            data->moveHeadingData.moveHeading =
+                GetHeadingTo(&g_player.position.coordinates, &self->position.coordinates);
+            PlaySoundAt(SOUND_PIG_SQUEAL, &self->position.coordinates);
+            self->phase++;
+            return;
+        case 1:
+            turnLeft = TurnEntityToward((struct EntityBody *)self, data->moveHeadingData.moveHeading, 384);
+            turnSize = abs(turnLeft);
+            if (turnSize > 384) {
+                if (turnLeft > 0) {
+                    self->animation = 6;
+                } else {
+                    self->animation = 5;
+                }
+                data->animationStartFrameData.animation.animationStartFrame = self->animationPose;
+                return;
+            }
+            self->animation = 7;
+            data->animationStartFrameData.animation.animationStartFrame = 0;
+            self->phase++;
+            return;
+        case 2:
+            if (self->animationStatus == 0xff) {
+                self->animation = 0;
+                data->animationStartFrameData.animation.animationStartFrame = 0;
+                NEXT_RANDOM2();
+                data->headingData.bytes.action = (0xaaaaaaaa >> (g_randomSeed & 0x1f)) & 1;
+                data->moveHeadingData.moveHeading =
+                    GetHeadingTo(&g_player.position.coordinates, &self->position.coordinates);
+                data->moveHeadingData.moveHeading += (data->headingData.bytes.action ? 2047 : -2047) & ANGLE_MASK;
+                self->phase++;
+            }
+            return;
+        case 3:
+            turnLeft = TurnEntityToward((struct EntityBody *)self, data->moveHeadingData.moveHeading, 384);
+            turnSize = abs(turnLeft);
+            if (turnSize > 384) {
+                if (turnLeft > 0) {
+                    self->animation = 6;
+                } else {
+                    self->animation = 5;
+                }
+                data->animationStartFrameData.animation.animationStartFrame = self->animationPose;
+                return;
+            }
+            self->step = 3;
+            ENTITY_RESET_PHASE(self);
+            return;
+        default:
+            return;
+    }
+}
+
+/* 0x800ED1A8 */
+void UpdatePig_Variant1(Actor *self)
+{
+    uint16_t floorHeight;
+    self->previousPosition = self->position.coordinates;
+    SAVE_PREVIOUS_FACING(self);
+    self->previousAnimation = self->animation;
+    g_pigVariant1Actors[self->variant](self, &g_eventScene);
+    if ((self->flags & ENTITY_ACTIVE) != 0) {
+        if (self->variant == 0) {
+            floorHeight = GetEntityFloorHeight(self);
+            self->position.components.y.parts.units = floorHeight;
+            AddShadow((struct EntityBody *)self, 48, 160, 0);
+        }
+        if (self->animation != self->previousAnimation) {
+            SetPrimaryAnimationFrameAndUpdate(self, self->animation,
+                                              (uint32_t)PIG_DATA(self)->parentData.second.animationFrame);
+            return;
+        }
+        StepPrimaryAnimation(self);
+    }
+}
+
+/* 0x800ED2A4 */
+void Pig_Variant1_InitPosed(Actor *self)
+{
+    CarryableActorData *work = PIG_DATA(self);
+    int attached;
+    if (self->state == 0) {
+        attached = AttachEntityModelDefault(self);
+        if (attached == 0) {
+            RemoveActor(self);
+            return;
+        }
+        ZeroWordRange(&self->data, &self->data.words[7]);
+        self->collisionShape = &g_pigVariant1CollisionShape;
+        self->scale.x = 416;
+        self->scale.y = 416;
+        self->scale.z = 416;
+        self->animation = 3;
+        self->previousAnimation = ANIMATION_NONE;
+        work->parentData.second.animationFrame = self->spawn.settings.spawnSetting;
+        self->state++;
+    }
+}
+
 /* Plain char is unsigned here, so the countdowns and delay tables use signed char. */
 /* 0x800EBBB0 */
-void Pig_Variant1_WalkAround(Actor *self)
+void Servbot_Common_WalkAround(Actor *self)
 {
     signed char value;
     uint32_t heading;
@@ -565,7 +673,7 @@ void Pig_Variant1_WalkAround(Actor *self)
 }
 
 /* 0x800EBD84 */
-void Pig_Variant1_Startle(Actor *self)
+void Servbot_Common_Startle(Actor *self)
 {
     CarryableActorData *data = PIG_DATA(self);
     switch (self->phase) {
@@ -608,70 +716,4 @@ void Pig_Variant1_Startle(Actor *self)
                 ENTITY_RESET_PHASE(self);
             }
     }
-}
-
-/* 0x800F05B4 */
-signed char g_pigWanderTimes[16] = {
-    60, 30, 60, 90, 60, 30, 60, 90, 30, 60, 90, 60, 30, 60, 90, 60,
-};
-
-/* 0x800F0608 */
-signed char g_pigIdleTimes[16] = {
-    60, 30, 60, 90, 60, 30, 60, 90, 30, 60, 90, 60, 30, 60, 90, 60,
-};
-
-/* 0x800F93E4 */
-unsigned char g_pigWalkTimes[16] = {
-    60, 30, 60, 90, 60, 30, 60, 90, 30, 60, 90, 60, 30, 60, 90, 60,
-};
-
-/* 0x800F93F4 */
-unsigned char g_pigDazedTimes[16] = {
-    15, 30, 15, 30, 15, 15, 30, 15, 15, 30, 45, 15, 15, 30, 15, 30,
-};
-
-/* 0x800E95A8 */
-void Pig_Init(Actor *self)
-{
-    CarryableActorData *data = (CarryableActorData *)&self->data;
-    EntityStats *stats;
-    int attached;
-    attached = AttachEntityModelDefault(self);
-    if (attached == 0) {
-        RemoveActor(self);
-        return;
-    }
-    ZeroWordRange(data, &self->data.words[7]);
-    self->animation = 2;
-    self->previousAnimation = ANIMATION_NONE;
-    self->rotation.roll = 0;
-    self->rotation.pitch = 0;
-    self->acceleration.z = 0;
-    self->acceleration.x = 0;
-    self->acceleration.y = 64;
-    stats = EntityStatsOf(self->type);
-    self->maxLife = stats->life;
-    self->life = self->maxLife;
-    self->collisionShape = &g_pigCollisionShape;
-    self->extraCollisionShapes = g_pigExtraCollisionShapes;
-    self->extraCollisionShapeCount = 2;
-    if (self->variant == 1) {
-        self->extraCollisionShapeCount = 3;
-    }
-    self->airborne = 0;
-    self->onEntity = 0;
-    self->mapCollision = 0;
-    self->entityCollision = 0;
-    data->moodData.home.homeX = self->position.components.x.parts.units;
-    data->moodData.home.homeZ = self->position.components.z.parts.units;
-    data->headingData.bytes.status |= PIG_UNSEEN;
-    ENTITY_START_STATE(self, 1);
-}
-
-extern ActorFunc g_pigCarriedSteps[];
-
-/* 0x800EA8B0 */
-void Pig_RunCarriedStep(Actor *self)
-{
-    ENTITY_HANDLER(self, g_pigCarriedSteps, step)(self);
 }

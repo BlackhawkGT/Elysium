@@ -1,7 +1,7 @@
+#include "flag_names.h"
 #include "game_globals.h"
 #include "game_player_status.h"
 #include "player_struct.h"
-#include "flag_names.h"
 
 /* 0x800CDBE4 */
 void ReleasePlayerFromEvent(void)

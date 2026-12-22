@@ -1,8 +1,9 @@
 #include "entity_spawn.h"
 #include "player.h"
 #include "scalar_types.h"
-#include "state_tables.h"
+#include "scene_event_steps.h"
 #include "scene_script.h"
+#include "state_tables.h"
 
 /* 0x8010412C */
 EntitySpawn g_calincaRuinsEvent4ARimblemenji = {
@@ -31,4 +32,15 @@ SceneWord g_calincaRuinsEvent4ACameraScript[34] = {
     SCENE_FOCUS_AT(-514, -1920, 832),
     SCENE_CAMERA_ANGLE(1792, 448, 512),
     SCENE_END,
+};
+
+void CalincaRuinsEvent4A_StartAndFadeMusic(EventScene *scene);
+void RunEventTimelineDimOnSkip_EndAtPhase1(EventScene *scene);
+void CalincaRuinsEvent4A_RespawnEntitiesAndFinish(EventScene *scene);
+
+/* 0x801041EC */
+EventSceneStepFunc g_calincaRuinsEvent4ASteps[] = {
+    CalincaRuinsEvent4A_StartAndFadeMusic,
+    RunEventTimelineDimOnSkip_EndAtPhase1,
+    CalincaRuinsEvent4A_RespawnEntitiesAndFinish,
 };

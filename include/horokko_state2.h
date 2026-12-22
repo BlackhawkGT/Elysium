@@ -5,7 +5,7 @@
 #include "state_tables.h"
 
 int Horokko_ApplyHitDamage(Actor *self);
-uint32_t Golbesh_MoveWithCollision(Actor *self);
+uint32_t Horokko_MoveWithCollision(Actor *self);
 extern ActorFunc g_horokkoFightSteps[14];
 void Horokko_StartMovingForward(Actor *self);
 

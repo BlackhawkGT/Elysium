@@ -23,6 +23,7 @@
 #include "player.h"
 #include "player_functions.h"
 #include "pokte_caverns.h"
+#include "pokte_caverns_map.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "sound_names.h"
@@ -32,7 +33,6 @@
 #include "trigger_spawner.h"
 #include "units.h"
 #include "world_units.h"
-#include "pokte_caverns_map.h"
 
 /* 0x800E733C */
 void UpdatePokteCavernsB_Area1(StageEventState *state)

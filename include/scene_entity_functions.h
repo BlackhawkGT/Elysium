@@ -25,8 +25,8 @@ void AppoAndDah_Variant2_CycleFaceParts(struct Actor *self);
 void AppoAndDah_Variant3_CycleFaceParts(struct Actor *self);
 void AppoAndDah_Variant4_CycleFaceParts(struct Actor *self);
 void AppoAndDah_ResetFace(struct Actor *self);
-void Gatz_GrampsShipScene_SpawnYuna(struct Actor *self);
-void Gatz_GrampsShipScene_SpawnSidePointUnits(struct Actor *self);
+void Gatz_SulphurBottomScene_SpawnYuna(struct Actor *self);
+void Gatz_SulphurBottomScene_SpawnSidePointUnits(struct Actor *self);
 uint32_t Servbot_MoveWithCollision(struct Actor *self);
 
 uint32_t Johnny_DefensePlatform_Bounce(struct Actor *self, uint32_t heading);
@@ -76,7 +76,7 @@ void SeraDashSparks_DrawSparkSpiral(struct Model *self, struct SeraDashSparkWork
 struct PartPosition SeraDashSparks_GetParentPart8Position(void *unused, struct SeraDashSparkWork *data);
 
 void Apple_FallAndBounce(struct Model *self);
-int Pig_Variant1_ApplyDamage(struct Actor *self);
+int Servbot_Common_ApplyDamage(struct Actor *self);
 
 extern FaceCue g_tronSceneRandomIdleEyeCues[3];
 extern FaceCue g_tronSceneRandomIdleMouthCues[11];
@@ -128,7 +128,7 @@ extern uint8_t g_risingPuffTextureU[8];
 
 void MothSporeCloud_DrawCyclingSprites(struct Model *self);
 
-void HoverGustaffLockOn_TurnTowardGoal(struct SceneObject *self, const EntityPosition *unused);
+void WojigaironHomingOrb_TurnTowardGoal(struct SceneObject *self, const EntityPosition *unused);
 void QueueTintedQuadAtObject(struct SceneObject *self);
 PaddedShortVector GetElectricBallPartsMidpoint(void *unused, struct SeraParticleWork *data);
 

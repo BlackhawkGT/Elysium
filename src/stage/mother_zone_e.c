@@ -1,29 +1,40 @@
-#include "background_layer_data.h"
+#include "area_camera.h"
 #include "area_transition.h"
+#include "background_layer_data.h"
+#include "background_layer_sources.h"
+#include "background_layers.h"
+#include "callbacks.h"
+#include "entity.h"
+#include "entity_descriptor_creation.h"
 #include "entity_spawn.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
-#include "scalar_types.h"
-#include "mother_zone.h"
-#include "entity.h"
+#include "gameplay_runtime_state.h"
 #include "gameplay_state.h"
+#include "mother_zone.h"
+#include "mother_zone_map.h"
 #include "nino_roof_spawners.h"
 #include "player_functions.h"
 #include "race_state.h"
-#include "stage_event_reset.h"
-#include "gameplay_runtime_state.h"
+#include "scalar_types.h"
 #include "scene_data.h"
-#include "area_camera.h"
-#include "background_layer_sources.h"
-#include "background_layers.h"
-#include "callbacks.h"
-#include "entity_descriptor_creation.h"
+#include "sound_names.h"
+#include "stage_event_reset.h"
 #include "stage_loading.h"
 #include "trigger_spawner.h"
-#include "sound_names.h"
-#include "mother_zone_map.h"
+
+extern StageAreaUpdate g_motherZoneEAreaUpdates[];
+
+extern MapTileTextures g_motherZoneEMapTileTextures;
+extern uint32_t g_motherZoneEFogLevels[];
+extern MapRenderSettings g_motherZoneEAreaDrawSettings[];
+extern BackgroundLayerSettings **g_motherZoneEBackgroundLayers[];
+extern uint32_t *g_motherZoneEBackdrops[];
+extern EntitySpawn *g_motherZoneEAreaEntities[];
+extern AreaCamera g_motherZoneEAreaCameras[];
+extern AreaDoor *g_motherZoneEAreaDoors[];
 
 /* 0x800E7424 */
 void UpdateMotherZoneE_Area1(StageEventState *state)
@@ -113,22 +124,11 @@ void UpdateStage59To5B(void)
     }
 }
 
-extern StageAreaUpdate g_motherZoneEAreaUpdates[];
-
 /* 0x800E73B0 */
 void UpdateMotherZoneE(void)
 {
     g_motherZoneEAreaUpdates[g_currentArea](&g_stageEventState);
 }
-
-extern MapTileTextures g_motherZoneEMapTileTextures;
-extern uint32_t g_motherZoneEFogLevels[];
-extern MapRenderSettings g_motherZoneEAreaDrawSettings[];
-extern BackgroundLayerSettings **g_motherZoneEBackgroundLayers[];
-extern uint32_t *g_motherZoneEBackdrops[];
-extern EntitySpawn *g_motherZoneEAreaEntities[];
-extern AreaCamera g_motherZoneEAreaCameras[];
-extern AreaDoor *g_motherZoneEAreaDoors[];
 
 /* 0x800E7250 */
 void EnterMotherZoneE_Area(int mode)
@@ -146,4 +146,32 @@ void EnterMotherZoneE_Area(int mode)
     g_areaZones = 0;
     g_areaDoors = g_motherZoneEAreaDoors[g_gameplayState.location.bytes.area];
     SelectSpecialWeaponMode(1);
+}
+
+/* 0x800E73F4 */
+void MotherZoneE_CheckEventSceneRequest(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E74CC */
+void MotherZoneE_CheckEventSceneRequest2(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E74FC */
+void MotherZoneE_CheckEventSceneRequest3(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E752C */
+void MotherZoneE_CheckEventSceneRequest4(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
 }

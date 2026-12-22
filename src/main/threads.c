@@ -1,5 +1,5 @@
-#include "ps1_libapi.h"
 #include "main_threads.h"
+#include "ps1_libapi.h"
 
 /* 0x800127A4 */
 void CreateCooperativeTask(uint32_t index, MainTaskFunction function)

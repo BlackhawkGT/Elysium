@@ -1,19 +1,19 @@
+#include "area_camera.h"
 #include "background_layer_data.h"
 #include "callback_adapters.h"
+#include "callbacks.h"
 #include "entity.h"
 #include "entity_spawn.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
+#include "map_render_settings.h"
+#include "message_ids.h"
+#include "player.h"
+#include "scalar_types.h"
 #include "stage_tables.h"
 #include "state_tables.h"
 
-#include "player.h"
-#include "callbacks.h"
-#include "scalar_types.h"
-#include "area_camera.h"
-#include "map_render_settings.h"
-#include "message_ids.h"
 void UpdateTownsperson(Actor *self);
 void UpdateCandleFlame_Yosyonke(Unit *self);
 void RunDoorScene0(EventScene *scene);

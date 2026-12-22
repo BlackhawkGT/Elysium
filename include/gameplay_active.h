@@ -15,6 +15,5 @@
 void UpdateDialogue(void);
 void UpdateStageEvents(void);
 void RestartSpawners(void);
-extern uint32_t g_subScreenFileSectorOffset;
 void GameplayStateActive(GameplayState *gameplay);
 #endif

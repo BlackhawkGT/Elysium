@@ -4,6 +4,8 @@
 #include "drache_ships.h"
 #include "effect_functions.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_variant_dispatch.h"
 #include "entity_views.h"
 #include "event_scene.h"
 #include "event_scene_views.h"
@@ -17,12 +19,10 @@
 #include "player_views.h"
 #include "scalar_types.h"
 #include "sera_missile_glow_work.h"
+#include "ps1_libc.h"
 #include "state_tables.h"
 #include "struct_copies.h"
-#include "entity_variant_dispatch.h"
 #include <INLINE_C.H>
-#include "ps1_libc.h"
-#include "entity_allocators.h"
 
 /* 0x800F8B28 */
 void BlitzkriegShockwave_Init(Model *self)
@@ -357,12 +357,4 @@ void UpdateBlitzkriegShockwave(Model *self)
 void BlitzkriegShockwave_RunVariant(Model *self)
 {
     ENTITY_HANDLER(self, g_blitzkriegShockwaveVariants, variant)(self);
-}
-
-extern SeraMissileGlowFunc g_seraMissileGlowStates[];
-
-/* 0x800ED254 */
-void UpdateSeraMissileGlow(Model *self)
-{
-    g_seraMissileGlowStates[self->state](self, (SeraMissileGlowWork *)&self->rotation);
 }

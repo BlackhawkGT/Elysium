@@ -1,5 +1,8 @@
-#include "background_layer_data.h"
+#include "area_camera.h"
+#include "area_door.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
+#include "callbacks.h"
 #include "cavern_stages.h"
 #include "entity.h"
 #include "entity_pool_updates.h"
@@ -8,20 +11,17 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
+#include "map_render_settings.h"
+#include "message_ids.h"
 #include "miitan_callbacks.h"
+#include "player.h"
+#include "scalar_types.h"
+#include "scene_script.h"
 #include "stage_event_state.h"
 #include "stage_tables.h"
 #include "state_tables.h"
-#include "scalar_types.h"
-
-#include "player.h"
 #include "treasure_chest_contents.h"
-#include "area_camera.h"
-#include "map_render_settings.h"
-#include "scene_script.h"
-#include "area_door.h"
-#include "callbacks.h"
-#include "message_ids.h"
+
 void UpdateFingerii(Actor *self);
 void UpdateTreasureChest(Actor *self);
 void UpdateTreasureChest_Tutorial(Actor *self);
@@ -138,18 +138,6 @@ StageAreaUpdate g_kitoCavernsAreaUpdates[] = {
     UpdateCavernsArea8,      UpdateKitoCavernsArea9, UpdateKitoCavernsArea10, UpdateKitoCavernsArea11,
     UpdateKitoCavernsArea12, CheckEventSceneRequest,
 };
-
-extern ActorFunc g_kitoCavernsFingeriiSubtypes[];
-extern ActorFunc g_kitoCavernsTreasureChestSubtypes[];
-extern ActorFunc g_kitoCavernsMammooSubtypes[];
-extern ActorFunc g_kitoCavernsSukarittSubtypes[];
-extern ActorFunc g_kitoCavernsAmistalSubtypes[];
-extern ActorFunc g_kitoCavernsSharukurusuSubtypes[];
-extern ActorFunc g_kitoCavernsMirocSubtypes[];
-extern ActorFunc g_kitoCavernsFloatingTreasureSubtypes[];
-extern ModelFunc g_kitoCavernsRisingSmokeSubtypes[];
-extern ModelFunc g_kitoCavernsMiitanSubtypes[];
-extern ModelFunc g_kitoCavernsRuinsElevatorSubtypes[];
 
 /* 0x800FCBF4 */
 ActorFunc *g_kitoCavernsActorTypes[112] = {
@@ -617,7 +605,7 @@ AreaDoor *g_kitoCavernsAreaDoors[14] = { g_kitoCavernsArea0Doors,  g_kitoCaverns
                                          g_kitoCavernsArea9Doors,  g_kitoCavernsArea10Doors, g_kitoCavernsArea11Doors,
                                          g_kitoCavernsArea12Doors, g_kitoCavernsArea13Doors };
 
-extern const TreasureChestContents g_treasureChestContents0[];
+extern TreasureChestContents g_treasureChestContents0[];
 
 /* 0x800FE98C */
 extern const TreasureChestContents *g_treasureChestContents[1];
@@ -1204,7 +1192,7 @@ FlaggedEntitySpawn g_kitoCavernsArea7Miroc = {
 /* clang-format on */
 
 /* 0x800FE72C */
-extern const TreasureChestContents g_treasureChestContents0[76];
+extern TreasureChestContents g_treasureChestContents0[76];
 
 /* 0x800FEECC */
 extern signed char g_areaTransitionSceneDirections[8];

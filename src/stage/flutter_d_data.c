@@ -1,17 +1,17 @@
-#include "background_layer_data.h"
+#include "area_camera.h"
 #include "area_door.h"
+#include "background_layer_data.h"
+#include "callbacks.h"
 #include "entity_pool_updates.h"
 #include "entity_spawn.h"
 #include "flutter_stages.h"
+#include "map_render_settings.h"
+#include "message_ids.h"
 #include "player.h"
+#include "scalar_types.h"
 #include "scene_event_steps.h"
 #include "stage_tables.h"
 #include "state_tables.h"
-#include "callbacks.h"
-#include "area_camera.h"
-#include "map_render_settings.h"
-#include "message_ids.h"
-#include "scalar_types.h"
 
 void UpdateDropship_FlutterHangar(Actor *self);
 void RunDoorScene0(EventScene *scene);

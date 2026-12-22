@@ -1,16 +1,16 @@
-#include "background_layer_data.h"
 #include "area_transition.h"
-#include "game_functions.h"
-#include "game_globals.h"
-#include "stage_3a.h"
+#include "background_layer_data.h"
 #include "entity_spawn.h"
 #include "flag_names.h"
+#include "game_functions.h"
+#include "game_globals.h"
 #include "message_data.h"
 #include "scalar_types.h"
-#include "state_tables.h"
 #include "scene_data.h"
-#include "stage_39.h"
 #include "sound_names.h"
+#include "stage_39.h"
+#include "stage_3a.h"
+#include "state_tables.h"
 
 /* 0x800E7574 */
 void UpdateStage3A(void)
@@ -45,8 +45,8 @@ void SetupStage3A(void)
     g_cellZones = 0;
     ResetSpawners(0);
     g_stageEventScenes = g_stage3AEmptyEventScenes;
-    g_stageVoiceClips = g_stage3AStageVoiceClipList;
-    g_stageVoiceClipsHigh = g_stage3AEmptyVoiceClipsHigh;
+    g_stageVoiceClips = g_stageVoiceClipList;
+    g_stageVoiceClipsHigh = g_emptyVoiceClipsHigh;
     SetupStageAudio(MUSIC_NONE, 0);
 }
 

@@ -1,25 +1,25 @@
 #include "angles.h"
 #include "effect_functions.h"
+#include "effect_sprite.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_variant_dispatch.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
+#include "map_piece.h"
+#include "models_misc.h"
+#include "player.h"
 #include "player_record.h"
 #include "random.h"
 #include "scalar_types.h"
-#include "state_tables.h"
-#include "entity_variant_dispatch.h"
-#include "effect_sprite.h"
-#include "player.h"
 #include "stage_sparks.h"
+#include "state_tables.h"
 #include "struct_copies.h"
-#include "entity_allocators.h"
-#include "models_misc.h"
-#include "map_piece.h"
 
 /* 0x800F293C */
 void SpawnExplosionClusterSet0(SmallEntity *source)
@@ -626,12 +626,4 @@ void UpdateCrumbleDust_MandaRuinsB(SmallEntity *self)
     } else {
         RemoveSmallEntity(self);
     }
-}
-
-extern SmallEntityFunc g_kimotomaCavernsCrumbleDustVariants[];
-
-/* 0x800FB0C4 */
-void KimotomaCaverns_UpdateCrumbleDust(SmallEntity *self)
-{
-    ENTITY_HANDLER(self, g_kimotomaCavernsCrumbleDustVariants, variant)(self);
 }

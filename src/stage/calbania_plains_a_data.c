@@ -1,22 +1,20 @@
-#include "calbania_plains_stage.h"
-#include "entity_pool_updates.h"
-#include "sky_effects.h"
-#include "staff_roll_steps.h"
-#include "state_tables.h"
-#include "calinca_tundra_stage.h"
-#include "stage_tables.h"
+#include "area_camera.h"
 #include "area_door.h"
 #include "background_layer_data.h"
+#include "calbania_plains_stage.h"
+#include "calinca_tundra_stage.h"
+#include "entity_pool_updates.h"
 #include "entity_spawn.h"
-#include "scalar_types.h"
-#include "player.h"
-#include "area_camera.h"
 #include "map_render_settings.h"
 #include "message_ids.h"
+#include "player.h"
+#include "scalar_types.h"
+#include "sky_effects.h"
+#include "staff_roll_steps.h"
 #include "stage_data.h"
+#include "stage_tables.h"
+#include "state_tables.h"
 
-void Rainbow_Init(SmallEntity *self);
-void Rainbow_Draw(SmallEntity *self);
 void UpdateJuraid(Actor *self);
 void UpdatePig(Actor *self);
 void UpdateAppoAndDah_CalbaniaPlains(Actor *self);
@@ -25,12 +23,6 @@ void UpdateGroundDebris(Unit *state);
 void UpdateAttachedGlow(Unit *state);
 void UpdateCalbaniaPlainsASpawner(SmallEntity *self);
 void RunEventScene13(EventScene *scene);
-
-/* 0x800EF80C */
-SmallEntityFunc g_rainbowStates[] = {
-    Rainbow_Init,
-    Rainbow_Draw,
-};
 
 /* 0x800F0414 */
 ActorFunc g_calbaniaPlainsAJuraidSubtypes[] = {
@@ -65,17 +57,6 @@ SmallEntityFunc g_calbaniaPlainsASmallTypes[] = {
 /* 0x800F0804 */
 EventSceneStepFunc g_calbaniaPlainsAEventScenes[] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, RunEventScene13,
-};
-
-void DrillBonBattleSetup_SetupWaveFight(SmallEntity *self);
-void KeepSixActorsSpawned(SmallEntity *spawner);
-void DespawnSmallEntity(SmallEntity *self);
-
-/* JP 0x8007151C; US 0x8007128C in the main program */
-SmallEntityFunc g_drillBonBattleSetupStates[] = {
-    DrillBonBattleSetup_SetupWaveFight,
-    KeepSixActorsSpawned,
-    DespawnSmallEntity,
 };
 
 void CalbaniaPlainsASpawner_SpawnTwinsAndJuraids(SmallEntity *self);

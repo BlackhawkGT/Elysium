@@ -1,5 +1,6 @@
-#include "background_layer_data.h"
+#include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
 #include "cavern_stages.h"
 #include "entity.h"
@@ -8,17 +9,16 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
+#include "map_render_settings.h"
+#include "message_ids.h"
 #include "miitan_callbacks.h"
 #include "player.h"
+#include "scalar_types.h"
+#include "scene_script.h"
 #include "stage_functions.h"
 #include "stage_tables.h"
 #include "state_tables.h"
 #include "treasure_chest_contents.h"
-#include "area_camera.h"
-#include "map_render_settings.h"
-#include "message_ids.h"
-#include "scalar_types.h"
-#include "scene_script.h"
 
 void UpdateGolbesh(Actor *self);
 void UpdateFingerii(Actor *self);
@@ -178,17 +178,6 @@ StageAreaUpdate g_guildRuinsLayout3AreaUpdates[] = {
     GuildRuins_KeepDoorsUnlocked3, UpdateGuildRuinsArea4,        GuildRuins_KeepDoorsUnlocked4,
     UpdateGuildRuinsArea6,         UpdateGuildRuinsArea7,        GuildRuins_UnlockAllDoors,
 };
-
-extern ActorFunc g_guildRuinsGolbeshSubtypes[];
-extern ActorFunc g_guildRuinsFingeriiSubtypes[];
-extern ActorFunc g_guildRuinsTreasureChestSubtypes[];
-extern ActorFunc g_guildRuinsKuruguruSubtypes[];
-extern ActorFunc g_guildRuinsMirumijeeSubtypes[];
-extern ActorFunc g_guildRuinsMirocSubtypes[];
-extern ModelFunc g_guildRuinsRisingSmokeSubtypes[];
-extern ModelFunc g_guildRuinsMiitanSubtypes[];
-extern ModelFunc g_guildRuinsRuinsElevatorSubtypes[];
-extern ModelFunc g_guildRuinsModelType45Subtypes[];
 
 /* 0x801006C0 */
 /* Unused actor type 0 has one null subtype. */
@@ -875,7 +864,7 @@ SmallEntityFunc g_guildRuinsSmallTypes[] = {
     0,
 };
 
-extern const TreasureChestContents g_treasureChestContents0[];
+extern TreasureChestContents g_treasureChestContents0[];
 
 /* 0x8010245C */
 extern const TreasureChestContents *g_treasureChestContents[1];
@@ -1128,7 +1117,7 @@ AreaSignal g_guildRuinsAreaSignals[4] = {
 };
 
 /* 0x801021FC */
-extern const TreasureChestContents g_treasureChestContents0[76];
+extern TreasureChestContents g_treasureChestContents0[76];
 
 /* 0x801024DC */
 extern uint8_t g_mimicWakeSteps[8];

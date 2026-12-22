@@ -1,12 +1,19 @@
-#include "background_layer_data.h"
 #include "angles.h"
 #include "area_transition.h"
 #include "audio_functions.h"
+#include "audio_reverb.h"
+#include "background_layer_data.h"
+#include "callbacks.h"
+#include "callbacks_entity.h"
+#include "cavern_stages.h"
+#include "common_map.h"
 #include "controller.h"
 #include "dialogue_event.h"
 #include "effect_sprite.h"
+#include "effects_small.h"
 #include "entity.h"
 #include "entity_spawn.h"
+#include "entity_variant_dispatch.h"
 #include "event_scene.h"
 #include "event_scene_views.h"
 #include "fixed_point.h"
@@ -17,6 +24,8 @@
 #include "gameplay_state.h"
 #include "item_ids.h"
 #include "items.h"
+#include "main_resource_bits.h"
+#include "manda_ruins_stage.h"
 #include "map_piece.h"
 #include "menu_functions.h"
 #include "player.h"
@@ -24,9 +33,12 @@
 #include "player_position_words.h"
 #include "player_struct.h"
 #include "player_views.h"
+#include "random.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "sound_names.h"
+#include "stage_55.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
@@ -35,17 +47,6 @@
 #include "units.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "audio_reverb.h"
-#include "callbacks.h"
-#include "callbacks_entity.h"
-#include "cavern_stages.h"
-#include "effects_small.h"
-#include "random.h"
-#include "stage_55.h"
-#include "manda_ruins_stage.h"
-#include "sound_names.h"
-#include "common_map.h"
-#include "main_resource_bits.h"
 #include "background_layer_sources.h"
 #include "entity_descriptor_creation.h"
 
@@ -287,4 +288,20 @@ void EnterKimotomaCavernsArea(int mode)
     g_areaZones = 0;
     g_areaDoors = g_kimotomaCavernsAreaDoors[g_gameplayState.location.bytes.area];
     SelectSpecialWeaponMode(1);
+}
+
+/* 0x800E7488 */
+void UpdateKimotomaCaverns(void)
+{
+    g_kimotomaCavernsAreaUpdates[g_currentArea](&g_stageEventState);
+    g_ticksPerFrame = UnderwaterFrameTicks(); /* PSP options */
+    g_playerUnderwater = 1;
+}
+
+extern SmallEntityFunc g_kimotomaCavernsSpawnerVariants[];
+
+/* 0x800FB0C4 */
+void KimotomaCaverns_RunSpawnerKind(SmallEntity *self)
+{
+    ENTITY_HANDLER(self, g_kimotomaCavernsSpawnerVariants, variant)(self);
 }

@@ -1,57 +1,70 @@
 #include "angles.h"
+#include "area_camera.h"
+#include "area_transition.h"
+#include "background_layer_sources.h"
+#include "background_layers.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
 #include "camera.h"
 #include "controller.h"
+#include "drache_ships.h"
 #include "effect_sprite.h"
+#include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_descriptor_creation.h"
 #include "entity_spawn.h"
+#include "entity_variant_dispatch.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "hit_sphere.h"
+#include "hit_spheres.h"
 #include "item_ids.h"
 #include "items.h"
 #include "kimotoma_e_placement.h"
-#include "main_disc.h"
-#include "map_piece.h"
-#include "menu_functions.h"
-#include "message_functions.h"
-#include "player.h"
-#include "player_functions.h"
-#include "player_views.h"
-#include "render_functions.h"
-#include "scalar_types.h"
-#include "scene_data.h"
-#include "scene_functions.h"
-#include "stage_data.h"
-#include "stage_event_state.h"
-#include "stage_functions.h"
-#include "state_tables.h"
-#include "units.h"
-#include "weapon_functions.h"
-#include "world_functions.h"
-#include "world_units.h"
-#include "area_camera.h"
-#include "area_transition.h"
-#include "background_layer_sources.h"
-#include "background_layers.h"
-#include "entity_descriptor_creation.h"
 #include "kimotoma_e_stage.h"
-#include "kimotoma_stage_loading.h"
-#include "map_cell_grid.h"
-#include "scene_event_runners.h"
-#include "stage_loading.h"
-#include "trigger_spawner.h"
-#include "player_struct.h"
 #include "kimotoma_e_stage_flags.h"
-#include "sound_names.h"
+#include "kimotoma_stage_loading.h"
+#include "long_vector_views.h"
+#include "main_disc.h"
 #include "main_resource_bits.h"
 #include "main_resource_update_values.h"
 #include "main_resource_updates.h"
+#include "map_cell_grid.h"
+#include "map_piece.h"
+#include "menu_data.h"
+#include "menu_functions.h"
+#include "message_functions.h"
+#include "minimap_runtime_state.h"
+#include "player.h"
+#include "player_functions.h"
+#include "player_position_words.h"
+#include "player_struct.h"
+#include "player_views.h"
+#include "random.h"
+#include "render_functions.h"
+#include "scalar_types.h"
+#include "scene_data.h"
+#include "scene_event_runners.h"
+#include "scene_functions.h"
+#include "sera.h"
 #include "shop_scene_steps.h"
+#include "sound_names.h"
+#include "stage_data.h"
+#include "stage_event_state.h"
+#include "stage_functions.h"
+#include "stage_loading.h"
+#include "state_tables.h"
+#include "trigger_spawner.h"
+#include "units.h"
+#include "weapon_functions.h"
+#include "weapon_shot_hit_spheres.h"
+#include "world_functions.h"
+#include "world_units.h"
 
 /* 0x800F85BC */
 void InitializeKimotomaESpawner(SmallEntity *self)
@@ -91,38 +104,6 @@ void SetKimotomaEMapPieces(void)
     SetMapPieceState(g_mapCells[g_mapCellCountX * (62 - g_mapCellMinZ) + (61 - g_mapCellMinX)].attribute, 1);
     SetMapPieceState(g_mapCells[g_mapCellCountX * (66 - g_mapCellMinZ) + (59 - g_mapCellMinX)].attribute, 1);
     SetMapPieceState(g_mapCells[g_mapCellCountX * (66 - g_mapCellMinZ) + (61 - g_mapCellMinX)].attribute, 1);
-}
-
-/* 0x800E7DDC */
-void UpdateKimotomaE_Area1(StageEventState *state)
-{
-    int flagSet;
-    switch (state->step) {
-        case 0:
-            ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
-            SpawnStageEntities(g_kimotomaEArea1Crowd, 6);
-            SetGameFlag(0x5ce);
-            flagSet = IsGameFlagSet(0x59e);
-            if (flagSet == 0) {
-                SpawnStageEntities(g_kimotomaEArea1Crowd + 6, 1);
-                SpawnStageEntities(g_kimotomaEArea1Crowd + 7, 2);
-            }
-            FadeAudioChannelsToLevel(4, 546, 0, 0);
-            state->step++;
-            /* fall through */
-        case 1:
-            flagSet = IsGameFlagSet(ITEM_FLAG_BASE + ITEM_RED_BONNE_KEY);
-            if (flagSet != 0) {
-                SetGameFlag(0x59e);
-                SetGameFlag(0x5d0);
-                SetGameFlag(0x5d1);
-            }
-            break;
-    }
-    flagSet = IsGameFlagSet(FLAG_SHOP_REQUESTED);
-    if (flagSet != 0) {
-        SetupEventScene(EVENT_SCENE_SHOP);
-    }
 }
 
 /* 0x800E733C */
@@ -208,6 +189,69 @@ void KimotomaE_MarkCellsForSetFlags(void)
         previousCount = i;
         i--;
     } while (previousCount != 0);
+}
+
+/* 0x800F8A58 */
+void KimotomaE_SpawnGroundShockwaveAndOpenCell(SmallEntity *entity)
+{
+    short x = (entity->position.x & ~0x1FF) + 256, z = (entity->position.z & ~0x1FF) + 256;
+    Model *model = CreateStageModel();
+    if (model) {
+        SceneObject *object;
+        model->flags = ENTITY_ACTIVE;
+        model->type = 0x11;
+        model->variant = 0;
+        model->spawnFlags |= 6;
+        model->position.components.x.parts.units = entity->position.x;
+        model->position.components.y.parts.units = entity->position.y;
+        model->position.components.z.parts.units = entity->position.z;
+        model->spawn.values.spawnValue = 0x100;
+        *(signed char *)&model->spawn.settings.spawnSetting3 = -0x80;
+        model->spawn.settings.spawnSetting4 = 8;
+        object = CreateStageObject();
+        if (object) {
+            object->flags = ENTITY_ACTIVE;
+            object->type = 3;
+            object->variant = 8;
+            object->spawn.settings.spawnSetting = 1;
+            object->spawn.settings.spawnSetting2 = 0;
+            object->spawnFlags |= 2;
+            object->position = model->position;
+        }
+        MarkOpenMapCell(x, z);
+    }
+}
+
+/* 0x800E7DDC */
+void UpdateKimotomaE_Area1(StageEventState *state)
+{
+    int flagSet;
+    switch (state->step) {
+        case 0:
+            ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
+            SpawnStageEntities(g_kimotomaEArea1Crowd, 6);
+            SetGameFlag(0x5ce);
+            flagSet = IsGameFlagSet(0x59e);
+            if (flagSet == 0) {
+                SpawnStageEntities(g_kimotomaEArea1Crowd + 6, 1);
+                SpawnStageEntities(g_kimotomaEArea1Crowd + 7, 2);
+            }
+            FadeAudioChannelsToLevel(4, 546, 0, 0);
+            state->step++;
+            /* fall through */
+        case 1:
+            flagSet = IsGameFlagSet(ITEM_FLAG_BASE + ITEM_RED_BONNE_KEY);
+            if (flagSet != 0) {
+                SetGameFlag(0x59e);
+                SetGameFlag(0x5d0);
+                SetGameFlag(0x5d1);
+            }
+            break;
+    }
+    flagSet = IsGameFlagSet(FLAG_SHOP_REQUESTED);
+    if (flagSet != 0) {
+        SetupEventScene(EVENT_SCENE_SHOP);
+    }
 }
 
 /* 0x800E76B4 */
@@ -328,4 +372,127 @@ void UpdateKimotomaE_Area0(StageEventState *state)
     if (result != 0) {
         CopyKimotomaEStageFlags();
     }
+}
+
+/* 0x800F8764 */
+void KimotomaE_SpawnGlowWallAt(int16_t *position, unsigned value)
+{
+    Model *model = CreateStageModel();
+    if (model) {
+        model->flags = ENTITY_ACTIVE;
+        model->type = 0x1c;
+        model->subtype = 0;
+        model->variant = 0;
+        model->spawnFlags |= SPAWN_LATE_UPDATE;
+        model->position.components.x.parts.units = position[0];
+        model->position.components.y.parts.units = position[1];
+        model->position.components.z.parts.units = position[2];
+        model->rotation.heading = ANGLE_270;
+        model->spawn.values.spawnValue = value;
+    }
+}
+
+/* 0x800F86CC */
+void KimotomaE_RunSpawnerKind_SpawnGlowWallsInTurn(SmallEntity *spawner)
+{
+    int16_t *timer = &SMALL_SPAWNER_DATA(spawner)->extra.shortTimer;
+    if (!spawner->step) {
+        ++spawner->step;
+        *timer = 120;
+    }
+    switch (*timer) {
+        case 120:
+            KimotomaE_SpawnGlowWallAt(g_kimotomaEGlowWallFirstSpot, 30);
+            break;
+        case 60:
+            KimotomaE_SpawnGlowWallAt(g_kimotomaEGlowWallSecondSpot, 30);
+            break;
+    }
+    --*timer;
+    if (!*timer)
+        spawner->step = 0;
+}
+
+/* 0x800F87EC */
+void KimotomaE_RunSpawnerKind_OpenCellWhenSteppedOnOrHit(SmallEntity *spawner)
+{
+    uint16_t spawnX;
+    Model *model;
+    int cellZ;
+    int cellX;
+    int playerCellX;
+    int playerCellZ;
+    HitSphere *hitSphere;
+    uint32_t id;
+    uint32_t remaining;
+    uint32_t previousCount;
+    Player *player = &g_player;
+    playerCellX = player->position.components.x.parts.units >> 9;
+    playerCellZ = player->position.components.z.parts.units >> 9;
+    cellX = spawner->position.x >> 9;
+    cellZ = spawner->position.z >> 9;
+    if (KIMOTOMA_E_CELL_SPAWNER_DATA(spawner)->modelSpawned == 0) {
+        if (playerCellX - cellX + 1U <= 2 && playerCellZ - cellZ + 1U <= 2 &&
+            (model = CreateStageModel(), model != 0)) {
+            model->flags = ENTITY_ACTIVE;
+            model->type = 0xf;
+            model->variant = 0;
+            model->spawnFlags |= 2;
+            spawnX = spawner->position.x;
+            model->position.components.x.parts.units = spawnX;
+            model->position.components.y.parts.units = 0;
+            model->position.components.z.parts.units = spawner->position.z;
+            model->spawn.owner = (EntityBody *)spawner;
+            KIMOTOMA_E_CELL_SPAWNER_DATA(spawner)->modelSpawned = 1;
+        }
+    } else if (playerCellX - cellX + 1U > 2 || playerCellZ - cellZ + 1U > 2) {
+        KIMOTOMA_E_CELL_SPAWNER_DATA(spawner)->modelSpawned = 0;
+    }
+    if (playerCellX == cellX && playerCellZ == cellZ && *(signed char *)&player->airborne == 0 &&
+        player->position.components.y.parts.units > spawner->position.y - 16) {
+        KimotomaE_SpawnGroundShockwaveAndOpenCell(spawner);
+        RemoveSmallEntity(spawner);
+        return;
+    }
+    remaining = g_hitSphereCount;
+    hitSphere = g_hitSpheres;
+    for (;;) {
+        previousCount = remaining;
+        remaining--;
+        if (previousCount == 0)
+            break;
+        id = hitSphere->id;
+        if ((id & HIT_CLASS_MASK) == HIT_CLASS_ENEMY ||
+            ((id & HIT_CLASS_MASK) == HIT_CLASS_PLAYER_ATTACK && (hitSphere->attack & HIT_HEAVY) != 0)) {
+            int hitX = hitSphere->x >> 9;
+            int hitZ = hitSphere->z >> 9;
+            int hitY = hitSphere->y;
+            if (hitX == cellX && hitZ == cellZ && hitY + (hitSphere->shape & 0x1ff) * 4 >= spawner->position.y) {
+                HitRecord *hit;
+                KimotomaE_SpawnGroundShockwaveAndOpenCell(spawner);
+                /* The sphere ID's low 19 bits hold the word address of its HitRecord. */
+                hit = (HitRecord *)((uintptr_t)HitRecordAt(id & 0x7ffff));
+                hit->flags |= HIT_BODY;
+                RemoveSmallEntity(spawner);
+                return;
+            }
+        }
+        hitSphere++;
+    }
+}
+
+extern SmallEntityFunc g_kimotomaESpawnerStates[];
+
+/* 0x800F8580 */
+void UpdateKimotomaESpawner(SmallEntity *self)
+{
+    g_kimotomaESpawnerStates[self->state](self);
+}
+
+extern SmallEntityFunc g_kimotomaESpawnerVariants[];
+
+/* 0x800F8690 */
+void KimotomaE_RunSpawnerKind(SmallEntity *self)
+{
+    ENTITY_HANDLER(self, g_kimotomaESpawnerVariants, variant)(self);
 }

@@ -1,29 +1,47 @@
+#include "angles.h"
+#include "camera.h"
+#include "controller.h"
+#include "effect_sprite.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_spawn.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
-#include "game_functions.h"
-#include "scalar_types.h"
-#include "game_globals.h"
-#include "main_disc.h"
-#include "player_struct.h"
-#include "player_views.h"
-#include "saul_kada_ruins_scene_steps.h"
-#include "event_scene_views.h"
-#include "scene_functions.h"
-#include "scene_script.h"
-#include "camera.h"
-#include "map_piece.h"
-#include "scene_data.h"
-#include "sound_names.h"
 #include "game_bin_functions.h"
+#include "game_functions.h"
+#include "game_globals.h"
+#include "game_macros.h"
 #include "game_player_animation.h"
 #include "game_player_status.h"
+#include "item_ids.h"
+#include "items.h"
+#include "main_disc.h"
 #include "main_resource_updates.h"
 #include "main_state_words.h"
 #include "main_video_task.h"
+#include "map_piece.h"
+#include "menu_functions.h"
 #include "message_functions.h"
-
+#include "player.h"
+#include "player_functions.h"
+#include "player_struct.h"
+#include "player_views.h"
+#include "position_spot.h"
+#include "render_functions.h"
+#include "saul_kada_ruins_scene_steps.h"
+#include "scalar_types.h"
+#include "scene_data.h"
+#include "scene_functions.h"
+#include "scene_script.h"
+#include "sound_names.h"
+#include "stage_data.h"
+#include "stage_event_state.h"
+#include "stage_functions.h"
+#include "state_tables.h"
+#include "units.h"
+#include "world_units.h"
 
 /* 0x800FD8FC */
 void SaulKadaRuinsEvent41_PlayerSpeaksBriefly(EventScene *scene)
@@ -155,6 +173,16 @@ void SaulKadaRuinsEvent41_StartAndSpawnStalactites(EventScene *scene)
     }
 }
 
+/* 0x800FD870 */
+void SaulKadaRuinsEvent41_DoNothing(void *unused)
+{
+}
+
+/* 0x800FD8F4 */
+void SaulKadaRuinsEvent41_DoNothing2(void *unused)
+{
+}
+
 /* 0x80101894 */
 SceneWord g_saulKadaRuinsEvent41CameraScript[81] = {
     SCENE_AT_FRAME(0),
@@ -250,5 +278,70 @@ void SaulKadaRuinsEvent41_RespawnEntitiesAndFinish(EventScene *scene)
             PlaySoundAlways(MUSIC_SAUL_KADA_RUINS);
             FinishEventScene();
             return;
+    }
+}
+
+/* 0x800FD968 */
+void SaulKadaRuinsEvent41_MovePlayerAside(EventScene *scene)
+{
+    Player *player = &g_player;
+    if (scene->phase == 0) {
+        FIObjectPlaced(&g_player); /* frame interpolation */
+        player->position.components.x.value = 0xfa800000;
+        player->rotation.heading = 3072;
+        scene->phase++;
+    }
+    if (scene->cueTime == 150) {
+        AdvanceEventSceneCue(1);
+        scene->phase = 0;
+    }
+}
+
+/* 0x800FD878 */
+void SaulKadaRuinsEvent41_PlacePlayer(EventScene *scene)
+{
+    Player *player = &g_player;
+    if (scene->phase == 0) {
+        FIObjectPlaced(&g_player); /* frame interpolation */
+        player->position.components.x.value = 0xfb000000;
+        player->position.components.y.value = 0;
+        player->position.components.z.value = 0x3600000;
+        player->rotation.heading = 3712;
+        scene->phase++;
+    }
+    if (scene->cueTime == 245) {
+        AdvanceEventSceneCue(1);
+        scene->phase = 0;
+    }
+}
+
+/* 0x800FD6E8 */
+void SaulKadaRuinsEvent41_SetMapPiecesAndStartEffect(EventScene *scene)
+{
+    if (scene->cueTime == 1) {
+        SetMapPieceState(g_mapCells[g_mapCellCountX * (60 - g_mapCellMinZ) + (61 - g_mapCellMinX)].attribute, 1);
+        SetMapPieceState(g_mapCells[g_mapCellCountX * (60 - g_mapCellMinZ) + (61 - g_mapCellMinX)].attribute, 1);
+        SetMapPieceState(g_mapCells[g_mapCellCountX * (61 - g_mapCellMinZ) + (62 - g_mapCellMinX)].attribute, 1);
+        SetMapPieceState(g_mapCells[g_mapCellCountX * (61 - g_mapCellMinZ) + (62 - g_mapCellMinX)].attribute, 1);
+        scene->entitiesData.headers[2]->state = 2;
+    }
+}
+
+/* 0x800FDAB8 */
+void SaulKadaRuinsEvent41_SpawnSmoke(PositionSpot *position)
+{
+    Model *model;
+    model = CreateStageModel();
+    if (model != 0) {
+        model->flags = ENTITY_ACTIVE;
+        model->spawnFlags |= 2;
+        model->type = 3;
+        model->variant = 0xf;
+        model->position.components.x.parts.units = position->x;
+        model->position.components.y.parts.units = position->y;
+        model->position.components.z.parts.units = position->z;
+        model->spawn.settings.spawnSetting = 0;
+        model->spawn.settings.spawnSetting2 = 0;
+        model->spawn.values.spawnValue2 = 0x46;
     }
 }

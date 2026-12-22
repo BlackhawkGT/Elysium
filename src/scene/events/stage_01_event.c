@@ -1,42 +1,49 @@
-#include "frame_counter.h"
-#include "message_ids.h"
-#include "ps1_libgte.h"
-#include "game_bin_gameplay.h"
-
-#include "ps1_libgpu.h"
+#include "area_transition.h"
+#include "controller.h"
 #include "entity.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
+#include "game_bin_gameplay.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "item_ids.h"
+#include "items.h"
+#include "libgpu.h"
 #include "long_vector_views.h"
+#include "main_disc.h"
+#include "math_macros.h"
 #include "menu_data.h"
+#include "message_functions.h"
+#include "message_ids.h"
 #include "minimap_runtime_state.h"
+#include "minimap_tiles.h"
 #include "packet_tags.h"
 #include "player.h"
+#include "player_struct.h"
+#include "render_functions.h"
 #include "scalar_types.h"
+#include "scene_event_control.h"
+#include "scene_functions.h"
+#include "ps1_libgpu.h"
+#include "ps1_libgte.h"
 #include "state_tables.h"
 #include "townsperson.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_map.h"
-#include "world_map_views.h"
-#include "world_map_positions.h"
-#include "controller.h"
-#include "scene_event_control.h"
-#include "message_functions.h"
 #include "world_map_departure.h"
-#include "world_map_work_view.h"
-#include "render_functions.h"
+#include "world_map_events.h"
 #include "world_map_locations.h"
 #include "world_map_marker_data.h"
-#include "minimap_tiles.h"
-#include "items.h"
-#include "world_map_events.h"
+#include "world_map_positions.h"
+#include "world_map_selection.h"
 #include "world_map_setup.h"
+#include "world_map_views.h"
+#include "world_map_work_view.h"
 
 /* 0x800E7AE4 */
 void Stage01Event_StartWorldMap(EventScene *scene)
@@ -456,6 +463,218 @@ void Stage01_DrawMarkers(EventScene *scene)
     *packet = PACKET_TAG(PACKET_AT(*orderingTable), 4);
     packet += 5;
     *orderingTable = PACKET_ADDRESS(g_nextPacket);
+    g_nextPacket = packet;
+    EndFIWorldMap(); /* frame interpolation */
+}
+
+/* 0x800E7F80 */
+void Stage01Event_ChangeAreaAndFinish(EventScene *scene)
+{
+    WorldMapDeparture *data = WORLD_MAP_DEPARTURE(scene);
+    AreaTransition *transition = &g_areaTransition;
+    switch (scene->phase) {
+        case 0:
+            ControlEntityPools(POOLS_ALL_BUT_PLAYER, POOLS_REMOVE);
+            ResetAllMessageBoxes(0);
+            scene->phase++;
+        case 1:
+            scene->phase = 2;
+            transition->state = 2;
+            transition->placement = 0;
+            transition->doorId = 0;
+            transition->doorParam = 0;
+            transition->stage = data->stage;
+            transition->area = data->area;
+            transition->posX = data->posX;
+            transition->posY = data->posY;
+            transition->posZ = data->posZ;
+            transition->angle = data->angle;
+            transition->fadeIn = 0xff;
+            transition->fadeOut = data->map.leaveFade;
+            break;
+        case 2:
+            if (transition->state != 0) {
+                return;
+            }
+            g_player.flags |= ENTITY_ACTIVE | ENTITY_VISIBLE;
+            /* -1 clears the pending voice clip seek. */
+            SetPendingVoiceClipSeek(-1);
+            FinishEventScene();
+            return;
+    }
+}
+
+/* 0x800E85AC */
+int Stage01_FindCursorTarget(EventScene *scene)
+{
+    WorldMapLocation **locations;
+    WorldMapLocation *location;
+    int i = 0;
+    int dx;
+    int dy;
+    int locationIndex;
+    WorldMapPosition *cursor;
+    WorldMapDeparture *departure;
+    departure = WORLD_MAP_DEPARTURE(scene);
+    cursor = &WORLD_MAP_POSITIONS(scene)->cursor;
+    locationIndex = -1;
+    locations = g_worldMapLocations[departure->map.locationSet];
+    for (; (location = locations[i]) != 0; i++) {
+        int cursorY;
+        int locationY;
+        dx = ABS(cursor->x + cursor->shiftX - location->mapX);
+        cursorY = -cursor->z + cursor->shiftY;
+        locationY = -location->mapY;
+        dy = ABS(cursorY - locationY);
+        if (i == 2) {
+            if (dx <= 51 && dy <= 27) {
+                locationIndex = 2;
+                break;
+            }
+        } else if (dx <= 16 && dy <= 12) {
+            locationIndex = i;
+            break;
+        }
+    }
+    if (locationIndex == -1) {
+        return 0;
+    }
+    departure->location = locationIndex;
+    departure->flags |= 1;
+    departure->stage = location->stage;
+    departure->area = location->area;
+    departure->posX = location->arrivalX;
+    departure->posY = location->arrivalY;
+    departure->posZ = location->arrivalZ;
+    *(uint16_t *)&departure->angle = location->arrivalHeading;
+    if ((g_controller0Pressed & (PAD_START | CONFIRM_BUTTON)) != 0 && departure->map.inputReady == 1) {
+        g_worldMapDestinationRules[departure->location](scene);
+        return 1;
+    }
+    return 0;
+}
+
+/* 0x800E7E28 */
+void Stage01Event_PickDestination(EventScene *scene)
+{
+    EntityBody *cursor;
+    uint8_t *mapFlags = scene->actorTimeData.data.bytes;
+    WorldMapDeparture *data = (WorldMapDeparture *)mapFlags;
+    *mapFlags &= 0xfc;
+    switch (scene->phase) {
+        case 0:
+            MoveCursorWithAnalogStick(scene);
+            if (*mapFlags & WORLD_MAP_DEPARTURE_LINKED_ICON) {
+                Stage01_SyncLinkedEntityXZ(scene);
+            }
+            Stage01_KeepTargetInView(scene);
+            if (*mapFlags & WORLD_MAP_DEPARTURE_LINKED_ICON) {
+                Stage01_PushCursorOffLinkedIcon(scene);
+            }
+            Stage01_KeepTargetInView(scene);
+            if (Stage01_FindCursorTarget(scene) != 0) {
+                cursor = WORLD_MAP(scene)->cursor;
+                cursor->subPhase = (*mapFlags & 2) != 0 ? 3 : 2;
+                data->map.hintHidden = 1;
+                scene->phase++;
+            }
+            break;
+        case 1:
+            cursor = WORLD_MAP(scene)->cursor;
+            if (cursor->subPhase == 3) {
+                if (GetMessageBoxStatus(1) == 0 && g_drawBufferIndex != 0) {
+                    StartScreenFade(FADE_DIM_TO_BLACK, 0);
+                    EVENT_START_STEP(scene, 2);
+                }
+            }
+            break;
+    }
+    Stage01_UpdateMessageBox(scene);
+    Stage01_DrawMarkers(scene);
+    Stage01_DrawBackgroundTiles(scene);
+    AdvanceEventSceneTimeline();
+}
+
+/* 0x800E8254 */
+void Stage01_PushCursorOffLinkedIcon(EventScene *scene)
+{
+    int distance;
+    int dx;
+    int dy;
+    EntityBody *cursor;
+    WorldMapPosition *cursorPos = &WORLD_MAP_POSITIONS(scene)->cursor;
+    WorldMapPosition *linkedPos = &WORLD_MAP_POSITIONS(scene)->linked;
+    /* Pushes the cursor out of the box around the linked icon. */
+    distance = cursorPos->x - linkedPos->x;
+    if (distance >= 0) {
+        dx = 43 - distance;
+    } else {
+        dx = 43 - (linkedPos->x - cursorPos->x);
+    }
+    distance = cursorPos->z - linkedPos->z;
+    if (distance >= 0) {
+        dy = 19 - distance;
+    } else {
+        dy = 19 - (linkedPos->z - cursorPos->z);
+    }
+    if (dx < 0 || dy < 0) {
+        return;
+    }
+    if (dx < dy) {
+        if (cursorPos->previousX < linkedPos->x) {
+            cursorPos->x -= dx;
+        } else {
+            cursorPos->x += dx;
+        }
+        cursorPos->previousX = cursorPos->x;
+    } else {
+        if (cursorPos->previousZ < linkedPos->z) {
+            cursorPos->z -= dy;
+        } else {
+            cursorPos->z += dy;
+        }
+        cursorPos->previousZ = cursorPos->z;
+    }
+    cursor = WORLD_MAP(scene)->cursor;
+    cursor->position.components.x.parts.units = cursorPos->x;
+    cursor->position.components.z.parts.units = cursorPos->z;
+}
+
+/* 0x800E8D50 */
+void Stage01_DrawBackgroundTiles(EventScene *scene)
+{
+    uint32_t *orderingTable;
+    uint32_t *packet;
+    int i;
+    int j;
+    WorldMapSetupData *setup = WORLD_MAP_SETUP(scene);
+    orderingTable = g_orderingTable + SceneDepths() - 1; /* farther view */
+    BeginFIWorldMap(&setup->cursor.initialX, setup->cursor.initialX, setup->cursor.initialZ); /* frame interpolation */
+    packet = g_nextPacket;
+    for (i = 0; i < 4; i++) {
+        SetDrawMode((DR_MODE *)packet, 1, 1, (i * 2 + 0x15) | 0x80, 0);
+        *packet = PACKET_TAG(packet + 3, 2);
+        packet += 3;
+        g_mapOriginX = (!(i & 1) ? -96 : 160) - setup->cursor.initialX;
+        g_mapOriginY = setup->cursor.initialZ - (i > 1 ? 0 : 256) + 120;
+        g_mapSpriteTexture.components.clut = (i + 0x1f0) << 6;
+        for (j = 0; j < 16; j++) {
+            g_mapSpriteTexture.components.u = (j & 3) << 6;
+            g_mapSpriteV = (j & 0xc) << 4;
+            g_mapSpriteX = g_mapOriginX + g_mapSpriteTexture.components.u;
+            g_mapSpriteY = g_mapOriginY + g_mapSpriteV;
+            GPU_PACKET_FIELD(packet, TileSpritePacket, color) = 0x64808080;
+            GPU_PACKET_FIELD(packet, TileSpritePacket, wh) = 0x400040;
+            GPU_PACKET_FIELD(packet, TileSpritePacket, uv) = g_mapSpriteTexture.word;
+            GPU_PACKET_FIELD(packet, TileSpritePacket, xy) = g_mapSpritePositionWord;
+            *packet = PACKET_TAG(packet + 5, 4);
+            packet += 5;
+        }
+    }
+    packet -= 5;
+    *packet = PACKET_TAG(PACKET_AT(*orderingTable & 0xffffff), 4);
+    *orderingTable = PACKET_ADDRESS(g_nextPacket);
+    packet += 5;
     g_nextPacket = packet;
     EndFIWorldMap(); /* frame interpolation */
 }

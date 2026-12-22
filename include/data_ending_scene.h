@@ -5,7 +5,7 @@
 #include "face_animation.h"
 #include "state_tables.h"
 
-extern ActorDataFunc g_dataEndingStates[2];
+extern ActorDataFunc g_dataEndingStates[3];
 extern ShortVector g_dataEndingDestination;
 extern FaceCue g_dataEndingMotionCues[];
 

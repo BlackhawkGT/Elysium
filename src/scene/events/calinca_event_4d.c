@@ -1,5 +1,5 @@
-#include "player_struct.h"
 #include "angles.h"
+#include "calinca_arrival_scene_steps.h"
 #include "camera.h"
 #include "controller.h"
 #include "dialogue_event.h"
@@ -8,11 +8,15 @@
 #include "entity.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
 #include "item_ids.h"
 #include "items.h"
 #include "long_vector_views.h"
@@ -25,15 +29,16 @@
 #include "player.h"
 #include "player_functions.h"
 #include "player_scene_state.h"
+#include "player_struct.h"
 #include "player_views.h"
 #include "render_functions.h"
 #include "save_state_views.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
-#include "event_scene_views.h"
 #include "scene_timeline_blocks.h"
 #include "screen_fade_state.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
@@ -43,11 +48,6 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "calinca_arrival_scene_steps.h"
-#include "sound_names.h"
-#include "game_bin_functions.h"
-#include "game_player_animation.h"
-#include "game_player_status.h"
 
 void CalincaEvent4D_SpawnEntityAndFinish(EventScene *scene);
 
@@ -462,4 +462,69 @@ void CalincaEvent4D_StartAndPlacePlayer(EventScene *scene)
             break;
     }
     AdvanceEventSceneTimeline();
+}
+
+/* 0x800E8580 */
+void CalincaEvent4D_LearnJoeKnowsRollsFather(EventScene *scene)
+{
+    int result;
+    switch (scene->phase) {
+        case 0:
+            OpenMessageBox(0, DIALOGUE_TEXT_TABLE, MESSAGE_YOSYONKE_B_FRIENDS_OF_JOE);
+            scene->phase = 1;
+        case 1:
+            result = GetMessageBoxStatus(0);
+            if (result == 0) {
+                scene->phase = 2;
+                OpenMessageBox(0, DIALOGUE_TEXT_TABLE, MESSAGE_YOSYONKE_B_DONT_THINK_SO);
+                return;
+            }
+            break;
+        case 2:
+            result = GetMessageBoxStatus(0);
+            if (result == 0) {
+                scene->phase = 3;
+                OpenMessageBox(0, DIALOGUE_TEXT_TABLE, MESSAGE_YOSYONKE_B_SEEN_IN_JOES_LAB);
+                return;
+            }
+            break;
+        case 3:
+            result = GetMessageBoxStatus(0);
+            if (result == 0) {
+                scene->phase = 4;
+                OpenMessageBox(0, DIALOGUE_TEXT_TABLE, MESSAGE_YOSYONKE_B_JOE_KNOWS_FATHER);
+                return;
+            }
+            break;
+        case 4:
+            switch (scene->cuePhase) {
+                case 0:
+                    scene->actorTimeData.data.look.heading = 3840;
+                    scene->actorTimeData.data.look.turnSpeed = 128;
+                    scene->actorTimeData.data.look.body.delay = 4;
+                    scene->cuePhase = 1;
+                case 1:
+                    scene->actorTimeData.data.look.body.delay--;
+                    if (scene->actorTimeData.data.look.body.delay != 0) {
+                        break;
+                    }
+                    scene->actorTimeData.data.look.body.heading = 256;
+                    scene->cuePhase = 2;
+                case 2:
+                    result = TurnEntityToward((struct EntityBody *)&g_player,
+                                              scene->actorTimeData.data.look.body.heading, 128);
+                    if (result == 0) {
+                        scene->cuePhase = 3;
+                        return;
+                    }
+                    break;
+                case 3:
+                    result = GetMessageBoxStatus(0);
+                    if (result == 0) {
+                        scene->phase = 0;
+                        EVENT_RESET_CUE_PHASES(scene);
+                        AdvanceEventSceneCue(1);
+                    }
+            }
+    }
 }

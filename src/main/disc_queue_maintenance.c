@@ -1,6 +1,6 @@
-#include "main_disc_queue_maintenance.h"
-#include "main_disc_file_requests.h"
 #include "game_bin_flags.h"
+#include "main_disc_file_requests.h"
+#include "main_disc_queue_maintenance.h"
 
 /* 0x8001BF6C */
 void QueueMissingDiscFileRequest(void)

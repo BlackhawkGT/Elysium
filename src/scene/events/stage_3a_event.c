@@ -1,50 +1,81 @@
-#include "ps1_libgpu.h"
-#include "player_struct.h"
 #include "angles.h"
+#include "area_transition.h"
+#include "camera.h"
+#include "controller.h"
+#include "draw_env.h"
 #include "effect_sprite.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
+#include "gameplay_state.h"
+#include "gpu_primitives.h"
 #include "item_ids.h"
 #include "items.h"
+#include "libgpu.h"
+#include "linked_entity_watcher.h"
 #include "long_vector_views.h"
 #include "main_disc.h"
+#include "main_state_words.h"
+#include "main_video_task.h"
 #include "menu_data.h"
+#include "menu_functions.h"
+#include "message_functions.h"
 #include "minimap_runtime_state.h"
+#include "minimap_tiles.h"
 #include "packet_tags.h"
 #include "player.h"
+#include "player_functions.h"
+#include "player_struct.h"
+#include "player_views.h"
 #include "position_spot.h"
 #include "random.h"
+#include "render_functions.h"
 #include "save_state_views.h"
 #include "scalar_types.h"
-#include "event_scene_views.h"
+#include "scene_data.h"
+#include "scene_event_effects.h"
+#include "scene_functions.h"
+#include "ps1_libgpu.h"
+#include "stage3a_battle_scene.h"
+#include "stage_data.h"
 #include "stage_event_state.h"
+#include "stage_functions.h"
 #include "state_tables.h"
+#include "struct_copies.h"
 #include "townsperson.h"
 #include "units.h"
+#include "weapon_development_weapon_list.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "stage3a_battle_scene.h"
-#include "area_transition.h"
-#include "scene_event_effects.h"
-#include "scene_functions.h"
-#include "scene_data.h"
-#include "player_views.h"
-#include "draw_env.h"
-#include "gpu_primitives.h"
-#include "libgpu.h"
-#include "minimap_tiles.h"
-#include "render_functions.h"
-#include "entity_allocators.h"
-#include "game_player_animation.h"
-#include "main_state_words.h"
-#include "main_video_task.h"
+
+/* 0x800F67F8 */
+/* The 4th value holds effect flags, even though this table uses the vector type. */
+PaddedShortVector g_stage3AEventSpotOffsets[4] = {
+    /* 0 */ { -64, -64, 32, 2 },
+    /* 1 */ { -100, -128, -512, 129 },
+    /* 2 */ { 96, -64, -512, 138 },
+    /* 3 */ { -80, 96, -512, 136 },
+};
+
+/* 0x800F67D8 */
+/* The fourth halfword carries effect flags. */
+PositionSpot g_stage3AEventPart1Cue5SpotOffsets[4] = {
+    /* 0 */ { -128, -64, 0, 2 },
+    /* 1 */ { -160, -64, -1024, 129 },
+    /* 2 */ { 64, -192, -1024, 130 },
+    /* 3 */ { -144, 40, -1024, 138 },
+};
 
 /* 0x800F30D8 */
 void Stage3AEvent_EndSound(EventScene *scene)
@@ -542,5 +573,524 @@ void Stage3AEvent_ExplodeAndGoToArea1(EventScene *scene)
             }
             scene->counter++;
             break;
+    }
+}
+
+/* 0x800F2D08 */
+void Stage3AEvent_HideLayerAndGoToArea1(EventScene *scene)
+{
+    AreaTransition *transition;
+    switch (scene->cuePhase) {
+        case 0:
+            if (scene->cueTime == 385) {
+                scene->actorTimeData.data.stage3A.layerShown = 0;
+                scene->cuePhase++;
+            }
+            break;
+        case 1:
+            if (scene->cueTime == 905) {
+                transition = &g_areaTransition;
+                transition->state = -1;
+                transition->placement = 0;
+                transition->doorId = 0;
+                transition->doorParam = 0;
+                transition->stage = 0x3a;
+                transition->area = 1;
+                transition->posX = 0;
+                transition->posY = 0;
+                transition->posZ = 0;
+                transition->angle = 0;
+                transition->fadeOut = 0xff;
+                transition->fadeIn = 0xff;
+                EVENT_RESET_CUE_PHASES(scene);
+                scene->counter = 0;
+                AdvanceEventSceneCue(1);
+                return;
+            }
+            break;
+    }
+}
+
+/* 0x800F2AF8 */
+void Stage3AEvent_RestoreRandomSeedAndFinish(EventScene *scene)
+{
+    AreaTransition *transition = &g_areaTransition;
+    Player *player = &g_player;
+    switch (scene->phase) {
+        case 0:
+            StartVibration(0, VIBRATION_STOP);
+            RequestPlayerAnimation(PLAYER_ANIMATION_STAND, 0, PLAYER_ANIMATION_RESTART);
+            ControlEntityPools(POOLS_ALL_BUT_PLAYER, POOLS_REMOVE);
+            ResetAllMessageBoxes(0);
+            if (scene->actorTimeData.data.stage3A.soundPlaying != 0) {
+                PlaySound(0x2a3);
+                scene->actorTimeData.data.stage3A.soundPlaying = 0;
+            }
+            if (IsCurrentStreamPlaying() != 0) {
+                BeginCurrentStreamFade(8);
+            }
+            scene->phase++;
+        case 1:
+            if (IsCurrentStreamStopped() != 0) {
+                scene->phase = scene->actorTimeData.data.stage3A.voiceFileLoaded ? 3 : 2;
+                return;
+            }
+            break;
+        case 2:
+            if (scene->cuePhase == 0) {
+                QueueDiscFile(0xfd);
+                scene->cuePhase++;
+                return;
+            }
+            if ((g_discRequestFlags & DISC_REQUESTS_QUEUED) == 0) {
+                scene->phase = 3;
+                scene->cuePhase = 0;
+                return;
+            }
+            break;
+        case 3:
+            scene->phase = 4;
+            transition->placement = 0;
+            transition->doorId = 0;
+            transition->doorParam = 0;
+            transition->area = 0;
+            transition->state = 2;
+            transition->stage = 8;
+            transition->posX = -1408;
+            transition->posY = -1024;
+            transition->posZ = 16;
+            transition->angle = 3072;
+            transition->fadeIn = 0xff;
+            transition->fadeOut = 0xff;
+            return;
+        case 4:
+            if (transition->state == 0) {
+                ReleasePlayerFromEvent();
+                RestoreSceneControlLock();
+                player->flags |= ENTITY_VISIBLE;
+                g_randomSeed = NEXT_RANDOM_SEED2(scene->actorTimeData.data.stage3A.savedSeed);
+                SetPendingVoiceClipSeek(-1);
+                FinishEventScene();
+            }
+    }
+}
+
+/* 0x800F312C */
+void Stage3AEvent_SpawnBattleEffectsAndGoToArea1(EventScene *scene)
+{
+    AreaTransition *transition;
+    int spotIndex;
+    if (scene->cueTime == 0) {
+        EVENT_RESET_CUE_PHASES(scene);
+    }
+    spotIndex = 0;
+    switch (scene->cuePhase) {
+        case 0:
+            ControlEntityPools(POOLS_SPAWNED_UNITS | POOLS_GROUP1_UNITS | POOLS_AREA_UNITS, POOLS_REMOVE);
+            scene->actorTimeData.data.stage3A.layerY = 0;
+            scene->actorTimeData.data.stage3A.layerX = 0;
+            scene->actorTimeData.data.stage3A.layerStepX = -2;
+            scene->actorTimeData.data.stage3A.layerStepY = 2;
+            scene->actorTimeData.data.stage3A.layerShown = 1;
+            scene->cuePhase++;
+            break;
+        case 1:
+            if (scene->cueTime == 16) {
+                scene->actorTimeData.data.stage3A.layerShown = 0;
+                SpawnCutsceneBattleEffectAt(&g_stage3ACutsceneBattleEffectSpots[0].x, 0);
+                SpawnCutsceneBattleEffectAt(&g_stage3ACutsceneBattleEffectSpots[1].x, 0);
+                scene->cuePhase++;
+            }
+            break;
+        case 2:
+            switch (scene->cueTime) {
+                case 24:
+                    spotIndex = 2;
+                    break;
+                case 36:
+                    spotIndex = 3;
+                    break;
+                case 45:
+                    spotIndex = 4;
+                    break;
+                case 64:
+                    spotIndex = 5;
+                    break;
+            }
+            if (scene->cueTime == 68) {
+                transition = &g_areaTransition;
+                transition->state = -1;
+                transition->placement = 0;
+                transition->doorId = 0;
+                transition->doorParam = 0;
+                transition->stage = 0x3a;
+                transition->area = 1;
+                transition->posX = 0;
+                transition->posY = 0;
+                transition->posZ = 0;
+                transition->angle = 0;
+                transition->fadeOut = 0xff;
+                transition->fadeIn = 0xff;
+                EVENT_RESET_CUE_PHASES(scene);
+                AdvanceEventSceneCue(1);
+            }
+            break;
+    }
+    if (spotIndex != 0) {
+        SpawnCutsceneBattleEffectAt(&g_stage3ACutsceneBattleEffectSpots[spotIndex].x, 0);
+    }
+}
+
+/* 0x800F3FF0 */
+void Stage3AEvent_PlayVoiceAndGoToArea3(EventScene *scene)
+{
+    AreaTransition *transition;
+    if (scene->cueTime == 0) {
+        EVENT_RESET_CUE_PHASES(scene);
+    }
+    switch (scene->cuePhase) {
+        case 0:
+            if (scene->cueTime == 112) {
+                BeginCurrentStreamFade(8);
+                StartScreenFade(FADE_OUT_TO_BLACK, 0);
+                scene->flags |= EVENT_SKIP_LOCKED;
+                scene->cuePhase++;
+                return;
+            }
+            break;
+        case 1:
+            if (g_screenFadeDirection == 0 && IsCurrentStreamStopped() != 0) {
+                /* Loads the voice file, then prepares the clip. */
+                QueueDiscFile(0xfd);
+                scene->actorTimeData.data.stage3A.voiceFileLoaded = 1;
+                scene->cuePhase++;
+                return;
+            }
+            break;
+        case 2:
+            if ((g_discRequestFlags & DISC_REQUESTS_QUEUED) == 0) {
+                QueueVoiceClipSeek(0xc);
+                scene->cuePhase++;
+                return;
+            }
+            break;
+        case 3:
+            if ((g_discRequestFlags & DISC_SEEKING) == 0 && g_drawBufferIndex == 0) {
+                QueueDiscVoiceClip(0xc);
+                scene->cuePhase++;
+                return;
+            }
+            break;
+        case 4:
+            if (g_drawBufferIndex == 0 && IsCurrentStreamPlaying() != 0) {
+                transition = &g_areaTransition;
+                transition->state = -1;
+                transition->placement = 0;
+                transition->doorId = 0;
+                transition->doorParam = 0;
+                transition->stage = 0x3a;
+                transition->area = 3;
+                transition->posX = -240;
+                transition->posY = 0;
+                transition->posZ = -154;
+                transition->angle = 0;
+                transition->fadeOut = 0xff;
+                transition->fadeIn = 0xff;
+                EVENT_RESET_CUE_PHASES(scene);
+                AdvanceEventSceneCue(1);
+            }
+    }
+}
+
+/* 0x800F35FC */
+void Stage3AEvent_SpawnGeetzAndGoToArea0(EventScene *scene)
+{
+    AreaTransition *transition;
+    EntityBody *actor;
+    int spotIndex;
+    PaddedShortVector spot;
+    switch (scene->cuePhase) {
+        case 0:
+            switch (scene->cueTime) {
+                case 0:
+                    ControlEntityPools(POOLS_SPAWNED_UNITS | POOLS_GROUP1_UNITS | POOLS_AREA_UNITS, POOLS_REMOVE);
+                    break;
+                case 20:
+                    SpawnEventEntity(g_stage3AEventGeetz);
+                    actor = scene->entitiesData.bodies[8];
+                    spot = g_stage3AEventSpotOffsets[0];
+                    spot.x += actor != 0 ? actor->position.components.x.parts.units : 0;
+                    spot.y += actor != 0 ? actor->position.components.y.parts.units : 0;
+                    spot.z += actor != 0 ? actor->position.components.z.parts.units : 0;
+                    SpawnCutsceneBattleEffectAt(&spot.x, 3);
+                    scene->cuePhase++;
+                    break;
+            }
+            break;
+        case 1:
+            spotIndex = 0;
+            actor = scene->entitiesData.bodies[12];
+            switch (scene->cueTime) {
+                case 22:
+                    spotIndex = 1;
+                    break;
+                case 26:
+                    spotIndex = 2;
+                    break;
+                case 33:
+                    spotIndex = 3;
+                    break;
+                case 35:
+                    RemoveEventEntity(g_stage3AEventGeetz);
+                    ControlEntityPools(POOLS_SPAWNED_UNITS | POOLS_GROUP1_UNITS | POOLS_AREA_UNITS, POOLS_REMOVE);
+                    scene->actorTimeData.data.stage3A.layerY = 0;
+                    scene->actorTimeData.data.stage3A.layerX = 0;
+                    scene->actorTimeData.data.stage3A.layerStepY = 0;
+                    scene->actorTimeData.data.stage3A.layerStepX = 0;
+                    scene->actorTimeData.data.stage3A.layerShown = 1;
+                    scene->cuePhase++;
+                    return;
+            }
+            if (spotIndex != 0) {
+                spot = g_stage3AEventSpotOffsets[spotIndex];
+                spot.x += actor != 0 ? actor->position.components.x.parts.units : 0;
+                spot.y += actor != 0 ? actor->position.components.y.parts.units : 0;
+                spot.z += actor != 0 ? actor->position.components.z.parts.units : 0;
+                SpawnCutsceneBattleEffectAt(&spot.x, 3);
+            }
+            break;
+        case 2:
+            switch ((scene->cueTime - 35) & 0xf) {
+                case 1:
+                    scene->entitiesData.headers[10]->spawn.settings.spawnSetting2 = 1;
+                    break;
+                case 5:
+                    scene->entitiesData.headers[11]->spawn.settings.spawnSetting2 = 2;
+                    break;
+                case 9:
+                    scene->entitiesData.headers[10]->spawn.settings.spawnSetting2 = 2;
+                    break;
+                case 13:
+                    scene->entitiesData.headers[11]->spawn.settings.spawnSetting2 = 1;
+                    break;
+            }
+            if (scene->cueTime == 100) {
+                transition = &g_areaTransition;
+                transition->state = -1;
+                transition->placement = 0;
+                transition->doorId = 0;
+                transition->doorParam = 0;
+                transition->stage = 0x3a;
+                transition->area = 0;
+                transition->posX = 0;
+                transition->posY = 0;
+                transition->posZ = 0;
+                transition->angle = 0;
+                transition->fadeOut = 0xff;
+                transition->fadeIn = 0xff;
+                EVENT_RESET_CUE_PHASES(scene);
+                AdvanceEventSceneCue(1);
+            }
+            break;
+    }
+}
+
+/* 0x800F3304 */
+void Stage3AEvent_ShakeAndGoToArea0(EventScene *scene)
+{
+    switch (scene->cuePhase) {
+        case 0:
+            ControlEntityPools(POOLS_SPAWNED_UNITS | POOLS_GROUP1_UNITS | POOLS_AREA_UNITS, POOLS_REMOVE);
+            StartCameraShake(CAMERA_SHAKE_IF_STRONGER, 1024, 16);
+            StartVibration(0x401, 0x10450f8);
+            scene->cuePhase++;
+            break;
+        case 1:
+            if (scene->cueTime == 120) {
+                AreaTransition *transition = &g_areaTransition;
+                transition->state = -1;
+                transition->stage = 0x3a;
+                transition->placement = 0;
+                transition->doorId = 0;
+                transition->doorParam = 0;
+                transition->area = 0;
+                transition->posX = 0;
+                transition->posY = 0;
+                transition->posZ = 0;
+                transition->angle = 0;
+                transition->fadeOut = 0xff;
+                transition->fadeIn = 0xff;
+                EVENT_RESET_CUE_PHASES(scene);
+                AdvanceEventSceneCue(1);
+                return;
+            }
+            break;
+    }
+}
+
+/* 0x800F2E60 */
+void Stage3AEvent_GoToArea1After80(EventScene *scene)
+{
+    AreaTransition *transition;
+    if (scene->cueTime == 80) {
+        g_areaTransition.state = -1;
+        transition = &g_areaTransition;
+        transition->placement = 0;
+        transition->doorId = 0;
+        transition->doorParam = 0;
+        transition->stage = 0x3a;
+        transition->area = 1;
+        transition->posX = 0;
+        transition->posY = 0;
+        transition->posZ = 0;
+        transition->angle = 0;
+        transition->fadeOut = 0xff;
+        transition->fadeIn = 0xff;
+        EVENT_RESET_CUE_PHASES(scene);
+        AdvanceEventSceneCue(1);
+    }
+}
+
+/* 0x800F33E8 */
+void Stage3AEvent_MoveActorAndGoToArea2(EventScene *scene)
+{
+    AreaTransition *transition;
+    Actor *actor;
+    int spotIndex;
+    PositionSpot spot;
+    spotIndex = 0;
+    actor = scene->entitiesData.actors[8];
+    switch (scene->cueTime) {
+        case 0:
+            scene->actorTimeData.data.stage3A.layerY = 0;
+            scene->actorTimeData.data.stage3A.layerX = 0;
+            scene->actorTimeData.data.stage3A.layerStepY = 0;
+            scene->actorTimeData.data.stage3A.layerStepX = 0;
+            scene->actorTimeData.data.stage3A.layerShown = 1;
+            break;
+        case 64:
+            scene->actorTimeData.data.stage3A.layerShown = 0;
+            FIObjectPlaced(actor); /* frame interpolation */
+            actor->position.components.x.value = WORLD_UNITS(384);
+            actor->position.components.y.value = WORLD_UNITS(-256);
+            actor->position.components.z.value = WORLD_UNITS(6144);
+            actor->velocity.z = -1024;
+            spot = g_stage3AEventPart1Cue5SpotOffsets[0];
+            spot.x += actor->position.components.x.parts.units;
+            spot.y += actor->position.components.y.parts.units;
+            spot.z += actor->position.components.z.parts.units;
+            SpawnCutsceneBattleEffectAt(&spot.x, 2);
+            break;
+        case 72:
+            spotIndex = 1;
+            break;
+        case 80:
+            spotIndex = 2;
+            break;
+        case 88:
+            spotIndex = 3;
+            break;
+        case 96:
+            transition = &g_areaTransition;
+            transition->state = -1;
+            transition->placement = 0;
+            transition->doorId = 0;
+            transition->doorParam = 0;
+            transition->stage = 0x3a;
+            transition->area = 2;
+            transition->posX = 0;
+            transition->posY = 0;
+            transition->posZ = 0;
+            transition->angle = 0;
+            transition->fadeOut = 0xff;
+            transition->fadeIn = 0xff;
+            EVENT_RESET_CUE_PHASES(scene);
+            AdvanceEventSceneCue(1);
+            break;
+    }
+    if (spotIndex != 0) {
+        spot = g_stage3AEventPart1Cue5SpotOffsets[spotIndex];
+        spot.x += actor->position.components.x.parts.units;
+        spot.y += actor->position.components.y.parts.units;
+        spot.z += actor->position.components.z.parts.units;
+        SpawnCutsceneBattleEffectAt(&spot.x, 2);
+    }
+}
+
+/* 0x800F3F04 */
+void Stage3AEvent_GoToArea0After440(EventScene *scene)
+{
+    AreaTransition *transition;
+    switch (scene->cuePhase) {
+        case 0:
+            ControlEntityPools(POOLS_SPAWNED_UNITS | POOLS_GROUP1_UNITS | POOLS_AREA_UNITS, POOLS_REMOVE);
+            scene->cuePhase++;
+            break;
+        case 1:
+            if (scene->cueTime == 440) {
+                g_areaTransition.state = -1;
+                transition = &g_areaTransition;
+                transition->stage = 0x3a;
+                transition->placement = 0;
+                transition->doorId = 0;
+                transition->doorParam = 0;
+                transition->area = 0;
+                transition->posX = 0;
+                transition->posY = 0;
+                transition->posZ = 0;
+                transition->angle = 0;
+                transition->fadeOut = 0xff;
+                transition->fadeIn = 0xff;
+                EVENT_RESET_CUE_PHASES(scene);
+                AdvanceEventSceneCue(1);
+                return;
+            }
+            break;
+    }
+}
+
+/* 0x800F2DD4 */
+void Stage3AEvent_GoToArea0_2(EventScene *scene)
+{
+    AreaTransition *transition;
+    if (scene->cueTime == 250) {
+        g_areaTransition.state = -1;
+        transition = &g_areaTransition;
+        transition->placement = 0;
+        transition->doorId = 0;
+        transition->doorParam = 0;
+        transition->stage = 0x3a;
+        transition->area = 0;
+        transition->posX = 0;
+        transition->posY = 0;
+        transition->posZ = 0;
+        transition->angle = 0;
+        transition->fadeOut = 0xff;
+        transition->fadeIn = 0xff;
+        EVENT_RESET_CUE_PHASES(scene);
+        AdvanceEventSceneCue(1);
+    }
+}
+
+/* 0x800F2EF0 */
+void Stage3AEvent_GoToArea0_3(EventScene *scene)
+{
+    AreaTransition *transition;
+    if (scene->cueTime == 250) {
+        g_areaTransition.state = -1;
+        transition = &g_areaTransition;
+        transition->placement = 0;
+        transition->doorId = 0;
+        transition->doorParam = 0;
+        transition->stage = 0x3a;
+        transition->area = 0;
+        transition->posX = 0;
+        transition->posY = 0;
+        transition->posZ = 0;
+        transition->angle = 0;
+        transition->fadeOut = 0xff;
+        transition->fadeIn = 0xff;
+        EVENT_RESET_CUE_PHASES(scene);
+        AdvanceEventSceneCue(1);
     }
 }

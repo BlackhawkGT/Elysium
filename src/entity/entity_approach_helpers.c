@@ -1,5 +1,5 @@
-#include "entity_approach_helpers.h"
 #include "entity.h"
+#include "entity_approach_helpers.h"
 #include "game_functions.h"
 
 /* 0x800F379C */

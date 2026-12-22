@@ -1,5 +1,6 @@
 #include "callbacks.h"
 #include "callbacks_entity.h"
+#include "effect_sprite.h"
 #include "entity.h"
 #include "event_scene.h"
 #include "fixed_point.h"
@@ -13,7 +14,6 @@
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "sulphur_bottom_cannon_shell_states.h"
-#include "effect_sprite.h"
 
 /* 0x800EFB14 */
 void UpdateSulphurBottomCannonShell(SceneObject *self)

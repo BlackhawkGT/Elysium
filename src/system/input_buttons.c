@@ -1,8 +1,8 @@
-#include "input_buttons_functions.h"
-#include "struct_copies.h"
-#include "position_math_functions.h"
 #include "controller.h"
 #include "game_functions.h"
+#include "input_buttons_functions.h"
+#include "position_math_functions.h"
+#include "struct_copies.h"
 
 /* 0x80011D24 */
 void UpdateControllerRepeatButton(ControllerState *pad, unsigned mask, int slot)

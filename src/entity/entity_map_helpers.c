@@ -1,7 +1,7 @@
 #include "entity.h"
+#include "game_functions.h"
 #include "map_cell_list.h"
 #include "retained_actor_map_helpers.h"
-#include "game_functions.h"
 
 /* 0x800F3A88 */
 int GetActorMapAndLinkedFlags(Actor *self)

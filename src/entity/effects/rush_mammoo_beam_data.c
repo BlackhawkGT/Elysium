@@ -13,10 +13,6 @@ void RushMammooBeam_Icefield_InitBlastWave(SceneObject *self);
 void RushMammooBeam_Icefield_ExpandBlastWave(SceneObject *self);
 void RushMammooBeam_Icefield_GrowShotIn(SceneObject *self);
 void RushMammooBeam_SpawnExplosionsAndWait(SceneObject *self);
-void BlitzkriegMissile_Init(SceneObject *self);
-void BlitzkriegMissile_ExplodeAndRemove(SceneObject *self);
-void BlitzkriegMissile_InitWithLinkedModel(SceneObject *self);
-void BlitzkriegMissile_RemoveWithModel(SceneObject *self);
 
 /* 0x800FCE08 in DAT/ST1D01T.BIN */
 SceneObjectFunc g_rushMammooBeamShotStates[] = {
@@ -38,23 +34,6 @@ SceneObjectFunc g_rushMammooBeamSteps[] = {
     RushMammooBeam_TurnTowardPlayer,
     RushMammooBeam_SpawnExplosionsAndWait,
 };
-
-/* 0x80101470 in DAT/ST3C01T.BIN */
-SceneObjectFunc g_blitzkriegMissileStates[] = {
-    BlitzkriegMissile_Init,
-    BlitzkriegMissile_UpdateAndCheckWalls,
-    BlitzkriegMissile_ExplodeAndRemove,
-};
-
-/* 0x8010147C in DAT/ST3C01T.BIN */
-SceneObjectFunc g_blitzkriegMissileLinkedModelStates[] = {
-    BlitzkriegMissile_InitWithLinkedModel,
-    BlitzkriegMissile_UpdateLinkedAndCheckWalls,
-    BlitzkriegMissile_RemoveWithModel,
-};
-
-extern SceneObjectFunc g_rushMammooBeamShotStates[];
-extern SceneObjectFunc g_rushMammooBeamBlastWaveStates[];
 
 /* 0x800FCE20 in DAT/ST1D01T.BIN */
 SceneObjectFunc *g_stageObjectKindStates[2] = {

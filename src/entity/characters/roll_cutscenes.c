@@ -1,14 +1,23 @@
 #include "angles.h"
-#include "entity_shadows.h"
+#include "barrell_scene.h"
+#include "bola_calls.h"
+#include "bola_shared_fade.h"
+#include "boss_functions.h"
 #include "callbacks_entity.h"
+#include "character_functions.h"
 #include "collision_shape.h"
 #include "common_unit_work.h"
 #include "drache_ships.h"
+#include "drill_bon.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_animation_functions.h"
+#include "entity_dispatch.h"
+#include "entity_helpers.h"
+#include "entity_shadows.h"
 #include "event_scene.h"
 #include "event_scene_views.h"
-#include "barrell_scene.h"
+#include "face_animation.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
@@ -20,42 +29,213 @@
 #include "jakko.h"
 #include "main_tables.h"
 #include "menu_data.h"
+#include "minimap_runtime_state.h"
 #include "model_state_views.h"
 #include "player.h"
 #include "player_position_words.h"
+#include "player_record.h"
 #include "player_views.h"
 #include "random.h"
+#include "reaverbot_functions.h"
 #include "render_data.h"
+#include "roll_cutscenes.h"
+#include "roll_scene.h"
 #include "save_state_views.h"
 #include "scalar_types.h"
 #include "scene_actors.h"
 #include "scene_data.h"
 #include "scene_entity_functions.h"
 #include "scene_objects.h"
+#include "sera.h"
 #include "stage_data.h"
+#include "stage_spawn_record_views.h"
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "tanks.h"
 #include "townsperson.h"
+#include "unit_spatial_views.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "minimap_runtime_state.h"
-#include "player_record.h"
-#include "roll_cutscenes.h"
-#include "sera.h"
-#include "stage_spawn_record_views.h"
-#include "unit_spatial_views.h"
 #include "wrapped_weapon_updates.h"
-#include "bola_calls.h"
-#include "bola_shared_fade.h"
-#include "boss_functions.h"
-#include "drill_bon.h"
-#include "entity_helpers.h"
-#include "entity_dispatch.h"
-#include "reaverbot_functions.h"
-#include "character_functions.h"
-#include "face_animation.h"
-#include "entity_animation_functions.h"
+
+/* 0x800F1CBC */
+CollisionShape g_rollAfterGeetzBattleCollisionShape = { -32, 32, -160, 0, -32, 32 };
+
+/* 0x800ED870 */
+CollisionShape g_rollFlutterBeforeElysiumCollisionShape = { -32, 32, -160, 0, -32, 32 };
+
+/* 0x80107274 */
+CollisionShape g_rollNinoRoofSceneCollisionShape = { -32, 32, -180, 0, -32, 32 };
+
+/* 0x801072F8 */
+uint8_t g_rollNinoRoofSceneAnimations[8] = {
+    1, 0, 4, 1, 7, 0, 0, 0,
+};
+
+/* 0x800F1C54 */
+FaceCue g_rollEndingAnimation2EyeCues[2] = {
+    /* 0 */ { 113, 5, 0 },
+    /* 1 */ { FACE_CUES_END },
+};
+
+/* 0x800F1C84 */
+FaceCue g_rollEndingAnimation2MouthCues[2] = {
+    /* 0 */ { 75, 0, 0 },
+    /* 1 */ { FACE_CUES_END },
+};
+
+/* 0x800F1C5C */
+FaceCue g_rollEndingAnimation3EyeCues[2] = {
+    /* 0 */ { 200, 6, 0 },
+    /* 1 */ { FACE_CUES_END },
+};
+
+/* 0x800F1C8C */
+FaceCue g_rollEndingAnimation3MouthCues[3] = {
+    /* 0 */ { 95, 3, 0 },
+    /* 1 */ { 283, 0, 0 },
+    /* 2 */ { FACE_CUES_END },
+};
+
+/* 0x800F1C6C */
+FaceCue g_rollEndingAnimation5EyeCues[2] = {
+    /* 0 */ { 6, 8, 0 },
+    /* 1 */ { FACE_CUES_END },
+};
+
+/* 0x800F1CA0 */
+FaceCue g_rollEndingAnimation5MouthCues[3] = {
+    /* 0 */ { 6, 6, 0 },
+    /* 1 */ { 42, 2, 0 },
+    /* 2 */ { FACE_CUES_END },
+};
+
+/* 0x800F1C74 */
+FaceCue g_rollEndingAnimation6EyeCues[2] = {
+    /* 0 */ { 1, 9, 0 },
+    /* 1 */ { FACE_CUES_END },
+};
+
+/* 0x800F1CAC */
+FaceCue g_rollEndingAnimation6MouthCues[3] = {
+    /* 0 */ { 1, 6, 0 },
+    /* 1 */ { 120, 2, 0 },
+    /* 2 */ { FACE_CUES_END },
+};
+
+/* 0x800F1C7C */
+FaceCue g_rollEndingAnimation7EyeCues[2] = {
+    /* 0 */ { 340, 9, 0 },
+    /* 1 */ { FACE_CUES_END },
+};
+
+/* 0x800F1CB8 */
+FaceCue g_rollEndingAnimation7MouthCues[7] = {
+    /* 0 */ { 340, 6, 0 },
+    /* 1 */ { 500, 2, 0 },
+    /* 2 */ { 660, 6, 0 },
+    /* 3 */ { 740, 2, 0 },
+    /* 4 */ { 875, 6, 0 },
+    /* 5 */ { 970, 2, 0 },
+    /* 6 */ { FACE_CUES_END },
+};
+
+/* 0x800F1C64 */
+FaceCue g_rollEndingAnimation4EyeCues[2] = {
+    /* 0 */ { 292, 7, 0 },
+    /* 1 */ { FACE_CUES_END },
+};
+
+/* 0x800F1C98 */
+FaceCue g_rollEndingAnimation4MouthCues[2] = {
+    /* 0 */ { 292, 1, 0 },
+    /* 1 */ { FACE_CUES_END },
+};
+
+/* 0x80107280 */
+FaceStep g_rollNinoRoofSceneEyeAnimation0[1] = {
+    FACE_SHOW_STOP(0, 3),
+};
+
+/* 0x80107288 */
+FaceStep g_rollNinoRoofSceneEyeAnimation1[3] = {
+    FACE_SHOW(1, 3),
+    FACE_SHOW(2, 3),
+    FACE_SHOW_STOP(0, 3),
+};
+
+/* 0x80107284 */
+FaceStep g_rollNinoRoofSceneMouthAnimation0[1] = {
+    FACE_SHOW_STOP(0, 3),
+};
+
+/* 0x80107294 */
+FaceStep g_rollNinoRoofSceneMouthAnimation1[8] = {
+    FACE_SHOW(2, 3), FACE_SHOW(0, 3), FACE_SHOW(1, 3), FACE_SHOW(0, 3),
+    FACE_SHOW(2, 3), FACE_SHOW(1, 3), FACE_SHOW(2, 3), FACE_SHOW_LOOP(0, 3),
+};
+
+/* 0x801072B4 */
+FaceStep g_rollNinoRoofSceneMouthAnimation2[8] = {
+    FACE_SHOW(5, 3), FACE_SHOW(3, 3), FACE_SHOW(4, 3), FACE_SHOW(3, 3),
+    FACE_SHOW(5, 3), FACE_SHOW(4, 3), FACE_SHOW(5, 3), FACE_SHOW_LOOP(3, 3),
+};
+
+/* 0x801072D4 */
+FaceStep g_rollNinoRoofSceneMouthAnimation3[1] = {
+    FACE_SHOW_STOP(2, 3),
+};
+
+/* 0x800ED87C */
+FaceStep g_rollFlutterBeforeElysiumEyeAnimation0[1] = {
+    FACE_SHOW_STOP(0, 1),
+};
+
+/* 0x800ED884 */
+FaceStep g_rollFlutterBeforeElysiumMouthAnimation0[8] = {
+    FACE_SHOW(2, 4), FACE_SHOW(0, 4), FACE_SHOW(1, 4), FACE_SHOW(0, 4),
+    FACE_SHOW(2, 4), FACE_SHOW(1, 4), FACE_SHOW(2, 4), FACE_SHOW_LOOP(0, 4),
+};
+
+/* 0x800F1CC8 */
+FaceStep g_rollAfterGeetzBattleEyeAnimation0[3] = {
+    FACE_SHOW(1, 3),
+    FACE_SHOW(2, 3),
+    FACE_SHOW_STOP(0, 1),
+};
+
+/* 0x800F1CD4 */
+FaceStep g_rollAfterGeetzBattleEyeAnimation1[3] = {
+    FACE_SHOW(5, 3),
+    FACE_SHOW(6, 3),
+    FACE_SHOW_STOP(4, 1),
+};
+
+/* 0x800F1CE0 */
+FaceStep g_rollAfterGeetzBattleEyeAnimation2[3] = {
+    FACE_SHOW(5, 3),
+    FACE_SHOW(6, 3),
+    FACE_SHOW_STOP(0, 1),
+};
+
+/* 0x800F1CEC */
+FaceStep g_rollAfterGeetzBattleEyeAnimation3[3] = {
+    FACE_SHOW(1, 3),
+    FACE_SHOW(2, 3),
+    FACE_SHOW_STOP(7, 1),
+};
+
+extern ActorFunc g_rollNinoArrivalVariants[];
+
+extern ActorFunc g_rollNinoRoofSceneVariants[];
+
+extern ActorFunc g_rollFlyingShipDockSceneTalkSteps[];
+
+extern ActorFunc g_rollFlyingShipDockSceneWalkAwaySteps[];
+
+extern ActorFunc g_rollNinoRoofSceneCueSteps[];
+
+extern ActorSceneFunc g_rollAfterGeetzBattleVariants[];
 
 /* 0x800E82D8 */
 void Roll_NinoArrival_Init(Actor *self)
@@ -877,173 +1057,6 @@ void UpdateRoll_FlutterBeforeElysium(Actor *self)
     AddShadow((EntityBody *)self, 48, 256, 0);
 }
 
-/* 0x800F1CBC */
-CollisionShape g_rollAfterGeetzBattleCollisionShape = { -32, 32, -160, 0, -32, 32 };
-
-/* 0x800ED870 */
-CollisionShape g_rollFlutterBeforeElysiumCollisionShape = { -32, 32, -160, 0, -32, 32 };
-
-/* 0x80107274 */
-CollisionShape g_rollNinoRoofSceneCollisionShape = { -32, 32, -180, 0, -32, 32 };
-
-/* 0x801072F8 */
-uint8_t g_rollNinoRoofSceneAnimations[8] = {
-    1, 0, 4, 1, 7, 0, 0, 0,
-};
-
-/* 0x800F1C54 */
-FaceCue g_rollEndingAnimation2EyeCues[2] = {
-    /* 0 */ { 113, 5, 0 },
-    /* 1 */ { FACE_CUES_END },
-};
-
-/* 0x800F1C84 */
-FaceCue g_rollEndingAnimation2MouthCues[2] = {
-    /* 0 */ { 75, 0, 0 },
-    /* 1 */ { FACE_CUES_END },
-};
-
-/* 0x800F1C5C */
-FaceCue g_rollEndingAnimation3EyeCues[2] = {
-    /* 0 */ { 200, 6, 0 },
-    /* 1 */ { FACE_CUES_END },
-};
-
-/* 0x800F1C8C */
-FaceCue g_rollEndingAnimation3MouthCues[3] = {
-    /* 0 */ { 95, 3, 0 },
-    /* 1 */ { 283, 0, 0 },
-    /* 2 */ { FACE_CUES_END },
-};
-
-/* 0x800F1C6C */
-FaceCue g_rollEndingAnimation5EyeCues[2] = {
-    /* 0 */ { 6, 8, 0 },
-    /* 1 */ { FACE_CUES_END },
-};
-
-/* 0x800F1CA0 */
-FaceCue g_rollEndingAnimation5MouthCues[3] = {
-    /* 0 */ { 6, 6, 0 },
-    /* 1 */ { 42, 2, 0 },
-    /* 2 */ { FACE_CUES_END },
-};
-
-/* 0x800F1C74 */
-FaceCue g_rollEndingAnimation6EyeCues[2] = {
-    /* 0 */ { 1, 9, 0 },
-    /* 1 */ { FACE_CUES_END },
-};
-
-/* 0x800F1CAC */
-FaceCue g_rollEndingAnimation6MouthCues[3] = {
-    /* 0 */ { 1, 6, 0 },
-    /* 1 */ { 120, 2, 0 },
-    /* 2 */ { FACE_CUES_END },
-};
-
-/* 0x800F1C7C */
-FaceCue g_rollEndingAnimation7EyeCues[2] = {
-    /* 0 */ { 340, 9, 0 },
-    /* 1 */ { FACE_CUES_END },
-};
-
-/* 0x800F1CB8 */
-FaceCue g_rollEndingAnimation7MouthCues[7] = {
-    /* 0 */ { 340, 6, 0 },
-    /* 1 */ { 500, 2, 0 },
-    /* 2 */ { 660, 6, 0 },
-    /* 3 */ { 740, 2, 0 },
-    /* 4 */ { 875, 6, 0 },
-    /* 5 */ { 970, 2, 0 },
-    /* 6 */ { FACE_CUES_END },
-};
-
-/* 0x800F1C64 */
-FaceCue g_rollEndingAnimation4EyeCues[2] = {
-    /* 0 */ { 292, 7, 0 },
-    /* 1 */ { FACE_CUES_END },
-};
-
-/* 0x800F1C98 */
-FaceCue g_rollEndingAnimation4MouthCues[2] = {
-    /* 0 */ { 292, 1, 0 },
-    /* 1 */ { FACE_CUES_END },
-};
-
-/* 0x80107280 */
-FaceStep g_rollNinoRoofSceneEyeAnimation0[1] = {
-    FACE_SHOW_STOP(0, 3),
-};
-
-/* 0x80107288 */
-FaceStep g_rollNinoRoofSceneEyeAnimation1[3] = {
-    FACE_SHOW(1, 3),
-    FACE_SHOW(2, 3),
-    FACE_SHOW_STOP(0, 3),
-};
-
-/* 0x80107284 */
-FaceStep g_rollNinoRoofSceneMouthAnimation0[1] = {
-    FACE_SHOW_STOP(0, 3),
-};
-
-/* 0x80107294 */
-FaceStep g_rollNinoRoofSceneMouthAnimation1[8] = {
-    FACE_SHOW(2, 3), FACE_SHOW(0, 3), FACE_SHOW(1, 3), FACE_SHOW(0, 3),
-    FACE_SHOW(2, 3), FACE_SHOW(1, 3), FACE_SHOW(2, 3), FACE_SHOW_LOOP(0, 3),
-};
-
-/* 0x801072B4 */
-FaceStep g_rollNinoRoofSceneMouthAnimation2[8] = {
-    FACE_SHOW(5, 3), FACE_SHOW(3, 3), FACE_SHOW(4, 3), FACE_SHOW(3, 3),
-    FACE_SHOW(5, 3), FACE_SHOW(4, 3), FACE_SHOW(5, 3), FACE_SHOW_LOOP(3, 3),
-};
-
-/* 0x801072D4 */
-FaceStep g_rollNinoRoofSceneMouthAnimation3[1] = {
-    FACE_SHOW_STOP(2, 3),
-};
-
-/* 0x800ED87C */
-FaceStep g_rollFlutterBeforeElysiumEyeAnimation0[1] = {
-    FACE_SHOW_STOP(0, 1),
-};
-
-/* 0x800ED884 */
-FaceStep g_rollFlutterBeforeElysiumMouthAnimation0[8] = {
-    FACE_SHOW(2, 4), FACE_SHOW(0, 4), FACE_SHOW(1, 4), FACE_SHOW(0, 4),
-    FACE_SHOW(2, 4), FACE_SHOW(1, 4), FACE_SHOW(2, 4), FACE_SHOW_LOOP(0, 4),
-};
-
-/* 0x800F1CC8 */
-FaceStep g_rollAfterGeetzBattleEyeAnimation0[3] = {
-    FACE_SHOW(1, 3),
-    FACE_SHOW(2, 3),
-    FACE_SHOW_STOP(0, 1),
-};
-
-/* 0x800F1CD4 */
-FaceStep g_rollAfterGeetzBattleEyeAnimation1[3] = {
-    FACE_SHOW(5, 3),
-    FACE_SHOW(6, 3),
-    FACE_SHOW_STOP(4, 1),
-};
-
-/* 0x800F1CE0 */
-FaceStep g_rollAfterGeetzBattleEyeAnimation2[3] = {
-    FACE_SHOW(5, 3),
-    FACE_SHOW(6, 3),
-    FACE_SHOW_STOP(0, 1),
-};
-
-/* 0x800F1CEC */
-FaceStep g_rollAfterGeetzBattleEyeAnimation3[3] = {
-    FACE_SHOW(1, 3),
-    FACE_SHOW(2, 3),
-    FACE_SHOW_STOP(7, 1),
-};
-
 /* 0x800E9844 */
 void UpdateRoll_FlyingShipDockScene(Actor *self)
 {
@@ -1092,15 +1105,11 @@ void UpdateRoll_NinoArrival(Actor *self)
     }
 }
 
-extern ActorFunc g_rollNinoArrivalVariants[];
-
 /* 0x800E8410 */
 void Roll_NinoArrival_RunVariant(Actor *self)
 {
     ENTITY_HANDLER(self, g_rollNinoArrivalVariants, variant)(self);
 }
-
-extern ActorFunc g_rollNinoRoofSceneVariants[];
 
 /* 0x800E80B8 */
 void Roll_NinoRoofScene_RunVariant(Actor *self)
@@ -1108,15 +1117,11 @@ void Roll_NinoRoofScene_RunVariant(Actor *self)
     ENTITY_HANDLER(self, g_rollNinoRoofSceneVariants, variant)(self);
 }
 
-extern ActorFunc g_rollFlyingShipDockSceneTalkSteps[];
-
 /* 0x800E9AAC */
 void Roll_FlyingShipDockScene_RunTalkStep(Actor *self)
 {
     ENTITY_HANDLER(self, g_rollFlyingShipDockSceneTalkSteps, step)(self);
 }
-
-extern ActorFunc g_rollFlyingShipDockSceneWalkAwaySteps[];
 
 /* 0x800E9C5C */
 void Roll_FlyingShipDockScene_RunWalkAwayStep(Actor *self)
@@ -1124,15 +1129,11 @@ void Roll_FlyingShipDockScene_RunWalkAwayStep(Actor *self)
     ENTITY_HANDLER(self, g_rollFlyingShipDockSceneWalkAwaySteps, step)(self);
 }
 
-extern ActorFunc g_rollNinoRoofSceneCueSteps[];
-
 /* 0x800E8300 */
 void Roll_NinoRoofScene_RunCueStep(Actor *self)
 {
     ENTITY_HANDLER(self, g_rollNinoRoofSceneCueSteps, step)(self);
 }
-
-extern ActorSceneFunc g_rollAfterGeetzBattleVariants[];
 
 /* 0x800E72E8 */
 void UpdateRoll_AfterGeetzBattle(Actor *self)
@@ -1176,4 +1177,101 @@ void UpdateRoll_AfterGeetzBattle(Actor *self)
                         motion->shadowXData.shadow.shadowSize);
         }
     }
+}
+
+/* 0x800E9B1C */
+void Roll_FlyingShipDockScene_WaitForCueTime452(Actor *self)
+{
+    switch (g_eventSceneCueTime) {
+        case 0:
+        case 1:
+            self->animation = 4;
+            self->previousAnimation = ANIMATION_NONE;
+            return;
+        case 452:
+            self->animation = 5;
+            self->step = 2;
+            ENTITY_RESET_PHASE(self);
+            break;
+    }
+}
+
+/* 0x800E825C */
+void Roll_NinoRoofScene_TalkOnCues(Actor *self)
+{
+    int cueTime = g_eventSceneCueTime;
+    void *track = &self->data;
+    switch (cueTime) {
+        case 60:
+            SetMouthAnimation(track, 2, 0);
+            return;
+        case 103:
+            SetMouthAnimation(track, 0, 0);
+            return;
+        case 112:
+            SetMouthAnimation(track, 2, 0);
+            return;
+        case 180:
+            SetMouthAnimation(track, 0, 0);
+            return;
+        case 190:
+            SetMouthAnimation(track, 2, 0);
+            return;
+        case 235:
+            SetMouthAnimation(track, 0, 0);
+            return;
+    }
+}
+
+/* 0x800E84A4 */
+void Roll_NinoRoofScene_ClearCueAtTime160(Actor *self)
+{
+    JakkoSceneData *data = JAKKO_SCENE_DATA(self);
+    if (g_eventSceneCueTime != 160)
+        return;
+    data->shadowXData.scene.cuePlayed = 0;
+}
+
+/* 0x800E7DAC */
+void UpdateRoll_NinoRoofScene(Actor *self)
+{
+    JakkoSceneData *data = JAKKO_SCENE_DATA(self);
+    Actor *parent;
+    int32_t placeFromParent[4];
+    self->previousAnimation = self->animation;
+    self->previousPosition = self->position.coordinates;
+    SAVE_PREVIOUS_FACING(self);
+    self->tint = ENTITY_TINT_NORMAL;
+    self->wasAirborne = self->airborne;
+    self->wasOnEntity = self->onEntity;
+    g_rollNinoRoofSceneStates[self->state](self);
+    if ((self->flags & ENTITY_ACTIVE) == 0)
+        return;
+    if ((data->shadowXData.scene.sceneFlag & 1) == 0) {
+        parent = data->animationFlagsData.parent;
+        switch (self->variant) {
+            case 0:
+            case 1:
+            case 2:
+                RotateVectorY(placeFromParent, parent->rotation.heading, 3328, 64, 64);
+                break;
+            case 3:
+            case 4:
+                RotateVectorY(placeFromParent, parent->rotation.heading, 3328, 64, -128);
+                break;
+        }
+        self->position.components.x.value = parent->position.components.x.value + placeFromParent[0];
+        self->position.components.y.value = parent->position.components.y.value + placeFromParent[1];
+        self->position.components.z.value = parent->position.components.z.value + placeFromParent[2];
+        self->rotation.heading = parent->rotation.heading;
+    }
+    AdvanceFaceAnimation(self, &data->face);
+    if (self->animation == self->previousAnimation) {
+        if (data->shadowXData.scene.cuePlayed == 0)
+            StepPrimaryAnimation(self);
+        else
+            ProcessPrimaryAnimationFrame(self);
+        return;
+    }
+    SetPrimaryAnimationFrameAndUpdate(self, self->animation, 0);
 }

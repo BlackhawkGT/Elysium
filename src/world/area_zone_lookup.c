@@ -1,6 +1,6 @@
-#include "stage_loading.h"
 #include "entity.h"
 #include "game_functions.h"
+#include "stage_loading.h"
 
 /* 0x80046BCC */
 int FindAreaZone(EntityPosition *position)

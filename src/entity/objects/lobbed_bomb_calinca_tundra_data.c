@@ -1,6 +1,6 @@
+#include "collision_shape.h"
 #include "lobbed_bomb_states.h"
 #include "state_tables.h"
-#include "collision_shape.h"
 
 void LobbedBomb_CalincaTundra_Init(SceneObject *self);
 void LobbedBomb_CalincaTundra_FlyUntilHit(SceneObject *self);

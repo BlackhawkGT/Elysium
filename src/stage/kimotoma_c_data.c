@@ -1,25 +1,26 @@
-#include "background_layer_data.h"
-#include "entity_pool_updates.h"
-#include "kimotoma_c.h"
-#include "message_trigger_controllers.h"
-#include "state_tables.h"
+#include "area_camera.h"
 #include "area_door.h"
+#include "background_layer_data.h"
+#include "callback_adapters.h"
+#include "callbacks.h"
+#include "entity.h"
+#include "entity_pool_updates.h"
 #include "entity_spawn.h"
 #include "flag_names.h"
-#include "scalar_types.h"
-#include "stage_tables.h"
-#include "map_render_settings.h"
-#include "callback_adapters.h"
-#include "game_globals.h"
 #include "game_functions.h"
-#include "entity.h"
+#include "game_globals.h"
 #include "handler_tables.h"
-#include "player.h"
-#include "callbacks.h"
-#include "area_camera.h"
-#include "stage_data.h"
+#include "kimotoma_c.h"
 #include "main_disc.h"
+#include "map_render_settings.h"
 #include "message_ids.h"
+#include "message_trigger_controllers.h"
+#include "player.h"
+#include "saul_kada_group_triggers.h"
+#include "scalar_types.h"
+#include "stage_data.h"
+#include "stage_tables.h"
+#include "state_tables.h"
 
 void UpdateKimotomaHostage(Actor *self);
 void UpdateServbot_Common(Actor *self);
@@ -27,7 +28,20 @@ void UpdateMachineGunCannon(Actor *self);
 void UpdateMatrixBattery(Actor *self);
 void UpdateRisingSmoke(Model *self);
 void UpdateItemPickup(Model *self);
+void UpdateExplosionBlast(SceneObject *self);
+void UpdateExplosionBlast_SulphurBottomDeck(SceneObject *self);
+void UpdateExplosionBlast_PokteVillage(SceneObject *self);
+void UpdateExplosionBlast_PokteCavernsB(SceneObject *self);
+void UpdateExplosionBlast_MotherZoneF(SceneObject *self);
+void UpdateExplosionBlast_MotherZoneD(SceneObject *self);
+void UpdateExplosionBlast_MotherZoneA(SceneObject *self);
+void UpdateExplosionBlast_MandaRuinsC(SceneObject *self);
+void UpdateExplosionBlast_MandaRuinsA(SceneObject *self);
+void UpdateExplosionBlast_KimotomaE(SceneObject *self);
 void UpdateExplosionBlast_KimotomaC(SceneObject *self);
+void UpdateExplosionBlast_DefenseAreaB(SceneObject *self);
+void UpdateExplosionBlast_DefenseAreaA(SceneObject *self);
+void UpdateExplosionBlast_AbandonedMine(SceneObject *self);
 void UpdateMatrixBatteryShell(SceneObject *self);
 void UpdateStraightBullet(SceneObject *self);
 void UpdateBlastRing(Unit *self);
@@ -150,13 +164,6 @@ SpawnTrigger *g_kimotomaCSpawnTriggers[4] = {
     g_kimotomaCNoSpawnTriggers,
     g_kimotomaCNoSpawnTriggers,
 };
-
-extern ActorFunc g_kimotomaCHostageSubtypes[];
-extern ActorFunc g_kimotomaCServbotSubtypes[];
-extern ActorFunc g_kimotomaCMachineGunCannonSubtypes[];
-extern ActorFunc g_kimotomaCMatrixBatterySubtypes[];
-extern ModelFunc g_kimotomaCRisingSmokeSubtypes[];
-extern ModelFunc g_kimotomaCModelType08Subtypes[];
 
 /* 0x800F2D60 */
 ActorFunc *g_kimotomaCActorTypes[32] = {
@@ -465,3 +472,17 @@ extern signed char g_quadrantDirections[5];
 /* 0x800F4259 - unused bytes */
 extern uint8_t g_quadrantDirectionsPadding;
 extern uint16_t g_quadrantDirectionsPadding2;
+
+void KimotomaC_ExplodeWhenPieceBroken(SmallEntity *spawner);
+
+/* 0x800F41BC */
+SmallEntityFunc g_kimotomaCSpawnerVariants[] = {
+    DoNothing,
+    KimotomaC_ExplodeWhenPieceBroken,
+};
+
+/* 0x800F41B4 */
+SmallEntityFunc g_kimotomaCSpawnerStates[] = {
+    KimotomaC_InitSpawner,
+    KimotomaC_RunSpawnerKind,
+};

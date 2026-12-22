@@ -1,4 +1,8 @@
 #include "angles.h"
+#include "area_camera.h"
+#include "area_transition.h"
+#include "background_layer_sources.h"
+#include "background_layers.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
 #include "camera.h"
@@ -6,6 +10,7 @@
 #include "dialogue_event.h"
 #include "effect_sprite.h"
 #include "entity.h"
+#include "entity_descriptor_creation.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
 #include "fixed_point.h"
@@ -25,25 +30,35 @@
 #include "player_functions.h"
 #include "player_views.h"
 #include "render_functions.h"
+#include "ruminoa_stages.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "shop_scene_steps.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
+#include "stage_loading.h"
 #include "state_tables.h"
+#include "trigger_spawner.h"
 #include "units.h"
 #include "world_units.h"
-#include "area_camera.h"
-#include "area_transition.h"
-#include "background_layer_sources.h"
-#include "background_layers.h"
-#include "entity_descriptor_creation.h"
-#include "ruminoa_stages.h"
-#include "stage_loading.h"
-#include "trigger_spawner.h"
-#include "sound_names.h"
-#include "shop_scene_steps.h"
+
+/* clang-format off */
+/* 0x800F0260 */
+EntitySpawn g_ruminoaBArea3Pig[1] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x0A, 0, 2, 0, { 0, 0, 0, 0 }, -256, -16, 128, 2560 },
+};
+/* clang-format on */
+
+/* clang-format off */
+/* 0x800F0238 */
+EntitySpawn g_ruminoaBMastersRoomPeople[2] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x00, 0, 29, 0, { 0, 128, 0, MESSAGE_RUMINOA_B_SORRY_VILLAGER_TALK }, 256, -32,    0, 1024 }, /* Townsperson (Nino Island) */
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x00, 0, 30, 0, { 1, 128, 1, MESSAGE_RUMINOA_B_FIREFIGHTER_TALK },   0,  -1, -224, 1280 }, /* Townsperson (Nino Island) */
+};
+/* clang-format on */
 
 /* 0x800E7714 */
 void UpdateRuminoaB_MastersRoom_Story6To8(StageEventState *state)
@@ -128,21 +143,6 @@ void UpdateRuminoaB_Area3(StageEventState *state)
     }
 }
 
-/* clang-format off */
-/* 0x800F0260 */
-EntitySpawn g_ruminoaBArea3Pig[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x0A, 0, 2, 0, { 0, 0, 0, 0 }, -256, -16, 128, 2560 },
-};
-/* clang-format on */
-
-/* clang-format off */
-/* 0x800F0238 */
-EntitySpawn g_ruminoaBMastersRoomPeople[2] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x00, 0, 29, 0, { 0, 128, 0, MESSAGE_RUMINOA_B_SORRY_VILLAGER_TALK }, 256, -32,    0, 1024 }, /* Townsperson (Nino Island) */
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x00, 0, 30, 0, { 1, 128, 1, MESSAGE_RUMINOA_B_FIREFIGHTER_TALK },   0,  -1, -224, 1280 }, /* Townsperson (Nino Island) */
-};
-/* clang-format on */
-
 /* 0x800E71E0 */
 void SetupRuminoaB(void)
 {
@@ -202,4 +202,16 @@ void EnterRuminoaB_Area(int mode)
     g_areaZones = 0;
     g_areaDoors = g_ruminoaBAreaDoors[g_gameplayState.location.bytes.area];
     SelectSpecialWeaponMode(0);
+}
+
+/* 0x800E7858 */
+void RuminoaB_KeepDoorsUnlocked(StageEventState *state)
+{
+    ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
+}
+
+/* 0x800E7878 */
+void RuminoaB_KeepDoorsUnlocked2(StageEventState *state)
+{
+    ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
 }

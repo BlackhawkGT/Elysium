@@ -12,6 +12,6 @@ typedef union DracheSceneMotionData {
     } motion;
 } DracheSceneMotionData;
 #define DRACHE_SCENE_MOTION(model) (((DracheSceneMotionData *)(model))->motion)
-void GlydeDrache_MoveForward(Model *self);
-void GlydeDrache_FollowSceneCues(Model *self);
+void GlydeDracheAce_RuminoaCity_MoveForward(Model *self);
+void GlydeDracheAce_RuminoaCity_FollowSceneCues(Model *self);
 #endif

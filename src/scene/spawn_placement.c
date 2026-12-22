@@ -1,10 +1,10 @@
 #include "encounter_geometry.h"
 #include "encounters.h"
-#include "game_globals.h"
-#include "random.h"
 #include "entity.h"
 #include "fixed_point.h"
+#include "game_globals.h"
 #include "game_macros.h"
+#include "random.h"
 #include "scalar_types.h"
 #include "stage_tables.h"
 

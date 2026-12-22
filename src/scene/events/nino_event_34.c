@@ -1,23 +1,23 @@
 #include "area_transition.h"
 #include "entity.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
 #include "main_disc.h"
+#include "main_resource_bits.h"
+#include "main_state_words.h"
+#include "main_video_task.h"
+#include "map_piece.h"
 #include "nino_defense_events.h"
 #include "player.h"
 #include "player_struct.h"
 #include "player_views.h"
-#include "event_scene_views.h"
-#include "map_piece.h"
 #include "scene_data.h"
-#include "game_bin_functions.h"
-#include "game_player_animation.h"
-#include "game_player_status.h"
-#include "main_resource_bits.h"
-#include "main_state_words.h"
-#include "main_video_task.h"
 
 /* 0x800FBE40 */
 void NinoEvent34_SpawnRemainingDefenseGuns(EventScene *scene)
@@ -179,6 +179,14 @@ void NinoEvent34_StartAndPlayVoice(EventScene *scene)
                 scene->flags &= ~EVENT_SKIP_LOCKED;
             }
     }
+}
+
+/* 0x800FBEC0 */
+void NinoEvent34_HoldPlayerPose(void)
+{
+    PlayerValues *player = PLAYER_DATA(&g_player);
+    RequestPlayerAnimation(0x83, 0, PLAYER_ANIMATION_RESTART);
+    player->scene.eyesHeld = 0x14;
 }
 
 /* 0x80106304 */

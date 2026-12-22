@@ -1,20 +1,11 @@
+#include "collision_shape.h"
 #include "effect_functions.h"
+#include "flying_ship_dock_lowered.h"
 #include "flying_ship_dock_update.h"
 #include "game_functions.h"
-#include "state_tables.h"
-#include "flying_ship_dock_lowered.h"
 #include "handler_tables.h"
-#include "collision_shape.h"
 #include "position_spot.h"
-
-void KimotomaEProps_Init(Model *self);
-void KimotomaEProps_RunVariant(Model *self);
-
-/* 0x800FE858 */
-ModelFunc g_kimotomaEPropsStates[] = {
-    KimotomaEProps_Init,
-    KimotomaEProps_RunVariant,
-};
+#include "state_tables.h"
 
 void FlyingShipDockProps_LiftWaitAtTop(Model *self);
 void FlyingShipDockProps_LiftRaiseWhenCalled(Model *self);
@@ -63,3 +54,12 @@ PositionSpot g_flyingShipDockLowSpot = { -1266, -2480, 2138, 0 };
 
 /* 0x80107524 */
 PositionSpot g_flyingShipDockHighSpot = { -1326, -2480, 2138, 7 };
+
+void FlyingShipDockProps_Init(Model *self);
+void FlyingShipDockProps_RunVariant(Model *self);
+
+/* 0x8010752C */
+ModelFunc g_flyingShipDockPropsStates[] = {
+    FlyingShipDockProps_Init,
+    FlyingShipDockProps_RunVariant,
+};

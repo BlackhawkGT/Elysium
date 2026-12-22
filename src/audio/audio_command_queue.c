@@ -1,9 +1,9 @@
-#include "audio_looping_sounds.h"
 #include "audio_functions.h"
-#include "main_commands.h"
+#include "audio_looping_sounds.h"
 #include "entity.h"
 #include "game_functions.h"
 #include "main_command_queue.h"
+#include "main_commands.h"
 
 /* 0x8002010C */
 int QueueAudioCommand(int opcode, int argument, uint32_t first, uint32_t second)

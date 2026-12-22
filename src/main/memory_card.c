@@ -1,5 +1,5 @@
-#include "ps1_libapi.h"
 #include "main_memory_card.h"
+#include "ps1_libapi.h"
 
 /* 0x800475B0 */
 void MemoryCardSoftwareCompleteCallback(void)

@@ -1,10 +1,11 @@
+#include "collision_shape.h"
+#include "debris_chunk_trail_work.h"
 #include "effect_functions.h"
 #include "entity_state_dispatch.h"
 #include "game_functions.h"
-#include "state_tables.h"
-#include "debris_chunk_trail_work.h"
 #include "handler_tables.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void DebrisChunk_Remove2(struct Model *self);
 void DebrisChunk_Init(Model *self);
@@ -58,8 +59,12 @@ int g_debrisChunkTrailRadius = 0;
 /* 0x800FD1E8 */
 uint16_t g_debrisChunkTrailSegment = 0;
 
+/* 0x800FCE78 in DAT/ST1D01T.BIN */
+CollisionShape g_debrisChunkCollisionBounds = { -64, 64, -64, 64, -64, 64 };
+
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_objects_debris_chunk_data[] = {
+    {"DAT/ST1D01T.BIN", &g_debrisChunkCollisionBounds, sizeof(g_debrisChunkCollisionBounds)},
     {"DAT/ST1D01T.BIN", &g_debrisChunkTrailDepth, sizeof(g_debrisChunkTrailDepth)},
     {"DAT/ST1D01T.BIN", &g_debrisChunkTrailPoint, sizeof(g_debrisChunkTrailPoint)},
     {"DAT/ST1D01T.BIN", &g_debrisChunkTrailPrevDepth, sizeof(g_debrisChunkTrailPrevDepth)},
@@ -67,6 +72,7 @@ const FileTable g_fileTables_entity_objects_debris_chunk_data[] = {
     {"DAT/ST1D01T.BIN", &g_debrisChunkTrailPrevRadius, sizeof(g_debrisChunkTrailPrevRadius)},
     {"DAT/ST1D01T.BIN", &g_debrisChunkTrailRadius, sizeof(g_debrisChunkTrailRadius)},
     {"DAT/ST1D01T.BIN", &g_debrisChunkTrailSegment, sizeof(g_debrisChunkTrailSegment)},
+    {"DAT/ST1DT.BIN", &g_debrisChunkCollisionBounds, sizeof(g_debrisChunkCollisionBounds)},
     {"DAT/ST1DT.BIN", &g_debrisChunkTrailDepth, sizeof(g_debrisChunkTrailDepth)},
     {"DAT/ST1DT.BIN", &g_debrisChunkTrailPoint, sizeof(g_debrisChunkTrailPoint)},
     {"DAT/ST1DT.BIN", &g_debrisChunkTrailPrevDepth, sizeof(g_debrisChunkTrailPrevDepth)},
@@ -74,5 +80,6 @@ const FileTable g_fileTables_entity_objects_debris_chunk_data[] = {
     {"DAT/ST1DT.BIN", &g_debrisChunkTrailPrevRadius, sizeof(g_debrisChunkTrailPrevRadius)},
     {"DAT/ST1DT.BIN", &g_debrisChunkTrailRadius, sizeof(g_debrisChunkTrailRadius)},
     {"DAT/ST1DT.BIN", &g_debrisChunkTrailSegment, sizeof(g_debrisChunkTrailSegment)},
+    {"DAT/ST2DT.BIN", &g_debrisChunkCollisionBounds, sizeof(g_debrisChunkCollisionBounds)},
     {0},
 };

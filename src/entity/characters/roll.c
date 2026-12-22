@@ -1,70 +1,76 @@
+#include "actor_animation_status.h"
 #include "angles.h"
+#include "audio_listener.h"
 #include "callbacks_entity.h"
 #include "character_functions.h"
 #include "common_unit_work.h"
 #include "dialogue_event.h"
 #include "drache_ships.h"
+#include "drill_bon.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_animation_functions.h"
+#include "entity_sight_checks.h"
 #include "entity_stats.h"
 #include "entity_views.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
+#include "hit_record.h"
 #include "jagd_krabbe.h"
 #include "menu_data.h"
+#include "minimap_runtime_state.h"
+#include "model_part_transform_views.h"
 #include "model_state_views.h"
 #include "models_misc.h"
 #include "player.h"
+#include "player_hit_views.h"
+#include "player_position_words.h"
 #include "player_record.h"
 #include "player_struct.h"
 #include "player_views.h"
+#include "pose.h"
 #include "random.h"
 #include "reaverbot_functions.h"
 #include "render_data.h"
 #include "roll.h"
+#include "roll_abandoned_mine.h"
+#include "roll_collision.h"
 #include "roll_ending.h"
+#include "roll_flying_ship_dock_dispatch.h"
+#include "roll_head_look.h"
+#include "roll_roof_repair.h"
+#include "roll_talker.h"
+#include "roll_tundra.h"
+#include "roll_tundra_dialogue.h"
 #include "save_state_views.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_entity_functions.h"
+#include "scene_objects.h"
+#include "scene_spawn_helpers.h"
+#include "sera.h"
+#include "sound_names.h"
 #include "stage_data.h"
+#include "stage_spawn_record_views.h"
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "townsperson.h"
-#include "event_scene_views.h"
-#include "pose.h"
-#include "roll_head_look.h"
+#include "tron_story.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "player_hit_views.h"
-#include "player_position_words.h"
-#include "audio_listener.h"
-#include "drill_bon.h"
-#include "entity_sight_checks.h"
-#include "hit_record.h"
-#include "minimap_runtime_state.h"
-#include "roll_tundra.h"
-#include "scene_spawn_helpers.h"
-#include "sera.h"
 #include "wrapped_weapon_updates.h"
-#include "roll_talker.h"
-#include "roll_collision.h"
-#include "scene_objects.h"
-#include "roll_abandoned_mine.h"
-#include "stage_spawn_record_views.h"
-#include "roll_roof_repair.h"
-#include "roll_tundra_dialogue.h"
-#include "actor_animation_status.h"
-#include "sound_names.h"
-#include "entity_animation_functions.h"
-#include "model_part_transform_views.h"
 
 void Roll_NinoRoof_JumpOffRoof(Actor *self);
+
+extern ActorSceneFunc g_rollEndingSteps[];
+
+extern ActorSceneFunc g_rollSulphurBottomVariants[];
 
 /* 0x800EA274 */
 void ResetScale(Actor *self)
@@ -72,6 +78,229 @@ void ResetScale(Actor *self)
     self->scale.x = 512;
     self->scale.y = 512;
     self->scale.z = 512;
+}
+
+/* 0x800EA168 */
+void Roll_StartTalker(Actor *self)
+{
+    int attached;
+    uint32_t *data;
+    attached = AttachEntityModelVariant(self, &self->variant);
+    data = self->data.words;
+    if (attached == 0) {
+        RemoveActor(self);
+        return;
+    }
+    self->animation = 6;
+    self->previousAnimation = ANIMATION_NONE;
+    self->maxLife = 1;
+    self->life = 1;
+    *(uint32_t *)&self->velocity = 0;
+    *(uint32_t *)&self->velocity.z = 0;
+    *(uint32_t *)&self->pitchSpeed = 0;
+    self->rotation.roll = 0;
+    self->rotation.pitch = 0;
+    self->collisionShape = &g_rollTalkerCollisionShape;
+    self->extraCollisionShapes = g_rollTalkerExtraCollisionShapes;
+    self->extraCollisionShapeCount = 1;
+    self->airborne = 0;
+    self->onEntity = 0;
+    self->entityCollision = 0;
+    self->touchedEntity = 0;
+    ZeroWordRange(data, &data[7]);
+    UpdateMotionVectorState(self);
+    ENTITY_START_STATE(self, 1);
+}
+
+/* 0x800EA21C */
+void Roll_RunTalkerSteps(Actor *self, RollData *data)
+{
+    int flags;
+    int examined;
+    if ((data->behavior & ROLL_IGNORES_EXAMINE) == 0) {
+        examined = IsPlayerExaminingEntity(self);
+        if ((examined != 0) && (g_dialogueEvent.active == 0)) {
+            if (self->spawn.settings.spawnSetting2 & 0x40)
+                flags = 0x10;
+            else
+                flags = 0;
+            BeginDialogueWithEntity((EntityBody *)self, flags, 0, self->spawn.settings.spawnSetting4);
+            self->step = 2;
+            ENTITY_RESET_PHASE(self);
+        }
+    }
+    g_rollTalkerSteps[self->step](self, data);
+}
+
+/* 0x800EA55C */
+void Roll_StepAnimation(Actor *self)
+{
+    if (((signed char)self->spawn.settings.spawnSetting2 & 0x80) != 0) {
+        ProcessPrimaryAnimationFrame(self);
+        return;
+    }
+    if (self->animation != self->previousAnimation) {
+        SetPrimaryAnimationFrameAndUpdate(self, self->animation, 0);
+        return;
+    }
+    AdvancePrimaryAnimationFrame(self);
+    UpdateAnimationRootTransform(self);
+}
+
+/* 0x800ED2B4 */
+uint32_t Roll_MoveWithCollision(Actor *self, uint16_t *collisionOut, uint16_t *wallAngleOut)
+{
+    uint32_t collision;
+    int floorY;
+    int bounced;
+    RollTundraData *data = ROLL_TUNDRA_DATA(self);
+    data->contact = 0;
+    collision = TestEntityMapCollision(self);
+    if ((int)collision < 0) {
+        *wallAngleOut = (short)((collision & 0x7ff) << 1);
+        collision = MoveEntityWithMapCollision((EntityBody *)self);
+        *collisionOut = (short)collision;
+        if ((int)collision < 0) {
+            self->position.coordinates = self->previousPosition;
+        }
+        if ((collision & COLLISION_WALL_X) != 0) {
+            data->contact |= ROLL_CONTACT_WALL_X;
+        }
+        if ((collision & COLLISION_WALL_Z) != 0) {
+            data->contact |= ROLL_CONTACT_WALL_Z;
+        }
+        if ((data->behavior & ROLL_BOUNCES) != 0) {
+            bounced = ReflectAnglesOnCollision(&self->rotation, collision);
+            if (bounced != 0) {
+                data->contact |= ROLL_CONTACT_BOUNCE;
+            }
+        }
+    } else {
+        collision = FindAreaZone(&self->position.coordinates);
+        if (collision != 0) {
+            collision = CollideEntityWithAreaZone((EntityBody *)self, collision);
+            if ((collision & COLLISION_WALL_X) != 0) {
+                data->contact |= ROLL_CONTACT_WALL_X;
+            }
+            if ((collision & COLLISION_WALL_Z) != 0) {
+                data->contact |= ROLL_CONTACT_WALL_Z;
+            }
+        }
+    }
+    floorY = GetEntityFloorHeight(self);
+    if (self->airborne == 0) {
+        if (floorY - self->position.components.y.parts.units > 32) {
+            data->contact |= ROLL_CONTACT_LEDGE;
+            return 1;
+        }
+        self->position.components.y.parts.units = floorY;
+        return 0;
+    }
+    if (((data->behavior & ROLL_BOUNCES) == 0) && ((collision & (COLLISION_FLOOR | COLLISION_CEILING)) != 0)) {
+        self->airborne = 0;
+        self->position.components.y.parts.units = floorY;
+        data->contact |= ROLL_CONTACT_BOUNCE;
+    }
+    return 0;
+}
+
+/* 0x800EA2C4 */
+void Roll_StartIdle(Actor *self, RollData *data)
+{
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[8];
+    if (self->phase == 0) {
+        self->animation = 6;
+        data->lookMode = 2;
+        data->behavior = 4;
+        ENTITY_START_PHASE(self, 1);
+    }
+    if (data->lookHoldTimer != 0) {
+        data->lookHoldTimer = 60;
+    }
+    self->step = 1;
+    ENTITY_RESET_PHASE(self);
+}
+
+/* 0x800EA31C */
+void Roll_IdleAndLookAtPlayer(Actor *self, RollData *data)
+{
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[8];
+    Player *player = &g_player;
+    int distance;
+    int angleDifference;
+    uint32_t heading;
+    switch (self->phase) {
+        case 0:
+            self->animation = 6;
+            data->behavior = 6;
+            ENTITY_START_PHASE(self, 1);
+        case 1:
+            data->lookMode = 1;
+            distance = GetEntityDistance((struct EntityBody *)self, (struct EntityBody *)player);
+            if (distance < 256) {
+                heading = GetHeadingTo(&player->position.coordinates, &self->position.coordinates);
+                angleDifference = ShortestAngleDelta12(self->rotation.heading, heading);
+                if (angleDifference + 512U < 1024) {
+                    ENTITY_START_PHASE(self, 2);
+                }
+            }
+            break;
+        case 2:
+            data->lookMode = 2;
+            distance = GetEntityDistance((struct EntityBody *)self, (struct EntityBody *)player);
+            heading = GetHeadingTo(&player->position.coordinates, &self->position.coordinates);
+            angleDifference = ShortestAngleDelta12(self->rotation.heading, heading);
+            if ((384 < distance) || (1280 < angleDifference + 640U)) {
+                data->lookHoldTimer = 0;
+                ENTITY_START_PHASE(self, 1);
+            }
+            break;
+    }
+    if (data->lookHoldTimer != 0) {
+        data->lookHoldTimer = 60;
+    }
+}
+
+/* 0x800EA450 */
+void Roll_TalkToPlayer(Actor *self, RollData *data)
+{
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[8];
+    switch (self->phase) {
+        case 0:
+            data->behavior = 7;
+            self->animation = 6;
+            g_dialogueEvent.npcAnimation = -1;
+            if ((self->spawn.settings.spawnSetting2 & 0x20) == 0) {
+                data->lookMode = 1;
+            } else {
+                data->lookMode = 2;
+            }
+            data->unusedTalkingByte = 0;
+            ENTITY_START_PHASE(self, 1);
+        case 1:
+            if (g_dialogueEvent.npcAnimation != 0xff) {
+                self->animation = g_dialogueEvent.npcAnimation;
+                g_dialogueEvent.npcAnimation = -1;
+            } else if ((signed char)self->animationStatus == -1) {
+                self->animation = 4;
+            }
+            if (g_dialogueEvent.active == 0) {
+                self->animation = 5;
+                ENTITY_START_PHASE(self, 2);
+            }
+            break;
+        case 2:
+            if (((signed char)self->animationStatus & ANIMATION_FINISHED) == 0) {
+                return;
+            }
+            data->lookHoldTimer = 60;
+            self->step = 0;
+            ENTITY_RESET_PHASE(self);
+            break;
+    }
 }
 
 /* 0x800EE14C */
@@ -127,10 +356,6 @@ void Roll_NinoRoof_Init(Actor *self)
     *(volatile uint32_t *)&self->state = 1;
 }
 
-typedef struct {
-    int v[4];
-} PaddedWorldPoint;
-
 /* 0x800EDEC4 */
 void UpdateRoll_NinoRoof(Actor *self)
 {
@@ -153,12 +378,12 @@ void UpdateRoll_NinoRoof(Actor *self)
             self->parts[12].display &= ~PART_HIDDEN;
         }
         if ((data->status & 1) == 0) {
-            PaddedWorldPoint shift;
+            LongVector shift;
             parent = (EntityBody *)data->roof;
             RotateVectorY(&shift, parent->rotation.heading, 3328, 64, 64);
-            self->position.components.x.value = parent->position.components.x.value + shift.v[0];
-            self->position.components.y.value = parent->position.components.y.value + shift.v[1];
-            self->position.components.z.value = parent->position.components.z.value + shift.v[2];
+            self->position.components.x.value = parent->position.components.x.value + shift.x;
+            self->position.components.y.value = parent->position.components.y.value + shift.y;
+            self->position.components.z.value = parent->position.components.z.value + shift.z;
             self->rotation.heading = parent->rotation.heading;
         }
         if (self->animation == self->previousAnimation) {
@@ -166,6 +391,105 @@ void UpdateRoll_NinoRoof(Actor *self)
             return;
         }
         SetPrimaryAnimationFrameAndUpdate(self, self->animation, 0);
+    }
+}
+
+/* 0x800EE45C */
+void Roll_NinoRoof_JumpOffRoof(Actor *self)
+{
+    int mapHit;
+    RollNinoRoofData *data = ROLL_NINO_ROOF_DATA(self);
+    switch (self->step) {
+        case 0:
+            self->animation = 8;
+            data->status = 1;
+            self->velocity.y = -1280;
+            self->step++;
+        case 1:
+            self->velocity.y += 64;
+            MoveEntityLocal((EntityBody *)self, 0, self->velocity.y, 0);
+            mapHit = TestEntityMapCollision(self);
+            if (mapHit < 0) {
+                self->step++;
+            }
+            break;
+        case 2:
+            break;
+    }
+}
+
+/* 0x800EE1E0 */
+void Roll_NinoRoof_RepairRoof(Actor *self)
+{
+    char animation;
+    RollNinoRoofData *data = ROLL_NINO_ROOF_DATA(self);
+    Actor *parent = data->roof;
+    switch (self->phase) {
+        case 0:
+            data->status = 0;
+            self->animation = 1;
+            NEXT_RANDOM2();
+            data->repeatsLeft = g_rollNinoRoofRepairRepeats[(g_randomSeed & 0xf) +
+                                                            (signed char)parent->spawn.settings.spawnSetting2 * 16];
+            ENTITY_START_PHASE(self, 1);
+            return;
+        case 1:
+            if (((signed char)self->animationStatus & ANIMATION_FINISHED) == 0) {
+                break;
+            }
+            data->repeatsLeft--;
+            if (data->repeatsLeft == 0) {
+                NEXT_RANDOM2();
+                animation = g_rollNinoRoofRepairAnimations[(g_randomSeed & 0xf) +
+                                                           (signed char)parent->spawn.settings.spawnSetting2 * 16];
+                self->animation = animation;
+                if ((animation == 4) || (animation == 12)) {
+                    ENTITY_START_PHASE(self, 2);
+                    return;
+                }
+                ENTITY_START_PHASE(self, 3);
+                return;
+            }
+            break;
+        case 2:
+            if ((self->animationEvents & 1) != 0) {
+                data->toolInHand ^= 1;
+            }
+        case 3:
+            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
+                ENTITY_RESET_PHASE(self);
+            }
+    }
+}
+
+/* 0x800EE378 */
+void Roll_NinoRoof_InterruptRepair(Actor *self)
+{
+    uint8_t animation;
+    switch (self->phase) {
+        case 0:
+            self->animation = 7;
+            ENTITY_START_PHASE(self, 1);
+            break;
+        case 1:
+            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
+                NEXT_RANDOM2();
+                animation = (g_randomSeed & 1) ? 6 : 5;
+                self->animation = animation;
+                if ((signed char)ROLL_NINO_ROOF_DATA(self)->roof->spawn.settings.spawnSetting2 != 0) {
+                    self->animation = animation + 8;
+                }
+                ENTITY_START_PHASE(self, 2);
+                return;
+            }
+            break;
+        case 2:
+            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
+                self->step = 0;
+                ENTITY_RESET_PHASE(self);
+                return;
+            }
+            break;
     }
 }
 
@@ -206,6 +530,158 @@ void Roll_AbandonedMine_TalkToPlayer(Actor *self, RollTalkerData *data)
     }
 }
 
+/* 0x800F1684 */
+void Roll_AbandonedMine_WalkPath(Actor *self, RollTalkerData *data)
+{
+    short dx;
+    short dz;
+    RollPathPoint *path;
+    uint32_t heading;
+    ShortVector position;
+    if (self->spawn.settings.spawnSetting == 1) {
+        path = g_rollAbandonedMineArea0Path;
+    } else {
+        path = g_rollAbandonedMineArea1Path;
+    }
+    if (path[data->pathPoint].command == -1) {
+        return;
+    }
+    position.x = self->position.components.x.parts.units;
+    position.y = self->position.components.y.parts.units;
+    position.z = self->position.components.z.parts.units;
+    dx = position.x - path[data->pathPoint].x;
+    dz = position.z - path[data->pathPoint].z;
+    if ((dx < 0 ? -dx : dx) < 32 && (dz < 0 ? -dz : dz) < 32) {
+        (data->pathPoint)++;
+        if (path[data->pathPoint].command < 0) {
+            if (path[data->pathPoint].command == -2) {
+                ENTITY_START_STATE(self, 2);
+            } else {
+                self->step = 0;
+                self->phase = 0;
+            }
+        }
+    } else {
+        self->velocity.z = 608;
+    }
+    heading = GetHeadingToShort(&position.x, &path[data->pathPoint].x);
+    TurnEntityToward((EntityBody *)self, (short)((heading + ANGLE_180) << 4) >> 4, 56);
+    if (self->velocity.z > 0) {
+        self->spawn.settings.spawnSetting2 = 2;
+    } else {
+        self->spawn.settings.spawnSetting2 = 0;
+    }
+    MoveEntityLocal((EntityBody *)self, 0, 0, -(int)self->velocity.z);
+}
+
+/* 0x800F128C */
+void Roll_AbandonedMine_Init(Actor *self, void *context)
+{
+    RollTalkerData *data = context;
+    int attached;
+    attached = AttachEntityModelDefault(self);
+    if (attached == 0) {
+        RemoveActor(self);
+        return;
+    }
+    ZeroWordRange(&self->data, &self->data.words[7]);
+    self->collisionShape = &g_rollAbandonedMineCollisionShape;
+    self->extraCollisionShapes = g_rollAbandonedMineExtraCollisionShapes;
+    self->extraCollisionShapeCount = 1;
+    self->animation = self->spawn.settings.spawnSetting2;
+    self->previousAnimation = ANIMATION_NONE;
+    self->airborne = 0;
+    self->onEntity = 0;
+    self->maxLife = 1;
+    self->life = 1;
+    *(uint32_t *)&self->velocity = 0;
+    *(uint32_t *)&self->velocity.z = 0;
+    *(uint32_t *)&self->pitchSpeed = 0;
+    *(uint32_t *)&self->pitchAcceleration = 0;
+    self->scale.z = 512;
+    self->scale.y = 512;
+    self->scale.x = 512;
+    InitializeDualMotionTrack(data, 0, 0);
+    data->behavior = 0;
+    data->lookMode = 0;
+    data->animationFrame = 0;
+    data->pose = 0;
+    ENTITY_START_STATE(self, 1);
+}
+
+/* 0x800F1368 */
+void Roll_AbandonedMine_RunTalkerOrWalkerSteps(Actor *self, void *data)
+{
+    if (self->spawn.settings.spawnSetting == 0) {
+        g_rollAbandonedMineTalkerSteps[self->step](self, data);
+        return;
+    }
+    g_rollAbandonedMineWalkerSteps[self->step](self, data);
+}
+
+/* 0x800F13C0 */
+void Roll_AbandonedMine_WaitForExamine(Actor *self, RollTalkerData *data)
+{
+    int flags;
+    if ((data->behavior & ROLL_IGNORES_EXAMINE) == 0) {
+        if ((IsPlayerExaminingEntity(self) != 0) && (g_dialogueEvent.active == 0)) {
+            flags = 2;
+            if ((self->spawn.settings.spawnSetting3 & 0x80) != 0) {
+                flags = 0x12;
+            }
+            BeginDialogueWithEntity((EntityBody *)self, flags, 0, self->spawn.settings.spawnSetting4);
+            self->step = 1;
+            ENTITY_RESET_PHASE(self);
+        }
+    }
+}
+
+/* 0x800F10B8 */
+void UpdateRoll_AbandonedMine(Actor *self)
+{
+    int mapHit;
+    uint8_t lookMode;
+    RollTalkerData *data = ROLL_TALKER_DATA(self);
+    EventScene *scene = &g_eventScene;
+    self->previousPosition = self->position.coordinates;
+    SAVE_PREVIOUS_FACING(self);
+    self->previousAnimation = self->animation;
+    data->pose = self->animationPose;
+    g_rollAbandonedMineStates[self->state](self, data);
+    if ((self->flags & ENTITY_ACTIVE) == 0) {
+        return;
+    }
+    mapHit = TestEntityMapCollision((EntityBody *)self);
+    if (mapHit != 0) {
+        MoveEntityWithMapCollision((EntityBody *)self);
+    }
+    self->position.components.y.parts.units = GetEntityFloorHeight((EntityBody *)self);
+    if (self->animation != self->spawn.settings.spawnSetting2) {
+        self->animation = self->spawn.settings.spawnSetting2;
+    }
+    AdvanceFaceAnimation(self, &data->face);
+    if (self->animation != self->previousAnimation) {
+        SetPrimaryAnimationFrame(self, self->animation, data->animationFrame);
+    } else {
+        AdvancePrimaryAnimationFrame(self);
+    }
+    lookMode = self->spawn.settings.spawnSetting3 & 0x60;
+    if (lookMode == 0x40) {
+        if (scene->entitiesData.entities[self->spawn.settings.spawnSetting3 & 0x1f] != 0)
+            Roll_TurnHeadToward(
+                self, (int *)&((EntityBody *)scene->entitiesData.entities[self->spawn.settings.spawnSetting3 & 0x1f])->position, 1);
+        else
+            Roll_TurnHeadToward(self, 0, 0);
+    } else if (lookMode == 0x20) {
+        Roll_TurnHeadToward(self, 0, 0);
+    } else {
+        Roll_TurnHeadToward(self, &g_playerPosX, 1);
+    }
+    UpdateAnimationRootTransform(self);
+    QueueCollisionProbe(self, 1, -1, 0);
+    AddShadow((EntityBody *)self, 48, 352, 0);
+}
+
 /* 0x800EC974 */
 void Roll_CalincaTundra_FallToFloor(Actor *self)
 {
@@ -239,95 +715,6 @@ void Roll_CalincaTundra_FallToFloor(Actor *self)
         }
         ENTITY_RESET_PHASE(self);
     }
-}
-
-/* 0x800EE45C */
-void Roll_NinoRoof_JumpOffRoof(Actor *self)
-{
-    int mapHit;
-    RollNinoRoofData *data = ROLL_NINO_ROOF_DATA(self);
-    switch (self->step) {
-        case 0:
-            self->animation = 8;
-            data->status = 1;
-            self->velocity.y = -1280;
-            self->step++;
-        case 1:
-            self->velocity.y += 64;
-            MoveEntityLocal((EntityBody *)self, 0, self->velocity.y, 0);
-            mapHit = TestEntityMapCollision(self);
-            if (mapHit < 0) {
-                self->step++;
-            }
-            break;
-        case 2:
-            break;
-    }
-}
-
-/* 0x800E7614 */
-void Roll_Ending_Init(Actor *self, void *scene)
-{
-    uint8_t *track;
-    int attached;
-    track = self->data.bytes;
-    attached = AttachEntityModelDefault(self);
-    if (attached == 0) {
-        RemoveActor(self);
-        return;
-    }
-    self->flags |= (ENTITY_VISIBLE | ENTITY_DRAWN_OFF_SCREEN);
-    self->animation = 0;
-    self->previousAnimation = ANIMATION_NONE;
-    self->collisionShape = &g_rollEndingCollisionShape;
-    self->extraCollisionShapes = 0;
-    self->extraCollisionShapeCount = 0;
-    *(uint32_t *)&self->velocity = 0;
-    *(uint32_t *)&self->velocity.z = 0;
-    self->rotation.roll = 0;
-    self->rotation.pitch = 0;
-    self->airborne = 0;
-    self->onEntity = 0;
-    self->groundEntity = 0;
-    self->entityCollision = 0;
-    InitializeDualMotionTrack(track, g_rollEndingEyeAnimations, g_rollEndingMouthAnimations);
-    SetEyeAnimation(track, 0, 0);
-    SetMouthAnimation(track, 0, 0);
-    self->state = 1;
-    self->step = 0;
-    Roll_Ending_RunStep(self, scene);
-}
-
-/* 0x800EA168 */
-void Roll_StartTalker(Actor *self)
-{
-    int attached;
-    uint32_t *data;
-    attached = AttachEntityModelVariant(self, &self->variant);
-    data = self->data.words;
-    if (attached == 0) {
-        RemoveActor(self);
-        return;
-    }
-    self->animation = 6;
-    self->previousAnimation = ANIMATION_NONE;
-    self->maxLife = 1;
-    self->life = 1;
-    *(uint32_t *)&self->velocity = 0;
-    *(uint32_t *)&self->velocity.z = 0;
-    *(uint32_t *)&self->pitchSpeed = 0;
-    self->rotation.roll = 0;
-    self->rotation.pitch = 0;
-    self->collisionShape = &g_rollTalkerCollisionShape;
-    self->extraCollisionShapes = g_rollTalkerExtraCollisionShapes;
-    self->extraCollisionShapeCount = 1;
-    self->airborne = 0;
-    self->onEntity = 0;
-    self->entityCollision = 0;
-    self->touchedEntity = 0;
-    ZeroWordRange(data, &data[7]);
-    UpdateMotionVectorState(self);
-    ENTITY_START_STATE(self, 1);
 }
 
 /* 0x800ECB8C */
@@ -414,50 +801,6 @@ void Roll_CalincaTundra_KnockedFlying(Actor *self)
                 ENTITY_RESET_PHASE(self);
             }
     }
-}
-
-/* 0x800F1684 */
-void Roll_AbandonedMine_WalkPath(Actor *self, RollTalkerData *data)
-{
-    short dx;
-    short dz;
-    RollPathPoint *path;
-    uint32_t heading;
-    ShortVector position;
-    if (self->spawn.settings.spawnSetting == 1) {
-        path = g_rollAbandonedMineArea0Path;
-    } else {
-        path = g_rollAbandonedMineArea1Path;
-    }
-    if (path[data->pathPoint].command == -1) {
-        return;
-    }
-    position.x = self->position.components.x.parts.units;
-    position.y = self->position.components.y.parts.units;
-    position.z = self->position.components.z.parts.units;
-    dx = position.x - path[data->pathPoint].x;
-    dz = position.z - path[data->pathPoint].z;
-    if ((dx < 0 ? -dx : dx) < 32 && (dz < 0 ? -dz : dz) < 32) {
-        (data->pathPoint)++;
-        if (path[data->pathPoint].command < 0) {
-            if (path[data->pathPoint].command == -2) {
-                ENTITY_START_STATE(self, 2);
-            } else {
-                self->step = 0;
-                self->phase = 0;
-            }
-        }
-    } else {
-        self->velocity.z = 608;
-    }
-    heading = GetHeadingToShort(&position.x, &path[data->pathPoint].x);
-    TurnEntityToward((EntityBody *)self, (short)((heading + ANGLE_180) << 4) >> 4, 56);
-    if (self->velocity.z > 0) {
-        self->spawn.settings.spawnSetting2 = 2;
-    } else {
-        self->spawn.settings.spawnSetting2 = 0;
-    }
-    MoveEntityLocal((EntityBody *)self, 0, 0, -(int)self->velocity.z);
 }
 
 /* 0x800EC1E4 */
@@ -705,56 +1048,109 @@ void Roll_CalincaTundra_ShakeOffWater(Actor *self)
     }
 }
 
-/* 0x800ECFDC */
-void Roll_CalincaTundra_CollapseKnockedOut(Actor *self)
+/* 0x800ECDFC */
+void Roll_CalincaTundra_HitPlayerWhenLifted(Actor *self)
 {
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[16];
+    uint32_t heading;
     RollTundraData *data = ROLL_TUNDRA_DATA(self);
     switch (self->phase) {
         case 0:
-            data->behavior = 4;
-            ENTITY_START_PHASE(self, 1);
-        case 1:
-            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
-                self->animation = 15;
-                self->phase = 2;
-                data->behavior &= 0xfb;
+            data->behavior = (signed char)0x82;
+            heading = GetHeadingTo(&g_player.position.coordinates, &self->position.coordinates);
+            self->rotation.heading = heading;
+            self->animation = 7;
+            ResetScale(self);
+            NEXT_RANDOM2();
+            if ((g_randomSeed & 3) != 0) {
+                PlaySoundAt(SOUND_ROLL_YELL, &self->position.coordinates);
+            } else {
+                PlaySoundAt(SOUND_ROLL_YELL_2, &self->position.coordinates);
             }
+            self->tint = ENTITY_TINT_NORMAL;
+            self->phase = 1;
+            break;
+        case 1:
+            if ((signed char)self->animationPose > 3) {
+                data->behavior |= 0x10;
+                self->phase = 2;
+            }
+            break;
+        case 2:
+            data->behavior &= ~0x10;
+            self->phase = 3;
+            break;
+    }
+    if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
+        ENTITY_START_STATE(self, 1);
     }
 }
 
-/* 0x800EA21C */
-void Roll_RunTalkerSteps(Actor *self, RollData *data)
+/* 0x800EC8D8 */
+void Roll_CalincaTundra_TalkToPlayer(Actor *self)
 {
-    int flags;
-    int examined;
-    if ((data->behavior & ROLL_IGNORES_EXAMINE) == 0) {
-        examined = IsPlayerExaminingEntity(self);
-        if ((examined != 0) && (g_dialogueEvent.active == 0)) {
-            if (self->spawn.settings.spawnSetting2 & 0x40)
-                flags = 0x10;
-            else
-                flags = 0;
-            BeginDialogueWithEntity((EntityBody *)self, flags, 0, self->spawn.settings.spawnSetting4);
-            self->step = 2;
-            ENTITY_RESET_PHASE(self);
-        }
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[8];
+    RollTundraData *data = ROLL_TUNDRA_DATA(self);
+    int animation;
+    if (self->phase == 0) {
+        data->behavior = 0x26;
+        self->animation = 3;
+        g_dialogueEvent.npcAnimation = -1;
+        ENTITY_START_PHASE(self, 1);
     }
-    g_rollTalkerSteps[self->step](self, data);
+    animation = g_dialogueEvent.npcAnimation;
+    if (animation != 0xff) {
+        self->animation = animation;
+        self->previousAnimation = ANIMATION_NONE;
+        g_dialogueEvent.npcAnimation = -1;
+    } else if ((signed char)self->animationStatus == -1) {
+        self->animation = 3;
+    }
+    if (g_dialogueEvent.active == 0) {
+        self->step = 0;
+        ENTITY_RESET_PHASE(self);
+    }
 }
 
-/* 0x800EA55C */
-void Roll_StepAnimation(Actor *self)
+/* 0x800E7614 */
+void Roll_Ending_Init(Actor *self, void *scene)
 {
-    if (((signed char)self->spawn.settings.spawnSetting2 & 0x80) != 0) {
-        ProcessPrimaryAnimationFrame(self);
+    uint8_t *track;
+    int attached;
+    track = self->data.bytes;
+    attached = AttachEntityModelDefault(self);
+    if (attached == 0) {
+        RemoveActor(self);
         return;
     }
-    if (self->animation != self->previousAnimation) {
-        SetPrimaryAnimationFrameAndUpdate(self, self->animation, 0);
-        return;
-    }
-    AdvancePrimaryAnimationFrame(self);
-    UpdateAnimationRootTransform(self);
+    self->flags |= (ENTITY_VISIBLE | ENTITY_DRAWN_OFF_SCREEN);
+    self->animation = 0;
+    self->previousAnimation = ANIMATION_NONE;
+    self->collisionShape = &g_rollEndingCollisionShape;
+    self->extraCollisionShapes = 0;
+    self->extraCollisionShapeCount = 0;
+    *(uint32_t *)&self->velocity = 0;
+    *(uint32_t *)&self->velocity.z = 0;
+    self->rotation.roll = 0;
+    self->rotation.pitch = 0;
+    self->airborne = 0;
+    self->onEntity = 0;
+    self->groundEntity = 0;
+    self->entityCollision = 0;
+    InitializeDualMotionTrack(track, g_rollEndingEyeAnimations, g_rollEndingMouthAnimations);
+    SetEyeAnimation(track, 0, 0);
+    SetMouthAnimation(track, 0, 0);
+    self->state = 1;
+    self->step = 0;
+    Roll_Ending_RunStep(self, scene);
+}
+
+/* 0x800E7700 */
+void Roll_Ending_RunStep(Actor *self, void *context)
+{
+    g_rollEndingSteps[self->step](self, &g_eventScene);
 }
 
 /* 0x800E9EC8 */
@@ -825,305 +1221,6 @@ void UpdateRoll_Variant0(Actor *self)
         return;
     }
     self->entityCollision = 0;
-}
-
-/* 0x800ED2B4 */
-uint32_t Roll_MoveWithCollision(Actor *self, uint16_t *collisionOut, uint16_t *wallAngleOut)
-{
-    uint32_t collision;
-    int floorY;
-    int bounced;
-    RollTundraData *data = ROLL_TUNDRA_DATA(self);
-    data->contact = 0;
-    collision = TestEntityMapCollision(self);
-    if ((int)collision < 0) {
-        *wallAngleOut = (short)((collision & 0x7ff) << 1);
-        collision = MoveEntityWithMapCollision((EntityBody *)self);
-        *collisionOut = (short)collision;
-        if ((int)collision < 0) {
-            self->position.coordinates = self->previousPosition;
-        }
-        if ((collision & COLLISION_WALL_X) != 0) {
-            data->contact |= ROLL_CONTACT_WALL_X;
-        }
-        if ((collision & COLLISION_WALL_Z) != 0) {
-            data->contact |= ROLL_CONTACT_WALL_Z;
-        }
-        if ((data->behavior & ROLL_BOUNCES) != 0) {
-            bounced = ReflectAnglesOnCollision(&self->rotation, collision);
-            if (bounced != 0) {
-                data->contact |= ROLL_CONTACT_BOUNCE;
-            }
-        }
-    } else {
-        collision = FindAreaZone(&self->position.coordinates);
-        if (collision != 0) {
-            collision = CollideEntityWithAreaZone((EntityBody *)self, collision);
-            if ((collision & COLLISION_WALL_X) != 0) {
-                data->contact |= ROLL_CONTACT_WALL_X;
-            }
-            if ((collision & COLLISION_WALL_Z) != 0) {
-                data->contact |= ROLL_CONTACT_WALL_Z;
-            }
-        }
-    }
-    floorY = GetEntityFloorHeight(self);
-    if (self->airborne == 0) {
-        if (floorY - self->position.components.y.parts.units > 32) {
-            data->contact |= ROLL_CONTACT_LEDGE;
-            return 1;
-        }
-        self->position.components.y.parts.units = floorY;
-        return 0;
-    }
-    if (((data->behavior & ROLL_BOUNCES) == 0) && ((collision & (COLLISION_FLOOR | COLLISION_CEILING)) != 0)) {
-        self->airborne = 0;
-        self->position.components.y.parts.units = floorY;
-        data->contact |= ROLL_CONTACT_BOUNCE;
-    }
-    return 0;
-}
-
-/* 0x800F128C */
-void Roll_AbandonedMine_Init(Actor *self, void *context)
-{
-    RollTalkerData *data = context;
-    int attached;
-    attached = AttachEntityModelDefault(self);
-    if (attached == 0) {
-        RemoveActor(self);
-        return;
-    }
-    ZeroWordRange(&self->data, &self->data.words[7]);
-    self->collisionShape = &g_rollAbandonedMineCollisionShape;
-    self->extraCollisionShapes = g_rollAbandonedMineExtraCollisionShapes;
-    self->extraCollisionShapeCount = 1;
-    self->animation = self->spawn.settings.spawnSetting2;
-    self->previousAnimation = ANIMATION_NONE;
-    self->airborne = 0;
-    self->onEntity = 0;
-    self->maxLife = 1;
-    self->life = 1;
-    *(uint32_t *)&self->velocity = 0;
-    *(uint32_t *)&self->velocity.z = 0;
-    *(uint32_t *)&self->pitchSpeed = 0;
-    *(uint32_t *)&self->pitchAcceleration = 0;
-    self->scale.z = 512;
-    self->scale.y = 512;
-    self->scale.x = 512;
-    InitializeDualMotionTrack(data, 0, 0);
-    data->behavior = 0;
-    data->lookMode = 0;
-    data->animationFrame = 0;
-    data->pose = 0;
-    ENTITY_START_STATE(self, 1);
-}
-
-/* 0x800F1368 */
-void Roll_AbandonedMine_RunTalkerOrWalkerSteps(Actor *self, void *data)
-{
-    if (self->spawn.settings.spawnSetting == 0) {
-        g_rollAbandonedMineTalkerSteps[self->step](self, data);
-        return;
-    }
-    g_rollAbandonedMineWalkerSteps[self->step](self, data);
-}
-
-/* 0x800F13C0 */
-void Roll_AbandonedMine_WaitForExamine(Actor *self, RollTalkerData *data)
-{
-    int flags;
-    if ((data->behavior & ROLL_IGNORES_EXAMINE) == 0) {
-        if ((IsPlayerExaminingEntity(self) != 0) && (g_dialogueEvent.active == 0)) {
-            flags = 2;
-            if ((self->spawn.settings.spawnSetting3 & 0x80) != 0) {
-                flags = 0x12;
-            }
-            BeginDialogueWithEntity((EntityBody *)self, flags, 0, self->spawn.settings.spawnSetting4);
-            self->step = 1;
-            ENTITY_RESET_PHASE(self);
-        }
-    }
-}
-
-/* 0x800EE1E0 */
-void Roll_NinoRoof_RepairRoof(Actor *self)
-{
-    char animation;
-    RollNinoRoofData *data = ROLL_NINO_ROOF_DATA(self);
-    Actor *parent = data->roof;
-    switch (self->phase) {
-        case 0:
-            data->status = 0;
-            self->animation = 1;
-            NEXT_RANDOM2();
-            data->repeatsLeft = g_rollNinoRoofRepairRepeats[(g_randomSeed & 0xf) +
-                                                            (signed char)parent->spawn.settings.spawnSetting2 * 16];
-            ENTITY_START_PHASE(self, 1);
-            return;
-        case 1:
-            if (((signed char)self->animationStatus & ANIMATION_FINISHED) == 0) {
-                break;
-            }
-            data->repeatsLeft--;
-            if (data->repeatsLeft == 0) {
-                NEXT_RANDOM2();
-                animation = g_rollNinoRoofRepairAnimations[(g_randomSeed & 0xf) +
-                                                           (signed char)parent->spawn.settings.spawnSetting2 * 16];
-                self->animation = animation;
-                if ((animation == 4) || (animation == 12)) {
-                    ENTITY_START_PHASE(self, 2);
-                    return;
-                }
-                ENTITY_START_PHASE(self, 3);
-                return;
-            }
-            break;
-        case 2:
-            if ((self->animationEvents & 1) != 0) {
-                data->toolInHand ^= 1;
-            }
-        case 3:
-            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
-                ENTITY_RESET_PHASE(self);
-            }
-    }
-}
-
-/* 0x800EE378 */
-void Roll_NinoRoof_InterruptRepair(Actor *self)
-{
-    uint8_t animation;
-    switch (self->phase) {
-        case 0:
-            self->animation = 7;
-            ENTITY_START_PHASE(self, 1);
-            break;
-        case 1:
-            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
-                NEXT_RANDOM2();
-                animation = (g_randomSeed & 1) ? 6 : 5;
-                self->animation = animation;
-                if ((signed char)ROLL_NINO_ROOF_DATA(self)->roof->spawn.settings.spawnSetting2 != 0) {
-                    self->animation = animation + 8;
-                }
-                ENTITY_START_PHASE(self, 2);
-                return;
-            }
-            break;
-        case 2:
-            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
-                self->step = 0;
-                ENTITY_RESET_PHASE(self);
-                return;
-            }
-            break;
-    }
-}
-
-/* 0x800F10B8 */
-void UpdateRoll_AbandonedMine(Actor *self)
-{
-    int mapHit;
-    uint8_t lookMode;
-    RollTalkerData *data = ROLL_TALKER_DATA(self);
-    EventScene *scene = &g_eventScene;
-    self->previousPosition = self->position.coordinates;
-    SAVE_PREVIOUS_FACING(self);
-    self->previousAnimation = self->animation;
-    data->pose = self->animationPose;
-    g_rollAbandonedMineStates[self->state](self, data);
-    if ((self->flags & ENTITY_ACTIVE) == 0) {
-        return;
-    }
-    mapHit = TestEntityMapCollision((EntityBody *)self);
-    if (mapHit != 0) {
-        MoveEntityWithMapCollision((EntityBody *)self);
-    }
-    self->position.components.y.parts.units = GetEntityFloorHeight((EntityBody *)self);
-    if (self->animation != self->spawn.settings.spawnSetting2) {
-        self->animation = self->spawn.settings.spawnSetting2;
-    }
-    AdvanceFaceAnimation(self, &data->face);
-    if (self->animation != self->previousAnimation) {
-        SetPrimaryAnimationFrame(self, self->animation, data->animationFrame);
-    } else {
-        AdvancePrimaryAnimationFrame(self);
-    }
-    lookMode = self->spawn.settings.spawnSetting3 & 0x60;
-    if (lookMode == 0x40) {
-        if (scene->entitiesData.entities[self->spawn.settings.spawnSetting3 & 0x1f] != 0)
-            Roll_TurnHeadToward(
-                self, (int *)&((EntityBody *)scene->entitiesData.entities[self->spawn.settings.spawnSetting3 & 0x1f])->position, 1);
-        else
-            Roll_TurnHeadToward(self, 0, 0);
-    } else if (lookMode == 0x20) {
-        Roll_TurnHeadToward(self, 0, 0);
-    } else {
-        Roll_TurnHeadToward(self, &g_playerPosX, 1);
-    }
-    UpdateAnimationRootTransform(self);
-    QueueCollisionProbe(self, 1, -1, 0);
-    AddShadow((EntityBody *)self, 48, 352, 0);
-}
-
-/* 0x800EA2C4 */
-void Roll_StartIdle(Actor *self, RollData *data)
-{
-    /* Dead code - this stack space is never used. */
-    uint8_t unused[8];
-    if (self->phase == 0) {
-        self->animation = 6;
-        data->lookMode = 2;
-        data->behavior = 4;
-        ENTITY_START_PHASE(self, 1);
-    }
-    if (data->lookHoldTimer != 0) {
-        data->lookHoldTimer = 60;
-    }
-    self->step = 1;
-    ENTITY_RESET_PHASE(self);
-}
-
-/* 0x800EA31C */
-void Roll_IdleAndLookAtPlayer(Actor *self, RollData *data)
-{
-    /* Dead code - this stack space is never used. */
-    uint8_t unused[8];
-    Player *player = &g_player;
-    int distance;
-    int angleDifference;
-    uint32_t heading;
-    switch (self->phase) {
-        case 0:
-            self->animation = 6;
-            data->behavior = 6;
-            ENTITY_START_PHASE(self, 1);
-        case 1:
-            data->lookMode = 1;
-            distance = GetEntityDistance((struct EntityBody *)self, (struct EntityBody *)player);
-            if (distance < 256) {
-                heading = GetHeadingTo(&player->position.coordinates, &self->position.coordinates);
-                angleDifference = ShortestAngleDelta12(self->rotation.heading, heading);
-                if (angleDifference + 512U < 1024) {
-                    ENTITY_START_PHASE(self, 2);
-                }
-            }
-            break;
-        case 2:
-            data->lookMode = 2;
-            distance = GetEntityDistance((struct EntityBody *)self, (struct EntityBody *)player);
-            heading = GetHeadingTo(&player->position.coordinates, &self->position.coordinates);
-            angleDifference = ShortestAngleDelta12(self->rotation.heading, heading);
-            if ((384 < distance) || (1280 < angleDifference + 640U)) {
-                data->lookHoldTimer = 0;
-                ENTITY_START_PHASE(self, 1);
-            }
-            break;
-    }
-    if (data->lookHoldTimer != 0) {
-        data->lookHoldTimer = 60;
-    }
 }
 
 /* 0x800EA5D8 */
@@ -1271,43 +1368,71 @@ void Roll_Variant1_PlayAnimationWhenFlagSet(Actor *self, EventScene *scene)
     }
 }
 
-/* 0x800ECDFC */
-void Roll_CalincaTundra_HitPlayerWhenLifted(Actor *self)
+/* 0x800E9A6C */
+void Roll_FlyingShipDockScene_RunVariant(Actor *self)
 {
-    /* Dead code - this stack space is never used. */
-    uint8_t unused[16];
-    uint32_t heading;
+    if (self->variant == 0) {
+        Roll_FlyingShipDockScene_RunTalkStep(self);
+        return;
+    }
+    Roll_FlyingShipDockScene_RunWalkAwayStep(self);
+}
+
+/* 0x800E7D4C */
+void Roll_SulphurBottom_RunVariant(Actor *self, EventScene *scene)
+{
+    g_rollSulphurBottomVariants[self->variant](self, &g_eventScene);
+}
+
+/* 0x800ED184 */
+uint32_t Roll_CalincaTundra_TakeHit(Actor *self)
+{
+    uint32_t hit;
+    int hitsLeft;
     RollTundraData *data = ROLL_TUNDRA_DATA(self);
-    switch (self->phase) {
-        case 0:
-            data->behavior = (signed char)0x82;
-            heading = GetHeadingTo(&g_player.position.coordinates, &self->position.coordinates);
-            self->rotation.heading = heading;
-            self->animation = 7;
-            ResetScale(self);
-            NEXT_RANDOM2();
-            if ((g_randomSeed & 3) != 0) {
-                PlaySoundAt(SOUND_ROLL_YELL, &self->position.coordinates);
+    int died;
+    int lifeLost;
+    uint32_t value;
+    hit = data->hit.flags;
+    value = hit & HIT_DAMAGE;
+    if (value != 0) {
+        lifeLost = 0;
+        if ((hit & (HIT_BODY | HIT_FROM_PLAYER | HIT_KNOCKDOWN | HIT_ATTACK)) != 0) {
+            data->fallHeadingData.timer = data->hitHeading;
+            self->tint = ENTITY_TINT_FLASH;
+            if ((hit & HIT_HEAVY) != 0) {
+                AdjustUpgradeCostMeter(-100);
+                SetGameFlag(FLAG_ROLL_HIT_IN_THIS_STAGE);
+                SetGameFlag(FLAG_ROLL_HIT_IN_CALINCA_TUNDRA);
+                data->hitsLeft = 1;
+                lifeLost = value;
+            } else if ((hit & HIT_FROM_PLAYER) != 0) {
+                AdjustUpgradeCostMeter(-100);
+                SetGameFlag(FLAG_ROLL_HIT_IN_THIS_STAGE);
+                SetGameFlag(FLAG_ROLL_HIT_IN_CALINCA_TUNDRA);
+                lifeLost = value;
+            }
+            hitsLeft = data->hitsLeft - 1;
+            data->hitsLeft = hitsLeft;
+            if ((signed char)hitsLeft != 0) {
+                value = 1;
             } else {
-                PlaySoundAt(SOUND_ROLL_YELL_2, &self->position.coordinates);
+                data->hitsLeft = 3;
+                value = 2;
             }
-            self->tint = ENTITY_TINT_NORMAL;
-            self->phase = 1;
-            break;
-        case 1:
-            if ((signed char)self->animationPose > 3) {
-                data->behavior |= 0x10;
-                self->phase = 2;
-            }
-            break;
-        case 2:
-            data->behavior &= ~0x10;
-            self->phase = 3;
-            break;
+        }
+        died = AddEntityLife(self, -lifeLost);
+        if (died != 0) {
+            AdjustUpgradeCostMeter(-1000);
+            SetGameFlag(FLAG_ROLL_KNOCKED_OUT_IN_THIS_STORY_PART);
+            SetGameFlag(FLAG_ROLL_KNOCKED_OUT_IN_CALINCA_TUNDRA);
+        }
+        return value;
     }
-    if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
-        ENTITY_START_STATE(self, 1);
+    if ((hit & HIT_WATER) != 0) {
+        return 3;
     }
+    return 0;
 }
 
 /* 0x8010762C */
@@ -1357,70 +1482,3 @@ RollTalkerFunc g_rollAbandonedMineTalkerSteps[2] = {
     Roll_AbandonedMine_WaitForExamine,
     Roll_AbandonedMine_TalkToPlayer,
 };
-
-/* 0x800EC8D8 */
-void Roll_CalincaTundra_TalkToPlayer(Actor *self)
-{
-    /* Dead code - this stack space is never used. */
-    uint8_t unused[8];
-    RollTundraData *data = ROLL_TUNDRA_DATA(self);
-    int animation;
-    if (self->phase == 0) {
-        data->behavior = 0x26;
-        self->animation = 3;
-        g_dialogueEvent.npcAnimation = -1;
-        ENTITY_START_PHASE(self, 1);
-    }
-    animation = g_dialogueEvent.npcAnimation;
-    if (animation != 0xff) {
-        self->animation = animation;
-        self->previousAnimation = ANIMATION_NONE;
-        g_dialogueEvent.npcAnimation = -1;
-    } else if ((signed char)self->animationStatus == -1) {
-        self->animation = 3;
-    }
-    if (g_dialogueEvent.active == 0) {
-        self->step = 0;
-        ENTITY_RESET_PHASE(self);
-    }
-}
-
-/* 0x800EA450 */
-void Roll_TalkToPlayer(Actor *self, RollData *data)
-{
-    /* Dead code - this stack space is never used. */
-    uint8_t unused[8];
-    switch (self->phase) {
-        case 0:
-            data->behavior = 7;
-            self->animation = 6;
-            g_dialogueEvent.npcAnimation = -1;
-            if ((self->spawn.settings.spawnSetting2 & 0x20) == 0) {
-                data->lookMode = 1;
-            } else {
-                data->lookMode = 2;
-            }
-            data->unusedTalkingByte = 0;
-            ENTITY_START_PHASE(self, 1);
-        case 1:
-            if (g_dialogueEvent.npcAnimation != 0xff) {
-                self->animation = g_dialogueEvent.npcAnimation;
-                g_dialogueEvent.npcAnimation = -1;
-            } else if ((signed char)self->animationStatus == -1) {
-                self->animation = 4;
-            }
-            if (g_dialogueEvent.active == 0) {
-                self->animation = 5;
-                ENTITY_START_PHASE(self, 2);
-            }
-            break;
-        case 2:
-            if (((signed char)self->animationStatus & ANIMATION_FINISHED) == 0) {
-                return;
-            }
-            data->lookHoldTimer = 60;
-            self->step = 0;
-            ENTITY_RESET_PHASE(self);
-            break;
-    }
-}

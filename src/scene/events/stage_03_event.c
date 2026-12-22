@@ -8,10 +8,13 @@
 #include "effect_sprite.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocation_views.h"
 #include "entity_allocators.h"
 #include "entity_spawn.h"
+#include "entity_views.h"
 #include "event_scene.h"
 #include "event_scene_views.h"
+#include "face_animation.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
@@ -23,6 +26,12 @@
 #include "items.h"
 #include "main_disc.h"
 #include "main_functions.h"
+#include "main_resource_update_values.h"
+#include "main_resource_updates.h"
+#include "main_state_words.h"
+#include "main_task_switch.h"
+#include "main_video_task.h"
+#include "map_drawing.h"
 #include "map_piece.h"
 #include "menu_data.h"
 #include "menu_functions.h"
@@ -37,33 +46,32 @@
 #include "player_struct.h"
 #include "player_views.h"
 #include "player_weapon_aim_views.h"
+#include "race_state.h"
 #include "random.h"
 #include "render_functions.h"
+#include "runtime_startup.h"
 #include "scalar_types.h"
 #include "scene_data.h"
-#include "stage_03_slow_motion_spawns.h"
 #include "scene_functions.h"
+#include "scene_objects.h"
+#include "scene_spawn_helpers.h"
+#include "shop_tables.h"
+#include "sound_names.h"
+#include "stage_03_event_entities.h"
+#include "stage_03_slow_motion_spawns.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
+#include "title_screen.h"
 #include "townsperson.h"
 #include "units.h"
 #include "weapon.h"
+#include "weapon_development_weapon_list.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
+#include "world_map.h"
 #include "world_units.h"
-#include "runtime_startup.h"
-#include "scene_spawn_helpers.h"
-#include "face_animation.h"
-#include "stage_03_event_entities.h"
-#include "map_drawing.h"
-#include "sound_names.h"
-#include "main_resource_update_values.h"
-#include "main_resource_updates.h"
-#include "main_state_words.h"
-#include "main_task_switch.h"
-#include "main_video_task.h"
 
 /* 0x800F3720 */
 void Stage03Event_BreakMapAndShake(EventScene *scene)
@@ -853,6 +861,26 @@ void Stage03Event_GoToArea3(EventScene *scene)
     }
 }
 
+/* 0x800F2D94 */
+void Stage03Event_DoNothing(void *unused)
+{
+}
+
+/* 0x800F2D9C */
+void Stage03Event_DoNothing2(void *unused)
+{
+}
+
+/* 0x800F2DA4 */
+void Stage03Event_DoNothing3(void *unused)
+{
+}
+
+/* 0x800F3718 */
+void Stage03Event_DoNothing4(void *unused)
+{
+}
+
 /* 0x800FECA4 */
 /* Each time is the cue frame times 4 plus the effect variant; time 0x7FFF ends the list. */
 EventEffectStep g_stage03EventEffectSchedule[10] = {
@@ -930,4 +958,438 @@ void SetQuadCornerOrientation(int quadIndex)
     }
     quad->out[0] = ((uint32_t *)work->uv)[0];
     quad->out[1] = ((uint32_t *)work->uv)[1];
+}
+
+/* 0x800F2CD0 */
+void Stage03Event_ShiftModelOnCues(EventScene *scene)
+{
+    switch (scene->cuePhase) {
+        case 0:
+            if (scene->cueTime == 160) {
+                scene->entitiesData.bodies[5]->position.components.x.parts.units -= 48;
+                scene->cuePhase++;
+            }
+            break;
+        case 1:
+            if (scene->cueTime == 365) {
+                SetQuadCornerOrientation(1);
+                scene->cuePhase++;
+                return;
+            }
+            break;
+        case 2:
+            if (scene->cueTime == 515) {
+                SetQuadCornerOrientation(3);
+                scene->cuePhase++;
+                return;
+            }
+            break;
+    }
+}
+
+/* 0x800F3A3C */
+void Stage03Event_SpawnUnits0FEvery4Frames(EventScene *scene)
+{
+    if (scene->cueTime == 0) {
+        ControlEntityPools(POOLS_AREA_UNITS, POOLS_REMOVE);
+        SpawnStage03EventSnowstormOverlay(1, 0xfff);
+        scene->counter = 0;
+    }
+    if ((scene->counter & 3) == 0) {
+        SpawnStageUnits0F(scene, g_stage03EventCutsceneBattleEffectSpotsEvery4Frames, 4);
+    }
+    scene->counter++;
+}
+
+/* 0x800F455C */
+void Stage03Event_FadeOutToBlack(EventScene *scene)
+{
+    switch (scene->cuePhase) {
+        case 0:
+            if (scene->cueTime == 130) {
+                scene->cuePhase++;
+                scene->flags |= EVENT_SKIP_LOCKED;
+                StartScreenFade(FADE_OUT_TO_BLACK, 0);
+            }
+            break;
+        case 1:
+            if (g_screenFadeDirection == 0) {
+                EVENT_RESET_CUE_PHASES(scene);
+                AdvanceEventSceneCue(1);
+                return;
+            }
+            break;
+    }
+}
+
+/* 0x800F2A84 */
+void Stage03Event_StartSlowMotionAndGoToArea1(EventScene *scene)
+{
+    AreaTransition *transition;
+    uint8_t sceneFlags;
+    switch (scene->cuePhase) {
+        case 0:
+            g_playerFlags &= ~ENTITY_ACTIVE;
+            PlaySound(SOUND_SLOW_MOTION_START);
+            scene->actorTimeData.data.stage03.slowMotion = 1;
+            scene->flags &= ~EVENT_SKIP_LOCKED;
+            scene->cuePhase++;
+            break;
+        case 1:
+            if (scene->cueTime == 112) {
+                FadeAudioChannelsToLevel(0x20, 0x7ff, 0, 0);
+            }
+            if (scene->cueTime == 120) {
+                transition = &g_areaTransition;
+                transition->state = -1;
+                transition->placement = 0;
+                transition->doorId = 0;
+                transition->doorParam = 0;
+                transition->stage = 3;
+                transition->area = 1;
+                transition->posX = 0;
+                transition->posY = 0;
+                transition->posZ = 0;
+                transition->angle = 0;
+                transition->fadeOut = 0xff;
+                transition->fadeIn = 0xff;
+                sceneFlags = scene->flags;
+                EVENT_RESET_CUE_PHASES(scene);
+                scene->flags = sceneFlags | EVENT_SKIP_LOCKED;
+                AdvanceEventSceneCue(1);
+                return;
+            }
+            break;
+    }
+}
+
+/* 0x800F4088 */
+void Stage03Event_ShowEntityThenGoToArea4(EventScene *scene)
+{
+    switch (scene->cuePhase) {
+        case 0:
+            ControlEntityPools(POOLS_AREA_UNITS, POOLS_REMOVE);
+            SpawnStage03EventSnowstormOverlay(1, 0xfff);
+            SpawnStage03EventStormLightning(0);
+            scene->actorTimeData.data.stage03.soundStep = 3;
+            scene->actorTimeData.data.stage03.channelLevel = 0x1fff;
+            scene->cuePhase++;
+            break;
+        case 1:
+            if (scene->cueTime == 140) {
+                AreaTransition *transition = &g_areaTransition;
+                transition->state = -1;
+                transition->placement = 0;
+                transition->doorId = 0;
+                transition->doorParam = 0;
+                transition->stage = 3;
+                transition->area = 4;
+                transition->posX = 0;
+                transition->posY = 0;
+                transition->posZ = 0;
+                transition->angle = 0;
+                transition->fadeOut = 0xff;
+                transition->fadeIn = 0xff;
+                scene->flags &= ~EVENT_SKIP_LOCKED;
+                EVENT_RESET_CUE_PHASES(scene);
+                AdvanceEventSceneCue(1);
+                return;
+            }
+            break;
+    }
+}
+
+/* 0x800F4174 */
+void Stage03Event_SpawnObjectAndGoToArea2(EventScene *scene)
+{
+    switch (scene->cuePhase) {
+        case 0:
+            ControlEntityPools(POOLS_AREA_UNITS, POOLS_REMOVE);
+            SpawnStage03EventSnowstormOverlay(1, 1);
+            SpawnStage03EventStormLightning(0);
+            scene->actorTimeData.data.stage03.soundStep = 4;
+            scene->cuePhase++;
+            break;
+        case 1:
+            if (scene->cueTime == 230) {
+                AreaTransition *transition = &g_areaTransition;
+                transition->state = -1;
+                transition->placement = 0;
+                transition->doorId = 0;
+                transition->doorParam = 0;
+                transition->stage = 3;
+                transition->area = 2;
+                transition->posX = 0;
+                transition->posY = 0;
+                transition->posZ = 0;
+                transition->angle = 0;
+                transition->fadeOut = 0xff;
+                transition->fadeIn = 0xff;
+                scene->flags &= ~EVENT_SKIP_LOCKED;
+                EVENT_RESET_CUE_PHASES(scene);
+                AdvanceEventSceneCue(1);
+                return;
+            }
+            break;
+    }
+}
+
+/* 0x800F3558 */
+void Stage03Event_CreateTenModels(EventScene *scene)
+{
+    int i;
+    Model *model;
+    switch (scene->cuePhase) {
+        case 2:
+            break;
+        case 0:
+            ControlEntityPools(POOLS_ALL_BUT_PLAYER, POOLS_REMOVE);
+            g_modelBufferIndex ^= 1;
+            SelectActorRenderBuffer();
+            SpawnStage03EventSnowstormOverlay(1, 0xfff);
+            SpawnStage03EventStormLightning(0);
+            for (i = 0; i < 10; i++) {
+                model = CreateStageModel();
+                if (model == 0) {
+                    break;
+                }
+                model->spawn.spawnSettings = 0;
+                model->flags = ENTITY_ACTIVE | ENTITY_VISIBLE;
+                model->spawnFlags |= 2;
+                model->spawn.settings.spawnSetting2 = (char)i;
+                model->type = 0x16;
+                model->variant = 0;
+                model->spawn.settings.spawnSetting = 5;
+                model->spawn.settings.spawnSetting3 = 10;
+                model->previousPosition.x.value = 0;
+                model->position.components.x.value = 0;
+                model->previousPosition.y.value = 0;
+                model->position.components.y.value = 0;
+                model->previousPosition.z.value = 0;
+                model->position.components.z.value = 0;
+                model->previousRotation.pitch = 0;
+                model->rotation.pitch = 0;
+                model->previousRotation.heading = 0;
+                model->rotation.heading = 0;
+                model->previousRotation.roll = 0;
+                model->rotation.roll = 0;
+            }
+            g_ticksPerFrame = 3;
+            scene->cuePhase++;
+            break;
+        case 1:
+            if (scene->cueTime == 20) {
+                g_ticksPerFrame = 2;
+                *scene->entitiesData.entities[31] &= ~ENTITY_VISIBLE;
+                scene->cuePhase++;
+                return;
+            }
+            break;
+    }
+}
+
+/* 0x800F3DF0 */
+void Stage03Event_GoToArea4(EventScene *scene)
+{
+    AreaTransition *transition;
+    switch (scene->cuePhase) {
+        case 0:
+            ControlEntityPools(POOLS_AREA_UNITS, POOLS_REMOVE);
+            SpawnStage03EventSnowstormOverlay(0, 1);
+            scene->cuePhase++;
+            break;
+        case 1:
+            if (scene->cueTime == 300) {
+                g_areaTransition.state = -1;
+                transition = &g_areaTransition;
+                transition->placement = 0;
+                transition->doorId = 0;
+                transition->doorParam = 0;
+                transition->stage = 3;
+                transition->area = 4;
+                transition->posX = 0;
+                transition->posY = 0;
+                transition->posZ = 0;
+                transition->angle = 0;
+                transition->fadeOut = 0xff;
+                transition->fadeIn = 0xff;
+                EVENT_RESET_CUE_PHASES(scene);
+                AdvanceEventSceneCue(1);
+                return;
+            }
+            break;
+    }
+}
+
+/* 0x800F4004 */
+void Stage03Event_GoToArea2After100(EventScene *scene)
+{
+    AreaTransition *transition;
+    uint8_t sceneFlags;
+    if (scene->cueTime == 100) {
+        g_areaTransition.state = -1;
+        transition = &g_areaTransition;
+        transition->placement = 0;
+        transition->doorId = 0;
+        transition->doorParam = 0;
+        transition->stage = 3;
+        transition->area = 2;
+        transition->posX = 0;
+        transition->posY = 0;
+        transition->posZ = 0;
+        transition->angle = 0;
+        transition->fadeOut = 0xff;
+        transition->fadeIn = 0xff;
+        sceneFlags = scene->flags;
+        EVENT_RESET_CUE_PHASES(scene);
+        scene->flags = sceneFlags & ~EVENT_SKIP_LOCKED;
+        AdvanceEventSceneCue(1);
+    }
+}
+
+/* 0x800F446C */
+void Stage03Event_RemoveEntitiesAndSwapModels(EventScene *scene)
+{
+    if (scene->cuePhase == 0) {
+        ControlEntityPools(POOLS_ALL_BUT_PLAYER, POOLS_REMOVE);
+        g_modelBufferIndex ^= 1;
+        SelectActorRenderBuffer();
+        SetQuadCornerOrientation(2);
+        scene->cuePhase++;
+    }
+}
+
+/* 0x800F44DC */
+void Stage03Event_GoToArea0After230(EventScene *scene)
+{
+    AreaTransition *transition;
+    uint8_t sceneFlags;
+    if (scene->cueTime == 230) {
+        g_areaTransition.state = -1;
+        transition = &g_areaTransition;
+        transition->placement = 0;
+        transition->doorId = 0;
+        transition->doorParam = 0;
+        transition->stage = 3;
+        transition->area = 0;
+        transition->posX = 0;
+        transition->posY = 0;
+        transition->posZ = 0;
+        transition->angle = 0;
+        transition->fadeOut = 0xff;
+        transition->fadeIn = 0xff;
+        sceneFlags = scene->flags;
+        EVENT_RESET_CUE_PHASES(scene);
+        scene->flags = sceneFlags & ~EVENT_SKIP_LOCKED;
+        AdvanceEventSceneCue(1);
+    }
+}
+
+/* 0x800F2E3C */
+void Stage03Event_SlowMotionEffects(EventScene *scene)
+{
+    Model *model;
+    int i;
+    switch (scene->cueTime) {
+        case 0:
+            ControlEntityPools(POOLS_ALL_BUT_PLAYER, POOLS_REMOVE);
+            g_modelBufferIndex ^= 1;
+            SelectActorRenderBuffer();
+            SpawnEventEntity(&g_stage03SlowMotionEntities.bluecher);
+            SpawnEventEntity(&g_stage03SlowMotionEntities.barrell);
+            SpawnEventEntity(&g_stage03SlowMotionEntities.sailorRight);
+            SpawnEventEntity(&g_stage03SlowMotionEntities.sailorLeft);
+            SpawnEventEntity(&g_stage03SlowMotionEntities.microphone1);
+            SpawnEventEntity(&g_stage03SlowMotionEntities.microphone2);
+            SpawnEventEntity(&g_stage03SlowMotionEntities.microphone3);
+            SpawnStage03EventSnowstormOverlay(1, 0xfff);
+            SpawnStage03EventStormLightning(0);
+            for (i = 0; i < 15; i++) {
+                model = CreateStageModel();
+                if (model == 0) {
+                    break;
+                }
+                model->spawn.spawnSettings = 0;
+                model->flags = ENTITY_ACTIVE | ENTITY_VISIBLE;
+                model->spawnFlags |= 2;
+                model->spawn.settings.spawnSetting2 = (char)i;
+                model->type = 0x16;
+                model->variant = 0;
+                model->spawn.settings.spawnSetting = 0;
+                model->spawn.settings.spawnSetting3 = 0;
+                model->previousPosition.x.value = 0;
+                model->position.components.x.value = 0;
+                model->previousPosition.y.value = 0;
+                model->position.components.y.value = 0;
+                model->previousPosition.z.value = 0;
+                model->position.components.z.value = 0;
+                model->previousRotation.pitch = 0;
+                model->rotation.pitch = 0;
+                model->previousRotation.heading = 0;
+                model->rotation.heading = 0;
+                model->previousRotation.roll = 0;
+                model->rotation.roll = 0;
+            }
+            Stage03_SetEffectSchedule(scene, g_stage03EventSlowMotionSchedule, 64);
+            break;
+        case 320:
+            g_ticksPerFrame = 3;
+            break;
+        case 470:
+            g_ticksPerFrame = 2;
+            break;
+    }
+    SpawnScheduledEffects(scene);
+}
+
+/* 0x800FEC2C */
+/* Each time is the cue frame times 4 plus the effect variant; time 0x7FFF ends the list. The third and 13th rows
+   have their values shifted one field to the left, so their time is 0 and they never spawn. */
+EventEffectStep g_stage03EventSlowMotionSchedule[15] = {
+    { -40, -340, 1400, 114 }, { -48, -380, 1400, 242 },  { -300, 1400, 322, 0 },    { -32, -380, 1400, 434 },
+    { -40, -340, 1400, 962 }, { -48, -380, 1400, 994 },  { 20, -380, 1400, 1042 },  { 0, -220, 500, 1362 },
+    { 256, -230, 800, 1442 }, { 256, -220, 500, 1682 },  { -40, -380, 1592, 2002 }, { -48, -400, 1592, 2242 },
+    { -370, 1592, 2402, 0 },  { -32, -380, 1592, 2562 }, { 0, 0, 0, 0x7FFF },
+};
+
+/* 0x800F4630 */
+void SpawnStageUnits0F(EventScene *scene, SwirlPoint *points, int spawnCount)
+{
+    int i;
+    int32_t liveCount;
+    Unit *unit;
+    SwirlPoint *to;
+    SwirlPoint *from;
+    int fromWeight;
+    int toWeight;
+    for (i = 0, liveCount = 0; i < 64; i++) {
+        if (g_unitLiveMask[i >> 5] & POOL_SLOT_BIT(i & 0x1f)) {
+            liveCount++;
+        }
+    }
+    for (i = 0; i < spawnCount; i++) {
+        if (liveCount >= 60) {
+            break;
+        }
+        unit = CreateStageUnit();
+        if (unit != 0) {
+            unit->flags = ENTITY_ACTIVE | ENTITY_VISIBLE;
+            unit->type = 0xF;
+            unit->spawnFlags |= SPAWN_LATE_UPDATE;
+            unit->variant = 1;
+            from = points + ((i + scene->counter) & 3);
+            to = points + ((i + scene->counter + 1) & 3);
+            fromWeight = g_sinTable64[(scene->counter + i * 16) & 0x3f] >> 4;
+            toWeight = 256 - fromWeight;
+            unit->position.x = (from->x * fromWeight + to->x * toWeight) >> 8;
+            unit->position.y = (from->y * fromWeight + to->y * toWeight) >> 8;
+            unit->position.z = (from->z * fromWeight + to->z * toWeight) >> 8;
+            unit->extra.size = (g_cosTable64[(scene->counter + i * 16) & 0x3f] >> 8) + 384;
+            unit->spawn.settings.spawnSetting = (g_sinTable64[(scene->counter - (i << 4)) & 0x3f] >> 9) + from->w;
+            unit->spawn.settings.spawnSetting2 = (g_sinTable64[(scene->counter + i * 16) & 0x3f] >> 8) + 0x40;
+            unit->spawn.settings.spawnSetting3 = 0;
+            unit->spawn.settings.spawnSetting4 = (g_cosTable64[(scene->counter - (i << 4)) & 0x3f] >> 10) + 0x10;
+            liveCount++;
+        }
+    }
 }

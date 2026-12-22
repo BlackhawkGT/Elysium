@@ -1,8 +1,8 @@
-#include "options_menu.h"
-#include "game_globals.h"
-#include "display_options.h"
 #include "default_options.h"
+#include "display_options.h"
+#include "game_globals.h"
 #include "menu_data.h"
+#include "options_menu.h"
 #include "scalar_types.h"
 
 void OpenOptionsPage(SubScreenMenu *menu);

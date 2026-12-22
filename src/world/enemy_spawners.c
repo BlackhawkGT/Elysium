@@ -1,21 +1,28 @@
+#include "angles.h"
 #include "area_transition.h"
-#include "dialogue_event.h"
-#include "trigger_spawner.h"
-#include "gameplay_state.h"
 #include "callbacks_entity.h"
+#include "dialogue_event.h"
+#include "encounters.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_cell_marks.h"
+#include "entity_spawn.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "gameplay_state.h"
+#include "main_resource_bits.h"
 #include "scalar_types.h"
 #include "spawn_track.h"
-#include "spawners.h"
-#include "world_functions.h"
-#include "state_tables.h"
-#include "entity_cell_marks.h"
+#include "spawn_tracking.h"
+#include "spawner_operations.h"
 #include "spawner_runtime.h"
+#include "spawners.h"
+#include "state_tables.h"
+#include "trigger_spawner.h"
+#include "world_functions.h"
 
 /* 0x800DD700 */
 void (*g_triggerSpawnerStates[4])(Spawner *) = {
@@ -216,4 +223,267 @@ void UpdateSpawners(void)
             ++history;
         }
     }
+}
+
+extern uint32_t g_spawnerFlags;
+extern uint32_t g_usedEntityCellMarks;
+
+static inline int HasMoreChecks(int count)
+{
+    return count != 0;
+}
+
+/* 0x800D9584 */
+void ResetSpawners(uint32_t settings)
+{
+    int kind;
+    int spawnerCount;
+    unsigned k;
+    uint32_t kindsLeft;
+    Spawner *spawner;
+    spawner = g_spawners.groups;
+    k = 2;
+    do {
+        spawner->flagData.bytes.flags = 0;
+        ++spawner;
+    } while (HasMoreChecks(k--));
+    g_spawnerByKind.all = 0xffffffff;
+    spawnerCount = 0;
+    kindsLeft = settings & 0xf;
+    kind = 0;
+    if (kindsLeft != 0) {
+        do {
+            if ((kindsLeft & 1) != 0) {
+                spawner = &g_spawners.groups[spawnerCount];
+                spawner->flagData.bytes.flags = 1;
+                spawner->flagData.bytes.kind = kind;
+                spawner->flagData.bytes.stateData.stateAndStep = 0;
+                spawner->population.counters = 0;
+                g_spawnerByKind.index[kind] = spawnerCount;
+                spawnerCount++;
+            }
+            kind++;
+            kindsLeft >>= 1;
+        } while (kindsLeft != 0);
+    }
+    for (k = 0; k < 4; k++) {
+        g_gameplayState.stageFlags[k] = 0;
+    }
+    g_gameplayState.attackClaimFlags.word = 0;
+    for (k = 0; k < 2; k++) {
+        g_usedSpawnTracks[k] = 0;
+    }
+    g_spawnerFlags = settings;
+    g_usedEntityCellMarks = 0;
+}
+
+/* 0x800D9C14 */
+int CountLiveSpawns(Spawner *spawner)
+{
+    uint32_t i;
+    uint32_t bit;
+    uint32_t inUse;
+    SpawnTrack *track;
+    int *usedMasks;
+    uint32_t index;
+    usedMasks = g_usedSpawnTracks;
+    for (i = 0; i < 2; i++, usedMasks++) {
+        track = SPAWN_TRACK_GROUPS[i];
+        inUse = *usedMasks;
+        bit = 0x80000000;
+        while (inUse != 0) {
+            if ((int)inUse < 0 && (track->poolAndKind & 3) == spawner->flagData.bytes.kind) {
+                switch (track->poolAndKind & 0xf0) {
+                    case 0x20:
+                        if ((int)(g_actorLiveMask << track->slot) >= 0) {
+                            SetStageFlag(track->stageFlagData.stageFlag);
+                            *usedMasks ^= bit;
+                            spawner->population.group.lostOne = 1;
+                            spawner->population.group.liveCount--;
+                        }
+                        break;
+                    case 0x60:
+                        index = track->slot;
+                        if ((g_modelLiveMasks[index >> 5] << index) >= 0) {
+                            SetStageFlag(track->stageFlagData.stageFlag);
+                            *usedMasks ^= bit;
+                            spawner->population.group.lostOne = 1;
+                            spawner->population.group.liveCount--;
+                        }
+                        break;
+                    case 0xa0:
+                        index = track->slot;
+                        if ((int)(g_unitLiveMask[index >> 5] << index) >= 0) {
+                            SetStageFlag(track->stageFlagData.stageFlag);
+                            *usedMasks ^= bit;
+                            spawner->population.group.lostOne = 1;
+                            spawner->population.group.liveCount--;
+                        }
+                        break;
+                    case 0xe0:
+                        if ((int)(g_smallEntityLiveMask << track->slot) >= 0) {
+                            SetStageFlag(track->stageFlagData.stageFlag);
+                            *usedMasks ^= bit;
+                            spawner->population.group.lostOne = 1;
+                            spawner->population.group.liveCount--;
+                        }
+                        break;
+                }
+            }
+            inUse <<= 1;
+            bit >>= 1;
+            track++;
+        }
+    }
+    return spawner->population.group.liveCount;
+}
+
+/* 0x800D9DCC */
+void DespawnGroup(Spawner *spawner)
+{
+    uint32_t i;
+    uint32_t bit;
+    uint32_t inUse;
+    SpawnTrack *track;
+    uint32_t index;
+    int *usedMasks;
+    usedMasks = g_usedSpawnTracks;
+    for (i = 0; i < 2; i++, usedMasks++) {
+        track = SPAWN_TRACK_GROUPS[i];
+        inUse = *usedMasks;
+        bit = 0x80000000;
+        while (inUse != 0) {
+            if ((int)inUse < 0 && (track->poolAndKind & 0xf) == spawner->flagData.bytes.kind) {
+                switch (track->poolAndKind & 0xf0) {
+                    case 0x20:
+                        index = track->slot;
+                        if ((int)(g_actorLiveMask << index) < 0) {
+                            RemoveActor(&g_actors[index]);
+                        } else {
+                            SetStageFlag(track->stageFlagData.stageFlag);
+                        }
+                        *usedMasks ^= bit;
+                        break;
+                    case 0x60:
+                        index = track->slot;
+                        if ((g_modelLiveMasks[index >> 5] << index) < 0) {
+                            RemoveModel(&g_models[index]);
+                        } else {
+                            SetStageFlag(track->stageFlagData.stageFlag);
+                        }
+                        *usedMasks ^= bit;
+                        break;
+                    case 0xa0:
+                        index = track->slot;
+                        if ((int)(g_unitLiveMask[index >> 5] << index) < 0) {
+                            RemoveUnit(&g_units[index]);
+                        } else {
+                            SetStageFlag(track->stageFlagData.stageFlag);
+                        }
+                        *usedMasks ^= bit;
+                        break;
+                    case 0xe0:
+                        index = track->slot;
+                        if ((int)(g_smallEntityLiveMask << index) < 0) {
+                            RemoveSmallEntity(&g_smallEntities[index]);
+                        } else {
+                            SetStageFlag(track->stageFlagData.stageFlag);
+                        }
+                        *usedMasks ^= bit;
+                        break;
+                }
+            }
+            inUse <<= 1;
+            bit >>= 1;
+            track++;
+        }
+    }
+}
+
+/* 0x800D98E8 */
+void SpawnGroup(Spawner *spawner, int mirror, int index)
+{
+    FlaggedEntitySpawn *spawn;
+    uint8_t *entity;
+    int angle;
+    spawn = (FlaggedEntitySpawn *)g_stageSpawnGroups[index];
+    if ((signed char)spawn->flags == -1)
+        return;
+    do {
+        if (IsStageFlagSet(spawn->stageFlag) == 0) {
+            angle = 0;
+            if (mirror != 0 && (spawn->slot & 0x80) != 0) {
+                angle = ANGLE_180;
+            }
+            switch (spawn->pool) {
+                case 0x20:
+                    entity = CreateActor();
+                    if (entity == 0)
+                        break;
+                    if (TrackSpawnedEntity(spawner->flagData.bytes.kind, (struct EntityHeader *)entity,
+                                           spawn->stageFlag) == 0)
+                        break;
+                    CopySpawnSettings(entity, spawn);
+                    PlaceSpawnedEntity(entity, &spawn->x, angle);
+                    spawner->population.group.liveCount++;
+                    break;
+                case 0x60:
+                    entity = CreateStageModel();
+                    if (entity == 0)
+                        break;
+                    if (TrackSpawnedEntity(spawner->flagData.bytes.kind, (struct EntityHeader *)entity,
+                                           spawn->stageFlag) == 0)
+                        break;
+                    CopySpawnSettings(entity, spawn);
+                    PlaceSpawnedEntity(entity, &spawn->x, angle);
+                    spawner->population.group.liveCount++;
+                    break;
+                case 0xa0:
+                    entity = CreateStageUnit();
+                    if (entity == 0)
+                        break;
+                    if (TrackSpawnedEntity(spawner->flagData.bytes.kind, (struct EntityHeader *)entity,
+                                           spawn->stageFlag) == 0)
+                        break;
+                    CopySpawnSettings(entity, spawn);
+                    ((Unit *)entity)->position.x = spawn->x;
+                    ((Unit *)entity)->position.y = spawn->y;
+                    ((Unit *)entity)->position.z = spawn->z;
+                    spawner->population.group.liveCount++;
+                    break;
+                case 0xe0:
+                    entity = CreateSmallEntity();
+                    if (entity == 0)
+                        break;
+                    if (TrackSpawnedEntity(spawner->flagData.bytes.kind, (struct EntityHeader *)entity,
+                                           spawn->stageFlag) == 0)
+                        break;
+                    CopySpawnSettings(entity, spawn);
+                    ((SmallEntity *)entity)->position.x = spawn->x;
+                    ((SmallEntity *)entity)->position.y = spawn->y;
+                    ((SmallEntity *)entity)->position.z = spawn->z;
+                    spawner->population.group.liveCount++;
+                    break;
+            }
+        }
+        spawn++;
+    } while ((signed char)spawn->flags != -1);
+}
+
+static inline int HasMoreSpawners(int remaining)
+{
+    return remaining != 0;
+}
+
+/* 0x80046A24 */
+void ForgetAllReleasedSpawns(void)
+{
+    Spawner *record = g_spawners.groups;
+    int remaining = 2;
+    do {
+        if (record->flagData.bytes.flags != 0) {
+            ForgetReleasedSpawns(record);
+        }
+        record++;
+    } while (HasMoreSpawners(remaining--));
 }

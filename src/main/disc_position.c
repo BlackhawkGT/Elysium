@@ -1,6 +1,6 @@
 #include "main_disc.h"
-#include "main_state_words.h"
 #include "main_disc_segment.h"
+#include "main_state_words.h"
 
 /* 0x8001B7F0 */
 void SetPendingVoiceClipSeek(int clip)

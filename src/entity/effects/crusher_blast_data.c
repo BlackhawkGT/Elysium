@@ -1,20 +1,9 @@
-#include "handler_tables.h"
-#include "state_tables.h"
-#include "crusher_blast_states.h"
-#include "crusher_blast_initialization.h"
 #include "collision_shape.h"
+#include "crusher_blast_initialization.h"
+#include "crusher_blast_states.h"
+#include "handler_tables.h"
 #include "sera_laser_beam.h"
-
-void SeraLaserBeam_Init(Model *self, SeraLaserBeamWork *data);
-void SeraLaserBeam_GlowAtParentPart(Model *self, SeraLaserBeamWork *data);
-void SeraLaserBeam_FireBeamToWall(Model *self, SeraLaserBeamWork *data);
-
-/* 0x8010129C */
-void (*g_seraLaserBeamStates[])(Model *self, SeraLaserBeamWork *data) = {
-    SeraLaserBeam_Init,
-    SeraLaserBeam_GlowAtParentPart,
-    SeraLaserBeam_FireBeamToWall,
-};
+#include "state_tables.h"
 
 void CrusherBlast_Explode(Model *self, CrusherBlastWork *state);
 

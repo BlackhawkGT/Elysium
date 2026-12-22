@@ -1,9 +1,9 @@
-#include "game_functions.h"
-#include "game_task_loop.h"
-#include "game_globals.h"
-#include "player_struct.h"
-#include "entity_lifetime_functions.h"
 #include "background_layers.h"
+#include "entity_lifetime_functions.h"
+#include "game_functions.h"
+#include "game_globals.h"
+#include "game_task_loop.h"
+#include "player_struct.h"
 
 #define ASSIGN_IDS(base, stride, count, first)                       \
     for (i = 0, entry = (EntityHeader *)(base); i < (count);         \

@@ -15,6 +15,7 @@
 #include "items.h"
 #include "libgpu.h"
 #include "main_disc.h"
+#include "main_video_task.h"
 #include "menu_functions.h"
 #include "message_functions.h"
 #include "packet_tags.h"
@@ -27,14 +28,13 @@
 #include "scene_data.h"
 #include "scene_functions.h"
 #include "sine_cosine_table.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
 #include "units.h"
 #include "world_units.h"
-#include "main_video_task.h"
-#include "sound_names.h"
 
 /* 0x800ED508 */
 void EventScene14_MovePlayerToModel(EventScene *scene)

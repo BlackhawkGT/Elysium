@@ -1,7 +1,7 @@
 #include "crab_mine.h"
 #include "effect_functions.h"
-#include "state_tables.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void CrabMine_Init(Model *self);
 void CrabMine_FollowPlayer(Model *self);

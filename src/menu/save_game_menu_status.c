@@ -1,5 +1,5 @@
-#include "save_game_menu_status.h"
 #include "main_memory_card_io.h"
+#include "save_game_menu_status.h"
 
 /* 0x800E9800 */
 int ApplySaveGameMenuCardStatus(SaveGameMenu *menu, MainMemoryCardState *card)

@@ -1,8 +1,10 @@
-#include "weapon_functions.h"
-#include "effects_small.h"
-#include "player_data.h"
 #include "aqua_blaster_spray.h"
 #include "collision_shape.h"
+#include "effects_small.h"
+#include "machine_gun_arm_updates.h"
+#include "player_data.h"
+#include "state_tables.h"
+#include "weapon_functions.h"
 
 void ShiningLaserEffect_Init(Effect *self, BladeArmBeamData *data);
 void ShiningLaserEffect_FireWhileHeld(Effect *self, BladeArmBeamData *data);
@@ -50,3 +52,15 @@ HunterSeekerMissileFunc g_hunterSeekerMissileStates[] = {
 
 /* 0x8010AFA4 in COMMON/PL00R0D.BIN */
 CollisionShape g_spreadBusterShotCollisionShape = { -32, 32, -16, 16, -32, 32 };
+
+int MachineGunArmShot_Init(Effect *self, PlayerWeaponData *data);
+int MachineGunArmShot_Fly(Effect *self, PlayerWeaponData *data);
+
+/* 0x8010BEE4 in COMMON/PL00R0C.BIN */
+int (*g_machineGunArmShotStates[2])(Effect *, PlayerWeaponData *) = {
+    MachineGunArmShot_Init,
+    MachineGunArmShot_Fly,
+};
+
+/* 0x8010BED8 */
+struct CollisionShape g_machineGunArmShotCollisionShape = { -16, 16, -4, 4, -16, 16 };

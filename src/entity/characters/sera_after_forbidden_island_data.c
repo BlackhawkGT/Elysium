@@ -1,13 +1,13 @@
 #include "entity.h"
 #include "entity_helpers.h"
+#include "face_animation.h"
 #include "game_functions.h"
 #include "game_globals.h"
+#include "gatz_human_form.h"
+#include "scalar_types.h"
 #include "sera_after_forbidden_island.h"
 #include "sera_scene.h"
 #include "state_tables.h"
-#include "face_animation.h"
-#include "gatz_human_form.h"
-#include "scalar_types.h"
 
 void Sera_AfterForbiddenIsland_Variant0_TalkWithLightOnCue0(Actor *self);
 void Sera_AfterForbiddenIsland_Variant0_TalkWithLightOnCue1(Actor *self);
@@ -47,82 +47,6 @@ ActorFunc g_seraAfterForbiddenIslandStates[] = {
 ActorFunc *g_seraAfterForbiddenIslandSceneSteps[] = {
     g_seraAfterForbiddenIslandVariant0SceneSteps,
     g_seraAfterForbiddenIslandVariant1SceneSteps,
-};
-
-/* 0x800F42BC */
-FaceStep g_gatzHumanFormEyeAnimation0[1] = {
-    FACE_SHOW_STOP(8, 1),
-};
-
-/* 0x800F42C0 */
-FaceStep g_gatzHumanFormEyeAnimation1[4] = {
-    FACE_SHOW(8, 3),
-    FACE_SHOW(9, 3),
-    FACE_SHOW(10, 3),
-    FACE_SHOW_STOP(8, 3),
-};
-
-/* 0x800F42D0 */
-FaceStep g_gatzHumanFormEyeAnimation2[4] = {
-    FACE_SHOW(8, 3),
-    FACE_SHOW(9, 3),
-    FACE_SHOW(10, 3),
-    FACE_SHOW_STOP(11, 3),
-};
-
-/* 0x800F42E0 */
-FaceStep g_gatzHumanFormEyeAnimation3[4] = {
-    FACE_SHOW(11, 3),
-    FACE_SHOW(9, 3),
-    FACE_SHOW(10, 3),
-    FACE_SHOW_STOP(8, 3),
-};
-
-/* 0x800F42F0 */
-FaceAnimation g_gatzHumanFormEyeAnimations[] = {
-    g_gatzHumanFormEyeAnimation0,
-    g_gatzHumanFormEyeAnimation1,
-    g_gatzHumanFormEyeAnimation2,
-    g_gatzHumanFormEyeAnimation3,
-};
-
-/* 0x800F4300 */
-FaceStep g_gatzHumanFormMouthAnimation0[1] = {
-    FACE_SHOW_STOP(8, 1),
-};
-
-/* 0x800F4304 */
-FaceStep g_gatzHumanFormMouthAnimation1[8] = {
-    FACE_SHOW(10, 3), FACE_SHOW(8, 3), FACE_SHOW(9, 3),  FACE_SHOW(8, 3),
-    FACE_SHOW(10, 3), FACE_SHOW(9, 3), FACE_SHOW(10, 3), FACE_SHOW_LOOP(8, 3),
-};
-
-/* 0x800F4324 */
-FaceStep g_gatzHumanFormMouthAnimation2[8] = {
-    FACE_SHOW(11, 3), FACE_SHOW(8, 3), FACE_SHOW(9, 3),  FACE_SHOW(8, 3),
-    FACE_SHOW(11, 3), FACE_SHOW(9, 3), FACE_SHOW(11, 3), FACE_SHOW_LOOP(8, 3),
-};
-
-/* 0x800F4344 */
-FaceStep g_gatzHumanFormMouthAnimation3[1] = {
-    FACE_SHOW_STOP(10, 18),
-};
-
-/* 0x800F4348 */
-FaceStep g_gatzHumanFormMouthAnimation4[2] = {
-    FACE_SHOW(10, 3),
-    FACE_SHOW_STOP(8, 15),
-};
-
-/* 0x800F4350 */
-FaceStep g_gatzHumanFormMouthAnimation5[6] = {
-    FACE_SHOW(10, 3), FACE_SHOW(8, 3), FACE_SHOW(9, 3), FACE_SHOW(8, 3), FACE_SHOW(10, 3), FACE_SHOW_STOP(8, 3),
-};
-
-/* 0x800F4368 */
-FaceAnimation g_gatzHumanFormMouthAnimations[6] = {
-    g_gatzHumanFormMouthAnimation0, g_gatzHumanFormMouthAnimation1, g_gatzHumanFormMouthAnimation2,
-    g_gatzHumanFormMouthAnimation3, g_gatzHumanFormMouthAnimation4, g_gatzHumanFormMouthAnimation5,
 };
 
 /* 0x800F4644 */
@@ -275,6 +199,18 @@ FaceCue g_seraAfterForbiddenIslandVariant1Cue1MouthCues[4] = {
 
 /* 0x800F62CC */
 SeraAfterForbiddenIslandData *g_seraAfterForbiddenIslandMotionTrack = 0;
+
+/* 0x800F472C */
+FaceCue g_seraAfterForbiddenIslandVariant0Cue6EyeCues[2] = {
+    { 0, 0, 0 },
+    { FACE_CUES_END },
+};
+
+/* 0x800F4734 */
+FaceCue g_seraAfterForbiddenIslandVariant0Cue6MouthCues[2] = {
+    { 0, 2, 0 },
+    { FACE_CUES_END },
+};
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_characters_sera_after_forbidden_island_data[] = {

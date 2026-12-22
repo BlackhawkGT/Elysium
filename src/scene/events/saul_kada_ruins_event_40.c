@@ -4,18 +4,25 @@
 #include "controller.h"
 #include "effect_sprite.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
 #include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
 #include "gameplay_state.h"
 #include "item_ids.h"
 #include "items.h"
 #include "main_disc.h"
+#include "main_resource_updates.h"
+#include "main_state_words.h"
+#include "main_video_task.h"
 #include "map_piece.h"
 #include "menu_functions.h"
 #include "message_functions.h"
@@ -25,9 +32,12 @@
 #include "player_struct.h"
 #include "player_views.h"
 #include "render_functions.h"
+#include "saul_kada_ruins_event_40_steps.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "scene_script.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
@@ -36,16 +46,6 @@
 #include "units.h"
 #include "weapon_development_weapon_list.h"
 #include "world_units.h"
-#include "saul_kada_ruins_event_40_steps.h"
-#include "scene_script.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "game_bin_functions.h"
-#include "game_player_animation.h"
-#include "game_player_status.h"
-#include "main_resource_updates.h"
-#include "main_state_words.h"
-#include "main_video_task.h"
 
 /* 0x800FCD4C */
 void SaulKadaRuinsEvent40_PlayerTalks(EventScene *scene)
@@ -325,6 +325,31 @@ void SaulKadaRuinsEvent40_RespawnEntitiesAndFinish(EventScene *scene)
             FinishEventScene();
             break;
     }
+}
+
+/* 0x800FCD3C */
+void SaulKadaRuinsEvent40_DoNothing(void *unused)
+{
+}
+
+/* 0x800FCD44 */
+void SaulKadaRuinsEvent40_DoNothing2(void *unused)
+{
+}
+
+/* 0x800FCDCC */
+void SaulKadaRuinsEvent40_DoNothing3(void *unused)
+{
+}
+
+/* 0x800FCFE4 */
+void SaulKadaRuinsEvent40_DoNothing4(void *unused)
+{
+}
+
+/* 0x800FD03C */
+void SaulKadaRuinsEvent40_DoNothing5(void *unused)
+{
 }
 
 /* 0x80101500 */

@@ -1,7 +1,7 @@
 #include "game_functions.h"
+#include "handler_tables.h"
 #include "state_tables.h"
 #include "weather_particles.h"
-#include "handler_tables.h"
 
 void WeatherParticles_RemoveOffscreenParticles(Model *self);
 

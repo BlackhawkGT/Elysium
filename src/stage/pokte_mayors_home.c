@@ -1,6 +1,6 @@
-#include "background_layer_data.h"
 #include "angles.h"
 #include "area_transition.h"
+#include "background_layer_data.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
 #include "effect_sprite.h"
@@ -17,6 +17,7 @@
 #include "gameplay_state.h"
 #include "item_ids.h"
 #include "items.h"
+#include "manda_island_map.h"
 #include "map_piece.h"
 #include "player.h"
 #include "player_functions.h"
@@ -31,9 +32,9 @@
 #include "state_tables.h"
 #include "trigger_spawner.h"
 #include "units.h"
+#include "world_functions.h"
 #include "world_units.h"
 #include "yosyonke_city.h"
-#include "manda_island_map.h"
 #include "background_layer_sources.h"
 #include "entity_descriptor_creation.h"
 
@@ -119,4 +120,14 @@ void EnterPokteMayorsHomeArea(int mode)
     g_areaZones = 0;
     g_areaDoors = g_pokteMayorsHomeAreaDoors[g_gameplayState.location.bytes.area];
     SelectSpecialWeaponMode(0);
+}
+
+/* 0x800E7350 */
+void PreparePokteMayorsHomeArea(void)
+{
+    SetAreaAutoNav(3, g_pokteMayorsHomeAutoNavTargets, g_pokteMayorsHomeAutoNavExits);
+    STAGE_EVENT_SET_STEP(&g_stageEventState, 0);
+    /* Every byte of the quiz's course, question set, step and phases starts at 0xFF. */
+    g_gameplayMemory.stage.words[0] = 0xffffffff;
+    g_gameplayMemory.stage.words[1] = 0xffffffff;
 }

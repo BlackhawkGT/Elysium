@@ -1,6 +1,7 @@
-#include "background_layer_data.h"
+#include "area_camera.h"
 #include "area_spawn_scripts.h"
 #include "auto_nav.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
 #include "entity.h"
 #include "entity_spawn.h"
@@ -8,16 +9,15 @@
 #include "game_globals.h"
 #include "handler_tables.h"
 #include "icefield_c_area_spawns.h"
+#include "map_render_settings.h"
+#include "message_ids.h"
 #include "object_functions.h"
+#include "player.h"
 #include "saul_kada_desert_tables.h"
+#include "scalar_types.h"
 #include "stage_tables.h"
 #include "state_tables.h"
 
-#include "player.h"
-#include "area_camera.h"
-#include "map_render_settings.h"
-#include "message_ids.h"
-#include "scalar_types.h"
 void UpdateYosyonkeCitySpawner(SmallEntity *self);
 void UpdateKimotomaD_Area0(StageEventState *state);
 void UpdateStage46Area0(StageEventState *state);
@@ -45,9 +45,8 @@ void UpdateExaminableObject(Model *self);
 void UpdateYosyonkeCityProps(Model *self);
 void UpdateKickableCan(Model *self);
 void UpdateSightCheck(SmallEntity *self);
-void UpdateCalbaniaPlainsASpawner(SmallEntity *self);
 void UpdatePoktePlainsArea0_Story4To20(StageEventState *state);
-void UpdatePoktePlains_PokteVillage(StageEventState *state);
+void UpdatePoktePlainsArea1_Story4(StageEventState *state);
 void UpdatePoktePlains_DomedRuins_Story4(StageEventState *state);
 void RunDoorScene0(EventScene *scene);
 void RunDoorScene1(EventScene *scene);
@@ -179,7 +178,7 @@ SmallEntityFunc g_yosyonkeCitySmallTypes[] = {
 /* 0x800F2060 */
 StageAreaUpdate g_poktePlainsAreaUpdatesStory4[] = {
     UpdatePoktePlainsArea0_Story4To20,
-    UpdatePoktePlains_PokteVillage,
+    UpdatePoktePlainsArea1_Story4,
     UpdatePoktePlains_DomedRuins_Story4,
 };
 
@@ -393,7 +392,6 @@ StageAreaUpdate g_yosyonkeCityAreaUpdatesStory15[] = {
     UpdateYosyonkeCityArea0_Story15,
 };
 
-void SpawnRollInYosyonkeCity(SmallEntity *spawner);
 void DoNothingForSmallEntity(SmallEntity *self);
 
 /* 0x800F2CFC */
@@ -790,3 +788,9 @@ extern signed char g_quadrantDirections[5];
 /* 0x800F2D81 - unused bytes */
 extern uint8_t g_quadrantDirectionsPadding;
 extern uint16_t g_quadrantDirectionsPadding2;
+
+/* clang-format off */
+/* 0x800F2CE8 */
+EntitySpawn g_yosyonkeRollSettings =
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x00, 1, 16, 0, { 0, 0, 0, MESSAGE_YOSYONKE_CITY_GO_TO_JUNK_SHOP_FIRST }, 0, 0, -7936, 0 };
+/* clang-format on */

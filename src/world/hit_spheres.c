@@ -1,16 +1,16 @@
-#include "ps1_libgte.h"
-#include "hit_spheres.h"
 #include "entity.h"
 #include "fixed_point.h"
+#include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "hit_record.h"
-#include "scalar_types.h"
-#include "hit_sphere_pairs.h"
 #include "hit_sphere.h"
-#include "flag_names.h"
+#include "hit_sphere_pairs.h"
+#include "hit_spheres.h"
 #include "position_math_functions.h"
+#include "scalar_types.h"
+#include "ps1_libgte.h"
 
 /* 0x8006B238 */
 uint8_t g_hitClassCollisions[8] = {

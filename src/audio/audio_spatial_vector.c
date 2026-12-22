@@ -1,5 +1,5 @@
-#include "ps1_libgte.h"
 #include "audio_spatial.h"
+#include "ps1_libgte.h"
 
 /* 0x8001FB54 */
 int TransformSequenceVectorXZ(int x, int z)

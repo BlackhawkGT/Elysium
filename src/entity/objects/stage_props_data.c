@@ -7,10 +7,10 @@
 #include "handler_tables.h"
 #include "message_ids.h"
 #include "position_spot.h"
+#include "scalar_types.h"
 #include "stage_prop_functions.h"
 #include "stage_prop_state_dispatch.h"
 #include "state_tables.h"
-#include "scalar_types.h"
 
 void DefensePlatformAProps_RunVariant(Model *self);
 void RuminoaShopProps_Init(Model *self);
@@ -344,3 +344,12 @@ uint8_t g_ninoHangarPropsModels[16] = {
 
 /* 0x800F5F4C in DAT/ST03T.BIN */
 CollisionShape g_openingPart2PropsCollisionShape = { -128, 128, -128, 128, -128, 128 };
+
+void KimotomaEProps_Init(Model *self);
+void KimotomaEProps_RunVariant(Model *self);
+
+/* 0x800FE858 */
+ModelFunc g_kimotomaEPropsStates[] = {
+    KimotomaEProps_Init,
+    KimotomaEProps_RunVariant,
+};

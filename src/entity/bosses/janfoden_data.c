@@ -1,10 +1,10 @@
 #include "boss_functions.h"
+#include "collision_shape.h"
 #include "entity.h"
 #include "game_functions.h"
 #include "game_globals.h"
-#include "state_tables.h"
-#include "collision_shape.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void Janfoden_Init(Actor *self);
 void Janfoden_RunStep(Actor *self);

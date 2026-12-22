@@ -1,5 +1,5 @@
-#include "main_state_words.h"
 #include "audio_voice_parameters.h"
+#include "main_state_words.h"
 
 /* 0x8001BA4C */
 void BeginCurrentStreamFade(uint32_t step)

@@ -1,48 +1,55 @@
-#include "frame_counter.h"
-#include "entity_helpers.h"
-#include "entity_views.h"
-#include "zimmerman_variant1_steps.h"
-#include "machine_master_callbacks.h"
+#include "actor_animation_status.h"
 #include "angles.h"
+#include "boss_functions.h"
 #include "drache_ships.h"
+#include "drill_bon.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
+#include "entity_helpers.h"
 #include "entity_stats.h"
+#include "entity_views.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_records.h"
+#include "geetz_wingtip_trail_work.h"
 #include "hit_record.h"
+#include "life_and_energy.h"
 #include "machine_functions.h"
+#include "machine_master_callbacks.h"
+#include "main_resource_bits.h"
 #include "mammoo.h"
 #include "menu_data.h"
+#include "model_part_transform_views.h"
 #include "model_state_views.h"
+#include "models_misc.h"
 #include "player.h"
 #include "player_hit_views.h"
 #include "player_record.h"
+#include "player_struct.h"
 #include "player_views.h"
+#include "position_math_functions.h"
 #include "random.h"
 #include "render_data.h"
 #include "save_state_views.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "shop_menu.h"
+#include "sound_names.h"
 #include "stage_data.h"
+#include "state_tables.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
+#include "world_units.h"
 #include "zimmerman_glyde_gun.h"
 #include "zimmerman_variant1_states.h"
-#include "boss_functions.h"
-#include "actor_animation_status.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
-#include "life_and_energy.h"
-#include "main_resource_bits.h"
-#include "model_part_transform_views.h"
-#include "position_math_functions.h"
+#include "zimmerman_variant1_steps.h"
 
 typedef struct {
     int x, y, z;
@@ -525,6 +532,41 @@ void Zimmerman_PlaceObjectBetweenParts(Actor *self, EntityBody *carried, const P
         (GetPitchTo(&carried->position.coordinates, &self->position.coordinates) + ANGLE_180) & 0x3ff;
 }
 
+/* 0x800F312C */
+int Zimmerman_TakeDamage(Actor *self)
+{
+    int value;
+    uint32_t hit;
+    uint32_t damage;
+    int hitResult;
+    ZimmermanData *data = (ZimmermanData *)&self->data;
+    hitResult = 0;
+    hit = ZIMMERMAN_DATA(self)->hit.flags;
+    damage = hit & 0xfff;
+    if (((data->status & ZIMMERMAN_IGNORES_HITS) != 0) || (g_eventSceneFlags != 0)) {
+        return 0;
+    }
+    if (damage != 0) {
+        value = 0x8d;
+        if (data->damageTaken + damage >= 72) {
+            hitResult = 1;
+        } else {
+            data->damageTaken += (char)damage;
+        }
+        if ((hit & HIT_HEAVY) != 0) {
+            hitResult = 1;
+            value = 0x8e;
+        }
+        self->tint = ENTITY_TINT_FLASH;
+        PlaySoundAt(value, &self->position.coordinates);
+        value = AddEntityLife(self, -damage);
+        if (value != 0) {
+            hitResult = 2;
+        }
+    }
+    return hitResult;
+}
+
 /* 0x800F1728 */
 void Zimmerman_RunStep(Actor *self)
 {
@@ -856,4 +898,317 @@ void Zimmerman_HuntPlayer(Actor *self)
         }
     }
     Zimmerman_TurnAwayIfAgainstWall(self);
+}
+
+/* 0x800F2664 */
+void Zimmerman_Die(Actor *self)
+{
+    ZimmermanData *data;
+    Actor *spawnedActor;
+    Model *spawnedModel;
+    EntityPosition *position;
+    uint32_t oldStatus;
+    data = ZIMMERMAN_DATA(self);
+    if (self->step == 0) {
+        oldStatus = data->status;
+        if ((oldStatus & 2) != 0) {
+            ReleaseHeldModel(self, data);
+        }
+        if ((oldStatus & 1) != 0) {
+            Zimmerman_ReleaseChildActors(self, data);
+        }
+        data->status = 4;
+        self->previousAnimation = ANIMATION_NONE;
+        self->animation = 7;
+        data->moveHeading = self->rotation.heading;
+        self->step = 1;
+        self->collisionShape = &g_zimmermanDownedCollisionShape;
+        CountEnemyDefeat();
+    } else if ((signed char)self->animationPose > 21 || (data->contact & 2) != 0) {
+        spawnedModel = CreateCommonModel();
+        if (spawnedModel != 0) {
+            spawnedModel->flags = 1;
+            spawnedModel->type = 7;
+            spawnedModel->spawnFlags |= 2;
+            spawnedModel->variant = 0;
+            spawnedModel->position.coordinates = self->position.coordinates;
+            spawnedModel->spawn.values.spawnValue = 192;
+            spawnedModel->spawn.values.spawnValue2 = 4;
+        }
+        spawnedActor = CreateActor();
+        if (spawnedActor != 0) {
+            spawnedActor->flags = 1;
+            spawnedActor->spawnFlags |= 2;
+            spawnedActor->type = 0x2d;
+            spawnedActor->subtype = 0;
+            spawnedActor->variant = 0x80;
+            spawnedActor->spawn.settings.spawnSetting = 0;
+            spawnedActor->position.coordinates = self->position.coordinates;
+            spawnedActor->rotation.heading = self->rotation.heading;
+        }
+        RemoveActor(self);
+        return;
+    }
+    self->velocity.y += 16;
+    self->rotation.heading += 24;
+    self->rotation.roll += 24;
+    position = &self->position.coordinates;
+    MovePositionAtHeading(position, data->moveHeading, 0, self->velocity.y, self->velocity.z);
+    if ((data->turnTimer & 3) == 0) {
+        spawnedModel = CreateStageModel();
+        if (spawnedModel != 0) {
+            spawnedModel->flags = 1;
+            spawnedModel->type = 3;
+            spawnedModel->spawnFlags |= 2;
+            spawnedModel->variant = 0;
+            spawnedModel->position.coordinates = *position;
+            spawnedModel->spawn.settings.spawnSetting = 0;
+            spawnedModel->spawn.settings.spawnSetting2 = 0;
+            spawnedModel->spawn.values.spawnValue2 = 4;
+        }
+    }
+    data->turnTimer++;
+    Zimmerman_MoveWithCollision(self);
+}
+
+/* 0x800F32FC */
+void Zimmerman_Variant1_Init(Actor *self)
+{
+    EntityStats *stats;
+
+    int life;
+    int attached;
+    ZimmermanData *data = ZIMMERMAN_DATA(self);
+    attached = AttachEntityModelDefault(self);
+    if (attached == 0) {
+        RemoveActor(self);
+        return;
+    }
+    self->flags |= ENTITY_VISIBLE;
+    self->animation = 0;
+    self->previousAnimation = ANIMATION_NONE;
+    stats = EntityStatsOf(self->type);
+    life = stats->life;
+    self->maxLife = life;
+    self->life = life;
+    *(uint32_t *)&self->velocity = 0;
+    *(uint32_t *)&self->velocity.z = 0;
+    *(uint32_t *)&self->pitchSpeed = 0;
+    self->rotation.roll = 0;
+    self->rotation.pitch = 0;
+    self->collisionShape = &g_zimmermanVariant1CollisionShape;
+    self->extraCollisionShapes = 0;
+    self->extraCollisionShapeCount = 0;
+    self->airborne = 0;
+    self->onEntity = 0;
+    ZeroWordRange(data, &self->data.words[7]);
+    data->homeX = self->position.components.x.parts.units;
+    data->homeZ = self->position.components.z.parts.units;
+    data->areaSignal = FindAreaSignalForEntity(self, 0);
+    ENTITY_START_STATE(self, 1);
+}
+
+/* 0x800F191C */
+void Zimmerman_LiftAndThrowCrate(Actor *self)
+{
+    EntityPosition target;
+    ZimmermanData *data;
+    Model *crate;
+    int result;
+    data = ZIMMERMAN_DATA(self);
+    crate = &g_models[data->crate];
+    target.x.value = crate->position.components.x.value;
+    target.y.value = crate->position.components.y.value;
+    target.z.value = crate->position.components.z.value;
+    RaiseAreaSignal(data->areaSignal, 1);
+    switch (self->phase) {
+        case 0:
+            data->status = 0;
+            self->turnSpeed = 48;
+            self->velocity.y = 0;
+            self->acceleration.z = -16;
+            data->moveHeading = ComputeFixedPointProjectionTerm(-256, 16) >> 16;
+            ENTITY_START_PHASE(self, 1);
+        case 1:
+            result = Zimmerman_WalkToPoint(self, &target, -256);
+            if (self->variant != 2) {
+                if (result == 2) {
+                    ENTITY_START_PHASE(self, result);
+                }
+            } else if (result != 0) {
+                self->subPhase = 1;
+            }
+            Zimmerman_TurnAwayIfAgainstWall(self);
+            if (Zimmerman_IsCrateUnavailable(crate) != 0) {
+                Zimmerman_PickClosestWaypoint(self, data);
+                return;
+            }
+            break;
+        case 2:
+            target.y.value -= 0x1e00000;
+            if (Zimmerman_FlyTowardPoint(self, &target, -256) == 2) {
+                if (target.y.parts.units == self->position.components.y.parts.units) {
+                    ENTITY_START_PHASE(self, 4);
+                } else {
+                    ENTITY_START_PHASE(self, 3);
+                }
+            }
+            if ((data->contact & 2) || Zimmerman_IsCrateUnavailable(crate) != 0) {
+                Zimmerman_PickClosestWaypoint(self, data);
+                return;
+            }
+            break;
+        case 3:
+            target.y.value -= 0x1e00000;
+            if (Zimmerman_MoveTowardPoint(self, &target, 128) != 0) {
+                ENTITY_START_PHASE(self, 4);
+            }
+        case 4:
+            result = ShortestAngleDelta12(self->rotation.heading & 0x3ff, crate->rotation.heading & 0x3ff);
+            if ((unsigned)(result + 48) >= 96) {
+                self->rotation.heading += result > 0 ? 48 : -48;
+            } else {
+                self->rotation.heading += result;
+                ACTOR_PHASE_PAIR(self)++;
+            }
+            if (Zimmerman_IsCrateUnavailable(crate) != 0) {
+                Zimmerman_PickClosestWaypoint(self, data);
+                return;
+            }
+            break;
+        case 5:
+            self->animation = 2;
+            ENTITY_START_PHASE(self, 6);
+            PlaySoundAt(SOUND_ZIMMERMAN_GRAB_ATTEMPT, &self->position.coordinates);
+            return;
+        case 6:
+            if ((signed char)self->animationStatus & ANIMATION_FINISHED) {
+                if (Zimmerman_IsCrateUnavailable(crate) == 0) {
+                    result = crate->position.components.y.parts.units - self->position.components.y.parts.units;
+                    if (result > 310 && result < 512) {
+                        crate->spawn.settings.spawnSetting = 1;
+                        crate->rotation.heading = self->rotation.heading;
+                        data->status |= ZIMMERMAN_CARRYING_CRATE;
+                        self->velocity.y = 0;
+                        self->animation = 3;
+                        ENTITY_START_PHASE(self, 7);
+                        PlaySoundAt(SOUND_ZIMMERMAN_GRAB, &self->position.coordinates);
+                        return;
+                    }
+                }
+                self->step = 3;
+                ENTITY_RESET_PHASE(self);
+                return;
+            }
+            break;
+        case 7:
+            if ((signed char)self->animationPose >= 5) {
+                self->velocity.y -= 32;
+                if (self->velocity.y < -512) {
+                    self->velocity.y = -512;
+                }
+                self->position.components.y.value += self->velocity.y << 12;
+            }
+            if (self->animationFrame == 17) {
+                PlaySoundAt(0x115, &self->position.coordinates);
+            }
+            if ((signed char)self->animationStatus & ANIMATION_FINISHED) {
+                if ((crate->flags & 1) && crate->type == 0x25 &&
+                    (signed char)crate->spawn.settings.spawnSetting2 == 0) {
+                    crate->spawn.settings.spawnSetting = 2;
+                    crate->velocity.y = -1152;
+                    crate->velocity.z = 512;
+                    crate->rotation.heading = self->rotation.heading;
+                }
+                self->animation = 4;
+                data->status &= ~ZIMMERMAN_CARRYING_CRATE;
+                ENTITY_START_PHASE(self, 8);
+                return;
+            }
+            break;
+        case 8:
+            if ((signed char)self->animationStatus & ANIMATION_FINISHED) {
+                Zimmerman_PickClosestWaypoint(self, data);
+                self->animation = 0;
+            }
+            break;
+    }
+}
+
+/* 0x80105984 */
+CollisionShape g_zimmermanVariant1CollisionShape = { -80, 80, -64, 160, -80, 80 };
+
+/* 0x800F2C6C */
+void Zimmerman_PickClosestWaypoint(Actor *self, ZimmermanData *data)
+{
+    Model *entityModel;
+    SmallEntity *entitySmallEntity;
+    short *members;
+    int bestDistance;
+    int distance;
+    uint32_t closest;
+    int remaining;
+    int again;
+    if ((signed char)self->spawn.settings.spawnSetting2 != 0 || self->variant == 3) {
+        self->step = 7;
+        ENTITY_RESET_PHASE(self);
+        return;
+    }
+    if ((ReadAreaSignal(data->areaSignal, 0) & 1) == 0 && self->variant != 2) {
+        if ((signed char)self->spawn.settings.spawnSetting4 != 0) {
+            entitySmallEntity = &g_smallEntities[self->spawn.settings.spawnSetting4 - SMALL_ENTITY_FIRST_INDEX];
+            members = (short *)&entitySmallEntity->position;
+            if ((signed char)entitySmallEntity->spawn.settings.spawnSetting != 0) {
+                closest = 0;
+                bestDistance = 0x7fffffff;
+                remaining = 3;
+                do {
+                    if (*members > 0) {
+                        entityModel = &g_models[(*members & 0xff) - MODEL_FIRST_INDEX];
+                        if ((entityModel->flags & ENTITY_ACTIVE) != 0 &&
+                            entityModel->spawn.settings.spawnSetting == 0 &&
+                            entityModel->spawn.settings.spawnSetting2 == 0 &&
+                            entityModel->position.components.y.parts.units > self->position.components.y.parts.units) {
+                            distance = GetDistance3D(&self->position.coordinates, &entityModel->position.coordinates);
+                            if (bestDistance > distance) {
+                                bestDistance = distance;
+                                closest = entityModel->index;
+                            }
+                        }
+                    }
+                    members++;
+                    again = remaining;
+                    remaining--;
+                } while (again != 0);
+                if (closest != 0) {
+                    data->crate = closest - MODEL_FIRST_INDEX;
+                    self->step = 2;
+                    ENTITY_RESET_PHASE(self);
+                    return;
+                }
+            }
+        }
+    }
+    self->step = 5;
+    ENTITY_RESET_PHASE(self);
+}
+
+/* 0x800F2FE8 */
+void Zimmerman_ReleaseChildActors(Actor *self, ZimmermanData *data)
+{
+    uint32_t i;
+    uint32_t index;
+    Actor *pilot;
+    i = 2;
+    while (i-- > 0) {
+        index = data->pilotIndices[i];
+        if (index != 0) {
+            pilot = g_actors + (index - ACTOR_FIRST_INDEX);
+            if ((pilot->flags & ENTITY_ACTIVE) != 0) {
+                pilot->spawn.settings.spawnSetting3 = 0;
+            }
+            data->pilotIndices[i] = 0;
+        }
+    }
+    data->status &= ~ZIMMERMAN_HOLDING_PILOTS;
 }

@@ -1,5 +1,5 @@
-#include "scene_event_steps.h"
 #include "scalar_types.h"
+#include "scene_event_steps.h"
 
 void Stage39Event05_LoadVoiceAndStart(EventScene *scene);
 void RunEventTimelineAndAnimatePlayerFace(EventScene *scene);

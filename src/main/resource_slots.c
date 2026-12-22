@@ -1,6 +1,6 @@
+#include "game_functions.h"
 #include "main_resource_slots.h"
 #include "spawner_operations.h"
-#include "game_functions.h"
 
 /* 0x80046424 */
 int StopSpawnerGroup(Spawner *spawner)

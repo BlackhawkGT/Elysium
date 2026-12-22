@@ -1,50 +1,65 @@
-#include "load_game_menu.h"
+#include "angles.h"
+#include "card_menu_status.h"
 #include "clear_time_card_status.h"
-#include "menus.h"
-#include "message_ids.h"
-#include "screen_fade_state.h"
+#include "clear_time_save.h"
+#include "clear_time_screen.h"
+#include "clear_time_sprite_position.h"
 #include "colors.h"
+#include "controller.h"
 #include "dialogue_event.h"
+#include "draw_env.h"
+#include "effect_sprite.h"
 #include "entity.h"
+#include "entity_spawn.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
+#include "game_flag_load.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
-#include "message_functions.h"
-#include "player.h"
-#include "scalar_types.h"
-#include "state_tables.h"
-#include "townsperson.h"
-#include "weapon.h"
-#include "world_functions.h"
+#include "game_player_status.h"
+#include "gameplay_state.h"
+#include "item_ids.h"
+#include "items.h"
+#include "libgpu.h"
+#include "load_game_card_scan.h"
+#include "load_game_menu.h"
+#include "main_memory_card.h"
+#include "main_memory_card_file_list.h"
+#include "main_memory_card_io.h"
+#include "main_task_switch.h"
+#include "main_video_task.h"
+#include "menus.h"
 #include "message_data.h"
+#include "message_flags.h"
+#include "message_functions.h"
+#include "message_ids.h"
 #include "minimap_runtime_state.h"
-#include "stage_data.h"
-#include "wrapped_weapon_updates.h"
-#include "event_scene_views.h"
-#include "scene_functions.h"
+#include "packet_tags.h"
+#include "player.h"
 #include "player_struct.h"
 #include "player_views.h"
 #include "render_functions.h"
-#include "clear_time_screen.h"
-#include "gameplay_state.h"
-#include "main_memory_card_io.h"
-#include "clear_time_save.h"
-#include "load_game_card_scan.h"
-#include "scene_script.h"
-#include "main_memory_card.h"
-#include "save_game_menu_status.h"
-#include "main_memory_card_file_list.h"
 #include "save_data_functions.h"
-#include "game_flag_load.h"
-#include "card_menu_status.h"
-#include "game_bin_functions.h"
-#include "game_player_status.h"
-#include "main_task_switch.h"
-#include "main_video_task.h"
-#include "message_flags.h"
+#include "save_game_menu_status.h"
+#include "scalar_types.h"
+#include "scene_data.h"
+#include "scene_functions.h"
+#include "scene_script.h"
+#include "screen_fade_state.h"
+#include "stage_data.h"
+#include "stage_event_state.h"
+#include "stage_functions.h"
+#include "state_tables.h"
+#include "townsperson.h"
+#include "units.h"
+#include "weapon.h"
+#include "world_functions.h"
+#include "world_units.h"
+#include "wrapped_weapon_updates.h"
 #include "load_game_screen.h"
 
 
@@ -68,101 +83,6 @@ void Stage54Event76_FadeOutAndRestartMainFlow(EventScene *scene)
                 g_mainFlowStateAll = 2;
                 RestartCurrentTask(MainFlowTaskLoop);
             }
-    }
-}
-
-/* 0x800AFFEC */
-void LoadGameMenu_HandleCardErrors(LoadGameMenu *menu, MainMemoryCardState *card)
-{
-    int result = UpdateCardMenuStatus_Demo(menu, card);
-    uint32_t openResult;
-    if (result == -1) {
-        return;
-    }
-    if (menu->progress.bytes.subPhase == 0) {
-        ResetMessageBox(2, 0);
-        ResetMessageBox(3, 0);
-        menu->flagData.flagsLow |= 0x11;
-        card->checkState = 0;
-        menu->cardRetry = 4;
-        menu->flagData.flagBytes.cardStatusFrames = 0;
-    }
-    switch (menu->progress.bytes.phase) {
-        case 1:
-            switch (menu->progress.bytes.subPhase) {
-                case 0:
-                    menu->progress.bytes.subPhase++;
-                case 1:
-                    openResult = OpenMessageBox(2, g_systemMessages, MESSAGE_SYSTEM_NO_MEMORY_CARD);
-                    if (openResult != -1) {
-                        menu->flagData.flagsLow = 1;
-                        menu->progress.bytes.subPhase++;
-                    }
-                    break;
-                case 2:
-                    if (GetMessageBoxStatus(2) == 0) {
-                        menu->progress.steps = 4;
-                    }
-                    if (result > 0) {
-                        ResetMessageBox(2, 0);
-                        menu->progress.bytes.step = 4;
-                        menu->progress.bytes.phase = 1;
-                        menu->progress.bytes.subPhase = 0;
-                    }
-                    break;
-            }
-            break;
-        case 4:
-            switch (menu->progress.bytes.subPhase) {
-                case 0:
-                    menu->progress.bytes.subPhase++;
-                case 1:
-                    openResult = OpenMessageBox(2, g_systemMessages, MESSAGE_SYSTEM_NO_SAVE_DATA);
-                    if (openResult == -1) {
-                        break;
-                    }
-                    menu->progress.bytes.subPhase++;
-                case 2:
-                    if (GetMessageBoxStatus(2) == 0) {
-                        menu->progress.steps = 4;
-                    }
-                    break;
-            }
-            break;
-        case 3:
-            switch (menu->progress.bytes.subPhase) {
-                case 0:
-                    menu->progress.bytes.subPhase++;
-                case 1:
-                    openResult = OpenMessageBox(2, g_systemMessages, MESSAGE_SYSTEM_SAVE_DATA_DAMAGED);
-                    if (openResult != -1) {
-                        menu->progress.bytes.subPhase++;
-                    }
-                    break;
-                case 2:
-                    if (GetMessageBoxStatus(2) == 0) {
-                        menu->progress.steps = 4;
-                    }
-                    break;
-            }
-            break;
-        default:
-            switch (menu->progress.bytes.subPhase) {
-                case 0:
-                    menu->progress.bytes.subPhase++;
-                case 1:
-                    openResult = OpenMessageBox(2, g_systemMessages, MESSAGE_SYSTEM_SAVE_DATA_DAMAGED);
-                    if (openResult != -1) {
-                        menu->progress.bytes.subPhase++;
-                    }
-                    break;
-                case 2:
-                    if (GetMessageBoxStatus(2) == 0) {
-                        menu->progress.steps = 4;
-                    }
-                    break;
-            }
-            break;
     }
 }
 
@@ -695,4 +615,83 @@ void Stage54Event76_ScanSaveGameCard(SaveGameMenu *menu, MainMemoryCardState *ca
             break;
     }
     UpdateCardMenuStatus(menu, card);
+}
+
+/* 0x800EF4AC */
+void Stage54Event76_ShowClearTime(EventScene *scene)
+{
+    uint8_t *timeDigits = scene->actorTimeData.data.bytes;
+    ClearTimeSpritePosition position;
+    switch (scene->cuePhase) {
+        case 0:
+            StartScreenFade(FADE_IN_FROM_BLACK, 0);
+            scene->cuePhase++;
+        case 1:
+            break;
+        default:
+            return;
+    }
+    DrawEventSprite(EVENT_SPRITE_CAPCOM_LOGO, COLOR_NEUTRAL, 2, CLEAR_TIME_SPRITE_OWN_POSITION);
+    DrawEventSprite(EVENT_SPRITE_THANK_YOU_FOR_PLAYING, COLOR_NEUTRAL, 2, CLEAR_TIME_SPRITE_OWN_POSITION);
+    DrawEventSprite(EVENT_SPRITE_TOTAL_PLAYTIME, COLOR_NEUTRAL, 2, CLEAR_TIME_SPRITE_OWN_POSITION);
+    position.x = 72;
+    position.y = 104;
+    DrawEventSprite(timeDigits[0] / 10, COLOR_NEUTRAL, 2, &position);
+    position.x = 96;
+    DrawEventSprite(timeDigits[0] % 10, COLOR_NEUTRAL, 2, &position);
+    position.x = 120;
+    DrawEventSprite(EVENT_SPRITE_TIME_SEPARATOR, COLOR_NEUTRAL, 2, &position);
+    position.x = 136;
+    DrawEventSprite(timeDigits[1] / 10, COLOR_NEUTRAL, 2, &position);
+    position.x = 160;
+    DrawEventSprite(timeDigits[1] % 10, COLOR_NEUTRAL, 2, &position);
+    position.x = 184;
+    DrawEventSprite(EVENT_SPRITE_TIME_SEPARATOR, COLOR_NEUTRAL, 2, &position);
+    position.x = 200;
+    DrawEventSprite(timeDigits[2] / 10, COLOR_NEUTRAL, 2, &position);
+    position.x = 224;
+    DrawEventSprite(timeDigits[2] % 10, COLOR_NEUTRAL, 2, &position);
+    if (g_screenFadeDirection == 0 && (g_controller0Pressed & (PAD_START | CONFIRM_BUTTON)) != 0) {
+        AdvanceEventSceneCue(1);
+    }
+}
+
+/* 0x800F0F3C */
+void DrawEventSprite(unsigned int spriteId, unsigned int color, unsigned int layer,
+                     const struct ClearTimeSpritePosition *position)
+{
+    ClearTimeSprite *sprite;
+    DR_MODE *first;
+    uint32_t *prim;
+    ClearTimeSpritePosition xy;
+    sprite = g_clearTimeSprites;
+    sprite += spriteId & 0xff;
+    prim = g_nextPacket;
+    first = (DR_MODE *)prim;
+    if (sprite->flags & EVENT_SPRITE_ADDITIVE) {
+        prim[1] = 0xe100023a;
+    } else {
+        prim[1] = 0xe100021a;
+    }
+    prim[0] = PACKET_TAG(prim + 2, 2);
+    prim += 2;
+    prim[3] = 0x3e080000 | (sprite->v << 8) | sprite->u;
+    if (position == CLEAR_TIME_SPRITE_OWN_POSITION) {
+        xy.x = sprite->x;
+        xy.y = sprite->y;
+    } else {
+        xy.x = position->x;
+        xy.y = position->y;
+    }
+    prim[2] = *(uint32_t *)&xy;
+    prim[4] = sprite->w | (sprite->h << 16);
+    if (sprite->flags & EVENT_SPRITE_SEMI_TRANSPARENT) {
+        prim[1] = color | 0x66000000;
+    } else {
+        prim[1] = color | 0x64000000;
+    }
+    prim[0] = ((uintptr_t)(prim + 5) & 0xffff) | 0x4000000;
+    prim += 5;
+    addPrims(&g_currentDrawBuffer->orderingTable[layer & 0xff], first, prim - 5);
+    g_nextPacket = prim;
 }

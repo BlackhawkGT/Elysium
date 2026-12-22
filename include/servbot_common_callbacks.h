@@ -14,10 +14,10 @@ extern ServbotHomeSide g_servbotHomeSides[2];
 
 void Servbot_AlignHeadingWithPart(struct Actor *self);
 
-void Pig_Variant2_BounceAndLand(struct Actor *self);
-void Pig_Variant1_Startle(struct Actor *self);
-void Pig_Variant1_WalkAround(struct Actor *self);
-void Pig_Variant1_KnockedBack(struct Actor *self);
+void Servbot_Common_BounceAndLand(struct Actor *self);
+void Servbot_Common_Startle(struct Actor *self);
+void Servbot_Common_WalkAround(struct Actor *self);
+void Servbot_Common_KnockedBack(struct Actor *self);
 
 extern unsigned char g_servbotLyingTimes[16];
 extern unsigned char g_pigDazedTimes[16];

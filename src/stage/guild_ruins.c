@@ -1,10 +1,13 @@
-#include "background_layer_data.h"
 #include "angles.h"
 #include "area_signal.h"
 #include "area_transition.h"
+#include "background_layer_data.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
+#include "cavern_stages.h"
+#include "common_map.h"
 #include "effect_sprite.h"
+#include "effects_small.h"
 #include "entity.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
@@ -16,31 +19,37 @@
 #include "gameplay_state.h"
 #include "item_ids.h"
 #include "items.h"
+#include "manda_ruins_stage.h"
 #include "map_piece.h"
 #include "message_functions.h"
 #include "player.h"
 #include "player_functions.h"
 #include "player_views.h"
+#include "random.h"
 #include "scalar_types.h"
+#include "scene_data.h"
 #include "scene_functions.h"
+#include "sound_names.h"
 #include "spawners.h"
+#include "stage_55.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
 #include "units.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "cavern_stages.h"
-#include "effects_small.h"
-#include "random.h"
-#include "stage_55.h"
-#include "manda_ruins_stage.h"
-#include "scene_data.h"
-#include "sound_names.h"
-#include "common_map.h"
 #include "background_layer_sources.h"
 #include "entity_descriptor_creation.h"
 
+
+extern MapTileTextures g_guildRuinsMapTileTextures;
+extern uint32_t g_guildRuinsFogLevels[];
+extern MapRenderSettings g_guildRuinsAreaDrawSettings[];
+extern BackgroundLayerSettings **g_guildRuinsBackgroundLayers[];
+extern uint32_t *g_guildRuinsBackdrops[];
+extern EntitySpawn *g_guildRuinsAreaEntities[];
+extern AreaCamera g_guildRuinsAreaCameras[];
+extern AreaDoor *g_guildRuinsAreaDoors[];
 
 /* 0x800E76A8 */
 void UpdateGuildRuinsArea6(StageEventState *state)
@@ -174,18 +183,6 @@ void GuildRuins_KeepDoorsUnlocked4(StageEventState *state)
     ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
 }
 
-/* 0x800E7858 */
-void RuminoaB_KeepDoorsUnlocked(StageEventState *state)
-{
-    ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
-}
-
-/* 0x800E7878 */
-void RuminoaB_KeepDoorsUnlocked2(StageEventState *state)
-{
-    ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
-}
-
 /* 0x800E8420 */
 void UnlockAllDoors(StageEventState *state)
 {
@@ -206,69 +203,6 @@ void GuildRuins_UnlockAllDoors(StageEventState *state)
 
 /* 0x800E78D4 */
 void GuildRuins_UnlockAllDoors2(StageEventState *state)
-{
-    if (state->step == 0) {
-        ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
-        state->step++;
-    }
-}
-
-/* 0x800E7C1C */
-void MandaRuinsC_UnlockAllDoors(StageEventState *state)
-{
-    if (state->step == 0) {
-        ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
-        state->step++;
-    }
-}
-
-/* 0x800E7C64 */
-void MandaRuinsC_UnlockAllDoors2(StageEventState *state)
-{
-    if (state->step == 0) {
-        ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
-        state->step++;
-    }
-}
-
-/* 0x800E7CAC */
-void MandaRuinsC_UnlockAllDoors3(StageEventState *state)
-{
-    if (state->step == 0) {
-        ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
-        state->step++;
-    }
-}
-
-/* 0x800E7CF4 */
-void MandaRuinsC_UnlockAllDoors4(StageEventState *state)
-{
-    if (state->step == 0) {
-        ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
-        state->step++;
-    }
-}
-
-/* 0x800E7D3C */
-void MandaRuinsC_UnlockAllDoors5(StageEventState *state)
-{
-    if (state->step == 0) {
-        ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
-        state->step++;
-    }
-}
-
-/* 0x800E796C */
-void MandaRuinsC_UnlockAllDoors6(StageEventState *state)
-{
-    if (state->step == 0) {
-        ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
-        state->step++;
-    }
-}
-
-/* 0x800E79B4 */
-void MandaRuinsC_UnlockAllDoors7(StageEventState *state)
 {
     if (state->step == 0) {
         ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
@@ -317,15 +251,6 @@ void SetupGuildRuins(void)
     g_stageMapDrawer = DrawMapCommon;
     g_minimapDrawer = DrawMinimapGuildAndTutorialRuins;
 }
-
-extern MapTileTextures g_guildRuinsMapTileTextures;
-extern uint32_t g_guildRuinsFogLevels[];
-extern MapRenderSettings g_guildRuinsAreaDrawSettings[];
-extern BackgroundLayerSettings **g_guildRuinsBackgroundLayers[];
-extern uint32_t *g_guildRuinsBackdrops[];
-extern EntitySpawn *g_guildRuinsAreaEntities[];
-extern AreaCamera g_guildRuinsAreaCameras[];
-extern AreaDoor *g_guildRuinsAreaDoors[];
 
 /* 0x800E72C8 */
 void EnterGuildRuinsArea(int mode)

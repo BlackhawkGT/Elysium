@@ -12,5 +12,9 @@ extern FaceAnimation g_yunaMotherZoneMouthAnimations[];
 extern CollisionShape g_yunaFrontOfBaseCollisionShape;
 extern FaceAnimation g_yunaFrontOfBaseEyeAnimations[];
 extern FaceAnimation g_yunaFrontOfBaseMouthAnimations[];
+extern ActorSceneFunc g_yunaSulphurBottomSceneVariants[];
+extern CollisionShape g_yunaSulphurBottomSceneCollisionShape;
+extern FaceAnimation g_yunaSulphurBottomSceneEyeAnimations[];
+extern FaceAnimation g_yunaSulphurBottomSceneMouthAnimations[];
 
 #endif

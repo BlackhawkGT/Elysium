@@ -1,24 +1,27 @@
-#include "event_scene.h"
-#include "flag_names.h"
-#include "game_functions.h"
-#include "scalar_types.h"
-#include "entity.h"
-#include "fixed_point.h"
-#include "game_globals.h"
-#include "player.h"
-#include "player_struct.h"
-#include "scene_functions.h"
-#include "sine_cosine_table.h"
 #include "angles.h"
 #include "area_transition.h"
-#include "main_disc.h"
-#include "player_views.h"
-#include "screen_fade_state.h"
-#include "world_units.h"
+#include "entity.h"
+#include "event_scene.h"
+#include "fixed_point.h"
+#include "flag_names.h"
 #include "game_bin_functions.h"
+#include "game_functions.h"
+#include "game_globals.h"
+#include "game_macros.h"
 #include "game_player_status.h"
+#include "main_disc.h"
 #include "main_state_words.h"
 #include "main_video_task.h"
+#include "player.h"
+#include "player_struct.h"
+#include "player_views.h"
+#include "scalar_types.h"
+#include "scene_functions.h"
+#include "screen_fade_state.h"
+#include "sine_cosine_table.h"
+#include "townsperson.h"
+#include "world_functions.h"
+#include "world_units.h"
 
 /* 0x800F40D0 */
 void NinoEvent32_FadeOut(EventScene *scene)
@@ -108,5 +111,25 @@ void NinoEvent32_ChangeAreaAndFinish(EventScene *scene)
                     FinishEventScene();
                 }
             }
+    }
+}
+
+/* 0x800F4074 */
+void NinoEvent32_ChangeArea(EventScene *scene)
+{
+    AreaTransition *transition = &g_areaTransition;
+    if (scene->cueTime == 74) {
+        transition->state = -1;
+        transition->placement = 0;
+        transition->doorId = 0;
+        transition->doorParam = 0;
+        transition->posX = 0;
+        transition->posY = 0;
+        transition->posZ = 0;
+        transition->angle = 0;
+        transition->stage = 0x19;
+        transition->area = 2;
+        transition->fadeIn = 0xff;
+        transition->fadeOut = 0xff;
     }
 }

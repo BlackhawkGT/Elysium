@@ -1,40 +1,48 @@
-#include "nino_event_37.h"
+#include "angles.h"
 #include "area_transition.h"
 #include "audio_functions.h"
-#include "entity.h"
-#include "event_scene.h"
-#include "flag_names.h"
-#include "game_functions.h"
-#include "game_globals.h"
-#include "main_disc.h"
-#include "player.h"
-#include "player_functions.h"
-#include "player_struct.h"
-#include "player_views.h"
-#include "scene_functions.h"
-#include "scalar_types.h"
-#include "world_units.h"
-#include "scene_script.h"
-#include "angles.h"
 #include "controller.h"
 #include "dialogue_event.h"
 #include "effect_sprite.h"
+#include "entity.h"
+#include "entity_allocators.h"
 #include "entity_spawn.h"
+#include "event_scene.h"
 #include "event_scene_views.h"
 #include "fixed_point.h"
+#include "flag_names.h"
+#include "game_bin_functions.h"
+#include "game_functions.h"
+#include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
 #include "item_ids.h"
 #include "items.h"
 #include "long_vector_views.h"
+#include "main_disc.h"
+#include "main_video_task.h"
 #include "menu_data.h"
 #include "menu_functions.h"
 #include "message_data.h"
 #include "message_functions.h"
 #include "minimap_runtime_state.h"
+#include "nino_event_37.h"
 #include "packet_tags.h"
+#include "player.h"
+#include "player_functions.h"
 #include "player_position_words.h"
+#include "player_struct.h"
+#include "player_views.h"
+#include "runtime_startup.h"
 #include "save_state_views.h"
+#include "scalar_types.h"
 #include "scene_data.h"
+#include "scene_functions.h"
+#include "scene_script.h"
+#include "sound_names.h"
+#include "staff_roll.h"
+#include "staff_roll_steps.h"
 #include "stage57_scene.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
@@ -44,12 +52,7 @@
 #include "units.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "staff_roll.h"
-#include "staff_roll_steps.h"
-#include "game_bin_functions.h"
-#include "game_player_animation.h"
-#include "game_player_status.h"
-#include "main_video_task.h"
+#include "world_units.h"
 
 /* 0x800FB4CC */
 void NinoEvent37_HidePlayerAndSetTransition(EventScene *scene)
@@ -200,6 +203,53 @@ void NinoEvent37_QueueDatLoadAfterStream(EventScene *scene)
     }
 }
 
+/* 0x800FBAC4 */
+void NinoEvent37_FireBusterAndChangeArea(EventScene *scene)
+{
+    Player *player = &g_player;
+    AreaTransition *transition = &g_areaTransition;
+    Unit *unit;
+    short armToHand[3];
+    switch (scene->cuePhase) {
+        case 0:
+            player->flags |= ENTITY_VISIBLE;
+            player->rotation.heading = 3584;
+            RequestPlayerAnimation(0x81, 0, PLAYER_ANIMATION_RESTART);
+            scene->cuePhase++;
+        case 1:
+            if (player->animationFrame == 0 && (unit = CreateStageUnit()) != 0) {
+                unit->flags = 3;
+                unit->type = 5;
+                unit->variant = 0;
+                armToHand[0] = ((player->partPositions[7].x - player->partPositions[6].x) * 5) >> (g_mapScaleShift + 1);
+                armToHand[1] = ((player->partPositions[7].y - player->partPositions[6].y) * 5) >> (g_mapScaleShift + 1);
+                armToHand[2] = ((player->partPositions[7].z - player->partPositions[6].z) * 5) >> (g_mapScaleShift + 1);
+                unit->position.x = (player->partPositions[6].x >> g_mapScaleShift) + armToHand[0];
+                unit->position.y = (player->partPositions[6].y >> g_mapScaleShift) + armToHand[1];
+                unit->position.z = (player->partPositions[6].z >> g_mapScaleShift) + armToHand[2];
+                unit->spawn.values.spawnValue = 0x80;
+                PlaySoundAtShortPosition(SOUND_BUSTER_SHOT, &unit->position.x);
+            }
+            break;
+    }
+    if (scene->cueTime == 349) {
+        transition->state = -1;
+        transition->placement = 0;
+        transition->doorId = 0;
+        transition->doorParam = 0;
+        transition->stage = 0x18;
+        transition->area = 3;
+        transition->posX = 0;
+        transition->posY = 0;
+        transition->posZ = 0;
+        transition->angle = 0;
+        transition->fadeIn = 0xff;
+        transition->fadeOut = 0xff;
+        EVENT_RESET_CUE_PHASES(scene);
+        scene->flags |= EVENT_SKIP_LOCKED;
+    }
+}
+
 /* 0x80107FE4 */
 SceneWord g_ninoEvent37CameraScript[76] = {
     SCENE_AT_FRAME(0),
@@ -243,3 +293,45 @@ EventStep g_ninoEvent37Timeline[5] = {
     EVENT_STEP(0, 3, EVENT_UNTIL_TOLD, NinoEvent37_QueueDatLoadAfterStream),
     EVENT_END,
 };
+
+/* 0x800FB884 */
+void NinoEvent37_PlayVoiceAndChangeArea(EventScene *scene)
+{
+    AreaTransition *transition = &g_areaTransition;
+    switch (scene->cuePhase) {
+        case 0:
+            if (IsCurrentStreamStopped() != 0) {
+                QueueDiscFile(0x8e);
+                scene->cuePhase++;
+                return;
+            }
+            break;
+        case 1:
+            if ((g_discRequestFlags & DISC_REQUESTS_QUEUED) == 0 && scene->cueTime > 60) {
+                scene->cuePhase++;
+                return;
+            }
+            break;
+        case 2:
+            PlayVoiceClip(9);
+            scene->cuePhase++;
+            return;
+        case 3:
+            if (IsCurrentStreamPlaying() != 0) {
+                transition->state = -1;
+                transition->placement = 0;
+                transition->doorId = 0;
+                transition->doorParam = 0;
+                transition->stage = 0x18;
+                transition->area = 4;
+                transition->posX = 0;
+                transition->posY = 0;
+                transition->posZ = 0;
+                transition->angle = 0;
+                transition->fadeIn = 0xff;
+                transition->fadeOut = 0xff;
+                EVENT_RESET_CUE_PHASES(scene);
+                AdvanceEventSceneCue(1);
+            }
+    }
+}

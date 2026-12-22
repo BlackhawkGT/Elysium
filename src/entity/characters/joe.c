@@ -1,18 +1,18 @@
+#include "dialogue_event.h"
 #include "entity.h"
+#include "entity_animation_functions.h"
+#include "entity_dispatch.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "hangekal.h"
+#include "joe_steps.h"
+#include "player.h"
 #include "scalar_types.h"
 #include "state_tables.h"
 #include "struct_copies.h"
-#include "entity_dispatch.h"
-#include "joe_steps.h"
-#include "dialogue_event.h"
-#include "player.h"
-#include "entity_animation_functions.h"
 
 /* 0x800F0D0C */
 void Joe_WaitForExamine(Actor *self, JoeData *track)

@@ -14,6 +14,7 @@
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "flutter_area_doors.h"
+#include "flutter_map.h"
 #include "flutter_stages.h"
 #include "game_functions.h"
 #include "game_globals.h"
@@ -23,6 +24,7 @@
 #include "items.h"
 #include "menu_functions.h"
 #include "menus.h"
+#include "message_ids.h"
 #include "player.h"
 #include "player_functions.h"
 #include "player_struct.h"
@@ -30,6 +32,7 @@
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
@@ -41,91 +44,14 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "sound_names.h"
-#include "flutter_map.h"
-#include "message_ids.h"
 
-/* 0x800E79E8 */
-void UpdateFlutterA_StoryFlags(void)
-{
-    int flagSet;
-    flagSet = IsGameFlagSet(FLAG_ROLL_TALK_CHOICE_SHOWN);
-    if (flagSet == 0) {
-        flagSet = IsGameFlagSet(FLAG_ROLL_WISH_CHOICE_SHOWN);
-        if (flagSet != 0) {
-            flagSet = IsGameFlagSet(FLAG_FLUTTER_HAS_REFRIGERATOR);
-            if (flagSet == 0) {
-                SetGameFlag(FLAG_ROLL_TALK_CHOICE_SHOWN);
-                return;
-            }
-            flagSet = IsGameFlagSet(FLAG_FLUTTER_GETS_NEWSPAPER);
-            if (flagSet == 0) {
-                SetGameFlag(FLAG_ROLL_TALK_CHOICE_SHOWN);
-                return;
-            }
-            flagSet = IsGameFlagSet(FLAG_FLUTTER_HAS_NEW_TV);
-            if (flagSet == 0) {
-                SetGameFlag(FLAG_ROLL_TALK_CHOICE_SHOWN);
-                return;
-            }
-        }
-        flagSet = IsGameFlagSet(ITEM_FLAG_BASE + ITEM_STUFFED_DOLL);
-        if (flagSet != 0) {
-            SetGameFlag(FLAG_ROLL_TALK_CHOICE_SHOWN);
-            return;
-        }
-        flagSet = IsGameFlagSet(ITEM_FLAG_BASE + ITEM_CUSHION);
-        if (flagSet != 0) {
-            SetGameFlag(FLAG_ROLL_TALK_CHOICE_SHOWN);
-            return;
-        }
-        flagSet = IsGameFlagSet(ITEM_FLAG_BASE + ITEM_MODEL_SHIP);
-        if (flagSet != 0) {
-            SetGameFlag(FLAG_ROLL_TALK_CHOICE_SHOWN);
-            return;
-        }
-    } else {
-        flagSet = IsGameFlagSet(FLAG_FLUTTER_HAS_REFRIGERATOR);
-        if (flagSet != 0) {
-            flagSet = IsGameFlagSet(FLAG_FLUTTER_GETS_NEWSPAPER);
-            if (flagSet != 0) {
-                flagSet = IsGameFlagSet(FLAG_FLUTTER_HAS_NEW_TV);
-                if (flagSet != 0) {
-                    ClearGameFlag(FLAG_ROLL_WISH_CHOICE_SHOWN);
-                }
-            }
-        }
-        flagSet = IsGameFlagSet(FLAG_ROLL_WISH_CHOICE_SHOWN);
-        if (flagSet == 0) {
-            flagSet = IsGameFlagSet(ITEM_FLAG_BASE + ITEM_STUFFED_DOLL);
-            if (flagSet == 0) {
-                flagSet = IsGameFlagSet(ITEM_FLAG_BASE + ITEM_CUSHION);
-                if (flagSet == 0) {
-                    flagSet = IsGameFlagSet(ITEM_FLAG_BASE + ITEM_MODEL_SHIP);
-                    if (flagSet == 0) {
-                        ClearGameFlag(FLAG_ROLL_TALK_CHOICE_SHOWN);
-                    }
-                }
-            }
-        }
-    }
-}
-
-/* 0x800E7B10 */
-void UpdateFlutterA_Bridge_Story0(StageEventState *state)
-{
-    int flagSet;
-    flagSet = IsGameFlagSet(FLAG_FLUTTER_BRIDGE_SCENE_4C_SEEN);
-    if (flagSet == 0) {
-        SetGameFlag(FLAG_FLUTTER_BRIDGE_SCENE_4C_SEEN);
-        SetGameFlag(FLAG_ROLL_TALK_CHOICE_SHOWN);
-        SetGameFlag(FLAG_FLUTTER_FIRE_DAMAGE_UNREPAIRED);
-        SetGameFlag(FLAG_ROLL_WISH_CHOICE_SHOWN);
-        StartEventScene(EVENT_SCENE_FLUTTER_4C);
-        return;
-    }
-    SpawnFlutterBridgeEntities(state);
-}
+/* clang-format off */
+/* 0x800EFFB8 */
+EntitySpawn g_flutterABridgeRollAndNpc[2] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x60, 0, 1, 0, { 0, 0, 0, MESSAGE_FLUTTER_A_ROLL_TALK },   176, -1,  32, 2048 }, /* Roll */
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_ACTOR, 0x02, 0x01, 0, 0, 0, { 0, 0, 0, MESSAGE_FLUTTER_A_DATA_TALK }, -144, -1, -96, 2048 }, /* Townsperson */
+};
+/* clang-format on */
 
 /* 0x800E7828 */
 void SpawnFlutterBridgeEntities(StageEventState *state)
@@ -304,6 +230,88 @@ void UpdateFlutterA(void)
     }
 }
 
+/* 0x800E79E8 */
+void UpdateFlutterA_StoryFlags(void)
+{
+    int flagSet;
+    flagSet = IsGameFlagSet(FLAG_ROLL_TALK_CHOICE_SHOWN);
+    if (flagSet == 0) {
+        flagSet = IsGameFlagSet(FLAG_ROLL_WISH_CHOICE_SHOWN);
+        if (flagSet != 0) {
+            flagSet = IsGameFlagSet(FLAG_FLUTTER_HAS_REFRIGERATOR);
+            if (flagSet == 0) {
+                SetGameFlag(FLAG_ROLL_TALK_CHOICE_SHOWN);
+                return;
+            }
+            flagSet = IsGameFlagSet(FLAG_FLUTTER_GETS_NEWSPAPER);
+            if (flagSet == 0) {
+                SetGameFlag(FLAG_ROLL_TALK_CHOICE_SHOWN);
+                return;
+            }
+            flagSet = IsGameFlagSet(FLAG_FLUTTER_HAS_NEW_TV);
+            if (flagSet == 0) {
+                SetGameFlag(FLAG_ROLL_TALK_CHOICE_SHOWN);
+                return;
+            }
+        }
+        flagSet = IsGameFlagSet(ITEM_FLAG_BASE + ITEM_STUFFED_DOLL);
+        if (flagSet != 0) {
+            SetGameFlag(FLAG_ROLL_TALK_CHOICE_SHOWN);
+            return;
+        }
+        flagSet = IsGameFlagSet(ITEM_FLAG_BASE + ITEM_CUSHION);
+        if (flagSet != 0) {
+            SetGameFlag(FLAG_ROLL_TALK_CHOICE_SHOWN);
+            return;
+        }
+        flagSet = IsGameFlagSet(ITEM_FLAG_BASE + ITEM_MODEL_SHIP);
+        if (flagSet != 0) {
+            SetGameFlag(FLAG_ROLL_TALK_CHOICE_SHOWN);
+            return;
+        }
+    } else {
+        flagSet = IsGameFlagSet(FLAG_FLUTTER_HAS_REFRIGERATOR);
+        if (flagSet != 0) {
+            flagSet = IsGameFlagSet(FLAG_FLUTTER_GETS_NEWSPAPER);
+            if (flagSet != 0) {
+                flagSet = IsGameFlagSet(FLAG_FLUTTER_HAS_NEW_TV);
+                if (flagSet != 0) {
+                    ClearGameFlag(FLAG_ROLL_WISH_CHOICE_SHOWN);
+                }
+            }
+        }
+        flagSet = IsGameFlagSet(FLAG_ROLL_WISH_CHOICE_SHOWN);
+        if (flagSet == 0) {
+            flagSet = IsGameFlagSet(ITEM_FLAG_BASE + ITEM_STUFFED_DOLL);
+            if (flagSet == 0) {
+                flagSet = IsGameFlagSet(ITEM_FLAG_BASE + ITEM_CUSHION);
+                if (flagSet == 0) {
+                    flagSet = IsGameFlagSet(ITEM_FLAG_BASE + ITEM_MODEL_SHIP);
+                    if (flagSet == 0) {
+                        ClearGameFlag(FLAG_ROLL_TALK_CHOICE_SHOWN);
+                    }
+                }
+            }
+        }
+    }
+}
+
+/* 0x800E7B10 */
+void UpdateFlutterA_Bridge_Story0(StageEventState *state)
+{
+    int flagSet;
+    flagSet = IsGameFlagSet(FLAG_FLUTTER_BRIDGE_SCENE_4C_SEEN);
+    if (flagSet == 0) {
+        SetGameFlag(FLAG_FLUTTER_BRIDGE_SCENE_4C_SEEN);
+        SetGameFlag(FLAG_ROLL_TALK_CHOICE_SHOWN);
+        SetGameFlag(FLAG_FLUTTER_FIRE_DAMAGE_UNREPAIRED);
+        SetGameFlag(FLAG_ROLL_WISH_CHOICE_SHOWN);
+        StartEventScene(EVENT_SCENE_FLUTTER_4C);
+        return;
+    }
+    SpawnFlutterBridgeEntities(state);
+}
+
 /* 0x800E7B88 */
 void UpdateFlutterA_Bridge_Story1(StageEventState *state)
 {
@@ -326,10 +334,46 @@ void UpdateFlutterA_Deck_Story1(StageEventState *state)
     ClearGameFlag(FLAG_DOOR_LOCKED(1));
 }
 
-/* clang-format off */
-/* 0x800EFFB8 */
-EntitySpawn g_flutterABridgeRollAndNpc[2] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x60, 0, 1, 0, { 0, 0, 0, MESSAGE_FLUTTER_A_ROLL_TALK },   176, -1,  32, 2048 }, /* Roll */
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_ACTOR, 0x02, 0x01, 0, 0, 0, { 0, 0, 0, MESSAGE_FLUTTER_A_DATA_TALK }, -144, -1, -96, 2048 }, /* Townsperson */
-};
-/* clang-format on */
+/* 0x800E7C10 */
+void UpdateFlutterA_Deck_Story2To20(void)
+{
+    int flagSet;
+    if (g_upgradeCostLevel != 0) {
+        flagSet = IsGameFlagSet(FLAG_ROLL_IN_BATHROOM);
+        if (flagSet != 0) {
+            ClearGameFlag(FLAG_ROLL_IN_BATHROOM);
+        }
+    }
+    if (g_upgradeCostLevel == 2) {
+        flagSet = IsGameFlagSet(FLAG_ROLL_BEHAVIOR_TALK_DONE);
+        if (flagSet == 0) {
+            SetGameFlag(FLAG_ROLL_STAYS_IN_HER_ROOM);
+            return;
+        }
+        flagSet = IsGameFlagSet(FLAG_ROLL_STAYS_IN_HER_ROOM);
+        if (flagSet != 0) {
+            ClearGameFlag(FLAG_ROLL_STAYS_IN_HER_ROOM);
+            return;
+        }
+    } else {
+        flagSet = IsGameFlagSet(FLAG_ROLL_STAYS_IN_HER_ROOM);
+        if (flagSet != 0) {
+            ClearGameFlag(FLAG_ROLL_STAYS_IN_HER_ROOM);
+        }
+    }
+}
+
+/* 0x800E7B78 */
+void FlutterA_DoNothing(void *unused)
+{
+}
+
+/* 0x800E7B80 */
+void FlutterA_DoNothing2(void *unused)
+{
+}
+
+/* 0x800E7C98 */
+void FlutterA_DoNothing3(void *unused)
+{
+}

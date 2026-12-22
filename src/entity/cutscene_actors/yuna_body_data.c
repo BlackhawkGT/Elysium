@@ -1,15 +1,16 @@
-#include "scene_actors.h"
-#include "actor_cue_waits.h"
+#include "collision_shape.h"
 #include "entity.h"
 #include "entity_helpers.h"
 #include "event_scene.h"
+#include "face_animation.h"
 #include "game_functions.h"
 #include "game_globals.h"
+#include "scalar_types.h"
+#include "scene_actors.h"
 #include "state_tables.h"
+#include "yuna_body.h"
 #include "yuna_body_mother_zone.h"
 #include "yuna_stage1c_scene.h"
-#include "collision_shape.h"
-#include "scalar_types.h"
 
 void YunaBody_Stage1C_Variant0_TalkOnCue0(Actor *self);
 void YunaBody_Stage1C_Variant0_TalkOnCue1(Actor *self);
@@ -50,8 +51,6 @@ ActorFunc g_yunaBodyStage1CStates[] = {
     RemoveActorState,
 };
 
-extern ActorFunc g_yunaBodyStage1CVariant0SceneSteps[];
-
 /* 0x800F47C4 */
 ActorFunc *g_yunaBodyStage1CSceneSteps[] = {
     g_yunaBodyStage1CVariant0SceneSteps,
@@ -65,6 +64,27 @@ SceneActorData *g_yunaBodyMotionTrack = 0;
 
 /* 0x8010101C */
 CollisionShape g_yunaBodyMotherZoneFCollisionShape = { -32, 32, -160, 0, -32, 32 };
+
+void YunaBody_SulphurBottomDeck_Init(Actor *self, struct EventScene *scene);
+void YunaBody_SulphurBottomDeck_AnimateOnCues(Actor *self, EventScene *scene);
+
+/* 0x800F9548 */
+Handler g_yunaBodySulphurBottomDeckStates[] = {
+    YunaBody_SulphurBottomDeck_Init,
+    YunaBody_SulphurBottomDeck_AnimateOnCues,
+    RemoveActorState,
+};
+
+/* 0x800F47E4 */
+FaceCue g_yunaBodyStage1CVariant0EyeCues[2] = {
+    { 1, 0, 0 },
+    { FACE_CUES_END, 0, 0 },
+};
+
+/* 0x800F47EC */
+FaceCue g_yunaBodyStage1CVariant0MouthCues[1] = {
+    { FACE_CUES_END, 0, 0 },
+};
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_cutscene_actors_yuna_body_data[] = {

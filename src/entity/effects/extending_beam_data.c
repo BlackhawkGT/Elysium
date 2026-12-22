@@ -1,6 +1,6 @@
 #include "extending_beam_styles.h"
-#include "game_globals.h"
 #include "game_functions.h"
+#include "game_globals.h"
 #include "model_effect_state_dispatch.h"
 
 void ExtendingBeam_Init(Model *self);

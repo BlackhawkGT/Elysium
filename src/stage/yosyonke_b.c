@@ -8,11 +8,66 @@
 #include "message_ids.h"
 #include "scene_data.h"
 #include "scene_event_runners.h"
+#include "shop_scene_steps.h"
+#include "sound_names.h"
+#include "stage_event_state.h"
 #include "trigger_spawner.h"
 #include "yosyonke_b.h"
-#include "stage_event_state.h"
-#include "sound_names.h"
-#include "shop_scene_steps.h"
+
+/* clang-format off */
+/* 0x800EF554 */
+EntitySpawn g_yosyonkeBArea0Actor[1] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x00, 0, 3, 0, { 0, 128, 0, MESSAGE_YOSYONKE_B_OPEN_SHOP }, -200, -1, -256, 3072 },
+};
+/* clang-format on */
+
+/* clang-format off */
+/* 0x800EF568 */
+EntitySpawn g_yosyonkeBGeneralStorePeople[2] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x00, 0, 35, 0, { 0, 128, 0, MESSAGE_YOSYONKE_B_BROTHER_CAME_BACK }, -200, -1, 320, 3072 },
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_ACTOR, 0x02, 0x00, 0, 59, 0, { 0, 128, 0, MESSAGE_YOSYONKE_B_SAVED_BY_GIRL_IN_PIGTAILS }, -336, -1, -96, 3328 },
+};
+/* clang-format on */
+
+/* clang-format off */
+/* 0x800EF590 */
+EntitySpawn g_yosyonkeBArea2EarlyPeople[2] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x00, 0, 31, 0, { 0, 136, 0, MESSAGE_YOSYONKE_B_LOVING_A_MAN_WITHOUT_MEMORY }, 256, -1, 112, 1280 },
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_ACTOR, 0x02, 0x00, 0, 26, 0, { 0, 128, 0, MESSAGE_YOSYONKE_B_OWNER_HAD_A_FEW }, 0, 0, 336, 3072 },
+};
+/* clang-format on */
+
+/* clang-format off */
+/* 0x800EF5B8 */
+EntitySpawn g_yosyonkeBArea3Entities[1] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x00, 0, 3, 0, { 0, 128, 0, MESSAGE_YOSYONKE_B_LIKE_FOSSILS_ASK }, -200, -1, -256, 3072 },
+};
+/* clang-format on */
+
+/* clang-format off */
+/* 0x800EF5CC */
+EntitySpawn g_yosyonkeBArea4Entities[1] = {
+    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x00, 0, 26, 0, { 0, 128, 0, MESSAGE_YOSYONKE_B_I_FOUND_THE_RUINS }, 0, 0, 336, 3072 },
+};
+/* clang-format on */
+
+/* clang-format off */
+/* 0x800EF5E0 */
+EntitySpawn g_yosyonkeBGeneralStoreCandleFlames[3] = {
+    { ENTITY_ACTIVE, 2, SPAWN_UNIT, SPAWN_STAGE_TYPE, 0x1F, 0, 0, 0, { 0, 0, 28, 0 }, -456, -40, 328, 0 },
+    { ENTITY_ACTIVE, 3, SPAWN_UNIT, SPAWN_STAGE_TYPE, 0x1F, 0, 0, 0, { 3, 0, 36, 0 }, -432, -24, 320, 0 },
+    { ENTITY_ACTIVE, 4, SPAWN_UNIT, SPAWN_STAGE_TYPE, 0x1F, 0, 0, 0, { 6, 0, 36, 0 }, -456, -24, 288, 0 },
+};
+/* clang-format on */
+
+/* clang-format off */
+/* 0x800EF61C */
+EntitySpawn g_yosyonkeBArea2And4CandleFlames[3] = {
+    { ENTITY_ACTIVE, 2, SPAWN_UNIT, SPAWN_STAGE_TYPE, 0x1F, 0, 0, 0, { 0, 0, 44, 0 }, -376, -38, 80, 0 },
+    { ENTITY_ACTIVE, 3, SPAWN_UNIT, SPAWN_STAGE_TYPE, 0x1F, 0, 0, 0, { 3, 0, 28, 0 }, -354, -24, 52, 0 },
+    { ENTITY_ACTIVE, 4, SPAWN_UNIT, SPAWN_STAGE_TYPE, 0x1F, 0, 0, 0, { 6, 0, 36, 0 }, -402, -24, 96, 0 },
+};
+/* clang-format on */
 
 /* 0x800E7224 */
 void SetupYosyonkeB(void)
@@ -122,61 +177,6 @@ void UpdateYosyonkeB_Area0_Story0(StageEventState *state)
             break;
     }
 }
-
-/* clang-format off */
-/* 0x800EF554 */
-EntitySpawn g_yosyonkeBArea0Actor[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x00, 0, 3, 0, { 0, 128, 0, MESSAGE_YOSYONKE_B_OPEN_SHOP }, -200, -1, -256, 3072 },
-};
-/* clang-format on */
-
-/* clang-format off */
-/* 0x800EF568 */
-EntitySpawn g_yosyonkeBGeneralStorePeople[2] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x00, 0, 35, 0, { 0, 128, 0, MESSAGE_YOSYONKE_B_BROTHER_CAME_BACK }, -200, -1, 320, 3072 },
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_ACTOR, 0x02, 0x00, 0, 59, 0, { 0, 128, 0, MESSAGE_YOSYONKE_B_SAVED_BY_GIRL_IN_PIGTAILS }, -336, -1, -96, 3328 },
-};
-/* clang-format on */
-
-/* clang-format off */
-/* 0x800EF590 */
-EntitySpawn g_yosyonkeBArea2EarlyPeople[2] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x00, 0, 31, 0, { 0, 136, 0, MESSAGE_YOSYONKE_B_LOVING_A_MAN_WITHOUT_MEMORY }, 256, -1, 112, 1280 },
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_ACTOR, 0x02, 0x00, 0, 26, 0, { 0, 128, 0, MESSAGE_YOSYONKE_B_OWNER_HAD_A_FEW }, 0, 0, 336, 3072 },
-};
-/* clang-format on */
-
-/* clang-format off */
-/* 0x800EF5B8 */
-EntitySpawn g_yosyonkeBArea3Entities[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x00, 0, 3, 0, { 0, 128, 0, MESSAGE_YOSYONKE_B_LIKE_FOSSILS_ASK }, -200, -1, -256, 3072 },
-};
-/* clang-format on */
-
-/* clang-format off */
-/* 0x800EF5CC */
-EntitySpawn g_yosyonkeBArea4Entities[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x00, 0, 26, 0, { 0, 128, 0, MESSAGE_YOSYONKE_B_I_FOUND_THE_RUINS }, 0, 0, 336, 3072 },
-};
-/* clang-format on */
-
-/* clang-format off */
-/* 0x800EF5E0 */
-EntitySpawn g_yosyonkeBGeneralStoreCandleFlames[3] = {
-    { ENTITY_ACTIVE, 2, SPAWN_UNIT, SPAWN_STAGE_TYPE, 0x1F, 0, 0, 0, { 0, 0, 28, 0 }, -456, -40, 328, 0 },
-    { ENTITY_ACTIVE, 3, SPAWN_UNIT, SPAWN_STAGE_TYPE, 0x1F, 0, 0, 0, { 3, 0, 36, 0 }, -432, -24, 320, 0 },
-    { ENTITY_ACTIVE, 4, SPAWN_UNIT, SPAWN_STAGE_TYPE, 0x1F, 0, 0, 0, { 6, 0, 36, 0 }, -456, -24, 288, 0 },
-};
-/* clang-format on */
-
-/* clang-format off */
-/* 0x800EF61C */
-EntitySpawn g_yosyonkeBArea2And4CandleFlames[3] = {
-    { ENTITY_ACTIVE, 2, SPAWN_UNIT, SPAWN_STAGE_TYPE, 0x1F, 0, 0, 0, { 0, 0, 44, 0 }, -376, -38, 80, 0 },
-    { ENTITY_ACTIVE, 3, SPAWN_UNIT, SPAWN_STAGE_TYPE, 0x1F, 0, 0, 0, { 3, 0, 28, 0 }, -354, -24, 52, 0 },
-    { ENTITY_ACTIVE, 4, SPAWN_UNIT, SPAWN_STAGE_TYPE, 0x1F, 0, 0, 0, { 6, 0, 36, 0 }, -402, -24, 96, 0 },
-};
-/* clang-format on */
 
 /* 0x800E760C */
 void UpdateYosyonkeB_GeneralStore_Story0(StageEventState *state)
@@ -291,4 +291,14 @@ void UpdateYosyonkeB_Area4(StageEventState *state)
         SpawnStageEntities(g_yosyonkeBArea2And4CandleFlames, 3);
         state->step++;
     }
+}
+
+/* 0x800E7868 */
+void YosyonkeB_DoNothing(StageEventState *state)
+{
+}
+
+/* 0x800E7710 */
+void YosyonkeB_DoNothing2(StageEventState *state)
+{
 }

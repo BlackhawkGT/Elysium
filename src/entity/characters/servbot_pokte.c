@@ -1,13 +1,21 @@
+#include "actor_animation_status.h"
+#include "actor_state_views.h"
 #include "angles.h"
 #include "callbacks_entity.h"
+#include "character_attack_tables.h"
 #include "character_functions.h"
 #include "common_unit_work.h"
 #include "controller.h"
+#include "controller_views.h"
 #include "dialogue_event.h"
 #include "drache_ships.h"
 #include "drill_bon.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
+#include "entity_dispatch.h"
+#include "entity_model_parts.h"
 #include "entity_stats.h"
 #include "entity_views.h"
 #include "event_scene.h"
@@ -17,18 +25,24 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_records.h"
 #include "geetz_wingtip_trail_work.h"
+#include "hit_record.h"
 #include "jagd_krabbe.h"
 #include "main_tables.h"
 #include "map_piece.h"
 #include "menu_data.h"
 #include "minimap_runtime_state.h"
+#include "model_part_transform_views.h"
 #include "model_state_views.h"
+#include "player.h"
 #include "player_hit_views.h"
 #include "player_position_words.h"
 #include "player_record.h"
+#include "player_struct.h"
 #include "player_views.h"
 #include "random.h"
+#include "reaverbot_functions.h"
 #include "render_data.h"
 #include "save_state_views.h"
 #include "scalar_types.h"
@@ -36,42 +50,28 @@
 #include "scene_entity_functions.h"
 #include "sera.h"
 #include "servbot.h"
+#include "servbot_blinks.h"
+#include "servbot_cutscene.h"
+#include "servbot_ending.h"
+#include "servbot_helpers.h"
+#include "servbot_pokte_callbacks.h"
+#include "servbot_route_callbacks.h"
+#include "servbot_sulphur_bottom.h"
+#include "servbot_thrower_callbacks.h"
+#include "servbot_tundra_dispatch.h"
+#include "servbot_tundra_motion.h"
+#include "sound_names.h"
 #include "stage_data.h"
+#include "stage_event_state.h"
+#include "stage_functions.h"
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "tanks.h"
 #include "townsperson.h"
+#include "townsperson_idle.h"
+#include "walk_routes.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "player_struct.h"
-#include "servbot_pokte_callbacks.h"
-#include "townsperson_idle.h"
-#include "servbot_helpers.h"
-#include "servbot_blinks.h"
-#include "servbot_tundra_motion.h"
-#include "walk_routes.h"
-#include "servbot_route_callbacks.h"
-#include "servbot_cutscene.h"
-#include "player.h"
-#include "servbot_tundra_dispatch.h"
-#include "servbot_thrower_callbacks.h"
-#include "servbot_sulphur_bottom.h"
-#include "servbot_ending.h"
-#include "actor_state_views.h"
-#include "controller_views.h"
-#include "stage_event_state.h"
-#include "hit_record.h"
-#include "game_records.h"
-#include "actor_animation_status.h"
-#include "stage_functions.h"
-#include "entity_dispatch.h"
-#include "reaverbot_functions.h"
-#include "sound_names.h"
-#include "character_attack_tables.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
-#include "entity_model_parts.h"
-#include "model_part_transform_views.h"
 #include "zimmerman_glyde_gun.h"
 
 /* 0x800EB9A4 */
@@ -980,23 +980,6 @@ uint32_t Servbot_CheckHit(Actor *self)
         return 1;
     }
     return 0;
-}
-
-/* 0x800EB208 */
-void Servbot_SpawnDustPuffAt(uint16_t *position, int angle, uint8_t variant)
-{
-    Unit *unit;
-    unit = CreateCommonUnit();
-    if (unit != 0) {
-        unit->type = 3;
-        unit->flags |= ENTITY_ACTIVE;
-        unit->subtype = 0;
-        unit->variant = variant;
-        unit->spawn.values.spawnValue = angle;
-        unit->position.x = *position;
-        unit->position.y = position[1];
-        unit->position.z = position[2];
-    }
 }
 
 /* 0x800EB728 */
@@ -2101,4 +2084,10 @@ extern ActorFunc g_servbotCarriedSteps[];
 void Servbot_RunCarriedStep(Actor *self)
 {
     ENTITY_HANDLER(self, g_servbotCarriedSteps, step)(self);
+}
+
+/* 0x800ED1EC */
+void Servbot_CalincaTundra_RemoveActorState(Actor *self)
+{
+    RemoveActor(self);
 }

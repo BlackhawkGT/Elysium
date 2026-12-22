@@ -1,9 +1,9 @@
-#include "single_hit_damage.h"
 #include "entity.h"
 #include "flag_names.h"
 #include "game_functions.h"
-#include "tanks.h"
+#include "single_hit_damage.h"
 #include "sound_names.h"
+#include "tanks.h"
 
 /* 0x800EF03C */
 int TakeHitDamage(Actor *self)

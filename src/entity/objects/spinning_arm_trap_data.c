@@ -1,6 +1,6 @@
-#include "state_tables.h"
 #include "collision_shape.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void SpinningArmTrap_Init(Actor *self);
 void SpinningArmTrap_Spin(Actor *self);

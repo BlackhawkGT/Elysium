@@ -1,7 +1,8 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
+#include "callbacks.h"
 #include "entity.h"
 #include "entity_pool_updates.h"
 #include "entity_spawn.h"
@@ -13,6 +14,7 @@
 #include "handler_tables.h"
 #include "main_disc.h"
 #include "map_render_settings.h"
+#include "message_ids.h"
 #include "message_trigger_controllers.h"
 #include "mutti_gun_collision_tables.h"
 #include "player.h"
@@ -21,8 +23,6 @@
 #include "scalar_types.h"
 #include "stage_tables.h"
 #include "state_tables.h"
-#include "callbacks.h"
-#include "message_ids.h"
 
 void UpdateBirdbot_Variant0(Actor *self);
 void UpdateBirdbot_Variant1(Actor *self);
@@ -745,18 +745,28 @@ uint16_t g_glydesBaseAQuadrantDirectionsPadding2 = 0;
 /* 0x80102C70 */
 extern signed char g_areaTransitionSceneDirections[8];
 
+/* 0x801033E2 */
+int16_t g_glydesBaseItemX = 0;
+
+/* 0x801033E4 */
+int16_t g_glydesBaseItemZ = 0;
+
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_glydes_base_a_data[] = {
     {"DAT/ST3001T.BIN", &g_glydesBaseAAreaSignals, sizeof(g_glydesBaseAAreaSignals)},
     {"DAT/ST3001T.BIN", &g_glydesBaseCountdown, sizeof(g_glydesBaseCountdown)},
     {"DAT/ST3001T.BIN", &g_glydesBaseEnemiesLeft, sizeof(g_glydesBaseEnemiesLeft)},
     {"DAT/ST3001T.BIN", &g_glydesBaseHintShown, sizeof(g_glydesBaseHintShown)},
+    {"DAT/ST3001T.BIN", &g_glydesBaseItemX, sizeof(g_glydesBaseItemX)},
+    {"DAT/ST3001T.BIN", &g_glydesBaseItemZ, sizeof(g_glydesBaseItemZ)},
     {"DAT/ST3001T.BIN", &g_glydesBaseScene25Shown, sizeof(g_glydesBaseScene25Shown)},
     {"DAT/ST3001T.BIN", &g_glydesBaseShu, sizeof(g_glydesBaseShu)},
     {"DAT/ST30T.BIN", &g_glydesBaseAAreaSignals, sizeof(g_glydesBaseAAreaSignals)},
     {"DAT/ST30T.BIN", &g_glydesBaseCountdown, sizeof(g_glydesBaseCountdown)},
     {"DAT/ST30T.BIN", &g_glydesBaseEnemiesLeft, sizeof(g_glydesBaseEnemiesLeft)},
     {"DAT/ST30T.BIN", &g_glydesBaseHintShown, sizeof(g_glydesBaseHintShown)},
+    {"DAT/ST30T.BIN", &g_glydesBaseItemX, sizeof(g_glydesBaseItemX)},
+    {"DAT/ST30T.BIN", &g_glydesBaseItemZ, sizeof(g_glydesBaseItemZ)},
     {"DAT/ST30T.BIN", &g_glydesBaseScene25Shown, sizeof(g_glydesBaseScene25Shown)},
     {"DAT/ST30T.BIN", &g_glydesBaseShu, sizeof(g_glydesBaseShu)},
     {0},

@@ -2,7 +2,10 @@
 #include "collision_shape.h"
 #include "common_unit_work.h"
 #include "drill_bon.h"
+#include "effects_small.h"
 #include "entity.h"
+#include "entity_animation_functions.h"
+#include "entity_dispatch.h"
 #include "event_scene.h"
 #include "event_scene_views.h"
 #include "fixed_point.h"
@@ -11,20 +14,17 @@
 #include "game_globals.h"
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
-#include "guildmaster_scene.h"
 #include "guildmaster_dock_dispatch.h"
+#include "guildmaster_scene.h"
+#include "player.h"
+#include "reaverbot_functions.h"
 #include "scalar_types.h"
 #include "scene_actors.h"
 #include "scene_entity_functions.h"
 #include "state_tables.h"
-#include "player.h"
-#include "effects_small.h"
-#include "entity_dispatch.h"
-#include "reaverbot_functions.h"
 #include "struct_copies.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "entity_animation_functions.h"
 
 /* 0x800E8F80 */
 void Guildmaster_NinoArrival_PlayIntroAnimations(Actor *self)
@@ -366,4 +366,33 @@ extern ActorFunc g_guildmasterFlyingShipDockSceneSteps[];
 void Guildmaster_FlyingShipDockScene_RunState(Actor *self)
 {
     ENTITY_HANDLER(self, g_guildmasterFlyingShipDockSceneSteps, step)(self);
+}
+
+extern ActorFunc g_guildmasterFlyingShipDockSceneStates[];
+
+/* 0x800F0D9C */
+void UpdateGuildmaster_FlyingShipDockScene(Actor *self)
+{
+    GuildmasterSceneData *data = GUILDMASTER_DATA(self);
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[16];
+    self->previousAnimation = self->animation;
+    self->previousPosition = self->position.coordinates;
+    SAVE_PREVIOUS_FACING(self);
+    self->wasAirborne = self->airborne;
+    self->wasOnEntity = self->onEntity;
+    self->tint = ENTITY_TINT_NORMAL;
+    g_guildmasterFlyingShipDockSceneStates[self->state](self);
+    if ((self->flags & ENTITY_ACTIVE) != 0) {
+        if (self->animation == self->previousAnimation) {
+            if (data->holdAnimationAtDock == 0) {
+                StepPrimaryAnimation(self);
+            } else {
+                ProcessPrimaryAnimationFrame(self);
+            }
+        } else {
+            SetPrimaryAnimationFrameAndUpdate(self, self->animation, 0);
+        }
+        AddShadow((EntityBody *)self, 48, 352, 0);
+    }
 }

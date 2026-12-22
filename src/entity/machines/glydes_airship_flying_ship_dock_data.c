@@ -1,7 +1,7 @@
-#include "game_functions.h"
-#include "state_tables.h"
 #include "collision_shape.h"
+#include "game_functions.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void GlydesAirship_FlyingShipDock_Init(Actor *self);
 void GlydesAirship_FlyingShipDock_RunVariant(Actor *self);

@@ -1,8 +1,8 @@
 #include "entity.h"
-#include "game_functions.h"
-#include "roll_workshop.h"
 #include "entity_views.h"
+#include "game_functions.h"
 #include "player.h"
+#include "roll_workshop.h"
 
 /* 0x800ED4B0 */
 void RollWorkshop_Init(Model *self)

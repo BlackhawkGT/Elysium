@@ -1,8 +1,8 @@
+#include "entity.h"
 #include "entity_spawn.h"
 #include "player.h"
 #include "scene_script.h"
 #include "stage39_arrival_scene_steps.h"
-#include "entity.h"
 
 /* Entities the camera script spawns and removes. */
 /* 0x800F18AC */

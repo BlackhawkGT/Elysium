@@ -1,28 +1,38 @@
-#include "frame_counter.h"
 #include "angles.h"
 #include "callbacks_entity.h"
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
 #include "entity_dispatch.h"
+#include "entity_model_parts.h"
+#include "entity_sight_checks.h"
 #include "entity_stats.h"
 #include "entity_views.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "giwan_controller_steps.h"
+#include "giwan_kuruguru.h"
 #include "golbesh_controllers.h"
 #include "golbesh_debris.h"
 #include "golbesh_horokko.h"
 #include "golbesh_steps.h"
+#include "hit_record.h"
 #include "horokko_contacts.h"
+#include "life_and_energy.h"
+#include "long_vector_views.h"
 #include "main_resource_table_flags.h"
 #include "menu_data.h"
 #include "minimap_runtime_state.h"
 #include "model_state_views.h"
 #include "models_misc.h"
+#include "models_props.h"
 #include "player.h"
 #include "player_hit_views.h"
 #include "player_position_words.h"
@@ -40,21 +50,29 @@
 #include "scene_objects.h"
 #include "sera.h"
 #include "shop_menu.h"
+#include "ps1_libc.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "state_tables.h"
 #include "struct_copies.h"
+#include "units.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "wrapped_weapon_updates.h"
-#include "hit_record.h"
-#include "entity_sight_checks.h"
-#include "units.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
-#include "entity_model_parts.h"
-void Golbesh_PickAnimation();
 
+typedef union RotationOutput {
+    LongVector vector;
+    struct {
+        uint16_t x, xHigh;
+        uint16_t y, yHigh;
+        uint16_t z, zHigh;
+        uint16_t pad, padHigh;
+    } halves;
+} RotationOutput;
+
+void Golbesh_PickAnimation(Actor *self);
+
+extern ActorFunc g_golbeshAttackPhases[];
 
 /* 0x800EB0DC */
 void Golbesh_TurnAndCheckPlayer(Actor *self)
@@ -82,6 +100,36 @@ void Golbesh_CheckPlayerInRange(Actor *self)
     ENTITY_RESET_PHASE(self);
 }
 
+/* 0x800EAE20 */
+void Golbesh_LandAndRecoverFromHit(Actor *self)
+{
+    uint32_t landed;
+    switch (self->phase) {
+        case 0:
+            landed = Golbesh_MoveInArcAndBounce(self, self->moveHeading);
+            if (landed != 0) {
+                self->airborne = 0;
+                self->animation++;
+                GOLBESH_DATA(self)->canTurn = 1;
+                ENTITY_START_PHASE(self, 1);
+            }
+            break;
+        case 1:
+            if ((*(signed char *)&self->animationStatus & ANIMATION_FINISHED) != 0) {
+                self->animation++;
+                self->phase++;
+                return;
+            }
+            break;
+        case 2:
+            if ((*(signed char *)&self->animationStatus & ANIMATION_FINISHED) != 0) {
+                Golbesh_CheckPlayerInRange(self);
+                return;
+            }
+            break;
+    }
+}
+
 /* 0x800EAD0C */
 void Golbesh_KnockedBackward(Actor *self)
 {
@@ -99,23 +147,6 @@ void Golbesh_KnockedBackward(Actor *self)
     self->step = 13;
     ENTITY_RESET_PHASE(self);
     Golbesh_LandAndRecoverFromHit(self);
-}
-
-/* 0x800EB1C4 */
-void Horokko_SetStepFromMode(Actor *self)
-{
-    uint8_t nextStep;
-    nextStep = g_horokkoModeSteps[HOROKKO_DATA(self)->mode];
-    self->step = nextStep;
-    ENTITY_RESET_PHASE(self);
-}
-
-void SetStateFromVariantA(Actor *self)
-{
-    uint8_t nextStep;
-    nextStep = g_abandonedMineHorokkoModeSteps[HOROKKO_DATA(self)->mode];
-    self->step = nextStep;
-    ENTITY_RESET_PHASE(self);
 }
 
 /* 0x800EA98C */
@@ -299,25 +330,6 @@ void Golbesh_FallOffLedge(Actor *self)
     }
 }
 
-/* 0x800E93D0 */
-void Golbesh_SpawnAttachedFlame(Actor *self, int part, int size)
-{
-    Unit *unit;
-    unit = CreateStageUnit();
-    if (unit != 0) {
-        unit->flags = 1;
-        unit->type = 0x10;
-        unit->spawnFlags |= 2;
-        unit->variant = 1;
-        unit->spawn.settings.spawnSetting = self->index;
-        unit->spawn.settings.spawnSetting2 = part;
-        unit->spawn.values.spawnValue2 = size;
-        unit->position.x = 0;
-        unit->position.y = 0;
-        unit->position.z = 0;
-    }
-}
-
 /* 0x800EB284 */
 void Golbesh_BounceAfterThrow(Actor *self)
 {
@@ -445,6 +457,30 @@ void Golbesh_SetLowModeBits(Actor *self, unsigned int value)
 {
     GolbeshData *data = GOLBESH_DATA(self);
     data->mode = (data->mode & 0xf0) | value;
+}
+
+/* 0x800EB9E4 */
+uint32_t Golbesh_TakeDamage(Actor *self)
+{
+    GolbeshData *data = GOLBESH_DATA(self);
+    uint16_t *tint = (uint16_t *)&self->tint;
+    uint32_t hit;
+    uint32_t result;
+    result = 0;
+    hit = data->secondHit.flags;
+    if ((hit & HIT_HEAVY) != 0) {
+        return 2;
+    }
+    hit = data->hit.flags;
+    if ((hit & HIT_FROM_PLAYER) != 0) {
+        *tint = ENTITY_TINT_FLASH;
+        result = 1;
+        data->targetHeading = data->hitHeading;
+        if (AddEntityLife(self, -(int)(hit & HIT_DAMAGE)) != 0) {
+            result = 3;
+        }
+    }
+    return result;
 }
 
 /* 0x800E9D28 */
@@ -822,226 +858,6 @@ uint32_t Golbesh_MoveAndCheckLedge(Actor *self)
     return 0;
 }
 
-/* 0x800EA210 */
-uint32_t Golbesh_ReadCollisionFlags(Actor *self)
-{
-    uint32_t collision;
-    HorokkoData *data = HOROKKO_DATA(self);
-    collision = self->entityCollision;
-    if (collision != 0) {
-        if ((collision & ENTITY_CONTACT_Z) != 0) {
-            data->contact |= 1;
-        }
-        if ((collision & ENTITY_CONTACT_X) != 0) {
-            data->contact |= 2;
-        }
-        if ((collision & COLLISION_WALL) != 0) {
-            data->contact |= 0x10;
-        }
-        if ((collision & (COLLISION_FLOOR | COLLISION_CEILING)) != 0) {
-            self->airborne = 0;
-            data->contact |= 4;
-        }
-    }
-    return 0;
-}
-
-/* 0x800E9994 */
-uint32_t Golbesh_FallAndBounce(Actor *self, uint32_t heading)
-{
-    int contacts;
-    contacts = HOROKKO_DATA(self)->contact;
-    if ((contacts & 0x10) != 0) {
-        self->velocity.z = 0;
-    }
-    if ((contacts & 4) != 0) {
-        self->velocity.y = (short)(-(int)self->velocity.y >> 1);
-        self->velocity.z = self->velocity.z >> 1;
-        self->rotation.pitch = 0;
-        self->airborne = 1;
-        PlaySoundAt(SOUND_BOUNCE_OFF_FLOOR, &self->position.coordinates);
-        return 1;
-    }
-    MovePositionAtHeading(&self->position.coordinates, heading, 0, (int)self->velocity.y, (int)self->velocity.z);
-    self->velocity.y += self->acceleration.y;
-    return 0;
-}
-
-/* 0x800EA034 */
-uint32_t Golbesh_MoveWithCollisionAndBody(Actor *self)
-{
-    HorokkoData *data = HOROKKO_DATA(self);
-    int result;
-    uint32_t collision;
-    data->contact = 0;
-    result = TestEntityMapCollision(self);
-    if (result < 0) {
-        collision = MoveEntityWithMapCollision((struct EntityBody *)self);
-        if ((int)collision < 0) {
-            self->position.coordinates = self->previousPosition;
-        }
-        if ((collision & COLLISION_WALL_X) != 0) {
-            data->contact |= HOROKKO_CONTACT_WALL_X;
-        }
-        if ((collision & COLLISION_WALL_Z) != 0) {
-            data->contact |= HOROKKO_CONTACT_WALL_Z;
-        }
-        if ((data->status & HOROKKO_BOUNCES) != 0) {
-            result = ReflectAnglesOnCollision(&self->rotation, collision);
-            if (result != 0) {
-                data->contact |= 4;
-            }
-        }
-    } else {
-        collision = FindAreaZone(&self->position.coordinates);
-        if (collision != 0) {
-            collision = CollideEntityWithAreaZone((struct EntityBody *)self, collision);
-            if ((collision & COLLISION_WALL_X) != 0) {
-                data->contact |= HOROKKO_CONTACT_WALL_X;
-            }
-            if ((collision & COLLISION_WALL_Z) != 0) {
-                data->contact |= HOROKKO_CONTACT_WALL_Z;
-            }
-        }
-    }
-    if (0 <= self->life) {
-        QueueCollisionBody(self);
-    }
-    result = GetEntityFloorHeight(self);
-    if (self->airborne == 0) {
-        if (self->onEntity == 0) {
-            if (16 < result - self->position.components.y.parts.units) {
-                data->contact |= 8;
-                return 1;
-            }
-            self->position.components.y.parts.units = (short)result;
-            return 0;
-        }
-    } else if (((data->status & HOROKKO_BOUNCES) == 0) && ((collision & (COLLISION_FLOOR | COLLISION_CEILING)) != 0)) {
-        self->airborne = 0;
-        self->position.components.y.parts.units = (short)result;
-        data->contact |= 4;
-    }
-    return 0;
-}
-
-/* 0x800EB3A8 */
-uint32_t Golbesh_MoveWithCollision(Actor *self)
-{
-    HorokkoData *data = HOROKKO_DATA(self);
-    int result;
-    uint32_t collision;
-    data->contact = 0;
-    result = TestEntityMapCollision(self);
-    if (result < 0) {
-        collision = MoveEntityWithMapCollision((struct EntityBody *)self);
-        if ((int)collision < 0) {
-            self->position.coordinates = self->previousPosition;
-        }
-        if ((collision & COLLISION_WALL_X) != 0) {
-            data->contact |= 1;
-        }
-        if ((collision & COLLISION_WALL_Z) != 0) {
-            data->contact |= 2;
-        }
-        if ((data->status & HOROKKO_BOUNCES) != 0) {
-            result = ReflectAnglesOnCollision(&self->rotation, collision);
-            if (result != 0) {
-                data->contact |= 4;
-            }
-        }
-    } else {
-        collision = FindAreaZone(&self->position.coordinates);
-        if (collision != 0) {
-            collision = CollideEntityWithAreaZone((struct EntityBody *)self, collision);
-            if ((collision & COLLISION_WALL_X) != 0) {
-                data->contact |= 1;
-            }
-            if ((collision & COLLISION_WALL_Z) != 0) {
-                data->contact |= 2;
-            }
-        }
-    }
-    result = GetEntityFloorHeight(self);
-    if (self->airborne == 0) {
-        if (16 < result - self->position.components.y.parts.units) {
-            data->contact |= 8;
-            return 1;
-        }
-        self->position.components.y.parts.units = (short)result;
-        return 0;
-    }
-    if (((data->status & HOROKKO_BOUNCES) == 0) && ((collision & (COLLISION_FLOOR | COLLISION_CEILING)) != 0)) {
-        self->airborne = 0;
-        self->position.components.y.parts.units = (short)result;
-        data->contact |= 4;
-    }
-    return 0;
-}
-
-/* 0x800EADB4 */
-uint32_t Golbesh_FlyUntilWallHit(Actor *self, uint32_t heading)
-{
-    if ((HOROKKO_DATA(self)->contact & 4) != 0) {
-        self->velocity.y = (short)(-(int)self->velocity.y >> 1);
-        self->velocity.z = self->velocity.z >> 1;
-        self->rotation.pitch = 0;
-        self->airborne = 1;
-        PlaySoundAt(SOUND_BOUNCE_OFF_FLOOR, &self->position.coordinates);
-        return 1;
-    }
-    MovePositionAtHeading(&self->position.coordinates, heading, 0, (int)self->velocity.y, (int)self->velocity.z);
-    self->velocity.y += self->acceleration.y;
-    return 0;
-}
-
-/* 0x800EA44C */
-void Golbesh_MoveForwardUntilBlocked(Actor *self)
-{
-    HorokkoData *data = HOROKKO_DATA(self);
-    if (self->phase == 0) {
-        data->status = 4;
-        self->phase = 1;
-        self->animation = 1;
-    }
-    MoveEntityLocal((struct EntityBody *)self, 0, 0, (int)self->velocity.z);
-    if ((data->contact & (HOROKKO_CONTACT_WALL_X | HOROKKO_CONTACT_WALL_Z)) != 0) {
-        self->step = 1;
-        ENTITY_RESET_PHASE(self);
-    }
-}
-
-/* 0x800EACD0 */
-void Golbesh_FlyAfterThrow(Actor *self)
-{
-    /* Dead code - this stack space is never used. */
-    uint8_t unused[8];
-    uint32_t hitWall;
-    if (((HOROKKO_DATA(self)->hit.flags & HIT_BODY) != 0) && (0 <= self->life)) {
-        self->velocity.z = (short)(-(int)self->velocity.z >> 1);
-        self->life = 65535;
-        AllocateAuxRuntimeRecord(2, self->position.components.x.parts.units,
-                                 self->position.components.y.parts.units - 64, self->position.components.z.parts.units);
-    }
-    hitWall = Golbesh_FlyUntilWallHit(self, (int)self->rotation.heading);
-    if (hitWall != 0) {
-        if (self->subPhase == 0) {
-            self->subPhase++;
-            self->animation = 2;
-            MoveEntityLocal((struct EntityBody *)self, 0, (int)self->velocity.y, (int)self->velocity.z);
-        } else {
-            if (0 <= self->life) {
-                ENTITY_START_STATE(self, 2);
-            } else {
-                ENTITY_START_STATE(self, 4);
-            }
-            self->velocity.y = 0;
-            self->airborne = 0;
-        }
-    }
-    Golbesh_MoveWithCollision(self);
-}
-
 /* 0x800EBD04 */
 void Golbesh_FireByPattern(Actor *self)
 {
@@ -1265,10 +1081,300 @@ void Golbesh_FireAtPlayer(Actor *self)
     Golbesh_RaiseGuardIfShotAt(self);
 }
 
-extern ActorFunc g_golbeshAttackPhases[];
-
 /* 0x800EA244 */
 void Golbesh_RunAttackPhase(Actor *self)
 {
     g_golbeshAttackPhases[self->phase](self);
+}
+
+/* 0x800EB9A8 */
+void Golbesh_PickAnimation(Actor *self)
+{
+    uint32_t mode = GOLBESH_DATA(self)->mode;
+    self->animation = g_golbeshModeAnimations[(mode & 0x30) >> 4];
+    self->spawn.settings.spawnSetting4 = g_golbeshModeStartFrames[(mode & 0x30) >> 4];
+}
+
+/* 0x800EB8D4 */
+uint32_t Golbesh_RaiseGuardIfShotAt(Actor *self)
+{
+    Player *player = &g_player;
+    int headingDelta;
+    if ((GOLBESH_DATA(self)->mode & 0x40) == 0) {
+        headingDelta = ShortestAngleDelta12((int)self->rotation.heading,
+                                            player->rotation.heading - player->rotationOffset.heading);
+        if ((ANGLE_180 <= headingDelta + 1024U) &&
+            ((player->weaponFireFlags & (PLAYER_FIRING_SPECIAL | PLAYER_FIRING_MAIN)) != 0)) {
+            self->step = 5;
+            ENTITY_RESET_PHASE(self);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* 0x800E9EB4 */
+void Golbesh_WaitForPlayer(Actor *self)
+{
+    int outOfRange;
+    int distance;
+    GolbeshData *data = GOLBESH_DATA(self);
+    PlayerValues *player = PLAYER_DATA(&g_player);
+    switch (self->phase) {
+        case 0:
+            self->animation = 5;
+            ENTITY_START_PHASE(self, 1);
+            Golbesh_SetLowModeBits(self, 0);
+            data->canTurn = 1;
+            Golbesh_SetGuardStance(self);
+            return;
+        case 1:
+            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
+                ENTITY_START_PHASE(self, 2);
+                return;
+            }
+            break;
+        case 2:
+            if ((data->mode & GOLBESH_STARTED) == 0) {
+                outOfRange = CheckOutsideViewOrRange((struct EntityBody *)self, (struct EntityBody *)player, 256, 1500);
+                if (outOfRange == 0) {
+                    self->animation = 0;
+                    ENTITY_START_PHASE(self, 3);
+                }
+                distance = GetDistanceXZ(&player->player.position.coordinates, &self->position.coordinates);
+                if (distance < 384) {
+                    self->animation = 0;
+                    ENTITY_START_PHASE(self, 3);
+                    return;
+                }
+            }
+            break;
+        case 3:
+            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
+                Golbesh_CheckPlayerInRange(self);
+                Golbesh_ClearMode(self);
+            }
+    }
+}
+
+/* 0x800EB470 */
+void Golbesh_KnockedBackwardWhenDefeated(Actor *self)
+{
+    self->animation = 13;
+    self->velocity.x = 0;
+    self->velocity.y = -256;
+    self->velocity.z = 384;
+    self->acceleration.y = 64;
+    self->moveHeading = self->rotation.heading;
+    self->airborne = 1;
+    Golbesh_SetLowModeBits(self, 3);
+    Golbesh_ClearMode(self);
+    PlaySoundAt(SOUND_ENEMY_HIT_HARD, &self->position.coordinates);
+    self->step = 2;
+    ENTITY_RESET_PHASE(self);
+    Golbesh_LandAfterDefeatHit(self);
+}
+
+/* 0x800EAF00 */
+void Golbesh_LoseGuardArmor(Actor *self)
+{
+    PartPosition *modelPartPosition;
+    if (self->phase == 0) {
+        self->animation = 20;
+        Golbesh_SetLowModeBits(self, 1);
+        GOLBESH_DATA(self)->canTurn = 1;
+        Golbesh_ClearMode(self);
+        GOLBESH_DATA(self)->mode |= 0x40;
+        self->parts[3].display |= PART_HIDDEN;
+        self->parts[11].display &= ~PART_HIDDEN;
+        modelPartPosition = GetModelPartPosition(self, 3);
+        Golbesh_SpawnBouncingDebris(self, modelPartPosition);
+        AllocateAuxRuntimeRecord(2, modelPartPosition->x, modelPartPosition->y, modelPartPosition->z);
+        PlaySoundAt(SOUND_ENEMY_HIT, &self->position.coordinates);
+        ENTITY_START_PHASE(self, 1);
+        return;
+    }
+    if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
+        Golbesh_CheckPlayerInRange(self);
+    }
+}
+
+/* 0x800EBED0 */
+SceneObject *Golbesh_FireFlames(Actor *self, uint32_t extraPitch, int extraHeading, int alternate)
+{
+    SceneObject *shot;
+    shot = Golbesh_SpawnFlameSpray(self, extraPitch, extraHeading, alternate);
+    if (shot != 0) {
+        if (self->moveHeading != 0) {
+            shot->variant = 1;
+        } else {
+            shot->variant = 0;
+            self->moveHeading = 24;
+        }
+    }
+    return shot;
+}
+
+/* 0x800EB4F4 */
+void Golbesh_KnockedForwardWhenDefeated(Actor *self)
+{
+    self->animation = 10;
+    self->velocity.x = 0;
+    self->velocity.y = -256;
+    self->velocity.z = -384;
+    self->acceleration.y = 64;
+    self->moveHeading = self->rotation.heading;
+    self->airborne = 1;
+    Golbesh_SetLowModeBits(self, 3);
+    Golbesh_ClearMode(self);
+    PlaySoundAt(SOUND_ENEMY_HIT_HARD, &self->position.coordinates);
+    self->step = 2;
+    ENTITY_RESET_PHASE(self);
+    Golbesh_LandAfterDefeatHit(self);
+}
+
+/* 0x800EC360 */
+SceneObject *Golbesh_FireFreezingSpray(Actor *self, uint32_t extraPitch, int extraHeading, int alternate)
+{
+    SceneObject *shot;
+    shot = Golbesh_SpawnFlameSpray(self, extraPitch, extraHeading, alternate);
+    if (shot != 0) {
+        if (self->moveHeading != 0) {
+            shot->variant = 0x81;
+        } else {
+            shot->variant = 0x80;
+            self->moveHeading = 24;
+        }
+    }
+    return shot;
+}
+
+/* 0x800EA514 */
+void Golbesh_SweepFire(Actor *self)
+{
+    GolbeshData *data = GOLBESH_DATA(self);
+    int dist;
+    switch (self->subPhase) {
+        case 0:
+            self->animation = 16;
+            self->turnSpeed = 64;
+            if (self->statsRow == 1) {
+                self->turnSpeed = 48;
+            }
+            data->loopsLeft = (uint8_t)(512 / abs(self->turnSpeed));
+            self->moveHeading = 1;
+            self->subPhase = 1;
+        case 1:
+            self->rotation.heading += self->turnSpeed;
+            if (--data->loopsLeft == 0) {
+                data->loopsLeft = (uint8_t)(1024 / abs(self->turnSpeed));
+                self->turnSpeed = -self->turnSpeed;
+            }
+            break;
+    }
+    Golbesh_FireByPattern(self);
+    dist = GetDistanceXZ(&g_player.position.coordinates, &self->position.coordinates);
+    if (dist < 800) {
+        ENTITY_START_PHASE(self, 1);
+    }
+    if (data->targetHeading == 0) {
+        if (dist > 1600) {
+            ENTITY_START_PHASE(self, 3);
+            Golbesh_RaiseGuardIfShotAt(self);
+            return;
+        }
+    } else {
+        data->targetHeading--;
+    }
+    Golbesh_RaiseGuardIfShotAt(self);
+}
+
+/* 0x800EB5F0 */
+void Golbesh_FlashAndExplode(Actor *self)
+{
+    PartPosition *partPosition;
+    PartPosition *bodyPosition;
+    Model *explosion;
+    GolbeshData *data = GOLBESH_DATA(self);
+    EntityStats *stats;
+    self->tint = ENTITY_TINT_NORMAL;
+    switch (self->phase) {
+        case 0:
+            data->loopsLeft = 30;
+            bodyPosition = GetModelPartPosition(self, 0);
+            explosion = CreateCommonModel();
+            if (explosion != 0) {
+                explosion->flags = 1;
+                explosion->type = 8;
+                explosion->variant = 0;
+                explosion->spawnFlags |= 2;
+                explosion->position.components.x.parts.units = bodyPosition->x;
+                explosion->position.components.y.parts.units = bodyPosition->y;
+                explosion->position.components.z.parts.units = bodyPosition->z;
+                explosion->spawn.values.spawnValue = 0x60;
+                explosion->spawn.values.spawnValue2 = 0x1e;
+            }
+            CountEnemyDefeat();
+            ENTITY_START_PHASE(self, 1);
+        case 1:
+            if ((data->loopsLeft & 1) != 0) {
+                self->tint = 0x421f;
+            }
+            if (--data->loopsLeft == 0) {
+                ENTITY_START_PHASE(self, 2);
+            }
+            break;
+        case 2:
+            if ((data->mode & 0x40) == 0) {
+                partPosition = GetModelPartPosition(self, 3);
+                Golbesh_SpawnBouncingDebris(self, partPosition);
+            }
+            stats = g_entityStats[self->type] + self->statsRow;
+            DropPickups(&self->position.coordinates, stats->dropTable);
+            RemoveActor(self);
+            return;
+    }
+    if ((signed char)data->loopsLeft < 15) {
+        data->mode |= GOLBESH_STARTED;
+    }
+}
+
+/* 0x800EB178 */
+void Golbesh_Carried(Actor *self)
+{
+    uint16_t playerHeading;
+    uint32_t release;
+    RotationOutput throwVelocity;
+    Player *player = &g_player;
+    GOLBESH_DATA(self)->bounce = 0;
+    if (self->phase == 0) {
+        self->animation = 25;
+        ENTITY_START_PHASE(self, 1);
+    }
+    PlaceLiftedEntity((struct EntityBody *)self, 0, 0, 0);
+    release = GetLiftedEntityRelease(self);
+    if (release != 0) {
+        if (release == 1) {
+            BuildOrientationFromVector(&throwVelocity.vector, 0, -192, -512);
+            self->velocity.x = 0;
+            self->velocity.y = throwVelocity.halves.y;
+            self->velocity.z = throwVelocity.halves.z;
+            Golbesh_SetLowModeBits(self, 0xb);
+        } else {
+            self->velocity.y = -384;
+            self->velocity.z = -256;
+            Golbesh_SetLowModeBits(self, 7);
+        }
+        SetEntityPrevPositionToPlayer((struct EntityBody *)self);
+        self->acceleration.y = 64;
+        self->rotation.pitch = -1152;
+        playerHeading = player->rotation.heading;
+        self->airborne = 1;
+        self->step = 1;
+        ENTITY_RESET_PHASE(self);
+        self->rotation.heading = playerHeading;
+        self->moveHeading = playerHeading;
+        self->position.components.y.parts.units -= 96;
+        Golbesh_BounceAfterThrow(self);
+    }
 }

@@ -1,13 +1,13 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
 #include "callbacks.h"
 #include "entity.h"
 #include "entity_pool_updates.h"
 #include "entity_spawn.h"
-#include "flag_names.h"
 #include "falling_debris.h"
+#include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
@@ -36,7 +36,20 @@ void UpdateItemPickup(Model *self);
 void UpdateRisingGlow(Model *self);
 void UpdateGroundShockwave(Model *self);
 void UpdateKimotomaTruck(Model *self);
+void UpdateExplosionBlast(SceneObject *self);
+void UpdateExplosionBlast_SulphurBottomDeck(SceneObject *self);
+void UpdateExplosionBlast_PokteVillage(SceneObject *self);
+void UpdateExplosionBlast_PokteCavernsB(SceneObject *self);
+void UpdateExplosionBlast_MotherZoneF(SceneObject *self);
+void UpdateExplosionBlast_MotherZoneD(SceneObject *self);
+void UpdateExplosionBlast_MotherZoneA(SceneObject *self);
+void UpdateExplosionBlast_MandaRuinsC(SceneObject *self);
+void UpdateExplosionBlast_MandaRuinsA(SceneObject *self);
 void UpdateExplosionBlast_KimotomaE(SceneObject *self);
+void UpdateExplosionBlast_KimotomaC(SceneObject *self);
+void UpdateExplosionBlast_DefenseAreaB(SceneObject *self);
+void UpdateExplosionBlast_DefenseAreaA(SceneObject *self);
+void UpdateExplosionBlast_AbandonedMine(SceneObject *self);
 void UpdateLobbedShot(SceneObject *self);
 void UpdateStraightBullet(SceneObject *self);
 void UpdateBlastRing(Unit *self);
@@ -163,18 +176,6 @@ ModelFunc g_kimotomaEModelType1CSubtypes[] = {
 ModelFunc g_kimotomaEModelType26Subtypes[] = {
     UpdateDamagedShipSmoke,
 };
-
-extern ActorFunc g_kimotomaETownspersonSubtypes[];
-extern ActorFunc g_kimotomaEServbotSubtypes[];
-extern ActorFunc g_kimotomaELeopordoSubtypes[];
-extern ActorFunc g_kimotomaERecoillessBatterySubtypes[];
-extern ModelFunc g_kimotomaERisingSmokeSubtypes[];
-extern ModelFunc g_kimotomaEModelType08Subtypes[];
-extern ModelFunc g_kimotomaEModelType0FSubtypes[];
-extern ModelFunc g_kimotomaEModelType11Subtypes[];
-extern ModelFunc g_kimotomaEModelType1CSubtypes[];
-extern ModelFunc g_kimotomaEModelType26Subtypes[];
-extern ModelFunc g_kimotomaEModelType49Subtypes[];
 
 /* 0x800FCCB0 */
 ActorFunc *g_kimotomaEActorTypes[32] = {
@@ -731,16 +732,6 @@ KimotomaEPlacementData g_kimotomaEPlacementData = {
 };
 /* clang-format on */
 
-/* 0x800FDFD4 */
-EntitySpawn g_saulKadaEvent5CSpawn1[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_MODEL, 0x0A, 0x49, 0, 0, 0, { 0, 0, 0, 0 }, 1792, 0, 2560, 3072 },
-};
-
-/* 0x800FDFE8 */
-EntitySpawn g_saulKadaEvent5CSpawn2[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE, 1, SPAWN_ACTOR, 0x02, 0x00, 1, 0, 0, { 0, 0, 0, 0 }, 2048, 0, 2304, 3712 },
-};
-
 /* 0x800FE744 */
 uint8_t g_servbotTwoWayTurnChoices[8] = {
     4, 1, 4, 1, 4, 4, 4, 1,
@@ -749,4 +740,34 @@ uint8_t g_servbotTwoWayTurnChoices[8] = {
 /* 0x800FE74C */
 uint8_t g_servbotThreeWayTurnChoices[8] = {
     1, 2, 3, 2, 1, 2, 3, 2,
+};
+
+/* 0x800FEDF0 */
+int16_t g_kimotomaEGlowWallFirstSpot[4] = {
+    -2560,
+    -16,
+    -512,
+    0,
+};
+
+/* 0x800FEDF8 */
+int16_t g_kimotomaEGlowWallSecondSpot[8] = {
+    -2560, -16, 1536, 0, 1791, 3839, 4111, -1,
+};
+
+void InitializeKimotomaESpawner(SmallEntity *self);
+void KimotomaE_RunSpawnerKind(SmallEntity *self);
+void KimotomaE_RunSpawnerKind_SpawnGlowWallsInTurn(SmallEntity *spawner);
+void KimotomaE_RunSpawnerKind_OpenCellWhenSteppedOnOrHit(SmallEntity *spawner);
+
+/* 0x800FEDE0 in DAT/ST3BT.BIN */
+SmallEntityFunc g_kimotomaESpawnerStates[] = {
+    InitializeKimotomaESpawner,
+    KimotomaE_RunSpawnerKind,
+};
+
+/* 0x800FEDE8 in DAT/ST3BT.BIN */
+SmallEntityFunc g_kimotomaESpawnerVariants[] = {
+    KimotomaE_RunSpawnerKind_SpawnGlowWallsInTurn,
+    KimotomaE_RunSpawnerKind_OpenCellWhenSteppedOnOrHit,
 };

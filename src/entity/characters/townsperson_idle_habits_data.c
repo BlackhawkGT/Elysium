@@ -1,6 +1,6 @@
+#include "scalar_types.h"
 #include "state_tables.h"
 #include "townsperson_idle.h"
-#include "scalar_types.h"
 
 void Townsperson_LookAtPlayerWhenNear(Actor *self);
 void Townsperson_IdleAndTurnRandomly(Actor *self);

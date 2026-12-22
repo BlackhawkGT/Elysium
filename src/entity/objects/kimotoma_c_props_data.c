@@ -1,13 +1,13 @@
+#include "callback_adapters.h"
+#include "collision_shape.h"
 #include "effect_functions.h"
+#include "game_functions.h"
+#include "game_globals.h"
+#include "handler_tables.h"
 #include "kimotoma_c_prop_steps.h"
+#include "scalar_types.h"
 #include "state_tables.h"
 
-#include "callback_adapters.h"
-#include "game_globals.h"
-#include "game_functions.h"
-#include "collision_shape.h"
-#include "handler_tables.h"
-#include "scalar_types.h"
 void KimotomaCProps_StartLiftSteps(Model *self);
 void KimotomaCProps_WaitForLift(Model *self);
 void KimotomaCProps_HeldByPlayer(Model *self);
@@ -45,4 +45,13 @@ CollisionShape g_kimotomaCPropsCollisionShape[2] = {
 /* 0x800F3E78 */
 CollisionCylinder g_kimotomaCPropsExtraCollisionShapes[1] = {
     { 0, 0, 0, 64, -160, 64 },
+};
+
+void KimotomaCProps_RunLiftableSteps(Model *self);
+
+/* 0x800F3E90 */
+ModelFunc g_kimotomaCPropsVariants[] = {
+    DoNothing,
+    DoNothing,
+    KimotomaCProps_RunLiftableSteps,
 };

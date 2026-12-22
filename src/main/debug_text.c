@@ -2,9 +2,9 @@
 #include "debug_text.h"
 #include "game_globals.h"
 #include "main_debug_dump.h"
+#include "main_draw_commands.h"
 #include "main_hardware.h"
 #include "stdarg.h"
-#include "main_draw_commands.h"
 
 /* 0x80016CE0 */
 void PrintDebugText(uint32_t position, const char *format, ...)

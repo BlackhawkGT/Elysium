@@ -1,15 +1,15 @@
-#include "frame_counter.h"
 #include "entity.h"
+#include "entity_animation_functions.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
+#include "game_globals.h"
 #include "game_macros.h"
 #include "models_misc.h"
 #include "player.h"
-#include "rising_glow_tables.h"
-#include "game_globals.h"
-#include "struct_copies.h"
 #include "player_struct.h"
-#include "entity_animation_functions.h"
+#include "rising_glow_tables.h"
+#include "struct_copies.h"
 
 /* 0x800FE93C */
 CollisionShape g_risingGlowCollisionShape = { -32, 32, -32, 32, -32, 32 };

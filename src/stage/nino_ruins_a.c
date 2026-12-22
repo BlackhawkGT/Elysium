@@ -1,10 +1,15 @@
 #include "angles.h"
+#include "area_camera.h"
 #include "area_transition.h"
+#include "audio_reverb.h"
+#include "background_layer_sources.h"
+#include "background_layers.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
 #include "dialogue_event.h"
 #include "effect_sprite.h"
 #include "entity.h"
+#include "entity_descriptor_creation.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
 #include "fixed_point.h"
@@ -12,36 +17,31 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "gameplay_state.h"
 #include "item_ids.h"
 #include "items.h"
+#include "main_disc.h"
+#include "main_resource_updates.h"
 #include "map_piece.h"
 #include "message_ids.h"
+#include "nino_ruins_map.h"
+#include "nino_ruins_stage.h"
 #include "player.h"
+#include "player_struct.h"
 #include "runtime_stage_records.h"
 #include "scalar_types.h"
-#include "stage_event_state.h"
-#include "state_tables.h"
-#include "units.h"
-#include "world_units.h"
-#include "area_camera.h"
-#include "audio_reverb.h"
-#include "background_layer_sources.h"
-#include "background_layers.h"
-#include "entity_descriptor_creation.h"
-#include "gameplay_state.h"
-#include "nino_ruins_stage.h"
 #include "scene_data.h"
+#include "sound_names.h"
+#include "stage_event_reset.h"
+#include "stage_event_state.h"
 #include "stage_loading.h"
+#include "state_tables.h"
 #include "trigger_spawner.h"
+#include "units.h"
 #include "weapon.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "main_disc.h"
-#include "player_struct.h"
-#include "stage_event_reset.h"
-#include "sound_names.h"
-#include "main_resource_updates.h"
-#include "nino_ruins_map.h"
+#include "world_units.h"
 
 /* 0x800E7470 */
 void PrepareNinoRuinsA_Area(void)
@@ -229,4 +229,39 @@ void UpdateNinoRuinsA(void)
     if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED)) {
         StartEventScene(EVENT_SCENE_STAGE_SCENE);
     }
+}
+
+/* 0x800E7964 */
+void NinoRuinsA_DoNothing(StageEventState *state)
+{
+}
+
+/* 0x800E796C */
+void NinoRuinsA_DoNothing2(StageEventState *state)
+{
+}
+
+/* 0x800E7974 */
+void NinoRuinsA_DoNothing3(StageEventState *state)
+{
+}
+
+/* 0x800E797C */
+void NinoRuinsA_DoNothing4(StageEventState *state)
+{
+}
+
+/* 0x800E7984 */
+void NinoRuinsA_DoNothing5(StageEventState *state)
+{
+}
+
+/* 0x800E798C */
+void NinoRuinsA_DoNothing6(StageEventState *state)
+{
+}
+
+/* 0x800E76DC */
+void NinoRuinsA_DoNothing7(StageEventState *state)
+{
 }

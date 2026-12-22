@@ -1,14 +1,14 @@
-#include "model_drawing_work.h"
-#include "pose.h"
+#include "animation_playback.h"
 #include "game_macros.h"
+#include "main_game_loop.h"
+#include "map_tile_work.h"
+#include "mesh.h"
+#include "model_drawing_work.h"
+#include "packet_tags.h"
 #include "player_drawing.h"
 #include "player_initialization.h"
-#include "animation_playback.h"
+#include "pose.h"
 #include "sky_effects.h"
-#include "mesh.h"
-#include "map_tile_work.h"
-#include "packet_tags.h"
-#include "main_game_loop.h"
 #include <INLINE_C.H>
 
 /* The loaded body file, with its mesh data, its textures and the parts whose meshes share vertices. */

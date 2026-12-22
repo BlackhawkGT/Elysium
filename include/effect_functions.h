@@ -77,9 +77,8 @@ void TurnTowardStoredAngles(struct SceneObject *self, struct EntityPosition *tar
 void UpdateDamagingParticles(struct SceneObject *self);
 
 int MoveAndReportWallFloorHits(struct SceneObject *self);
-void MatrixBatteryShell_DrawFlameLayers(struct SceneObject *self);
-void MatrixBatteryShell_AddFlameSprite(struct SceneObject *self, uint32_t width, int height, uint32_t color,
-                                       uint32_t command);
+void SnowlbitShot_DrawFlameLayers(struct SceneObject *self);
+void AddFlameSprite(struct SceneObject *self, uint32_t width, int height, uint32_t color, uint32_t command);
 void SeraCirclingOrb_PlaceAroundParent(struct SceneObject *self, struct SeraCirclingOrbData *data);
 void SeraCirclingOrb_AimAtPointNearPlayer(struct SceneObject *self, struct SeraCirclingOrbData *data, int turnSpeed);
 void SeraBeamCharge_DrawSparkRing(struct Model *self, struct SeraParticleWork *data);

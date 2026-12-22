@@ -1,4 +1,3 @@
-#include "ps1_libc.h"
 #include "angles.h"
 #include "area_transition.h"
 #include "audio_functions.h"
@@ -45,6 +44,7 @@
 #include "player_weapon_aim_views.h"
 #include "player_weapon_energy_stats.h"
 #include "player_weapon_fire_tables.h"
+#include "player_weapons.h"
 #include "race_state.h"
 #include "random.h"
 #include "render_functions.h"
@@ -54,6 +54,7 @@
 #include "scene_objects.h"
 #include "screen_fade_state.h"
 #include "shop_tables.h"
+#include "ps1_libc.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
@@ -64,7 +65,6 @@
 #include "world_map.h"
 #include "world_map_views.h"
 #include "world_units.h"
-#include "player_weapons.h"
 
 /* 0x800CEF44 */
 int SteerTowardTarget(Effect *self, EntityBody *target, int step, int flags)

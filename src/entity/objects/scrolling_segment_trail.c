@@ -1,4 +1,5 @@
 #include "entity.h"
+#include "entity_allocators.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "packet_tags.h"
@@ -57,4 +58,24 @@ void DrawScrollingSegmentTrail(SceneObject *self)
         i++;
     } while (i < 8);
     trail->age++;
+}
+
+/* 0x800F8500 */
+void WojigaironShot_SpawnImpactTrail(SceneObject *self)
+{
+    SceneObject *object = CreateStageObject();
+    if (object) {
+        object->flags = 1;
+        object->type = 0xf;
+        object->spawnFlags |= 2;
+        object->subtype = 0;
+        object->variant = 1;
+        object->statsRow = 0;
+        self->rotation.roll = 0;
+        object->rotation.pitch = 0;
+        object->rotation.heading = self->rotation.heading;
+        object->position.components.x.value = self->position.components.x.value;
+        object->position.components.y.value = self->position.components.y.value;
+        object->position.components.z.value = self->position.components.z.value;
+    }
 }

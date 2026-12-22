@@ -1,6 +1,6 @@
-#include "ps1_libspu.h"
 #include "audio_voice_commands.h"
 #include "audio_voice_parameters.h"
+#include "ps1_libspu.h"
 
 /* 0x8001E71C */
 void UpdateSequenceChannels(AudioState *context)

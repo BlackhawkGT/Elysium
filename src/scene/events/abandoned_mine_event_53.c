@@ -5,22 +5,24 @@
 #include "entity.h"
 #include "event_scene.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
+#include "game_macros.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
 #include "main_disc.h"
+#include "main_resource_updates.h"
+#include "main_state_words.h"
+#include "main_video_task.h"
 #include "player.h"
 #include "player_functions.h"
 #include "player_struct.h"
 #include "player_views.h"
-#include "scene_functions.h"
 #include "scalar_types.h"
+#include "scene_functions.h"
 #include "stage_shared_values.h"
 #include "world_units.h"
-#include "game_player_animation.h"
-#include "main_resource_updates.h"
-#include "game_bin_functions.h"
-#include "game_player_status.h"
-#include "main_video_task.h"
 #include "message_functions.h"
 
 
@@ -104,9 +106,6 @@ EventStep g_abandonedMineEvent53Timeline[3] = {
     EVENT_STEP(0, 1, 80, DoNothing),
     EVENT_END,
 };
-
-#include "main_state_words.h"
-#include "game_macros.h"
 
 /* 0x800FEBE8 (US 0x800FEC10) */
 void AbandonedMineEvent53_SwapModelsAndFinish(EventScene *scene)

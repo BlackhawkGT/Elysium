@@ -8,16 +8,22 @@
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
 #include "item_ids.h"
 #include "items.h"
 #include "main_disc.h"
+#include "main_state_words.h"
+#include "main_video_task.h"
 #include "menu_functions.h"
 #include "message_functions.h"
 #include "player.h"
 #include "player_functions.h"
+#include "player_struct.h"
 #include "player_views.h"
 #include "render_functions.h"
 #include "scalar_types.h"
@@ -29,12 +35,6 @@
 #include "state_tables.h"
 #include "units.h"
 #include "world_units.h"
-#include "player_struct.h"
-#include "game_bin_functions.h"
-#include "game_player_animation.h"
-#include "game_player_status.h"
-#include "main_state_words.h"
-#include "main_video_task.h"
 
 /* 0x80100740 */
 void CalbaniaEvent25_PlayVoiceAndStart(EventScene *scene)
@@ -199,5 +199,103 @@ void CalbaniaEvent25_PlayerTalksWithShu(EventScene *scene)
             return;
         case 450:
             scene->entitiesData.headers[2]->spawn.settings.spawnSetting = 5;
+    }
+}
+
+/* 0x80100B28 */
+void CalbaniaEvent25_WalkInAndSwitchArea(EventScene *scene)
+{
+    Player *player;
+    AreaTransition *transition = &g_areaTransition;
+    switch (scene->cueTime) {
+        case 0:
+            scene->cuePhase = 0;
+            PlaySoundAlways(0x29);
+            break;
+        case 10:
+            SpawnEventEntity(&g_calbaniaEvent25GlydeDracheAceDescending);
+            break;
+        case 20:
+            scene->cuePhase = 1;
+            RequestPlayerAnimation(0x8f, 0, PLAYER_ANIMATION_RESTART);
+            break;
+        case 25:
+            scene->entitiesData.headers[0]->spawn.settings.spawnSetting = 1;
+            break;
+        case 75:
+            transition->state = -1;
+            transition->placement = 0;
+            transition->doorId = 0;
+            transition->doorParam = 0;
+            transition->stage = 0x30;
+            transition->area = 4;
+            player = &g_player;
+            transition->posX = player->position.components.x.parts.units;
+            transition->posY = player->position.components.y.parts.units;
+            transition->posZ = player->position.components.z.parts.units;
+            transition->fadeIn = 0xff;
+            transition->fadeOut = 0xff;
+            AdvanceEventSceneCue(1);
+    }
+    if (scene->cuePhase == 0) {
+        MoveEntityLocal((struct EntityBody *)&g_player, 0, 0, -240);
+    }
+}
+
+/* 0x80100C64 */
+void CalbaniaEvent25_HidePlayerAndSignalBirdbots(EventScene *scene)
+{
+    AreaTransition *transition = &g_areaTransition;
+    Player *player = &g_player; /* Dead code - set but never used. */
+    switch (scene->cueTime) {
+        case 0:
+            g_player.flags ^= ENTITY_VISIBLE;
+            return;
+        case 10:
+            scene->entitiesData.headers[4]->spawn.settings.spawnSetting = 1;
+            return;
+        case 35:
+            scene->entitiesData.headers[4]->spawn.settings.spawnSetting = 2;
+            return;
+        case 60:
+            scene->entitiesData.headers[5]->spawn.settings.spawnSetting = 1;
+            return;
+        case 120:
+            transition->state = -1;
+            transition->stage = 0x30;
+            transition->area = 2;
+            transition->placement = 0;
+            transition->doorId = 0;
+            transition->doorParam = 0;
+            transition->posX = g_player.position.components.x.parts.units;
+            transition->posY = g_player.position.components.y.parts.units;
+            transition->posZ = g_player.position.components.z.parts.units;
+            transition->fadeIn = 0xff;
+            transition->fadeOut = 0xff;
+            AdvanceEventSceneCue(1);
+    }
+}
+
+/* 0x80100D6C */
+void CalbaniaEvent25_ShowPlayerAndPlaceShu(EventScene *scene)
+{
+    LongVector rotated;
+    Player *player;
+    if (scene->cueTime == 0) {
+        player = &g_player;
+        scene->cuePhase = 0;
+        player->flags ^= ENTITY_VISIBLE;
+        RequestPlayerAnimation(0x90, 0, PLAYER_ANIMATION_RESTART);
+        SpawnEventEntity(&g_calbaniaEvent25Shu);
+        SpawnEventEntity(&g_calbaniaEvent25GlydeDracheAceHovering);
+        RotateVectorY(&rotated, player->rotation.heading, 2032, 0, 560);
+        ((CalbaniaEvent25EntityFacing *)scene->entitiesData.entities[2])->object.position.components.x.value =
+            player->position.components.x.value + rotated.x;
+        ((CalbaniaEvent25EntityFacing *)scene->entitiesData.entities[2])->object.position.components.y.value =
+            player->position.components.y.value;
+        ((CalbaniaEvent25EntityFacing *)scene->entitiesData.entities[2])->object.position.components.z.value =
+            player->position.components.z.value + rotated.z;
+        ((CalbaniaEvent25EntityFacing *)scene->entitiesData.entities[2])->facing.current =
+            ((CalbaniaEvent25PlayerFacing *)player)->facing.current;
     }
 }

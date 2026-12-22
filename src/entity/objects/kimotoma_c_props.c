@@ -1,30 +1,38 @@
-#include "entity.h"
-#include "kimotoma_c_prop_steps.h"
 #include "angles.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
+#include "effect_functions.h"
+#include "entity.h"
+#include "entity_allocators.h"
 #include "entity_stats.h"
+#include "entity_variant_dispatch.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "hit_record.h"
+#include "kimotoma_c_prop_steps.h"
 #include "map_piece.h"
 #include "menu_data.h"
 #include "minimap_runtime_state.h"
 #include "models_props.h"
 #include "player.h"
+#include "player_struct.h"
 #include "player_views.h"
 #include "scalar_types.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "effect_functions.h"
-#include "hit_record.h"
-#include "entity_variant_dispatch.h"
-#include "sound_names.h"
+
+extern ModelFunc g_kimotomaCPropsLiftSteps[5];
+
+extern ModelFunc g_kimotomaCPropsVariants[];
+
+extern ModelFunc g_kimotomaCPropsStates[];
 
 /* 0x800EC85C */
 void KimotomaCProps_StartLiftSteps(Model *self)
@@ -92,8 +100,6 @@ void KimotomaCProps_Init(Model *self)
     self->wasOnEntity = self->onEntity;
 }
 
-extern ModelFunc g_kimotomaCPropsLiftSteps[5];
-
 /* 0x800EC680 */
 void KimotomaCProps_RunLiftableSteps(Model *self)
 {
@@ -146,15 +152,11 @@ void KimotomaCProps_RunLiftableSteps(Model *self)
     }
 }
 
-extern ModelFunc g_kimotomaCPropsVariants[];
-
 /* 0x800EC63C */
 void KimotomaCProps_RunVariant(Model *self)
 {
     ENTITY_HANDLER(self, g_kimotomaCPropsVariants, variant)(self);
 }
-
-extern ModelFunc g_kimotomaCPropsStates[];
 
 /* 0x800EC480 */
 void UpdateKimotomaCProps(Model *self)
@@ -165,4 +167,56 @@ void UpdateKimotomaCProps(Model *self)
     SAVE_PREVIOUS_FACING(self);
     self->wasAirborne = self->airborne;
     g_kimotomaCPropsStates[self->state](self);
+}
+
+/* 0x800EC8FC */
+void KimotomaCProps_HeldByPlayer(Model *self)
+{
+    int release;
+    LongVector orientation;
+    PropData *data = PROP_DATA(self);
+    Player *player = &g_player;
+    if (self->phase == 0) {
+        data->liftFlagsData.lift.liftFlags = 1;
+        ENTITY_START_PHASE(self, 1);
+    }
+    PlaceLiftedEntity((struct EntityBody *)self, 0, -16, 0);
+    release = GetLiftedEntityRelease(self);
+    if (release != 0) {
+        if (release == 1) {
+            BuildOrientationFromVector(&orientation, 0, -256, -768);
+            self->velocity.x = 0;
+            self->velocity.y = orientation.y;
+            self->velocity.z = orientation.z;
+            data->liftFlagsData.lift.liftFlags = 2;
+        } else {
+            self->velocity.y = -512;
+            self->velocity.z = -256;
+            data->liftFlagsData.lift.liftFlags = 0;
+        }
+        self->acceleration.y = 64;
+        {
+            uint16_t playerHeading = player->rotation.heading;
+            self->rotation.heading = playerHeading;
+            self->moveHeading = playerHeading;
+        }
+        self->airborne = 1;
+        self->entityCollision = 0;
+        SetEntityPrevPositionToPlayer((struct EntityBody *)self);
+        self->step = 3;
+        ENTITY_RESET_PHASE(self);
+        FallStagePropUntilHit(self);
+    }
+}
+
+/* 0x800EC86C */
+void KimotomaCProps_CheckLifted(Model *self, PropData *data)
+{
+    int lifted;
+    lifted = TryPlayerLiftEntity(self, 0);
+    if (lifted != 0) {
+        self->step = 2;
+        data->liftFlagsData.lift.liftFlags |= 1;
+        self->onEntity = 0;
+    }
 }

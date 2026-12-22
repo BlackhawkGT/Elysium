@@ -1,23 +1,25 @@
-#include "frame_counter.h"
 #include "callbacks_entity.h"
+#include "common_entity_dispatchers.h"
+#include "effect_sprite.h"
 #include "entity.h"
+#include "entity_dispatch.h"
 #include "entity_pool_updates.h"
 #include "event_scene.h"
 #include "event_scene_views.h"
 #include "fixed_point.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
+#include "model_part_transform_views.h"
 #include "models_misc.h"
 #include "player.h"
 #include "random.h"
 #include "rocket_exhaust.h"
-#include "effect_sprite.h"
 #include "scalar_types.h"
 #include "scene_entity_functions.h"
 #include "world_functions.h"
-#include "model_part_transform_views.h"
 
 typedef struct ShortPoint {
     short x, y, z;
@@ -229,4 +231,12 @@ void RocketExhaust_EmitPuffs(Model *self)
     } else {
         ROCKET_EXHAUST_DATA(self)->puffTimer--;
     }
+}
+
+extern ModelFunc g_rocketExhaustStates[];
+
+/* 0x800EBBA4 */
+void UpdateRocketExhaust(Model *self)
+{
+    ENTITY_HANDLER(self, g_rocketExhaustStates, state)(self);
 }

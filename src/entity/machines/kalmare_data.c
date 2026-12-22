@@ -1,7 +1,7 @@
 #include "game_globals.h"
 #include "machine_functions.h"
-#include "state_tables.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void Kalmare_Init(Actor *self, KalmareData *data);
 void Kalmare_RunStep(Actor *self, KalmareData *data);

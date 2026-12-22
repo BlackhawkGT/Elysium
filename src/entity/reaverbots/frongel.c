@@ -3,28 +3,28 @@
 #include "drill_bon.h"
 #include "effects_small.h"
 #include "entity.h"
-#include "face_animation.h"
 #include "event_scene.h"
+#include "face_animation.h"
+#include "fixed_point.h"
+#include "flag_names.h"
 #include "frongel.h"
+#include "frongel_manda_steps.h"
+#include "galgalfummi.h"
 #include "galgalfummi_step_calls.h"
 #include "game_functions.h"
 #include "game_globals.h"
+#include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
+#include "menu_data.h"
 #include "player_struct.h"
 #include "random.h"
 #include "reaverbot_functions.h"
 #include "scalar_types.h"
 #include "scene_actors.h"
+#include "sound_names.h"
 #include "state_tables.h"
 #include "world_units.h"
-#include "fixed_point.h"
-#include "flag_names.h"
-#include "frongel_manda_steps.h"
-#include "galgalfummi.h"
-#include "game_macros.h"
-#include "menu_data.h"
 #include "wrapped_weapon_updates.h"
-#include "sound_names.h"
 
 /* 0x800E9814 */
 void Yuna_PickMotionTracks(Actor *self, FaceCue *primaryKeys, FaceCue *secondaryKeys)
@@ -171,67 +171,4 @@ uint32_t Frongel_MandaRuins_TakeDamage(Actor *self)
         }
     }
     return 0;
-}
-
-/* JP 0x800F430C; US 0x800F420C */
-void Galgalfummi_FlinchAndRecover(Actor *self)
-{
-    GalgalfummiData *work = (GalgalfummiData *)&self->data;
-    GalgalfummiMove *data;
-    uint32_t newStatus;
-    EntityPosition *landing;
-    data = work->moveData;
-    switch (self->phase) {
-        case 0:
-            self->velocity.z = 80;
-            self->animation = 25;
-            self->spawn.settings.spawnSetting4 = 0;
-            self->phase++;
-            work->statusData.status = (work->statusData.status | GALGALFUMMI_BODY_EXPOSED) & ~GALGALFUMMI_FRONT_EXPOSED;
-            data->nextSpot = data->spot;
-            return;
-        case 1:
-            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
-                self->velocity.z = 0;
-                self->animation = 26;
-                self->spawn.settings.spawnSetting4 = 0;
-                self->phase++;
-                work->timer = 8;
-                return;
-            }
-            break;
-        case 2:
-            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
-                work->timer--;
-            }
-            if (work->timer == 0) {
-                self->velocity.z = -208;
-                self->animation = 27;
-                self->spawn.settings.spawnSetting4 = 0;
-                self->phase++;
-                work->statusData.status &= ~GALGALFUMMI_BODY_EXPOSED;
-                return;
-            }
-            break;
-        case 3:
-            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
-                landing = &g_galgalfummiJumpSpots[data->nextSpot];
-                self->position.coordinates.x.value = landing->x.value;
-                self->position.coordinates.y.value = landing->y.value;
-                self->position.coordinates.z.value = landing->z.value;
-                self->velocity.z = 0;
-                self->animation = 0;
-                self->spawn.settings.spawnSetting4 = 0;
-                self->step = 0;
-                self->phase = 0;
-                newStatus = work->statusData.status;
-                work->timer = 30;
-                work->statusData.status = newStatus & ~GALGALFUMMI_HURT;
-                if (self->statsRow != 0 && (newStatus & GALGALFUMMI_DEFEATED) != 0) {
-                    self->step = 10;
-                    self->phase = 0;
-                }
-            }
-            break;
-    }
 }

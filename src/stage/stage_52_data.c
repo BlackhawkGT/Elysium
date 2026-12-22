@@ -1,3 +1,4 @@
+#include "area_camera.h"
 #include "area_signal.h"
 #include "background_layer_data.h"
 #include "crusher_blast_states.h"
@@ -6,17 +7,15 @@
 #include "entity_spawn.h"
 #include "game_functions.h"
 #include "game_globals.h"
+#include "map_render_settings.h"
+#include "player.h"
+#include "scalar_types.h"
 #include "sera_beam_charge.h"
 #include "stage_52.h"
+#include "stage_palette_fades.h"
 #include "stage_tables.h"
 #include "state_tables.h"
 #include "yuna_body_mother_zone.h"
-
-#include "player.h"
-#include "stage_palette_fades.h"
-#include "area_camera.h"
-#include "map_render_settings.h"
-#include "scalar_types.h"
 
 void UpdateRoll_AfterGeetzBattle(Actor *self);
 void UpdateBluecher_AfterGeetzBattle(Actor *self);
@@ -33,25 +32,6 @@ void UpdateSeraSecondForm_Variant3(Actor *self);
 void UpdateSeraFallingBomb(Actor *self);
 void UpdateElectricBall_Variant1(Model *self);
 void UpdateSeraMissileGlow(Model *self);
-void UpdateExplosionBlast(SceneObject *self);
-void UpdateExplosionBlast_SulphurBottomDeck(SceneObject *self);
-void UpdateExplosionBlast_PokteVillage(SceneObject *self);
-void UpdateExplosionBlast_PokteCavernsB(SceneObject *self);
-void UpdateExplosionBlast_MotherZoneF(SceneObject *self);
-void UpdateExplosionBlast_MotherZoneD(SceneObject *self);
-void UpdateExplosionBlast_MotherZoneA(SceneObject *self);
-void UpdateExplosionBlast_MandaRuinsC(SceneObject *self);
-void UpdateExplosionBlast_MandaRuinsA(SceneObject *self);
-void UpdateExplosionBlast_KimotomaE(SceneObject *self);
-void UpdateExplosionBlast_KimotomaC(SceneObject *self);
-void UpdateExplosionBlast_DefenseAreaB(SceneObject *self);
-void UpdateExplosionBlast_DefenseAreaA(SceneObject *self);
-void UpdateExplosionBlast_AbandonedMine(SceneObject *self);
-void UpdateSeraSweepingBeam_WithChildren(SceneObject *self);
-void UpdateObjectRemovedAtFloor(SceneObject *object);
-void UpdateMissileObject(SceneObject *self);
-void UpdateSmallEffect(SmallEntity *self);
-void UpdateSeraMissileBlast(SceneObject *self);
 void UpdateSeraLaserBeam(Model *self);
 void UpdateSeraSceneSparks(Model *self);
 void UpdateSeraSecondForm_Variant1(Actor *self);
@@ -142,67 +122,6 @@ ModelFunc g_motherZoneFModelType64Subtypes[] = {
 /* 0x800F8E70 */
 ModelFunc g_motherZoneFSeraLaserBeamSubtypes[] = {
     UpdateSeraLaserBeam,
-};
-
-/* 0x800F9010 */
-SceneObjectFunc g_motherZoneFObjectTypes[52] = {
-    0,
-    0,
-    UpdateSeraMissileBlast,
-    UpdateExplosionBlast_MotherZoneF,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    UpdateSeraSweepingBeam_WithChildren,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    UpdateObjectRemovedAtFloor,
-    UpdateMissileObject,
-};
-
-/* 0x800F9174 */
-SmallEntityFunc g_motherZoneFSmallTypes[] = {
-    0, 0, 0, 0, 0, 0, UpdateSmallEffect, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 };
 
 /* 0x800F137C */
@@ -3365,9 +3284,10 @@ extern MainDiscSegment g_stageVoiceClipList[30];
 /* 0x800F1CB0 */
 extern MainDiscSegment g_emptyVoiceClipsHigh[1];
 
-/* clang-format off */
-/* 0x800F9AAC */
-EntitySpawn g_stage52EventSlot6Spawn[1] = {
-    { ENTITY_ACTIVE | ENTITY_VISIBLE | ENTITY_DRAWN_OFF_SCREEN, 6, SPAWN_ACTOR, 0x00, 0x4C, 0, 2, 0, { 0, 0, 0, 0 }, 128, 0, 46, 2048 },
+/* 0x800F16C0 in DAT/ST52T.BIN */
+AreaDoor g_stage52NoDoors[1] = {
+    { LIST_END },
 };
-/* clang-format on */
+
+/* 0x800F16E8 in DAT/ST52T.BIN */
+AreaDoor *g_stage52AreaDoors[1] = { g_stage52NoDoors };

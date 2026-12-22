@@ -1,6 +1,6 @@
+#include "scalar_types.h"
 #include "state_tables.h"
 #include "sukaritt_callbacks.h"
-#include "scalar_types.h"
 
 void Sukaritt_Wander(Actor *self);
 void Sukaritt_FollowPlayer(Actor *self);

@@ -1,15 +1,16 @@
-#include "ps1_libgpu.h"
 #include "angles.h"
 #include "area_camera.h"
 #include "area_transition.h"
 #include "audio_functions.h"
 #include "background_layer_sources.h"
 #include "background_layers.h"
+#include "callbacks.h"
 #include "controller.h"
 #include "dialogue_event.h"
 #include "draw_env.h"
 #include "effect_sprite.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_descriptor_creation.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
@@ -17,6 +18,7 @@
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "flutter_area.h"
+#include "flutter_map.h"
 #include "flutter_room_models.h"
 #include "flutter_stages.h"
 #include "game_functions.h"
@@ -29,9 +31,11 @@
 #include "menu_functions.h"
 #include "message_data.h"
 #include "message_functions.h"
+#include "minimap_runtime_state.h"
 #include "packet_tags.h"
 #include "player.h"
 #include "player_functions.h"
+#include "player_position_words.h"
 #include "player_struct.h"
 #include "player_turn.h"
 #include "player_views.h"
@@ -39,6 +43,8 @@
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "ps1_libgpu.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
@@ -46,11 +52,11 @@
 #include "state_tables.h"
 #include "trigger_spawner.h"
 #include "units.h"
+#include "weapon.h"
 #include "weapon_development_weapon_list.h"
+#include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "sound_names.h"
-#include "flutter_map.h"
 
 /* 0x800E7268 */
 void PrepareFlutterB_Area(void)
@@ -117,36 +123,6 @@ void SetupFlutterB(void)
     g_stageMapDrawer = DrawMapFlutter;
 }
 
-/* 0x800E73CC */
-void UpdateFlutterB_MegaMansRoom(void)
-{
-    FlutterRollsRoomSpawns *roomModels = &g_flutterRollsRoomSpawns;
-    int flagSet;
-    flagSet = IsGameFlagSet(FLAG_FLUTTER_HAS_COMIC_BOOK);
-    if (flagSet != 0) {
-        SpawnFlutterRoomModel(&roomModels->props[FLUTTER_ROOM_COMIC_BOOK].entity.spawn);
-    }
-    flagSet = IsGameFlagSet(FLAG_FLUTTER_HAS_GAME_CARTRIDGE);
-    if (flagSet != 0) {
-        SpawnFlutterRoomModel(&roomModels->props[FLUTTER_ROOM_GAME_CARTRIDGE].entity.spawn);
-    }
-}
-
-/* 0x800E7548 */
-void UpdateFlutterB_BarrellsRoom(void)
-{
-    FlutterRollsRoomSpawns *roomModels = &g_flutterRollsRoomSpawns;
-    int flagSet;
-    flagSet = IsGameFlagSet(FLAG_FLUTTER_HAS_PAINTING);
-    if (flagSet != 0) {
-        SpawnFlutterRoomModel(&roomModels->props[FLUTTER_ROOM_PAINTING].entity.spawn);
-    }
-    flagSet = IsGameFlagSet(FLAG_FLUTTER_HAS_VASE);
-    if (flagSet != 0) {
-        SpawnFlutterRoomModel(&roomModels->props[FLUTTER_ROOM_VASE].entity.spawn);
-    }
-}
-
 /* 0x800E7630 */
 void MoveFlutterBTextureBlock(void)
 {
@@ -182,4 +158,98 @@ void EnterFlutterB_Area(int mode)
     g_areaZones = 0;
     g_areaDoors = g_flutterBAreaDoors[g_gameplayState.location.bytes.area];
     SelectSpecialWeaponMode(0);
+}
+
+/* 0x800E759C */
+void SpawnFlutterRoomModel(EntitySpawn *placement)
+{
+    Model *model;
+    model = CreateStageModel();
+    if (model != 0) {
+        model->flags = placement->flags;
+        *(uint32_t *)&model->type = *(uint32_t *)&placement->type;
+        model->spawn.spawnSettings = *(uint32_t *)&placement->settings;
+        model->position.components.x.value = (int)placement->x << 16;
+        model->position.components.y.value = (int)placement->y << 16;
+        model->position.components.z.value = (int)placement->z << 16;
+        model->rotation.heading = placement->heading;
+        model->rotation.roll = 0;
+        model->rotation.pitch = 0;
+    }
+}
+
+/* 0x800E73CC */
+void UpdateFlutterB_MegaMansRoom(void)
+{
+    FlutterRollsRoomSpawns *roomModels = &g_flutterRollsRoomSpawns;
+    int flagSet;
+    flagSet = IsGameFlagSet(FLAG_FLUTTER_HAS_COMIC_BOOK);
+    if (flagSet != 0) {
+        SpawnFlutterRoomModel(&roomModels->props[FLUTTER_ROOM_COMIC_BOOK].entity.spawn);
+    }
+    flagSet = IsGameFlagSet(FLAG_FLUTTER_HAS_GAME_CARTRIDGE);
+    if (flagSet != 0) {
+        SpawnFlutterRoomModel(&roomModels->props[FLUTTER_ROOM_GAME_CARTRIDGE].entity.spawn);
+    }
+}
+
+/* 0x800E7548 */
+void UpdateFlutterB_BarrellsRoom(void)
+{
+    FlutterRollsRoomSpawns *roomModels = &g_flutterRollsRoomSpawns;
+    int flagSet;
+    flagSet = IsGameFlagSet(FLAG_FLUTTER_HAS_PAINTING);
+    if (flagSet != 0) {
+        SpawnFlutterRoomModel(&roomModels->props[FLUTTER_ROOM_PAINTING].entity.spawn);
+    }
+    flagSet = IsGameFlagSet(FLAG_FLUTTER_HAS_VASE);
+    if (flagSet != 0) {
+        SpawnFlutterRoomModel(&roomModels->props[FLUTTER_ROOM_VASE].entity.spawn);
+    }
+}
+
+/* 0x800E7420 */
+void UpdateFlutterB_RollsRoom(void)
+{
+    int flagSet;
+    Actor *actor;
+    RoomEntitySpawn *placement;
+    if (g_stageEventSubstep == 0) {
+        placement = &g_flutterRollsRoomSpawns.props[0].entity;
+        flagSet = IsGameFlagSet(FLAG_ROLLS_ROOM_PROP_1_SHOWN);
+        if (flagSet != 0) {
+            SpawnFlutterRoomModel((EntitySpawn *)((uint8_t *)placement + 0 * sizeof(RoomPropSpawn)));
+        }
+        flagSet = IsGameFlagSet(FLAG_ROLLS_ROOM_PROP_2_SHOWN);
+        if (flagSet != 0) {
+            SpawnFlutterRoomModel((EntitySpawn *)((uint8_t *)placement + 1 * sizeof(RoomPropSpawn)));
+        }
+        flagSet = IsGameFlagSet(FLAG_ROLLS_ROOM_PROP_3_SHOWN);
+        if (flagSet != 0) {
+            SpawnFlutterRoomModel((EntitySpawn *)((uint8_t *)placement + 2 * sizeof(RoomPropSpawn)));
+        }
+        flagSet = IsGameFlagSet(FLAG_FLUTTER_HAS_HOUSEPLANT);
+        if (flagSet != 0) {
+            SpawnFlutterRoomModel((EntitySpawn *)((uint8_t *)placement + 3 * sizeof(RoomPropSpawn)));
+        }
+        flagSet = IsGameFlagSet(FLAG_ROLL_BEHAVIOR_TALK_DONE);
+        if (flagSet == 0) {
+            flagSet = IsGameFlagSet(FLAG_ROLL_STAYS_IN_HER_ROOM);
+            if (flagSet != 0) {
+                placement = &g_flutterRollsRoomSpawns.roll;
+                actor = CreateActor();
+                if (actor != 0) {
+                    actor->flags = placement->spawn.flags;
+                    *(uint32_t *)&actor->type = placement->words.type;
+                    actor->spawn.spawnSettings = placement->words.settings;
+                    actor->position.components.x.value = (int)placement->words.x * 65536;
+                    actor->position.components.y.value = (int)placement->words.y * 65536;
+                    actor->position.components.z.value = (int)placement->words.z * 65536;
+                    actor->rotation.heading = placement->words.heading;
+                    actor->rotation.roll = 0;
+                    actor->rotation.pitch = 0;
+                }
+            }
+        }
+    }
 }

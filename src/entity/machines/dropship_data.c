@@ -1,7 +1,7 @@
+#include "collision_shape.h"
 #include "entity_helpers.h"
 #include "game_functions.h"
 #include "state_tables.h"
-#include "collision_shape.h"
 
 void Dropship_FlutterHangar_Init(Actor *self);
 

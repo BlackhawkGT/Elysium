@@ -4,7 +4,10 @@
 #include "distant_gatz_scenes.h"
 #include "drache_ships.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
@@ -23,17 +26,18 @@
 #include "scene_entity_functions.h"
 #include "sera.h"
 #include "stage_data.h"
+#include "stage_spawn_record_views.h"
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "tanks.h"
 #include "townsperson.h"
+#include "units.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "stage_spawn_record_views.h"
 #include "wrapped_weapon_updates.h"
-#include "event_scene_views.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
+
+/* 0x800F56D0 */
+CollisionShape g_distantGatzCollisionShape = { -32, 32, -160, 0, -32, 32 };
 
 /* 0x800EB8E8 */
 void DistantGatz_SpawnCarriedYuna(Actor *self)
@@ -93,66 +97,6 @@ void DistantGatz_FollowAsShadow(Actor *self)
     self->position = anchor->position;
     *(ResidualVector *)&self->rotation = *(ResidualVector *)&anchor->rotation;
     self->position.components.y.parts.units += 160;
-}
-
-/* 0x800EB388 */
-void DistantGatz_GrampsShipScene_SpawnOnCues(Actor *self, EventScene *scene)
-{
-    Actor *shadow;
-    EntityPosition *position;
-    SceneActorAnimationData *data = SCENE_ACTOR_ANIMATION_DATA(self);
-    switch (self->state) {
-        case 0:
-            if (AttachEntityModelDefault(self) == 0) {
-                RemoveActor(self);
-                return;
-            }
-            self->collisionShape = &g_distantGatzCollisionShape;
-            ZeroWordRange(data, &self->data.words[7]);
-            self->animation = 3;
-            ENTITY_START_STATE(self, 1);
-            self->previousAnimation = ANIMATION_NONE;
-            self->velocity.z = 0;
-            self->velocity.y = 0;
-            self->velocity.x = 0;
-            self->acceleration.z = 0;
-            self->acceleration.y = 0;
-            self->acceleration.x = 0;
-            data->heldFrame = 0;
-            DistantGatz_SpawnCarriedYuna(self);
-            self->velocity.z = -1280;
-            break;
-        case 1:
-            if (scene->cue == 5 && scene->cueTime == 13) {
-                ENTITY_START_STATE(self, 2);
-                shadow = CreateActor();
-                if (shadow != 0) {
-                    shadow->type = 0x74; /* another Distant Gatz, which runs DistantGatz_FollowAsShadow */
-                    shadow->subtype = 0;
-                    shadow->variant = 2;
-                    shadow->statsRow = 0;
-                    shadow->spawn.spawnSettings = 0;
-                    shadow->flags |= (ENTITY_ACTIVE | ENTITY_VISIBLE);
-                    position = &self->position.coordinates;
-                    shadow->previousPosition = *position;
-                    shadow->position.coordinates = shadow->previousPosition;
-                    shadow->position.components.y.parts.units += 160;
-                    SAVE_PREVIOUS_FACING(shadow);
-                    *(EntityFacing *)&shadow->rotation = *(EntityFacing *)&shadow->previousRotation;
-                    shadow->spawn.settings.spawnSetting4 = self->index;
-                    self->spawn.settings.spawnSetting4 = shadow->index;
-                    return;
-                }
-            }
-            break;
-        case 2:
-            if (scene->cue == 5 && scene->cueTime == 65) {
-                ENTITY_START_STATE(self, 3);
-                RemoveActor(GetEntityByHandle(*(signed char *)&self->spawn.settings.spawnSetting4));
-                return;
-            }
-            break;
-    }
 }
 
 /* 0x800EB588 */
@@ -261,5 +205,105 @@ void UpdateDistantGatz(Actor *self)
     }
 }
 
-/* 0x800F56D0 */
-CollisionShape g_distantGatzCollisionShape = { -32, 32, -160, 0, -32, 32 };
+/* 0x800EB9A8 */
+void SpawnCutsceneBattleEffectSet(Actor *owner, uint32_t kind)
+{
+    Unit *unit;
+    LongVector ahead;
+    unit = CreateStageUnit();
+    if (unit != 0) {
+        unit->flags = 3;
+        unit->type = 0xf;
+        unit->spawn.settings.spawnSetting = owner->index;
+        unit->extra.stopDistance = 0;
+        if (kind < 2) {
+            unit->variant = 8;
+            unit->spawn.settings.spawnSetting2 = (char)kind;
+            unit->spawn.settings.spawnSetting3 = 0;
+            unit->spawn.settings.spawnSetting4 = 0;
+            unit->position.x = 0;
+            unit->position.y = 0;
+            unit->position.z = 0;
+            return;
+        }
+        ahead = RotateVectorYXZ(&owner->rotation, 0, 0, -1792);
+        unit->variant = 9;
+        unit->spawn.settings.spawnSetting2 = 0;
+        unit->spawn.settings.spawnSetting3 = 0;
+        unit->spawn.settings.spawnSetting4 = 0;
+        unit->position.x = owner->position.components.x.parts.units + (ahead.x >> 16);
+        unit->position.y = owner->position.components.y.parts.units + (ahead.y >> 16);
+        unit->position.z = owner->position.components.z.parts.units + (ahead.z >> 16);
+        unit = CreateStageUnit();
+        if (unit != 0) {
+            unit->flags = 3;
+            unit->type = 0xf;
+            unit->spawnFlags |= SPAWN_LATE_UPDATE;
+            unit->spawn.settings.spawnSetting = owner->index;
+            unit->variant = 0xb;
+            unit->position.x = owner->position.components.x.parts.units + (ahead.x >> 16);
+            unit->position.y = owner->position.components.y.parts.units + (ahead.y >> 16);
+            unit->position.z = owner->position.components.z.parts.units + (ahead.z >> 16);
+        }
+    }
+}
+
+/* 0x800EB388 */
+void DistantGatz_SulphurBottomScene_SpawnOnCues(Actor *self, EventScene *scene)
+{
+    Actor *shadow;
+    EntityPosition *position;
+    SceneActorAnimationData *data = SCENE_ACTOR_ANIMATION_DATA(self);
+    switch (self->state) {
+        case 0:
+            if (AttachEntityModelDefault(self) == 0) {
+                RemoveActor(self);
+                return;
+            }
+            self->collisionShape = &g_distantGatzCollisionShape;
+            ZeroWordRange(data, &self->data.words[7]);
+            self->animation = 3;
+            ENTITY_START_STATE(self, 1);
+            self->previousAnimation = ANIMATION_NONE;
+            self->velocity.z = 0;
+            self->velocity.y = 0;
+            self->velocity.x = 0;
+            self->acceleration.z = 0;
+            self->acceleration.y = 0;
+            self->acceleration.x = 0;
+            data->heldFrame = 0;
+            DistantGatz_SpawnCarriedYuna(self);
+            self->velocity.z = -1280;
+            break;
+        case 1:
+            if (scene->cue == 5 && scene->cueTime == 13) {
+                ENTITY_START_STATE(self, 2);
+                shadow = CreateActor();
+                if (shadow != 0) {
+                    shadow->type = 0x74; /* another Distant Gatz, which runs DistantGatz_FollowAsShadow */
+                    shadow->subtype = 0;
+                    shadow->variant = 2;
+                    shadow->statsRow = 0;
+                    shadow->spawn.spawnSettings = 0;
+                    shadow->flags |= (ENTITY_ACTIVE | ENTITY_VISIBLE);
+                    position = &self->position.coordinates;
+                    shadow->previousPosition = *position;
+                    shadow->position.coordinates = shadow->previousPosition;
+                    shadow->position.components.y.parts.units += 160;
+                    SAVE_PREVIOUS_FACING(shadow);
+                    *(EntityFacing *)&shadow->rotation = *(EntityFacing *)&shadow->previousRotation;
+                    shadow->spawn.settings.spawnSetting4 = self->index;
+                    self->spawn.settings.spawnSetting4 = shadow->index;
+                    return;
+                }
+            }
+            break;
+        case 2:
+            if (scene->cue == 5 && scene->cueTime == 65) {
+                ENTITY_START_STATE(self, 3);
+                RemoveActor(GetEntityByHandle(*(signed char *)&self->spawn.settings.spawnSetting4));
+                return;
+            }
+            break;
+    }
+}

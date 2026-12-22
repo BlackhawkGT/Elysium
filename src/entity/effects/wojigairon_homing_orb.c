@@ -1,4 +1,3 @@
-#include "ps1_libgte.h"
 #include "angles.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
@@ -21,12 +20,13 @@
 #include "scalar_types.h"
 #include "scene_entity_functions.h"
 #include "scene_objects.h"
+#include "ps1_libgte.h"
+#include "sound_names.h"
 #include "struct_copies.h"
 #include "units.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "sound_names.h"
 
 /* 0x800EDC90 */
 void UpdateWojigaironHomingOrb(SceneObject *self)
@@ -35,6 +35,17 @@ void UpdateWojigaironHomingOrb(SceneObject *self)
     self->position.components.y.parts.units -= 256;
     AddShadow((EntityBody *)self, 96, 256, 0);
     self->position.components.y.parts.units += 256;
+}
+
+/* 0x800EE0B8 */
+void WojigaironHomingOrb_TurnTowardGoal(SceneObject *self, const EntityPosition *unused)
+{
+    HoverGustaffLockOnData *data = HOVER_GUSTAFF_LOCK_ON_DATA(self);
+    TurnEntityTowardNoSnap((EntityBody *)self, data->goalHeading, 16);
+    if (data->goalPitch - self->rotation.pitch > 0)
+        self->rotation.pitch += 16;
+    else
+        self->rotation.pitch -= 16;
 }
 
 /* 0x800EDDE4 */
@@ -65,7 +76,7 @@ void WojigaironHomingOrb_HomeInOnPlayer(SceneObject *self)
         data->flags &= ~HOMING_ORB_STEERING;
     }
     if ((data->flags & HOMING_ORB_STEERING) != 0) {
-        HoverGustaffLockOn_TurnTowardGoal(self, &target);
+        WojigaironHomingOrb_TurnTowardGoal(self, &target);
     }
     MoveEntityByRotation((EntityBody *)self, 0, self->velocity.y, self->velocity.z);
     if (data->timer == 0) {

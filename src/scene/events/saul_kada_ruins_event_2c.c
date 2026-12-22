@@ -1,13 +1,13 @@
-#include "saul_kada_ruins_event_2c_scene.h"
+#include "event_scene_views.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
-#include "scene_functions.h"
-#include "player_struct.h"
-#include "event_scene_views.h"
 #include "player.h"
+#include "player_struct.h"
+#include "saul_kada_ruins_event_2c_scene.h"
+#include "scene_functions.h"
 #include "world_units.h"
-#include "game_bin_functions.h"
 
 /* 0x800FC104 */
 void SaulKadaRuinsEvent2C_StartAndPlacePlayer(EventScene *scene)

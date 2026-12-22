@@ -1,3 +1,4 @@
+#include "area_camera.h"
 #include "area_signal.h"
 #include "background_layer_data.h"
 #include "entity.h"
@@ -6,14 +7,13 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
+#include "map_render_settings.h"
+#include "message_ids.h"
+#include "player.h"
+#include "scalar_types.h"
 #include "stage_tables.h"
 #include "state_tables.h"
 
-#include "player.h"
-#include "area_camera.h"
-#include "map_render_settings.h"
-#include "message_ids.h"
-#include "scalar_types.h"
 void UpdateEnergyBallBurst(Unit *self);
 void UpdateGroundDebris(Unit *state);
 void UpdateCalbaniaPlainsBSpawner(SmallEntity *self);
@@ -27,14 +27,9 @@ void UpdateApple(Model *self);
 void UpdateEnergyBallShot(SceneObject *self);
 void UpdateFireball(SceneObject *self);
 void UpdateFingeriiEnergyBall(SceneObject *self);
-void UpdateAnimatedSpriteUnit(Unit *state);
-void UpdateAnimatedSpriteUnit_Stage00(Unit *state);
-void UpdateAnimatedSpriteUnit_KitoVillage(Unit *state);
 void UpdateFingeriiChargeArcs(Unit *self);
-void UpdateColorBurstUnit(Unit *unit);
 void UpdateFingeriiEnergyRing(Unit *self);
 void CycleVramTextureFrames(SmallEntity *self);
-void UpdateCalbaniaPlainsASpawner(SmallEntity *self);
 void RunDoorScene2(EventScene *scene);
 void RunEventScene13(EventScene *scene);
 
@@ -94,13 +89,6 @@ EventSceneStepFunc g_calbaniaPlainsBEventScenes[] = {
     0, 0, RunDoorScene2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, RunEventScene13,
 };
 
-extern ActorFunc g_calbaniaPlainsBJakkoSubtypes[];
-extern ActorFunc g_calbaniaPlainsBHorokkoSubtypes[];
-extern ActorFunc g_calbaniaPlainsBFingeriiSubtypes[];
-extern ActorFunc g_calbaniaPlainsBPigSubtypes[];
-extern ActorFunc g_calbaniaPlainsBAppoAndDahSubtypes[];
-extern ModelFunc g_calbaniaPlainsBRisingSmokeSubtypes[];
-extern ModelFunc g_calbaniaPlainsBAppleSubtypes[];
 extern signed char g_calbaniaPlainsBEncounter0Members[];
 extern signed char g_calbaniaPlainsBEncounter1Members[];
 extern signed char g_calbaniaPlainsBEncounter2Members[];

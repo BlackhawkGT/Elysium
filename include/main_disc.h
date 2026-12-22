@@ -23,8 +23,6 @@ extern MainDiscSegment g_sulphurBottomDeckStageVoiceClipList[];
 extern MainDiscSegment g_stage54StageVoiceClipList[];
 extern MainDiscSegment g_stage53StageVoiceClipList[];
 extern MainDiscSegment g_stage49StageVoiceClipList[];
-extern MainDiscSegment g_stage3AStageVoiceClipList[];
-extern MainDiscSegment g_stage1CStageVoiceClipList[];
 extern MainDiscSegment g_stage03StageVoiceClipList[];
 extern MainDiscSegment g_motherZoneFStageVoiceClipList[];
 extern MainDiscSegment g_stageVoiceClipListHigh[];
@@ -32,8 +30,6 @@ extern MainDiscSegment g_sulphurBottomDeckStageVoiceClipListHigh[];
 extern MainDiscSegment g_emptyVoiceClipsHigh[];
 extern MainDiscSegment g_stage54EmptyVoiceClipsHigh[];
 extern MainDiscSegment g_stage49EmptyVoiceClipsHigh[];
-extern MainDiscSegment g_stage3AEmptyVoiceClipsHigh[];
-extern MainDiscSegment g_stage1CEmptyVoiceClipsHigh[];
 extern MainDiscSegment g_motherZoneFEmptyVoiceClipsHigh[];
 
 typedef struct MainDiscRequest {

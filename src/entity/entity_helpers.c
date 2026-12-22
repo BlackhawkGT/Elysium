@@ -1,19 +1,19 @@
-#include "ps1_libgte.h"
-#include "entity_sight_check_views.h"
-#include "entity_cell_marks.h"
 #include "effects_small.h"
-#include "entity_sight_checks.h"
-#include "libgte.h"
 #include "entity.h"
+#include "entity_cell_marks.h"
+#include "entity_link_helpers.h"
+#include "entity_sight_check_views.h"
+#include "entity_sight_checks.h"
 #include "game_functions.h"
 #include "game_globals.h"
+#include "libgte.h"
 #include "map_render_state.h"
 #include "player.h"
 #include "player_struct.h"
-#include "sky_effects.h"
-#include <INLINE_C.H>
-#include "entity_link_helpers.h"
 #include "reaverbot_functions.h"
+#include "sky_effects.h"
+#include "ps1_libgte.h"
+#include <INLINE_C.H>
 
 /* 0x80045B94 */
 int TransformPlayerRelativePoint(Actor *entity, int distance, int extraPitch, int extraHeading)

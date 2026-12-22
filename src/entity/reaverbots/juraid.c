@@ -1,5 +1,4 @@
-#include "frame_counter.h"
-#include "ps1_libc.h"
+#include "actor_damage_data.h"
 #include "angles.h"
 #include "audio_listener.h"
 #include "callbacks_entity.h"
@@ -7,16 +6,23 @@
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
-#include "entity_views.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
+#include "entity_model_parts.h"
+#include "entity_pool_allocation_views.h"
 #include "entity_stats.h"
+#include "entity_views.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
+#include "hit_record.h"
 #include "juraid.h"
+#include "life_and_energy.h"
 #include "menu_data.h"
 #include "minimap_runtime_state.h"
 #include "model_state_views.h"
@@ -35,21 +41,24 @@
 #include "scene_spawn_helpers.h"
 #include "sera.h"
 #include "shop_menu.h"
+#include "ps1_libc.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_spawn_record_views.h"
 #include "state_tables.h"
 #include "struct_copies.h"
+#include "units.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
 #include "wrapped_weapon_updates.h"
-#include "units.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
-#include "life_and_energy.h"
-int Juraid_TakeDamage();
 
+/* 0x800F54C8, 0x800FB260, 0x800FB7E0, 0x800FE074, 0x800FE098 */
+uint8_t g_juraidLandingAnimations[20] = {
+    2, 1, 2, 2, 4, 4, 4, 0, 0, 0, 0, 0, 2, 2, 2, 4, 4, 0, 0, 0,
+};
+
+extern ActorFunc g_juraidPatrolPhases[];
 
 /* 0x800E7F20 */
 void Juraid_SwingAround(Actor *self)
@@ -366,6 +375,42 @@ void Juraid_SpinAttack(Actor *self)
     g_juraidSpinAttackPhases[self->phase](self);
     MovePositionAtHeading(&self->position.coordinates, (int)self->moveHeading, 0, 0, (int)self->velocity.z);
     data->attackSphere = self->animationEvents & 1;
+}
+
+/* 0x800E96A4 */
+int Juraid_TakeDamage(Actor *self)
+{
+    ActorDamageData *data;
+    uint32_t hit;
+    int damage;
+    int hitResult;
+    int amount;
+
+    damage = 0;
+    hitResult = damage;
+    data = (ActorDamageData *)&self->data;
+    hit = data->hits[0].flags;
+    amount = hit & HIT_DAMAGE;
+    if (amount != 0 && (hit & (HIT_FROM_PLAYER | HIT_KNOCKDOWN)) != 0)
+        damage = amount;
+    hit = data->hits[1].flags;
+    amount = hit & HIT_DAMAGE;
+    if (amount != 0 && (hit & (HIT_HEAVY | HIT_KNOCKDOWN)) != 0) {
+        damage += amount;
+        if (amount >= 32) {
+            PlaySoundAt(SOUND_ENEMY_HIT_HARD, &self->position.coordinates);
+            hitResult = 1;
+        }
+    }
+    if (AddEntityLife(self, -damage) != 0)
+        hitResult = 2;
+    if (damage != 0) {
+        self->tint = ENTITY_TINT_FLASH;
+        PlaySoundAt(SOUND_ENEMY_HIT, &self->position.coordinates);
+        if (data->hitStatus != 0)
+            data->hitStatus |= 0x80;
+    }
+    return hitResult;
 }
 
 /* 0x800E7610 */
@@ -979,11 +1024,6 @@ void Juraid_SpawnChildUnits(Actor *self)
     } while (count-- > 0);
 }
 
-/* 0x800F54C8, 0x800FB260, 0x800FB7E0, 0x800FE074, 0x800FE098 */
-uint8_t g_juraidLandingAnimations[20] = {
-    2, 1, 2, 2, 4, 4, 4, 0, 0, 0, 0, 0, 2, 2, 2, 4, 4, 0, 0, 0,
-};
-
 /* 0x800E9524 */
 uint32_t Juraid_MoveWithCollision(Actor *self)
 {
@@ -1060,10 +1100,215 @@ void Juraid_RunStraight(Actor *self)
     }
 }
 
-extern ActorFunc g_juraidPatrolPhases[];
-
 /* 0x800E76E0 */
 void Juraid_PatrolUntilPlayerNear(Actor *self)
 {
     g_juraidPatrolPhases[(uint32_t)self->phase](self);
+}
+
+/* 0x800E90A8 */
+void Juraid_SpawnModelAtRandomPart(Actor *self)
+{
+    JuraidData *data = (JuraidData *)&self->data;
+    PartPosition *partPosition;
+    Model *model;
+    if (self->phase == 0) {
+        self->phase = 1;
+        NEXT_RANDOM2();
+        partPosition = GetModelPartPosition(self, g_randomSeed & 7);
+        model = CreateCommonModel();
+        if (model != 0) {
+            model->flags = 1;
+            model->type = 7;
+            model->variant = 0;
+            model->spawnFlags |= 2;
+            model->position.components.x.parts.units = partPosition->x;
+            model->position.components.y.parts.units = partPosition->y;
+            model->position.components.z.parts.units = partPosition->z;
+            NEXT_RANDOM2();
+            model->spawn.values.spawnValue = (g_randomSeed & 3) * 0x10 + 0x40;
+            model->spawn.values.spawnValue2 = 1;
+            self->tint = 0x421f;
+        }
+        data->timer = 4;
+    }
+    if (data->goalHeading * 4 + (int)data->timer < 25) {
+        self->spawn.settings.spawnSetting3 = 1;
+    }
+    data->timer--;
+    if (data->timer == 0) {
+        data->goalHeading--;
+        if (data->goalHeading != 0) {
+            self->phase = 0;
+            return;
+        }
+        self->step = 2;
+        ENTITY_RESET_PHASE(self);
+    }
+}
+
+/* 0x800E99EC */
+void Juraid_RemoveChildUnits(Actor *self)
+{
+    JuraidData *data = JURAID_DATA(self);
+    uint8_t *unitId;
+    uint32_t count;
+    uint32_t previousIndex;
+    Unit *unit;
+    unitId = (uint8_t *)&data->hasChildUnits;
+    count = 1;
+    do {
+        if (*unitId != 0) {
+            unit = &UNIT_POOL_ENTRIES[*unitId - UNIT_FIRST_INDEX];
+            if ((unit->flags & ENTITY_ACTIVE) != 0) {
+                RemoveUnit(unit);
+            }
+        }
+        unitId++;
+        previousIndex = count;
+        count--;
+    } while (previousIndex != 0);
+    data->hasChildUnits = 0;
+}
+
+/* 0x800E92E0 */
+void Juraid_SetHitSpheres(Actor *self)
+{
+    EntityStats *stats;
+    JuraidData *data;
+    PartPosition *partPosition;
+    uint32_t mode;
+    uint32_t attack;
+    uint32_t noLockOn;
+    ShortVector sphereCenter;
+    stats = g_entityStats[self->type] + self->statsRow;
+    data = (JuraidData *)&self->data;
+    data->hit.flags = 0;
+    data->secondHit.flags = 0;
+    if (self->life >= 0) {
+        mode = HIT_BODY;
+        attack = stats->contactDamage;
+    } else {
+        mode = HIT_TOUCH;
+        attack = 0;
+    }
+    noLockOn = (signed char)self->spawn.settings.spawnSetting3 != 0 ? HIT_NO_LOCK_ON : 0;
+    partPosition = GetModelPartPosition(self, 0);
+    sphereCenter.x = partPosition->x;
+    sphereCenter.y = partPosition->y - 48;
+    sphereCenter.z = partPosition->z;
+    AddHitSphere(&sphereCenter.x, &data->hit,
+                 (uint32_t)self->index << 24 | ((noLockOn | HIT_CLASS_ENEMY) & 0x00ffffffu) | 0x14, mode | attack);
+    partPosition = GetModelPartPosition(self, 7);
+    sphereCenter.x = partPosition->x;
+    sphereCenter.y = partPosition->y + 64;
+    sphereCenter.z = partPosition->z;
+    AddHitSphere(&sphereCenter.x, &data->secondHit, (uint32_t)self->index << 24 | (HIT_NO_LOCK_ON | 0x400018),
+                 mode | attack);
+    data->secondHit.x = sphereCenter.x;
+    data->secondHit.z = sphereCenter.z;
+    if (data->attackSphere != 0) {
+        partPosition = GetModelPartPosition(self, 2);
+        AddHitSphere(&partPosition->x, &data->hit, (uint32_t)self->index << 24 | (HIT_NO_LOCK_ON | 0x400014),
+                     mode | stats->attackDamage);
+        partPosition = GetModelPartPosition(self, 3);
+        AddHitSphere(&partPosition->x, &data->hit, (uint32_t)self->index << 24 | (HIT_NO_LOCK_ON | 0x400014),
+                     mode | stats->attackDamage);
+        partPosition = GetModelPartPosition(self, 5);
+        AddHitSphere(&partPosition->x, &data->hit, (uint32_t)self->index << 24 | (HIT_NO_LOCK_ON | 0x400014),
+                     mode | stats->attackDamage);
+        partPosition = GetModelPartPosition(self, 6);
+        AddHitSphere(&partPosition->x, &data->hit, (uint32_t)self->index << 24 | (HIT_NO_LOCK_ON | 0x400014),
+                     mode | stats->attackDamage);
+        data->attackSphere = 0;
+    }
+    partPosition = GetModelPartPosition(self, 0);
+    data->hit.x = partPosition->x;
+    data->hit.z = partPosition->z;
+}
+
+/* 0x800E85A4 */
+void Juraid_BrakeBeforeSpin(Actor *self)
+{
+    JuraidData *data = JURAID_DATA(self);
+    DecelerateToSpeedXZ(self, 768);
+    if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
+        self->previousAnimation = 0;
+    }
+    data->timer--;
+    if (data->timer == 0) {
+        ENTITY_START_PHASE(self, 2);
+        self->spawn.settings.spawnSetting4 = 0;
+    }
+    data->spawnDust = 1;
+}
+
+/* 0x800E978C */
+void Juraid_SpawnDustAlongPart(Actor *self)
+{
+    PartPosition *partPosition;
+    Unit *unit;
+    int selfX;
+    int selfZ;
+    int randomStep;
+    int alongX;
+    int alongZ;
+    uint32_t seed;
+    partPosition = GetModelPartPosition(self, 8);
+    seed = (((g_randomSeed << 1) + (g_randomSeed >> 31) + 1) ^ RANDOM_SEED_XOR);
+    g_randomSeed = seed;
+    randomStep = (uint16_t)seed % 5 - 3;
+    selfX = self->position.components.x.parts.units;
+    selfZ = self->position.components.z.parts.units;
+    alongX = (partPosition->x - selfX >> 4) * randomStep;
+    alongZ = (partPosition->z - selfZ >> 4) * randomStep;
+    unit = CreateCommonUnit();
+    if (unit != 0) {
+        unit->flags = 1;
+        unit->type = 0;
+        unit->spawnFlags |= 2;
+        unit->variant = 3;
+        unit->position.x = (short)(selfX + alongX);
+        unit->position.y = self->position.components.y.parts.units;
+        unit->position.z = (short)(selfZ + alongZ);
+        unit->spawn.values.spawnValue = 0x80;
+    }
+    g_randomSeed = (((g_randomSeed << 1) + (g_randomSeed >> 31) + 1) ^ RANDOM_SEED_XOR);
+    if ((g_randomSeed & 3) == 0) {
+        SpawnEffectUnitByKind(selfX + alongX, self->position.components.y.parts.units, selfZ + alongZ,
+                              GetMapCellZone(&self->position.coordinates));
+    }
+}
+
+/* 0x800E7F6C */
+void Juraid_SkidWhileTurning(Actor *self)
+{
+    JuraidData *data = JURAID_DATA(self);
+    if (self->subPhase == 0) {
+        self->subPhase = 1;
+        if (self->turnSpeed > 0) {
+            self->turnSpeed = 48;
+        } else {
+            self->turnSpeed = -48;
+        }
+    }
+    self->rotation.heading += self->turnSpeed;
+    self->moveHeading += self->pitchSpeed;
+    DecelerateToSpeedXZ(self, 384);
+    data->timer--;
+    if (data->timer <= 0) {
+        ENTITY_START_PHASE(self, 3);
+    }
+    if ((g_frameCounter & 1) != 0) {
+        data->spawnDust = 1;
+    }
+    if ((signed char)self->spawn.settings.spawnSetting4 == 0) {
+        if (abs(self->velocity.z) > 128) {
+            PlaySoundAt(SOUND_JURAID_SKID, &self->position.coordinates);
+            self->spawn.settings.spawnSetting4 = 10;
+            return;
+        }
+    } else {
+        --self->spawn.settings.spawnSetting4;
+    }
 }

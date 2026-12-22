@@ -69,6 +69,7 @@ typedef struct FloorSpot {
 
 struct Actor;
 
-FloorSpot BonneTank_GetCellFloorPosition(struct Actor *self, short *spot, int searchFloor);
+int TurnTurretAndCheckAligned(struct Actor *self);
+FloorSpot Leopordo_GetCellFloorPosition(struct Actor *self, short *spot, int searchFloor);
 
 #endif

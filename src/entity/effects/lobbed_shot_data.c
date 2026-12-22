@@ -1,8 +1,8 @@
-#include "handler_tables.h"
-#include "state_tables.h"
 #include "collision_shape.h"
+#include "handler_tables.h"
 #include "lobbed_shot.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void LobbedShot_Init(SceneObject *self);
 void LobbedShot_FlyAndHit(SceneObject *self);

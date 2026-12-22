@@ -1,34 +1,54 @@
-#include "ps1_libgte.h"
-#include "collision_angles.h"
 #include "angles.h"
-#include "collision_shape.h"
-#include "collision_test.h"
-#include "map_collision_sweep.h"
+#include "animation_playback.h"
+#include "collision_angles.h"
+#include "collision_cell_tests.h"
 #include "collision_functions.h"
 #include "collision_links.h"
+#include "collision_shape.h"
+#include "collision_test.h"
 #include "common_unit_work.h"
+#include "electric_ball.h"
 #include "entity.h"
+#include "entity_model_parts.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "gauges.h"
 #include "geetz_wingtip_trail_work.h"
+#include "item_ids.h"
+#include "libgpu.h"
+#include "libgte.h"
+#include "lock_on_reticle.h"
+#include "map_cell_grid.h"
+#include "map_cell_list.h"
+#include "map_collision_ahead.h"
+#include "map_collision_sweep.h"
+#include "map_collision_work.h"
 #include "map_piece.h"
+#include "map_trigger_search.h"
+#include "math_macros.h"
+#include "model_map_hits.h"
+#include "model_matrix_work.h"
 #include "model_part_group.h"
+#include "model_part_transform_views.h"
+#include "models_props.h"
+#include "packet_tags.h"
 #include "player_record.h"
 #include "player_struct.h"
 #include "random.h"
 #include "scalar_types.h"
+#include "sine_cosine_table.h"
+#include "sky_effects.h"
+#include "ps1_libc.h"
+#include "ps1_libgte.h"
 #include "state_tables.h"
-#include "zimmerman_glyde_gun.h"
+#include "weapon_functions.h"
 #include "world_functions.h"
-#include "map_cell_grid.h"
-#include "map_cell_list.h"
-#include "collision_cell_tests.h"
-#include "map_collision_work.h"
-#include "entity_model_parts.h"
-#include "math_macros.h"
+#include "zimmerman_glyde_gun.h"
+#include <INLINE_C.H>
 
 /* 0x800B9D00 */
 void ClearCollisionLinkIfOwned(void *owner, EntityBody *entity)
@@ -1208,4 +1228,395 @@ uint32_t FindEntityShapeFloor(EntityBody *mover, EntityBody *solid, EntityPositi
         return point.y.parts.units << 16 | 1;
     }
     return best << 16 | 1;
+}
+
+/* 0x80044568 */
+int TestMapMoveAhead(Actor *entity, uint32_t heading, short distance)
+{
+    /* The GTE reads 8 bytes and keeps its intermediate vectors in aligned places on the stack. */
+    struct {
+        uint32_t matrix[8];
+        VECTOR rotated;
+        VECTOR target;
+        SVECTOR ahead;
+    } work;
+
+    work.matrix[0] = 4096;
+    work.matrix[1] = 0;
+    work.matrix[2] = 4096;
+    work.matrix[3] = 0;
+    work.matrix[4] = 4096;
+    work.matrix[5] = 0;
+    work.matrix[6] = 0;
+    work.matrix[7] = 0;
+    RotMatrixY(heading & ANGLE_MASK, (MATRIX *)work.matrix);
+    gte_SetRotMatrix(work.matrix);
+    gte_SetTransMatrix(work.matrix);
+    *(uint32_t *)&work.ahead = 0;
+    work.ahead.z = -distance;
+    gte_ldv0(&work.ahead);
+    gte_rt();
+    gte_stlvnl(&work.rotated);
+    work.target.x = (uint32_t)entity->position.components.x.value + ((uint32_t)work.rotated.x << 16);
+    work.target.y = (uint32_t)entity->position.components.y.value + ((uint32_t)work.rotated.y << 16);
+    work.target.z = (uint32_t)entity->position.components.z.value + ((uint32_t)work.rotated.z << 16);
+    return TestLineMapCollision((EntityPosition *)&work.target, &entity->position.coordinates, entity->collisionShape,
+                                GetEntityCollisionGroup(entity->index));
+}
+
+/* 0x80044810 */
+int TestMoveAhead(Actor *entity, uint32_t heading, short distance)
+{
+    struct {
+        uint32_t matrix[8];
+        VECTOR rotated;
+        VECTOR target;
+        SVECTOR ahead;
+    } work;
+
+    work.matrix[0] = 4096;
+    work.matrix[1] = 0;
+    work.matrix[2] = 4096;
+    work.matrix[3] = 0;
+    work.matrix[4] = 4096;
+    work.matrix[5] = 0;
+    work.matrix[6] = 0;
+    work.matrix[7] = 0;
+    RotMatrixY(heading & ANGLE_MASK, (MATRIX *)work.matrix);
+    gte_SetRotMatrix(work.matrix);
+    gte_SetTransMatrix(work.matrix);
+    *(uint32_t *)&work.ahead = 0;
+    work.ahead.z = -distance;
+    gte_ldv0(&work.ahead);
+    gte_rt();
+    gte_stlvnl(&work.rotated);
+    work.target.x = (uint32_t)entity->position.components.x.value + ((uint32_t)work.rotated.x << 16);
+    work.target.y = (uint32_t)entity->position.components.y.value + ((uint32_t)work.rotated.y << 16);
+    work.target.z = (uint32_t)entity->position.components.z.value + ((uint32_t)work.rotated.z << 16);
+    SetCollisionOffset((uint32_t *)entity->collisionShape);
+    return SweepBoxAgainstMapCells((EntityPosition *)&work.target, &entity->position.coordinates,
+                                   (signed char)entity->airborne, GetEntityCollisionGroup(entity->index));
+}
+
+/* 0x80044698 */
+int TestMapLineAhead(EntityBody *entity, short *from, uint32_t heading, short distance)
+{
+    struct {
+        int matrix[8];
+        VECTOR rotated;
+        VECTOR end;
+        VECTOR start;
+        SVECTOR ahead;
+    } work;
+
+    work.matrix[0] = 4096;
+    work.matrix[1] = 0;
+    work.matrix[2] = 4096;
+    work.matrix[3] = 0;
+    work.matrix[4] = 4096;
+    work.matrix[5] = 0;
+    work.matrix[6] = 0;
+    work.matrix[7] = 0;
+    RotMatrixY(heading & ANGLE_MASK, (MATRIX *)work.matrix);
+    gte_SetRotMatrix(work.matrix);
+    gte_SetTransMatrix(work.matrix);
+    *(uint32_t *)&work.ahead = 0;
+    work.ahead.z = -distance;
+    gte_ldv0(&work.ahead);
+    gte_rt();
+    gte_stlvnl(&work.rotated);
+    work.end.x = ((uint32_t)from[0] + (uint32_t)work.rotated.x) << 16;
+    work.end.y = ((uint32_t)from[1] + (uint32_t)work.rotated.y) << 16;
+    work.end.z = ((uint32_t)from[2] + (uint32_t)work.rotated.z) << 16;
+    work.start.x = (uint32_t)from[0] << 16;
+    work.start.y = (uint32_t)from[1] << 16;
+    work.start.z = (uint32_t)from[2] << 16;
+    return TestLineMapCollision((EntityPosition *)&work.end, (EntityPosition *)&work.start, entity->collisionShape,
+                                GetEntityCollisionGroup(entity->index));
+}
+
+/* 0x8004494C */
+uint32_t SweepMapLineAhead(EntityBody *entity, short *from, uint32_t heading, short distance)
+{
+    struct {
+        int matrix[8];
+        VECTOR rotated;
+        VECTOR end;
+        VECTOR start;
+        SVECTOR ahead;
+    } work;
+
+    work.matrix[0] = 4096;
+    work.matrix[1] = 0;
+    work.matrix[2] = 4096;
+    work.matrix[3] = 0;
+    work.matrix[4] = 4096;
+    work.matrix[5] = 0;
+    work.matrix[6] = 0;
+    work.matrix[7] = 0;
+    RotMatrixY(heading & ANGLE_MASK, (MATRIX *)work.matrix);
+    gte_SetRotMatrix(work.matrix);
+    gte_SetTransMatrix(work.matrix);
+    *(uint32_t *)&work.ahead = 0;
+    work.ahead.z = -distance;
+    gte_ldv0(&work.ahead);
+    gte_rt();
+    gte_stlvnl(&work.rotated);
+    work.end.x = ((uint32_t)from[0] + (uint32_t)work.rotated.x) << 16;
+    work.end.y = ((uint32_t)from[1] + (uint32_t)work.rotated.y) << 16;
+    work.end.z = ((uint32_t)from[2] + (uint32_t)work.rotated.z) << 16;
+    work.start.x = (uint32_t)from[0] << 16;
+    work.start.y = (uint32_t)from[1] << 16;
+    work.start.z = (uint32_t)from[2] << 16;
+    SetCollisionOffset((uint32_t *)entity->collisionShape);
+    return SweepBoxAgainstMapCells((EntityPosition *)&work.end, (EntityPosition *)&work.start,
+                                   (signed char)entity->airborne, GetEntityCollisionGroup(entity->index));
+}
+
+/* 0x800FADB0 */
+int MoveAndRecordMapHits(Model *entity)
+{
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[8];
+    SpinningPlatformData *data = SPINNING_PLATFORM_DATA(entity);
+    int flags;
+    data->flagData.bytes.flags = 0;
+    flags = TestEntityMapCollision((EntityBody *)entity);
+    if (flags & COLLISION_OFF_MAP)
+        data->flagData.bytes.flags |= SPINNING_PLATFORM_CONTACT_OFF_MAP;
+    if (flags < 0) {
+        flags = MoveEntityWithMapCollision((EntityBody *)entity);
+        if (flags < 0)
+            entity->position.coordinates = entity->previousPosition;
+        if (flags & COLLISION_WALL)
+            data->flagData.bytes.flags |= SPINNING_PLATFORM_CONTACT_WALL;
+        if (flags & COLLISION_FLOOR)
+            data->flagData.bytes.flags |= SPINNING_PLATFORM_CONTACT_FLOOR;
+        if (flags & COLLISION_CEILING)
+            data->flagData.bytes.flags |= SPINNING_PLATFORM_CONTACT_CEILING;
+    }
+    return 0;
+}
+
+/* 0x800DC094 */
+uint16_t g_gaugeFrameCluts[4] = {
+    0x7FD0,
+    0x7FD2,
+    0x7FD3,
+    0,
+};
+
+/* 0x800BBD10 */
+void ShowTopLifeGauge(EntityBody *owner, char type, uint8_t shift, uint32_t color)
+{
+    Gauge *gauge;
+    int i;
+    int remaining;
+    int frameStyle;
+    int count;
+    count = 0;
+    if (g_gameMode == 2)
+        return;
+    gauge = g_lifeGauges;
+    i = 2;
+    do {
+        if (GAUGE_DATA(gauge)->signedFlags.flags != 0 && gauge->owner == owner)
+            return;
+        gauge++;
+        remaining = i;
+        i--;
+    } while (remaining != 0);
+    gauge = g_lifeGauges;
+    i = 2;
+    do {
+        if (GAUGE_DATA(gauge)->signedFlags.flags != 0 && gauge->kind == 3)
+            count++;
+        gauge++;
+        remaining = i;
+        i--;
+    } while (remaining != 0);
+    gauge = g_lifeGauges;
+    for (i = 0; i < 3; gauge++, i++) {
+        if (GAUGE_DATA(gauge)->signedFlags.flags == 0) {
+            gauge->flags = GAUGE_UPDATE | GAUGE_DRAW;
+            gauge->stackIndex = count;
+            gauge->kind = 3;
+            gauge->frameStyle = type + 3;
+            gauge->colorData.bytes.red = (uint8_t)color & 0xfe;
+            gauge->colorData.bytes.green = (uint8_t)(color >> 8) & 0xfe;
+            gauge->colorData.bytes.blue = (uint8_t)(color >> 16) & 0xfe;
+            gauge->colorData.bytes.lifeShift = shift;
+            gauge->drainDelay = 0;
+            gauge->maxLength = (short)owner->maxLife >> shift;
+            gauge->drainLength = owner->life >> shift;
+            gauge->owner = owner;
+            gauge->x = gauge->maxLength + 336;
+            frameStyle = g_topGaugeFrameStyle;
+            gauge->clut = g_gaugeFrameCluts[frameStyle];
+            gauge->lastLife = owner->life;
+            return;
+        }
+    }
+}
+
+/* 0x8003BC68 */
+void DrawLockOnReticle(void)
+{
+    Player *player = &g_player;
+    VECTOR viewPoint;
+    ModelPartMatrixCopy *matrix;
+    EntityPosition playerPoint;
+    SVECTOR points[3];
+    SVECTOR sxy;
+    int flag;
+    int lockOnTimer;
+    int shift;
+    int endAngle;
+    if (player->lockOnIndex != 0 && g_eventSceneFlags == 0) {
+        lockOnTimer = player->lockOnSoundTimer;
+        if (lockOnTimer <= 0) {
+            points[0].x = player->lockOnAimPoint.x << g_mapScaleShift;
+            points[0].y = player->lockOnAimPoint.y << g_mapScaleShift;
+            points[0].z = player->lockOnAimPoint.z << g_mapScaleShift;
+        } else {
+            points[0].x =
+                (player->lockOnAimPoint.x + lockOnTimer * (g_cameraState.position.x - player->lockOnAimPoint.x) / 8)
+                << g_mapScaleShift;
+            points[0].y =
+                (player->lockOnAimPoint.y + lockOnTimer * (g_cameraState.position.y - player->lockOnAimPoint.y) / 8)
+                << g_mapScaleShift;
+            points[0].z =
+                (player->lockOnAimPoint.z + lockOnTimer * (g_cameraState.position.z - player->lockOnAimPoint.z) / 8)
+                << g_mapScaleShift;
+        }
+        gte_SetRotMatrix(&g_viewMatrix);
+        gte_SetTransMatrix(&g_viewMatrix);
+        gte_ldv0(&points[0]);
+        gte_rt();
+        gte_stlvnl(&viewPoint);
+        if (viewPoint.z <= g_pointDrawDistance * 4 && viewPoint.z >= 48) {
+            gte_rtps_b();
+            gte_stflg(&flag);
+            if (flag >= 0) {
+                gte_stsxy(&sxy);
+                if (IN_WIDE_RANGE(sxy.x, 352, 1024) && (uint16_t)(sxy.y + 136) <= 1024) { /* widescreen */
+                    uint32_t colorMask;
+                    uint32_t mode;
+                    uint32_t color;
+                    int outerRadius;
+                    int innerRadius;
+                    int angle;
+                    uint32_t tag;
+                    uint32_t *start;
+                    EffectPacket *effectPacket;
+                    uint32_t *packet;
+                    uint32_t *ot;
+                    ReticlePiece *piece;
+                    int i;
+                    int startAngle;
+                    uint32_t outerColor;
+                    shift = g_mapScaleShift + 16;
+                    playerPoint.x.value = player->lockOnAimPoint.x << shift;
+                    playerPoint.y.value = player->lockOnAimPoint.y << shift;
+                    playerPoint.z.value = player->lockOnAimPoint.z << shift;
+                    /* Out of buster range, the mask keeps only the red part of the color. */
+                    colorMask = GetDistance3D(&player->position.coordinates, &playerPoint) >
+                                        GetWeaponRange(player, ITEM_MEGA_BUSTER) * 128 + 64
+                                    ? 0xff
+                                    : 0xffff;
+                    piece = g_specialWeaponReticlePieces;
+                    tag = (g_frameCounter & 0x1f) << 17;
+                    start = g_nextPacket;
+                    packet = start;
+                    effectPacket = (EffectPacket *)g_nextEffectPacket;
+                    if (player->specialWeaponMode) {
+                        for (i = 0; i < 8; i++, piece++) {
+                            color = piece->color;
+                            outerColor = piece->outerColor;
+                            if (lockOnTimer > 0) {
+                                color >>= 2;
+                                outerColor >>= 2;
+                            }
+                            effectPacket->c = color | 0xf0000000;
+                            memcpy(&effectPacket->xy, &points[0], sizeof(effectPacket->xy));
+                            effectPacket->mode = outerColor | 0x22000000;
+                            FIEffectColorsJumped(effectPacket, 1); /* frame interpolation */
+                            effectPacket->z = (uint16_t)points[0].z | 0x1000000;
+                            effectPacket->tex = piece->innerSize | piece->size << 16;
+                            effectPacket->tag = (piece->startAngle | piece->endAngle << 8) | tag;
+                            effectPacket++;
+                        }
+                        g_nextEffectPacket = (uint32_t *)effectPacket;
+                        innerRadius = 112;
+                        outerRadius = 144;
+                        if (lockOnTimer > 0) {
+                            mode = 0xe1000260;
+                            color = colorMask & 0xa0a0;
+                        } else {
+                            mode = 0xe1000220;
+                            color = colorMask & 0xe0e0;
+                        }
+                    } else {
+                        innerRadius = 96;
+                        outerRadius = 128;
+                        if (lockOnTimer > 0) {
+                            mode = 0xe1000260;
+                            color = 0xa0a000;
+                        } else {
+                            mode = 0xe1000220;
+                            color = 0xe0e000;
+                        }
+                    }
+                    FILockOnArrows(&points[0], innerRadius, outerRadius, mode, color, start); /* frame interpolation */
+                    matrix = (ModelPartMatrixCopy *)&g_modelViewMatrix;
+                    matrix->copy.v[0] = 4096;
+                    matrix->copy.v[1] = 0;
+                    matrix->copy.v[2] = 4096;
+                    matrix->copy.v[3] = 0;
+                    matrix->copy.v[4] = 4096;
+                    matrix->copy.v[5] = 0;
+                    matrix->copy.v[6] = 0;
+                    matrix->copy.v[7] = 0;
+                    gte_SetRotMatrix(&matrix->matrix);
+                    gte_SetTransMatrix(&matrix->matrix);
+                    for (i = 0; i < 4; i++) {
+                        ((DR_TPAGE *)packet)->code[0] = mode;
+                        ((DR_TPAGE *)packet)->tag = PACKET_TAG(packet + 2, 1);
+                        packet += 2;
+                        angle = i << 10;
+                        startAngle = angle - 112;
+                        endAngle = angle + 112;
+                        shift = 12 - g_mapScaleShift;
+                        points[0].x = (outerRadius * g_sinCosPairs[startAngle & ANGLE_MASK][1] >> shift) + viewPoint.x;
+                        points[0].y = (outerRadius * g_sinCosPairs[startAngle & ANGLE_MASK][0] >> shift) + viewPoint.y;
+                        points[1].x = (innerRadius * g_sinCosPairs[angle & ANGLE_MASK][1] >> shift) + viewPoint.x;
+                        points[1].y = (innerRadius * g_sinCosPairs[angle & ANGLE_MASK][0] >> shift) + viewPoint.y;
+                        points[2].x = (outerRadius * g_sinCosPairs[angle & ANGLE_MASK][1] >> shift) + viewPoint.x;
+                        points[2].y = (outerRadius * g_sinCosPairs[angle & ANGLE_MASK][0] >> shift) + viewPoint.y;
+                        points[2].z = viewPoint.z;
+                        points[1].z = viewPoint.z;
+                        points[0].z = viewPoint.z;
+                        gte_ldv3c(points);
+                        gte_rtpt();
+                        GPU_PACKET_FIELD(packet, POLY_G4, r0) = color | 0x3a000000;
+                        GPU_PACKET_FIELD(packet, POLY_G4, r1) = color;
+                        GPU_PACKET_FIELD(packet, POLY_G4, r2) = color;
+                        GPU_PACKET_FIELD(packet, POLY_G4, r3) = color;
+                        gte_stsxy3_g4(packet);
+                        points[0].x = (outerRadius * g_sinCosPairs[endAngle & ANGLE_MASK][1] >> shift) + viewPoint.x;
+                        points[0].y = (outerRadius * g_sinCosPairs[endAngle & ANGLE_MASK][0] >> shift) + viewPoint.y;
+                        gte_ldv0(&points[0]);
+                        gte_rtps();
+                        packet[0] = PACKET_TAG(packet + 9, 8);
+                        gte_stsxy(&packet[8]);
+                        packet += 9;
+                    }
+                    g_nextPacket = packet;
+                    ot = &g_orderingTable[1];
+                    packet[-9] = *ot | 0x8000000;
+                    *ot = PACKET_ADDRESS(start);
+                }
+            }
+        }
+    }
 }

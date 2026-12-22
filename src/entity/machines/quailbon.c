@@ -1,20 +1,28 @@
-#include "ps1_libc.h"
-#include "quailbon_path.h"
+#include "actor_animation_status.h"
 #include "angles.h"
+#include "audio_state.h"
 #include "callbacks_entity.h"
 #include "drache_ships.h"
 #include "drill_bon.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
+#include "entity_model_parts.h"
 #include "entity_stats.h"
+#include "entity_views.h"
 #include "event_scene.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
+#include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
 #include "hit_record.h"
+#include "life_and_energy.h"
 #include "machine_functions.h"
 #include "menu_data.h"
+#include "model_part_transform_views.h"
 #include "model_state_views.h"
 #include "models_misc.h"
 #include "player.h"
@@ -22,25 +30,24 @@
 #include "player_record.h"
 #include "player_struct.h"
 #include "player_views.h"
+#include "pose.h"
 #include "position_math_functions.h"
 #include "quailbon.h"
+#include "quailbon_path.h"
+#include "quailbon_target_cells.h"
+#include "random.h"
 #include "save_state_views.h"
 #include "scalar_types.h"
+#include "scene_data.h"
 #include "scene_objects.h"
+#include "ps1_libc.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "game_macros.h"
-#include "quailbon_target_cells.h"
-#include "scene_data.h"
-#include "pose.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
-#include "entity_model_parts.h"
-#include "model_part_transform_views.h"
+#include "world_units.h"
 
 /* 0x800EE84C */
 void Quailbon_AttackWithArms(Actor *self, QuailbonData *data)
@@ -939,4 +946,791 @@ void UpdateQuailbon(Actor *self)
         }
         AddShadow((struct EntityBody *)self, 384, 256, 0);
     }
+}
+
+/* 0x800EC74C */
+void Quailbon_Init(Actor *self)
+{
+    EntityStats *stats;
+    int attached;
+    int life;
+    QuailbonData *data = QUAILBON_DATA(self);
+    attached = AttachEntityModelVariant(self, &g_quailbonModelVariants[self->subtype]);
+    if (attached == 0) {
+        RemoveActor(self);
+        return;
+    }
+    self->previousAnimation = ANIMATION_NONE;
+    self->scale.x = 768;
+    self->scale.y = 768;
+    self->scale.z = 768;
+    self->animation = 0;
+    self->acceleration.x = 0;
+    self->acceleration.z = 0;
+    self->headTurnData.aimPitch = 0;
+    self->pitchSpeed = 0;
+    self->turnSpeed = 0;
+    stats = EntityStatsOf(self->type);
+    life = (uint8_t)stats->life;
+    self->collisionShape = &g_quailbonCollisionShape;
+    self->airborne = 0;
+    self->onEntity = 0;
+    self->maxLife = life;
+    self->life = life;
+    ZeroWordRange(data, &self->data.words[7]);
+    data->hit.x = self->position.components.x.parts.units;
+    data->hit.z = self->position.components.z.parts.units;
+    data->hit.flags = 0;
+    data->goalHeading = self->rotation.heading;
+    if (self->variant != 0) {
+        ENTITY_START_STATE(self, 1);
+    } else {
+        ENTITY_START_STATE(self, 0x801);
+    }
+    MarkEntityCell(self->index, 0);
+}
+
+/* 0x800EF56C */
+int Quailbon_AimTowardCell(Actor *self, int cellX, int cellZ)
+{
+    int reachable;
+    int direction;
+    QuailbonData *data = QUAILBON_DATA(self);
+    reachable = 0;
+    if (cellX == g_quailbonTargetCellX && cellZ == g_quailbonTargetCellZ) {
+        return -1;
+    }
+    direction = Quailbon_FindPathDirection(self, cellX, cellZ);
+    if (direction == 0) {
+        return 0;
+    }
+    if (direction < 0) {
+        direction = -direction;
+    } else {
+        reachable = 1;
+    }
+    direction--;
+    data->goalHeading = direction << 10;
+    return reachable;
+}
+
+/* 0x800EDCA4 */
+void Quailbon_DashAcrossGrid(Actor *self)
+{
+    EntityPosition ahead;
+    int cellIndex;
+    short speed;
+    QuailbonData *data = QUAILBON_DATA(self);
+    switch (self->phase) {
+        case 0:
+            data->status = 0;
+            ENTITY_START_PHASE(self, 1);
+            self->tint = ENTITY_TINT_NORMAL;
+            self->animation = 2;
+            data->actionData.actionAndPhase = 0;
+            data->cellIndex = data->cellRow * 7 + data->cellColumn;
+            data->stepTimer <<= 10;
+            return;
+        case 1:
+            if ((signed char)self->animationStatus >= 0) {
+                return;
+            }
+            ENTITY_START_PHASE(self, 2);
+            self->animation = 3;
+            self->velocity.z = -1024;
+            data->status |= QUAILBON_BUSY;
+            PlaySoundAt(SOUND_QUAILBON_DASH, &self->position.coordinates);
+        case 2:
+            Quailbon_AccelerateAndMove(self, 0, 0, -1024);
+            data->stepTimer += self->velocity.z >> 4;
+            cellIndex = data->cellColumn + data->cellRow * 7;
+            if (data->cellIndex != cellIndex && g_quailbonGrid[cellIndex] != 0) {
+                speed = -self->velocity.z;
+                self->velocity.z = speed;
+                Quailbon_MoveAndUpdateCell(self, 0, 0, speed);
+            } else {
+                if (Quailbon_IsAlignedToGrid(self) == 0) {
+                    return;
+                }
+                data->cellIndex = data->cellRow * 7 + data->cellColumn;
+                ahead = self->position.coordinates;
+                MovePositionAtHeading(&ahead, self->rotation.heading, 0, 0, -16384);
+                cellIndex = (ahead.x.parts.units + 3072) >> 10;
+                if (IsGridCellBlocked(cellIndex, (ahead.z.parts.units + 3584) >> 10) == 0 && data->stepTimer > 0) {
+                    return;
+                }
+            }
+            ENTITY_START_PHASE(self, 3);
+            self->animation = 4;
+            data->status &= ~QUAILBON_BUSY;
+            return;
+        case 3:
+            if ((signed char)self->animationStatus < 0) {
+                self->step = 10;
+                ENTITY_RESET_PHASE(self);
+            }
+            break;
+    }
+}
+
+/* 0x800FA06C */
+CollisionShape g_quailbonCollisionShape = { -32, 32, -160, 0, -32, 32 };
+
+/* 0x800FA078 */
+uint8_t g_quailbonModelVariants[4] = {
+    0,
+    1,
+    2,
+    0,
+};
+
+/* 0x800EECF4 */
+void Quailbon_ExplodeAndReleaseBirdbot(Actor *self)
+{
+    QuailbonData *data = QUAILBON_DATA(self);
+    Model *debris;
+    Actor *pilot;
+    self->tint = ENTITY_TINT_FLASH;
+    switch (self->step) {
+        case 0:
+            data->status = 1;
+            self->animation = 15;
+            self->step++;
+            break;
+        case 1:
+            if ((signed char)self->animationStatus < 0) {
+                self->step++;
+                self->animation = 16;
+                PlaySoundAt(0x1c0, &self->position.coordinates);
+            }
+            break;
+        case 2:
+            self->step++;
+            self->velocity.x = 0;
+            self->velocity.y = 0;
+            self->velocity.z = 0;
+            data->stepTimer = 40;
+            debris = CreateCommonModel();
+            if (debris != 0) {
+                debris->flags = 1;
+                debris->type = 8;
+                debris->variant = 0;
+                debris->spawnFlags |= 2;
+                debris->position.components.x.parts.units = self->position.components.x.parts.units;
+                debris->position.components.y.parts.units = self->position.components.y.parts.units - 256;
+                debris->position.components.z.parts.units = self->position.components.z.parts.units;
+                debris->spawn.values.spawnValue = 128;
+                debris->spawn.values.spawnValue2 = data->stepTimer;
+            }
+            g_quailbonGrid[data->cellColumn + data->cellRow * 7] |=
+                0x80 >> (signed char)self->spawn.settings.spawnSetting4;
+        case 3:
+            if (data->stepTimer & 1) {
+                self->tint = 0x4214;
+            }
+            if (data->stepTimer == 20) {
+                data->status |= QUAILBON_NO_LOCK_ON;
+            }
+            if (--data->stepTimer == 0) {
+                CountEnemyDefeat();
+                DropPickups(&self->position.coordinates, g_entityStats[self->type]->dropTable);
+                pilot = CreateActor();
+                if (pilot != 0) {
+                    pilot->flags = 3;
+                    pilot->type = 0x2d;
+                    pilot->subtype = 0;
+                    pilot->variant = 0;
+                    pilot->spawn.settings.spawnSetting = self->variant + 1;
+                    pilot->position.coordinates = self->position.coordinates;
+                    COPY_FACING(pilot->rotation, self->rotation);
+                }
+                RemoveActor(self);
+                return;
+            }
+            g_quailbonGrid[data->cellColumn + data->cellRow * 7] |=
+                0x80 >> (signed char)self->spawn.settings.spawnSetting4;
+    }
+}
+
+/* 0x800EE51C */
+void Quailbon_DecideAttackRange(Actor *self, QuailbonData *data)
+{
+    int result;
+    uint8_t *target;
+    result = Quailbon_FindReachableTarget(self, data);
+    if (result != 0) {
+        return;
+    }
+    target = data->target;
+    if ((data->status & QUAILBON_BUSY) == 0 &&
+        (g_quailbonGrid[g_quailbonTargetCellX + g_quailbonTargetCellZ * 7] & 3) == 0) {
+        result = GetEntityDistance((struct EntityBody *)self, (struct EntityBody *)target);
+        if (result <= 768) {
+            data->actionData.actionAndPhase = 4;
+            return;
+        }
+        if (self->variant != 0 && result < 1280) {
+            result = Quailbon_IsAlignedToGrid(self);
+            if (result != 0) {
+                data->actionData.actionAndPhase = 5;
+                self->step = 11;
+                ENTITY_RESET_PHASE(self);
+            }
+        }
+    }
+}
+
+/* 0x800EEFC4 */
+uint32_t Quailbon_TakeDamage(Actor *self)
+{
+    uint32_t hit;
+    int value;
+    Actor *target;
+    int damage;
+    int damageAmount;
+    QuailbonData *data = QUAILBON_DATA(self);
+    hit = data->hit.flags;
+    if (self->turnSpeed != 0) {
+        self->turnSpeed--;
+    }
+    damage = hit & HIT_DAMAGE;
+    if (damage != 0) {
+        if (self->turnSpeed == 0) {
+            self->turnSpeed = 90;
+            PlaySoundAt(SOUND_QUAILBON_HURT, &self->position.coordinates);
+        }
+        if ((data->status & QUAILBON_CARRYING) != 0) {
+            target = (Actor *)data->target;
+            target->velocity.x = 0;
+            target->velocity.y = 0;
+            target->velocity.z = 0;
+            target->spawn.settings.spawnSetting = 2;
+            data->status &= ~QUAILBON_CARRYING;
+        }
+        self->tint = ENTITY_TINT_FLASH;
+        damageAmount = damage;
+        if ((hit & 0x7480000) != 0) {
+            self->step = 6;
+            ENTITY_RESET_PHASE(self);
+            data->actionData.actionAndPhase = 0;
+        }
+        if ((hit & (HIT_FROM_PLAYER | HIT_HEAVY)) != 0 && data->target == 0) {
+            data->target = (uint8_t *)&g_player;
+        }
+        value = AddEntityLife(self, -damageAmount);
+        if (value != 0) {
+            self->step = 6;
+            ENTITY_RESET_PHASE(self);
+            data->actionData.actionAndPhase = 0;
+            return 0xffffffff;
+        }
+    }
+    return 0;
+}
+
+/* 0x800EF464 */
+int IsGridCellBlocked(int cellX, int cellZ)
+{
+    if (cellX < 0 || cellX > 6 || cellZ < 0 || cellZ > 6) {
+        return 1;
+    }
+    return g_quailbonGrid[cellX + cellZ * 7] != 0;
+}
+
+/* 0x800EF2D8 */
+int Quailbon_SearchGridPath(int cellX, int cellZ, int depth, int cameFrom)
+{
+    int occupants;
+    int nextDepth;
+    int found;
+    int direction;
+    direction = 0;
+    if (depth != 0) {
+        nextDepth = IsGridCellBlocked(cellX, cellZ);
+        if (nextDepth != 0) {
+            return 0;
+        }
+        nextDepth = depth - 1;
+        if (cameFrom != 3 && (found = Quailbon_SearchGridPath(cellX, cellZ - 1, nextDepth, 1), found != 0)) {
+            return 1;
+        }
+        if (cameFrom != 4 && (found = Quailbon_SearchGridPath(cellX - 1, cellZ, nextDepth, 2), found != 0)) {
+            return 2;
+        }
+        if (cameFrom != 1 && (found = Quailbon_SearchGridPath(cellX, cellZ + 1, nextDepth, 3), found != 0)) {
+            return 3;
+        }
+        if (cameFrom != 2 && (nextDepth = Quailbon_SearchGridPath(cellX + 1, cellZ, nextDepth, 4), nextDepth != 0)) {
+            return 4;
+        }
+    } else {
+        if (cellX < 0 || cellX > 6 || cellZ < 0 || cellZ > 6) {
+            return 0;
+        }
+        if (cellX == g_quailbonTargetCellX && cellZ == g_quailbonTargetCellZ) {
+            direction = cameFrom;
+            occupants = g_quailbonGrid[cellX + cellZ * 7];
+            if ((occupants & 3) != 0) {
+                direction = -direction;
+            } else if (occupants != 0) {
+                direction = 0;
+            }
+        }
+    }
+    return direction;
+}
+
+/* 0x800EC978 */
+void Quailbon_WaitAndPickNextCell(Actor *self)
+{
+    int value;
+    int heading;
+    QuailbonData *data = QUAILBON_DATA(self);
+    if (self->phase == 0) {
+        value = Quailbon_TargetPlayer(self);
+        if (value != 0) {
+            return;
+        }
+        data->status &= QUAILBON_BUSY;
+        ENTITY_START_PHASE(self, 1);
+        self->tint = ENTITY_TINT_NORMAL;
+        self->velocity.z = 0;
+        self->acceleration.x = 0;
+        self->acceleration.z = 0;
+        self->headTurnData.aimPitch = 0;
+        data->stepTimer = 5;
+        data->goalHeading = -1;
+        Quailbon_AccelerateAndMove(self, 0, 0, 0);
+        data->cellIndex = data->cellRow * 7 + data->cellColumn;
+        if ((data->status & QUAILBON_BUSY) == 0) {
+            data->actionData.actionAndPhase = 1;
+        }
+    }
+    value = data->goalHeading;
+    if (value >= 0) {
+        TurnEntityToward((struct EntityBody *)self, value, 64);
+    }
+    data->stepTimer--;
+    if (data->stepTimer == 0 && (value = Quailbon_TargetPlayer(self), value == 0)) {
+        value = Quailbon_HeadTowardCell(self, data->cellColumn, data->cellRow);
+        if (value < 0) {
+            data->stepTimer = 16;
+            heading = GetHeadingTo(&((EntityBody *)data->target)->position.coordinates, &self->position.coordinates);
+            data->goalHeading = ((short)heading + 512) & 0xc00;
+        } else {
+            if (value > 0) {
+                self->step = 1;
+                ENTITY_RESET_PHASE(self);
+            } else {
+                data->stepTimer = 16;
+            }
+        }
+        Quailbon_DecideAttackRange(self, data);
+    }
+}
+
+/* 0x800ECAF0 */
+void Quailbon_MoveAcrossGrid(Actor *self)
+{
+    QuailbonData *data = QUAILBON_DATA(self);
+    int value;
+    switch (self->phase) {
+        case 0:
+            value = data->status & QUAILBON_BUSY;
+            data->status = value;
+            ENTITY_START_PHASE(self, 1);
+            self->tint = ENTITY_TINT_NORMAL;
+            self->velocity.z = 0;
+            if ((data->status & QUAILBON_BUSY) == 0) {
+                data->actionData.actionAndPhase = 2;
+            }
+        case 1:
+            if (TurnEntityToward((struct EntityBody *)self, data->goalHeading, 64) != 0) {
+                break;
+            }
+            self->velocity.z = 0;
+            self->phase++;
+        case 2:
+            Quailbon_AccelerateAndMove(self, 0, 0, -512);
+            value = data->cellColumn + data->cellRow * 7;
+            if (data->cellIndex != value) {
+                if (g_quailbonGrid[value] != 0) {
+                    self->velocity.z = -self->velocity.z;
+                    Quailbon_MoveAndUpdateCell(self, 0, 0, self->velocity.z);
+                    ENTITY_START_PHASE(self, 1);
+                    data->goalHeading ^= ANGLE_180;
+                    data->cellIndex = value;
+                    return;
+                }
+                value = Quailbon_AimTowardCell(self, data->cellColumn, data->cellRow);
+                if (value > 0) {
+                    if ((data->goalHeading ^ self->rotation.heading) & 0x400) {
+                        self->phase = 3;
+                        data->cellIndex = data->cellColumn + data->cellRow * 7;
+                    }
+                    return;
+                }
+                data->goalHeading = value;
+                data->cellIndex = data->cellColumn + data->cellRow * 7;
+            }
+            if (Quailbon_IsAlignedToGrid(self) == 0) {
+                break;
+            }
+            if (Quailbon_TargetPlayer(self) != 0) {
+                return;
+            }
+            value = Quailbon_HeadTowardCell(self, data->cellColumn, data->cellRow);
+            if (value == 0) {
+                self->step = 0;
+                ENTITY_RESET_PHASE(self);
+                data->target = (uint8_t *)&g_player;
+                break;
+            }
+            if (value < 0) {
+                self->step = 0;
+                ENTITY_RESET_PHASE(self);
+                data->target = (uint8_t *)&g_player;
+                break;
+            }
+            if (g_quailbonPathDepth < 4) {
+                if (data->status & QUAILBON_BUSY) {
+                    self->step = 0;
+                } else {
+                    self->step = 3;
+                    data->actionData.actionAndPhase = 0;
+                }
+                ENTITY_RESET_PHASE(self);
+                break;
+            }
+            self->phase = 1;
+            data->cellIndex = data->cellColumn + data->cellRow * 7;
+            break;
+        case 3:
+            if (self->subPhase == 0) {
+                self->subPhase++;
+                self->velocity.z = -512;
+                data->stepTimer = 24;
+            }
+            Quailbon_AccelerateAndMove(self, 0, 0, -512);
+            TurnEntityToward((struct EntityBody *)self, data->goalHeading, 40);
+            if (--data->stepTimer == 0) {
+                self->phase = 2;
+                self->subPhase = 0;
+                self->rotation.heading = data->goalHeading;
+                Quailbon_AlignToGrid(self);
+            }
+            Quailbon_FindReachableTarget(self, data);
+            return;
+    }
+    Quailbon_DecideAttackRange(self, data);
+}
+
+/* 0x800ED0C4 */
+void Quailbon_FastMoveAcrossGrid(Actor *self)
+{
+    QuailbonData *data = QUAILBON_DATA(self);
+    int value;
+    int cell;
+    switch (self->phase) {
+        case 0:
+            data->target = (uint8_t *)&g_player;
+            value = data->status & QUAILBON_BUSY;
+            data->status = value;
+            ENTITY_START_PHASE(self, 1);
+            self->tint = ENTITY_TINT_NORMAL;
+            self->velocity.z = 0;
+            data->cellIndex = data->cellColumn + data->cellRow * 7;
+            if ((data->status & QUAILBON_BUSY) == 0) {
+                data->actionData.actionAndPhase = 3;
+            }
+        case 1:
+            if (TurnEntityToward((struct EntityBody *)self, data->goalHeading, 64) != 0) {
+                self->velocity.z = 0;
+                break;
+            }
+            self->phase++;
+        case 2:
+            Quailbon_AccelerateAndMove(self, 0, 0, -768);
+            cell = data->cellColumn + data->cellRow * 7;
+            if (data->cellIndex != cell) {
+                if (g_quailbonGrid[cell] != 0) {
+                    self->velocity.z = -self->velocity.z;
+                    Quailbon_MoveAndUpdateCell(self, 0, 0, self->velocity.z);
+                    ENTITY_START_PHASE(self, 1);
+                    data->cellIndex = cell;
+                    data->goalHeading ^= ANGLE_180;
+                    break;
+                }
+                value = data->goalHeading;
+                if (Quailbon_AimTowardCell(self, data->cellColumn, data->cellRow) > 0) {
+                    if ((data->goalHeading ^ self->rotation.heading) & 0x400) {
+                        self->phase = 3;
+                        data->cellIndex = data->cellColumn + data->cellRow * 7;
+                    }
+                    return;
+                }
+                data->goalHeading = value;
+                data->cellIndex = data->cellColumn + data->cellRow * 7;
+            }
+            if (Quailbon_IsAlignedToGrid(self) == 0) {
+                break;
+            }
+            if (Quailbon_TargetPlayer(self) != 0) {
+                return;
+            }
+            value = Quailbon_HeadTowardCell(self, data->cellColumn, data->cellRow);
+            if (value == 0) {
+                self->step = 0;
+                ENTITY_RESET_PHASE(self);
+                data->target = (uint8_t *)&g_player;
+                break;
+            }
+            if (value < 0) {
+                self->step = 0;
+                ENTITY_RESET_PHASE(self);
+                data->target = (uint8_t *)&g_player;
+                break;
+            }
+            if (g_quailbonPathDepth >= 4) {
+                if (data->status & QUAILBON_BUSY) {
+                    self->step = 0;
+                } else {
+                    self->step = 5;
+                    data->actionData.actionAndPhase = 0;
+                }
+                ENTITY_RESET_PHASE(self);
+                break;
+            }
+            self->phase = 1;
+            data->cellIndex = data->cellColumn + data->cellRow * 7;
+            break;
+        case 3:
+            if (self->subPhase == 0) {
+                self->subPhase++;
+                self->velocity.z = -768;
+                data->stepTimer = 15;
+            }
+            Quailbon_AccelerateAndMove(self, 0, 0, -768);
+            TurnEntityToward((struct EntityBody *)self, data->goalHeading, 64);
+            if (--data->stepTimer == 0) {
+                self->phase = 2;
+                self->subPhase = 0;
+                self->rotation.heading = data->goalHeading;
+                Quailbon_AlignToGrid(self);
+            }
+            Quailbon_FindReachableTarget(self, data);
+            return;
+    }
+    Quailbon_DecideAttackRange(self, data);
+}
+
+/* 0x800ED5B0 */
+void Quailbon_PickUpAndTossTarget(Actor *self)
+{
+    EntityBody *target;
+    QuailbonData *data;
+    /* The heading to the target in phase 1, the number of tries in phase 4. */
+    int value;
+    data = QUAILBON_DATA(self);
+    target = (EntityBody *)data->target;
+    switch (self->phase) {
+        case 0:
+            data->status = 0;
+            ENTITY_START_PHASE(self, 1);
+            self->tint = ENTITY_TINT_NORMAL;
+            self->animation = 0;
+            self->velocity.z = 0;
+        case 1:
+            if (Quailbon_RealignIfTargetLost(self, target) == 0) {
+                value = GetHeadingTo(&target->position.coordinates, &self->position.coordinates);
+                if (TurnEntityToward((EntityBody *)self, value, 64) == 0) {
+                    self->phase++;
+                }
+            }
+            break;
+        case 2:
+            if (Quailbon_RealignIfTargetLost(self, target) == 0) {
+                Quailbon_AccelerateAndMove(self, 0, 0, -512);
+                if ((uint32_t)GetEntityDistance((EntityBody *)self, target) < 448) {
+                    self->animation = 28;
+                    self->phase++;
+                    data->stepTimer = 5;
+                }
+            }
+            break;
+        case 3:
+            if (--data->stepTimer == 0 && Quailbon_RealignIfTargetLost(self, target) == 0) {
+                target->spawn.settings.spawnSetting = 1;
+                self->phase++;
+                data->status |= QUAILBON_CARRYING;
+                PlaySoundAt(SOUND_QUAILBON_PICK_UP, &self->position.coordinates);
+            }
+            break;
+        case 4:
+            if (ACTOR_ANIMATION_STATUS(self) < 0) {
+                int cellX;
+                int cellZ;
+                EntityPosition landing;
+                self->phase++;
+                value = 0;
+                do {
+                    cellX = self->position.components.x.parts.units + 3072;
+                    cellZ = self->position.components.z.parts.units + 3584;
+                    cellX += (rand() & 0x7ff) + 1024;
+                    cellZ -= (rand() & 0x7ff) + 1024;
+                    cellX >>= 10;
+                    cellZ >>= 10;
+                    if (cellX > 6) {
+                        cellX = 6;
+                    }
+                    if (cellZ < 0) {
+                        cellZ = 0;
+                    }
+                    if (!(g_quailbonGrid[cellX + cellZ * 7] & 3)) {
+                        break;
+                    }
+                } while (++value < 5);
+                cellX <<= 10;
+                cellZ <<= 10;
+                cellX -= 2560;
+                cellZ -= 3072;
+                landing.x.parts.units = cellX;
+                landing.z.parts.units = cellZ;
+                landing.y.value = self->position.components.y.value;
+                data->goalHeading = GetHeadingTo(&landing, &self->position.coordinates);
+                target->velocity.z = -1632;
+                target->velocity.x = 0;
+                target->velocity.y = CalcArcSpeedY(&target->position.coordinates, &landing, 1632, 64, -1);
+            }
+            break;
+        case 5:
+            if (TurnEntityToward((EntityBody *)self, data->goalHeading, 64) == 0) {
+                self->animation = 29;
+                self->phase++;
+                data->stepTimer = 8;
+            }
+            break;
+        case 6:
+            if (--data->stepTimer == 0) {
+                target->spawn.settings.spawnSetting = 2;
+                data->status &= ~QUAILBON_CARRYING;
+                PlaySoundAt(SOUND_QUAILBON_PUT_DOWN, &self->position.coordinates);
+            }
+            if (ACTOR_ANIMATION_STATUS(self) < 0) {
+                self->step = 10;
+                ENTITY_RESET_PHASE(self);
+            }
+            break;
+    }
+}
+
+/* 0x800ECE28 */
+void Quailbon_TurnAndPrepareToFire(Actor *self)
+{
+    int result;
+    QuailbonData *data = QUAILBON_DATA(self);
+    switch (self->phase) {
+        case 0:
+            data->status = 0;
+            ENTITY_START_PHASE(self, 1);
+            self->tint = ENTITY_TINT_NORMAL;
+            self->animation = 1;
+            *(uint16_t *)&data->actionData.bytes.action = 0;
+            self->headPitchData.targetCell = ((uint16_t)g_quailbonTargetCellX << 8) + (uint16_t)g_quailbonTargetCellZ;
+            self->pitchSpeed = 0;
+        case 1:
+            result = TurnEntityToward((struct EntityBody *)self, data->goalHeading, 64);
+            if (result == 0) {
+                self->animation = 21;
+                self->phase++;
+            }
+            if (--self->pitchSpeed == -1) {
+                self->pitchSpeed = 23;
+                PlaySoundAt(SOUND_QUAILBON_TURN, &self->position.coordinates);
+                return;
+            }
+            break;
+        case 2:
+            if ((signed char)self->animationStatus < 0) {
+                self->animation = 22;
+                self->phase++;
+                data->stepTimer = 40;
+                PlaySoundAt(0x1c3, &self->position.coordinates);
+                return;
+            }
+            break;
+        case 3:
+            if (--data->stepTimer == 0) {
+                self->animation = 23;
+                self->phase++;
+                return;
+            }
+            break;
+        case 4:
+            if ((signed char)self->animationStatus < 0) {
+                if (self->headPitchData.targetCell != g_quailbonTargetCellX * 256 + g_quailbonTargetCellZ) {
+                    self->step = 0;
+                    ENTITY_RESET_PHASE(self);
+                    return;
+                }
+                data->actionData.actionAndPhase = 0;
+                self->step = 12;
+                ENTITY_RESET_PHASE(self);
+            }
+    }
+}
+
+/* 0x800EE3D0 */
+void Quailbon_RealignToGrid(Actor *self)
+{
+    int turnLeft;
+    uint32_t aligned;
+    uint32_t heading;
+    int cellX;
+    int cellZ;
+    /* Only the whole-unit halves are set; the fraction halves keep whatever is on the stack. */
+    EntityPosition cellCenter = {0}; /* original stack */
+    QuailbonData *data = QUAILBON_DATA(self);
+    switch (self->phase) {
+        case 0:
+            aligned = Quailbon_IsAlignedToGrid(self);
+            if (aligned != 0) {
+                self->step = 0;
+                ENTITY_RESET_PHASE(self);
+                return;
+            }
+            data->status &= QUAILBON_BUSY;
+            ENTITY_START_PHASE(self, 1);
+            self->tint = ENTITY_TINT_NORMAL;
+            if ((data->status & QUAILBON_BUSY) == 0) {
+                data->actionData.actionAndPhase = 2;
+            }
+            cellZ = self->position.components.z.parts.units;
+            cellX = self->position.components.x.parts.units;
+            cellZ += 512;
+            cellCenter.x.parts.units = (cellX & -0x400) + 512;
+            cellCenter.y.parts.units = self->position.components.y.parts.units;
+            cellCenter.z.parts.units = cellZ & -0x400;
+            heading = GetHeadingTo(&cellCenter, &self->position.coordinates);
+            data->goalHeading = heading;
+        case 1:
+            turnLeft = TurnEntityToward((struct EntityBody *)self, data->goalHeading, 64);
+            if (turnLeft != 0) {
+                self->velocity.z = 0;
+                return;
+            }
+            self->phase++;
+            break;
+        case 2:
+            break;
+        default:
+            return;
+    }
+    aligned = Quailbon_IsAlignedToGrid(self);
+    if (aligned != 0) {
+        self->step = 0;
+        ENTITY_RESET_PHASE(self);
+        return;
+    }
+    Quailbon_AccelerateAndMove(self, 0, 0, -512);
 }

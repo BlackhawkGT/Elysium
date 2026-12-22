@@ -1,12 +1,12 @@
-#include "ps1_libgpu.h"
 #include "game_globals.h"
+#include "packet_tags.h"
 #include "race_course_callbacks.h"
 #include "race_state.h"
-#include "stage_data.h"
 #include "race_time_display.h"
-#include "stage_shared_values.h"
-#include "packet_tags.h"
 #include "render_functions.h"
+#include "ps1_libgpu.h"
+#include "stage_data.h"
+#include "stage_shared_values.h"
 
 /* 0x800E76F0 */
 void UpdateRaceCourse(SmallEntity *course)

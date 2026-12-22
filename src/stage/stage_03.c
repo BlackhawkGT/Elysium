@@ -6,9 +6,9 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "gameplay_state.h"
+#include "sound_names.h"
 #include "stage_03.h"
 #include "trigger_spawner.h"
-#include "sound_names.h"
 
 /* 0x800E71F4 */
 void SetupStage03(void)

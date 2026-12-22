@@ -4,6 +4,7 @@
 #include "audio_functions.h"
 #include "background_layer_sources.h"
 #include "background_layers.h"
+#include "calbania_island_map.h"
 #include "calbania_plains_stage.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
@@ -26,6 +27,7 @@
 #include "gameplay_state.h"
 #include "item_ids.h"
 #include "items.h"
+#include "manda_ruins_stage.h"
 #include "map_piece.h"
 #include "map_streams.h"
 #include "menu_data.h"
@@ -41,21 +43,21 @@
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "ps1_libc.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "stage_loading.h"
 #include "state_tables.h"
-#include "ps1_libc.h"
 #include "trigger_spawner.h"
 #include "units.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
 #include "yosyonke_gallery.h"
-#include "calbania_island_map.h"
-#include "manda_ruins_stage.h"
-#include "sound_names.h"
+
+extern SmallEntityFunc g_calbaniaPlainsBSpawnerStates[];
 
 /* 0x800E738C */
 void UpdateCalbaniaPlainsB(void)
@@ -126,8 +128,6 @@ void SetupCalbaniaPlainsB(void)
     g_stageMapDrawer = DrawMapCalbaniaIsland;
 }
 
-extern SmallEntityFunc g_calbaniaPlainsBSpawnerStates[];
-
 /* 0x800F92C0 */
 void UpdateCalbaniaPlainsBSpawner(SmallEntity *self)
 {
@@ -150,4 +150,10 @@ void EnterCalbaniaPlainsB_Area(int mode)
     g_areaZones = 0;
     g_areaDoors = g_calbaniaPlainsBAreaDoors[g_gameplayState.location.bytes.area];
     SelectSpecialWeaponMode(1);
+}
+
+/* 0x800F92A0 */
+void CalbaniaPlainsB_DespawnSmallEntity(SmallEntity *self)
+{
+    RemoveSmallEntity(self);
 }

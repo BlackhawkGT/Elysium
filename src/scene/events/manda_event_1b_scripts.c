@@ -1,8 +1,7 @@
 #include "entity.h"
 #include "entity_spawn.h"
-#include "scene_script.h"
-
 #include "player.h"
+#include "scene_script.h"
 
 /* 0x800FBE28 */
 EntitySpawn g_mandaEvent1BTron[1] = {

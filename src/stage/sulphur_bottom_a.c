@@ -1,30 +1,30 @@
+#include "area_camera.h"
 #include "area_transition.h"
+#include "background_layer_sources.h"
+#include "background_layers.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
 #include "entity.h"
+#include "entity_descriptor_creation.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "gameplay_state.h"
 #include "item_ids.h"
 #include "items.h"
 #include "map_piece.h"
 #include "scalar_types.h"
-#include "state_tables.h"
-#include "weapon_functions.h"
-#include "world_functions.h"
-#include "area_camera.h"
-#include "background_layer_sources.h"
-#include "background_layers.h"
-#include "entity_descriptor_creation.h"
-#include "gameplay_state.h"
 #include "scene_data.h"
+#include "sound_names.h"
+#include "stage_event_state.h"
 #include "stage_loading.h"
+#include "state_tables.h"
 #include "sulphur_bottom_stage.h"
 #include "trigger_spawner.h"
-#include "stage_event_state.h"
-#include "sound_names.h"
+#include "weapon_functions.h"
+#include "world_functions.h"
 
 /* 0x800E729C */
 void PrepareSulphurBottomA_Area(void)
@@ -210,15 +210,6 @@ void SulphurBottomA_UpdateGuestDeck_Story2To4_5(StageEventState *state)
     }
 }
 
-/* 0x800E76D4 */
-void UpdateYosyonkeD_Area1_Story15To20(StageEventState *state)
-{
-    if (state->step == 0) {
-        SpawnStageEntities(g_yosyonkeDStageAreaSpawn, 1);
-        state->step++;
-    }
-}
-
 /* 0x800E74D4 */
 void UpdateSulphurBottomA_Area3_Story2To4(StageEventState *state)
 {
@@ -244,4 +235,76 @@ void UpdateSulphurBottomA_Area2(StageEventState *state)
         SpawnStageEntities(g_sulphurBottomAArea2Actor, 1);
         state->step++;
     }
+}
+
+/* 0x800E756C */
+void UpdateSulphurBottomA_Area1_Story5To10(StageEventState *state)
+{
+    if (state->step == 0) {
+        SpawnStageEntities(g_sulphurBottomAStageAreaSpawnPair, 2);
+        state->step++;
+    }
+}
+
+/* 0x800E7480 */
+void UpdateSulphurBottomA_Area1_Story2To4(StageEventState *state)
+{
+    if (state->step == 0) {
+        SpawnStageEntities(g_sulphurBottomAStageAreaSpawnPair, 2);
+        state->step++;
+    }
+}
+
+/* 0x800E7658 */
+void UpdateSulphurBottomA_Area1_Story11To13(StageEventState *state)
+{
+    if (state->step == 0) {
+        SpawnStageEntities(g_sulphurBottomAStageAreaSpawnPair, 2);
+        state->step++;
+    }
+}
+
+/* 0x800E7790 */
+void SulphurBottomA_DoNothing(StageEventState *state)
+{
+}
+
+/* 0x800E7798 */
+void SulphurBottomA_DoNothing2(StageEventState *state)
+{
+}
+
+/* 0x800E75B8 */
+void SulphurBottomA_DoNothing3(StageEventState *state)
+{
+}
+
+/* 0x800E74CC */
+void SulphurBottomA_DoNothing4(StageEventState *state)
+{
+}
+
+/* 0x800E76F0 */
+void SulphurBottomA_DoNothing5(StageEventState *state)
+{
+}
+
+/* 0x800E77A0 */
+void SulphurBottomA_DoNothing6(StageEventState *state)
+{
+}
+
+/* 0x800E77A8 */
+void SulphurBottomA_DoNothing7(StageEventState *state)
+{
+}
+
+/* 0x800E77B0 */
+void SulphurBottomA_DoNothing8(StageEventState *state)
+{
+}
+
+/* 0x800E77B8 */
+void SulphurBottomA_DoNothing9(StageEventState *state)
+{
 }

@@ -1,12 +1,14 @@
+#include "gpu_primitives.h"
 #include "item_ids.h"
 #include "items.h"
 #include "menu_data.h"
-#include "shop_menu.h"
+#include "message_script_encoding.h"
 #include "scalar_types.h"
+#include "scene_script.h"
+#include "shop_menu.h"
 #include "shop_price_text.h"
 #include "shop_tables.h"
-#include "gpu_primitives.h"
-#include "message_script_encoding.h"
+#include "state_tables.h"
 
 void ShopMenu_Sell(struct EventScene *unused, ShopMenu *shopMenu);
 
@@ -114,7 +116,12 @@ uint8_t *g_shopExtraStockByProgress[19] = {
 };
 
 /* JP 0x800EFB1C; US 0x800EFE28 in DAT/ST1AT.BIN */
-extern ShopMenuStateHandler g_shopMenuStates[4];
+ShopMenuStateHandler g_shopMenuStates[4] = {
+    ShopMenu_Greet,
+    ShopMenu_Buy,
+    ShopMenu_Sell,
+    ShopMenu_RechargeCanteen,
+};
 
 /* 0x8007126C */
 int16_t g_shopPrices[256] = {
@@ -202,29 +209,49 @@ ShopItemRange g_shopItemListLayout[2] = {
 /* 0x800F1950 in DAT/ST0AT.BIN */
 short g_shopExcludedItems[16] = { 0 };
 
+/* 0x800F150C in DAT/ST0AT.BIN */
+SceneWord g_shopSceneSetup[2] = {
+    SCENE_AT_FRAME(0),
+    SCENE_END,
+};
+
+/* 0x800F1830 in DAT/ST0AT.BIN */
+ShopMenu g_shopMenu = { 0 };
+
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_menu_shop_data[] = {
     {"DAT/ST0AT.BIN", &g_shopExcludedItems, sizeof(g_shopExcludedItems)},
+    {"DAT/ST0AT.BIN", &g_shopMenu, sizeof(g_shopMenu)},
     {"DAT/ST0AT.BIN", &g_shopPriceTexts, sizeof(g_shopPriceTexts)},
     {"DAT/ST1A01T.BIN", &g_shopExcludedItems, sizeof(g_shopExcludedItems)},
+    {"DAT/ST1A01T.BIN", &g_shopMenu, sizeof(g_shopMenu)},
     {"DAT/ST1A01T.BIN", &g_shopPriceTexts, sizeof(g_shopPriceTexts)},
     {"DAT/ST1AT.BIN", &g_shopExcludedItems, sizeof(g_shopExcludedItems)},
+    {"DAT/ST1AT.BIN", &g_shopMenu, sizeof(g_shopMenu)},
     {"DAT/ST1AT.BIN", &g_shopPriceTexts, sizeof(g_shopPriceTexts)},
     {"DAT/ST1B01T.BIN", &g_shopExcludedItems, sizeof(g_shopExcludedItems)},
+    {"DAT/ST1B01T.BIN", &g_shopMenu, sizeof(g_shopMenu)},
     {"DAT/ST1B01T.BIN", &g_shopPriceTexts, sizeof(g_shopPriceTexts)},
     {"DAT/ST1BT.BIN", &g_shopExcludedItems, sizeof(g_shopExcludedItems)},
+    {"DAT/ST1BT.BIN", &g_shopMenu, sizeof(g_shopMenu)},
     {"DAT/ST1BT.BIN", &g_shopPriceTexts, sizeof(g_shopPriceTexts)},
     {"DAT/ST2502T.BIN", &g_shopExcludedItems, sizeof(g_shopExcludedItems)},
+    {"DAT/ST2502T.BIN", &g_shopMenu, sizeof(g_shopMenu)},
     {"DAT/ST2502T.BIN", &g_shopPriceTexts, sizeof(g_shopPriceTexts)},
     {"DAT/ST25T.BIN", &g_shopExcludedItems, sizeof(g_shopExcludedItems)},
+    {"DAT/ST25T.BIN", &g_shopMenu, sizeof(g_shopMenu)},
     {"DAT/ST25T.BIN", &g_shopPriceTexts, sizeof(g_shopPriceTexts)},
     {"DAT/ST2901T.BIN", &g_shopExcludedItems, sizeof(g_shopExcludedItems)},
+    {"DAT/ST2901T.BIN", &g_shopMenu, sizeof(g_shopMenu)},
     {"DAT/ST2901T.BIN", &g_shopPriceTexts, sizeof(g_shopPriceTexts)},
     {"DAT/ST29T.BIN", &g_shopExcludedItems, sizeof(g_shopExcludedItems)},
+    {"DAT/ST29T.BIN", &g_shopMenu, sizeof(g_shopMenu)},
     {"DAT/ST29T.BIN", &g_shopPriceTexts, sizeof(g_shopPriceTexts)},
     {"DAT/ST3BT.BIN", &g_shopExcludedItems, sizeof(g_shopExcludedItems)},
+    {"DAT/ST3BT.BIN", &g_shopMenu, sizeof(g_shopMenu)},
     {"DAT/ST3BT.BIN", &g_shopPriceTexts, sizeof(g_shopPriceTexts)},
     {"DAT/ST3FT.BIN", &g_shopExcludedItems, sizeof(g_shopExcludedItems)},
+    {"DAT/ST3FT.BIN", &g_shopMenu, sizeof(g_shopMenu)},
     {"DAT/ST3FT.BIN", &g_shopPriceTexts, sizeof(g_shopPriceTexts)},
     {0},
 };

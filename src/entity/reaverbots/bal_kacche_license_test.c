@@ -1,4 +1,3 @@
-#include "frame_counter.h"
 #include "angles.h"
 #include "bal_kacche.h"
 #include "bal_kacche_callbacks.h"
@@ -9,10 +8,13 @@
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_model_parts.h"
 #include "entity_stats.h"
 #include "entity_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
@@ -34,6 +36,7 @@
 #include "scene_spawn_helpers.h"
 #include "sera.h"
 #include "shop_menu.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_spawn_record_views.h"
 #include "state_tables.h"
@@ -43,9 +46,6 @@
 #include "world_map_work_view.h"
 #include "wrapped_weapon_updates.h"
 #include "zimmerman_variant1_steps.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_model_parts.h"
 void BalKacche_SpawnMothSporeCloudGroup();
 
 

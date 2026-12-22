@@ -1,38 +1,47 @@
+#include "angles.h"
+#include "audio_functions.h"
+#include "boss_functions.h"
+#include "calinca_train_functions.h"
 #include "calinca_train_scenes.h"
+#include "calinca_train_side_switch.h"
+#include "character_functions.h"
 #include "drache_ships.h"
+#include "effect_functions.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_dispatch.h"
+#include "entity_helpers.h"
 #include "entity_stats.h"
 #include "event_scene.h"
 #include "event_scene_views.h"
 #include "fixed_point.h"
+#include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
+#include "game_macros.h"
+#include "glyde_drache_drops.h"
 #include "machine_functions.h"
+#include "machines_small.h"
 #include "models_misc.h"
 #include "player.h"
 #include "player_views.h"
+#include "random.h"
 #include "render_data.h"
 #include "save_summary.h"
 #include "scalar_types.h"
+#include "scene_actors.h"
+#include "scene_entity_functions.h"
+#include "servbot_mole.h"
+#include "sound_names.h"
 #include "stage_data.h"
+#include "stage_shared_values.h"
+#include "struct_copies.h"
+#include "teisel_train_scenes.h"
 #include "townsperson.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "calinca_train_functions.h"
-#include "struct_copies.h"
-#include "random.h"
-#include "calinca_train_side_switch.h"
-#include "stage_shared_values.h"
-#include "boss_functions.h"
-#include "entity_helpers.h"
-#include "game_macros.h"
-#include "scene_entity_functions.h"
-#include "teisel_train_scenes.h"
-#include "character_functions.h"
-#include "effect_functions.h"
-#include "entity_dispatch.h"
-#include "flag_names.h"
 
 void CalincaTrain_TrainScenes_RunAction(Model *self, void *track, EventScene *scene);
 
@@ -352,4 +361,199 @@ extern ModelFunc g_calincaTrainYosyonkeStates[];
 void UpdateCalincaTrain_YosyonkeCity(Model *self)
 {
     ENTITY_HANDLER(self, g_calincaTrainYosyonkeStates, state)(self);
+}
+
+/* 0x800F848C */
+void CalincaTrain_CalincaTundra_FallBackAndSwitchGap(Model *self)
+{
+    CalincaTrainData *data = CALINCA_TRAIN_DATA(self);
+    if (g_stageEntities.body->position.components.x.parts.units - self->position.components.x.parts.units <=
+        self->spawn.values.spawnValue2) {
+        if (self->velocity.z < -512) {
+            self->velocity.z += self->acceleration.z;
+        } else {
+            self->velocity.z = -512;
+        }
+    } else {
+        if (self->velocity.z > -640) {
+            self->velocity.z -= self->acceleration.z;
+        } else {
+            self->velocity.z = -640;
+            if (data->timer) {
+                data->timer--;
+            } else {
+                uint8_t *delays;
+                if (self->spawn.values.spawnValue2 == 1024) {
+                    self->spawn.values.spawnValue2 = -1024;
+                    ClearGameFlag(0x586);
+                    self->step = 8;
+                } else {
+                    self->spawn.values.spawnValue2 = 1024;
+                    SetGameFlag(0x586);
+                }
+                delays = (uint8_t *)g_calincaTrainSideSwitchTimes;
+                NEXT_RANDOM2();
+                /* Only the low byte of each delay is used. */
+                data->timer = delays[(g_randomSeed & 3) * 2];
+            }
+        }
+    }
+    MoveEntityLocal((struct EntityBody *)self, 0, 0, self->velocity.z);
+}
+
+int16_t g_calincaTrainSideSwitchTimes[4] = {
+    60,
+    30,
+    45,
+    75,
+};
+
+/* 0x800F85D4 */
+void CalincaTrain_CalincaTundra_SmokeAndRollToStop(Model *self)
+{
+    int trainZ;
+    Model *model;
+    Unit *unit;
+    uint32_t zSpread;
+    uint32_t random;
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[16];
+    if ((g_frameCounter & 1) != 0) {
+        unit = CreateCommonUnit();
+        if (unit != 0) {
+            unit->flags = 1;
+            unit->type = 0;
+            unit->subtype = 0;
+            unit->variant = 0;
+            unit->engineFlags |= ENGINE_KEEP_ON_AREA_CHANGE;
+            unit->position.x = (((NEXT_RANDOM2() & 0x1ff) - 256) * 384 >> 8) + self->position.components.x.parts.units;
+            unit->position.y = (-(NEXT_RANDOM2() & 0x1ff) * 384 >> 8) + self->position.components.y.parts.units;
+            unit->position.z = (((NEXT_RANDOM2() & 0x1ff) - 256) * 384 >> 8) + self->position.components.z.parts.units;
+            unit->spawn.settings.spawnSetting = (NEXT_RANDOM2() & 0x7f) + 64;
+        }
+    }
+    if ((g_frameCounter & 0x3f) == 0) {
+        model = CreateStageModel();
+        if (model != 0) {
+            model->flags = 1;
+            model->type = 3;
+            model->subtype = 0;
+            model->variant = 0x1a;
+            model->statsRow = 0;
+            random = NEXT_RANDOM2();
+            model->position.components.x.value =
+                (uint32_t)self->position.components.x.value + (((random & 0x7f) - 64) << 16);
+            random = NEXT_RANDOM2();
+            model->position.components.y.value =
+                (uint32_t)self->position.components.y.value - (((random & 0x1f) + 256) << 16);
+            random = NEXT_RANDOM2();
+            trainZ = self->position.components.z.value;
+            zSpread = (random & 0x7f) - 64;
+            model->spawn.settings.spawnSetting = 0;
+            model->spawn.settings.spawnSetting2 = 0;
+            model->spawn.values.spawnValue2 = 30;
+            model->position.components.z.value = (uint32_t)trainZ + (zSpread << 16);
+        }
+    }
+    if (self->velocity.z < 0) {
+        self->velocity.z += 4;
+    } else {
+        self->velocity.z = 0;
+    }
+    MoveEntityLocal((struct EntityBody *)self, 0, 0, self->velocity.z);
+}
+
+/* 0x800F7CC0 */
+void CalincaTrain_CalincaTundra_CruiseUntilSignalClears(Model *self)
+{
+    uint8_t choice;
+    signed char count;
+    CalincaTrainData *data = CALINCA_TRAIN_DATA(self);
+    if (ReadAreaSignal(data->signal, 0) == 0) {
+        if ((signed char)self->spawn.settings.spawnSetting2 == 3) {
+            self->step = 2;
+            self->spawn.settings.spawnSetting2++;
+            *(uint16_t *)&self->spawn.values.spawnValue2 = 2048;
+            choice = NEXT_RANDOM2();
+            if (choice < 51) {
+                choice = 0;
+            } else if (choice < 102) {
+                choice = 1;
+            } else if (choice < 153) {
+                choice = 2;
+            } else {
+                choice = choice < 204 ? 3 : 4;
+            }
+            data->timer = g_calincaTrainLapEndPauseTimes[choice];
+        } else {
+            self->step = 2;
+            count = ++self->spawn.settings.spawnSetting2;
+            self->spawn.values.spawnValue2 = 6400 - (count << 10);
+            if ((signed char)self->spawn.settings.spawnSetting2 == 1) {
+                PlayVoiceClip(0x803a);
+            }
+        }
+    }
+    if (self->velocity.z > -640) {
+        self->velocity.z -= self->acceleration.z;
+    } else {
+        self->velocity.z = -640;
+    }
+    MoveEntityLocal((struct EntityBody *)self, 0, 0, self->velocity.z);
+}
+
+/* 0x800F7B7C */
+void CalincaTrain_CalincaTundra_RunStep(Model *self)
+{
+    CalincaTrainData *data = CALINCA_TRAIN_DATA(self);
+    if (self->life < 0 && !IsGameFlagSet(FLAG_CALINCA_TRAIN_DESTROYED)) {
+        SetGameFlag(FLAG_CALINCA_TRAIN_DESTROYED);
+        SetGameFlag(FLAG_WALK_THROUGH_EXITS_OFF);
+        self->step = 10;
+        PlaySoundPanned(SOUND_CALINCA_TRAIN_DESTROYED, 0, 0);
+    }
+    if (!(data->flags & 1) && self->life < (int16_t)self->maxLife / 3) {
+        PlaySoundPanned(SOUND_CALINCA_TRAIN_LOW_LIFE, 0, 0);
+        data->flags |= 1;
+    }
+    g_calincaTrainCalincaTundraSteps[self->step](self);
+    QueueCollisionProbe(self, 1, -1, 0);
+}
+
+/* 0x800F8050 */
+void CalincaTrain_CalincaTundra_FallBack(Model *self)
+{
+    CalincaTrainData *data = CALINCA_TRAIN_DATA(self);
+    uint8_t choice;
+    uint8_t *stageEntity;
+
+    stageEntity = g_stageEntities.bytes;
+    ClearGameFlag(0x582);
+    if (((EntityBody *)stageEntity)->position.components.x.parts.units - self->position.components.x.parts.units <=
+        self->spawn.values.spawnValue2) {
+        if (self->velocity.z < -512) {
+            self->velocity.z += self->acceleration.z;
+        } else {
+            self->velocity.z = -512;
+        }
+    } else if (self->velocity.z > -640) {
+        self->velocity.z -= self->acceleration.z;
+    } else {
+        self->velocity.z = -640;
+        RaiseAreaSignal(data->signal, 1);
+        self->step = 5;
+        choice = NEXT_RANDOM2();
+        if (choice < 51) {
+            choice = 0;
+        } else if (choice < 102) {
+            choice = 1;
+        } else if (choice < 153) {
+            choice = 2;
+        } else {
+            choice = choice < 204 ? 3 : 4;
+        }
+        /* The byte timer keeps only the low byte of each stop time. */
+        data->timer = g_calincaTrainStopTimes[choice];
+    }
+    MoveEntityLocal((struct EntityBody *)self, 0, 0, self->velocity.z);
 }

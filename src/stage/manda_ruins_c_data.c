@@ -1,7 +1,7 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
 #include "area_door.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "callbacks.h"
 #include "collision_shape.h"
 #include "entity_spawn.h"
@@ -16,9 +16,9 @@
 #include "scalar_types.h"
 #include "scene_script.h"
 #include "spawn_group_triggers.h"
+#include "stage_data.h"
 #include "stage_palette_fades.h"
 #include "stage_spawner_data.h"
-#include "stage_data.h"
 #include "stage_tables.h"
 #include "state_tables.h"
 #include "treasure_chest_contents.h"
@@ -35,14 +35,12 @@ void UpdateTreasureChest_Tutorial(Actor *self);
 void UpdateMimic(Actor *self);
 void UpdateMimic_AbandonedMine(Actor *self);
 void UpdateTarble(Actor *self);
-void UpdatePuurian(Actor *self);
 void UpdateGalgalfummi(Actor *self);
 void UpdateGalgalfummi_Variant1(Actor *self);
 void UpdateGalgalfummi_Variant2(Actor *self);
 void UpdateFrongel_Variant1(Actor *self);
 void UpdateBalfura(Actor *self);
 void UpdateRisingSmoke(Model *self);
-void UpdateRaceHourglass(Model *self);
 void UpdateGroundShockwave(Model *self);
 void UpdateSpinningBladeTrap(Model *self);
 void UpdateRuinsElevator(Model *self);
@@ -50,16 +48,10 @@ void UpdateGalgalfummiTongue(Model *self);
 void UpdateOtomarn(Model *self);
 void UpdateRuinsItemPickup(Model *self);
 void UpdateFlyingRuinsItem(Model *self);
-void MandaRuinsC_UpdateBazookaRocket(SceneObject *self);
-void MandaRuinsC_UpdateBazookaRocket2(SceneObject *self);
 void UpdateGasCloud(SceneObject *self);
-void UpdateMatrixBatteryShell(SceneObject *self);
 void UpdateGalgalfummiBubble(SceneObject *self);
 void UpdateGolbeshStatusSpray(SceneObject *self);
 void UpdateBlastRing(Unit *self);
-void UpdateAnimatedSpriteUnit(Unit *state);
-void UpdateAnimatedSpriteUnit_Stage00(Unit *state);
-void UpdateAnimatedSpriteUnit_KitoVillage(Unit *state);
 void UpdateAttachedFlame(Unit *self);
 void UpdateSightCheck(SmallEntity *self);
 void UpdateMandaRuinsCSpawner(SmallEntity *self);
@@ -232,9 +224,6 @@ EventSceneStepFunc g_mandaRuinsCEventScenes[] = {
     0, 0, 0, 0, 0, 0, RunDoorScene6, 0, 0, 0, 0, 0, 0, 0, RunEventScene14,
 };
 
-void UpdateBola_MandaRuinsC_Variant1(Actor *self);
-void UpdateGalgalfummi_Variant1(Actor *self);
-void UpdateGalgalfummi_Variant2(Actor *self);
 void MandaRuinsCSpawner_Init(SmallEntity *self);
 void MandaRuinsCSpawner_RunVariant(SmallEntity *self);
 void MandaRuinsCSpawner_SpawnJakkosOnFlags(SmallEntity *self);
@@ -244,8 +233,6 @@ SmallEntityFunc g_mandaRuinsCSpawnerStates[] = {
     MandaRuinsCSpawner_Init,
     MandaRuinsCSpawner_RunVariant,
 };
-
-void MandaRuinsCSpawner_SpawnJakkosOnFlags(SmallEntity *self);
 
 /* 0x80106EF0 */
 SmallEntityFunc g_mandaRuinsCSpawnerVariants[] = {

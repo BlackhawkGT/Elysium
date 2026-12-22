@@ -5,42 +5,57 @@
 #include "drill_arm_spin_work.h"
 #include "drill_bon.h"
 #include "effects_small.h"
-#include "koni_states.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_stats.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
+#include "galgalfummi_pose_work.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
+#include "hit_record.h"
 #include "koni.h"
+#include "koni_states.h"
+#include "life_and_energy.h"
 #include "long_vector_views.h"
 #include "mammoo.h"
 #include "menu_data.h"
 #include "minimap_runtime_state.h"
 #include "player.h"
 #include "player_position_words.h"
+#include "player_record.h"
 #include "player_struct.h"
 #include "player_views.h"
 #include "random.h"
 #include "reaverbot_functions.h"
+#include "roll.h"
 #include "save_state_views.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_objects.h"
 #include "scene_spawn_helpers.h"
 #include "sera.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "state_tables.h"
 #include "struct_copies.h"
+#include "units.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
 #include "wrapped_weapon_updates.h"
 #include "zimmerman_glyde_gun.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
+
+/* 0x800FB180, 0x800FB1A8, 0x800FB398, 0x800FB3BC, 0x80100A70 */
+int16_t g_koniHopMoveByFrame[16] = {
+    -320, -250, -170, -110, -30, 30, 110, 170, 250, 320, -250, -150, -60, 60, 150, 250,
+};
+
+extern ActorFunc g_koniLiftedPhases[];
 
 /* 0x800F1C14 */
 void Koni_Explode(Actor *self)
@@ -452,11 +467,6 @@ void Koni_PounceOnTarget(Actor *self)
     }
 }
 
-/* 0x800FB180, 0x800FB1A8, 0x800FB398, 0x800FB3BC, 0x80100A70 */
-int16_t g_koniHopMoveByFrame[16] = {
-    -320, -250, -170, -110, -30, 30, 110, 170, 250, 320, -250, -150, -60, 60, 150, 250,
-};
-
 /* 0x800F2B34 */
 uint32_t Koni_MoveWithCollision(Actor *self)
 {
@@ -525,9 +535,6 @@ void Koni_WanderNearHome(Actor *self)
         ReflectAnglesOnCollision(&self->rotation, result);
     }
 }
-
-#include "entity_stats.h"
-#include "units.h"
 
 /* 0x800F1380 */
 void Koni_Init(Actor *self)
@@ -818,10 +825,154 @@ void Koni_ReactToDrillBonAndHoverGustaff(Actor *self)
     }
 }
 
-extern ActorFunc g_koniLiftedPhases[];
-
 /* 0x800F1A44 */
 void Koni_RunLiftedPhase(Actor *self)
 {
     g_koniLiftedPhases[self->phase](self);
+}
+
+/* 0x800F1500 */
+void Koni_RunStep(Actor *self)
+{
+    KoniData *data;
+    EntityStats *stats;
+    uint8_t status;
+    int lifeBefore;
+    ShortVector sphereCenter;
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[8];
+    data = KONI_DATA(self);
+    stats = &g_entityStats[self->type][self->subtype];
+    data->wallHits = 0;
+    if (self->animation == 1 && (self->animationFrame == 4 || self->animationFrame == 9)) {
+        PlaySoundAt(SOUND_KONI_STEP, &self->position.coordinates);
+    }
+    if ((g_frameCounter & 3) == 0 && data->damageTaken != 0) {
+        --data->damageTaken;
+    }
+    /* The second test reads wallHits and status as one word. */
+    if ((data->hit.flags & HIT_FROM_PLAYER) && !(self->spawn.settings.spawnSetting4 & 0xc) &&
+        !(data->status & KONI_DEFEATED)) {
+        self->tint = ENTITY_TINT_FLASH;
+        lifeBefore = self->life;
+        if (AddEntityLife(self, -(data->hit.flags & HIT_DAMAGE)) != 0) {
+            self->step = 2;
+            self->phase = 0;
+            data->status |= KONI_DEFEATED;
+            CountEnemyDefeat();
+        } else {
+            data->damageTaken += lifeBefore - self->life;
+            if (self->step != 7 && data->damageTaken > stats->hitRadiusData.damageLimit) {
+                self->step = 7;
+                self->phase = 0;
+                data->damageTaken = 0;
+            }
+        }
+        PlaySoundAt(SOUND_ENEMY_HIT, &self->position.coordinates);
+    } else if ((*(uint32_t *)&data->wallHits & ((KONI_LIFTED | KONI_DEFEATED) << 8)) == 0) {
+        if (self->spawn.spawnSettings & 0x0c000000) {
+            data->status |= KONI_LIFTED;
+            self->rotation.roll = 0;
+            self->step = 11;
+            self->phase = 0;
+            self->spawn.settings.spawnSetting4 |= 1;
+        } else if (TryPlayerLiftEntity(self, 0) != 0) {
+            data->status |= KONI_LIFTED;
+            self->step = 1;
+            self->rotation.roll = 0;
+            self->phase = 0;
+            self->animation = 6;
+            self->spawn.settings.spawnSetting4 |= 1;
+        }
+    }
+    g_koniSteps[self->step](self);
+    if (self->variant == 2 && !(data->status & KONI_DEFEATED) && !(self->spawn.settings.spawnSetting4 & 0xc) &&
+        !(data->status & KONI_THROWN) && self->position.components.y.parts.units >= 48) {
+        self->step = 2;
+        self->phase = 0;
+        data->status |= KONI_DEFEATED;
+    }
+    data->hit.x = self->previousPosition.x.parts.units;
+    data->hit.z = self->previousPosition.z.parts.units;
+    status = data->status;
+    data->hit.flags = 0;
+    if (status & KONI_DEFEATED) {
+        sphereCenter.x = self->position.components.x.parts.units;
+        sphereCenter.y = self->position.components.y.parts.units - 88;
+        sphereCenter.z = self->position.components.z.parts.units;
+        if (self->spawn.settings.spawnSetting4 & 0x20) {
+            AddHitSphere(&sphereCenter.x, &data->hit, self->index << 24 | (HIT_NO_LOCK_ON | (HIT_CLASS_OBJECT | 0x19)),
+                         stats->stunDamage | (HIT_FROM_PLAYER | HIT_KNOCKDOWN));
+        } else {
+            AddHitSphere(&sphereCenter.x, &data->hit, self->index << 24 | (HIT_NO_LOCK_ON | 0x200019),
+                         stats->stunDamage | (HIT_FROM_PLAYER | HIT_KNOCKDOWN));
+        }
+        return;
+    }
+    if (!(status & KONI_LIFTED)) {
+        if (status & KONI_POUNCING) {
+            sphereCenter.x = self->position.components.x.parts.units;
+            sphereCenter.y = self->position.components.y.parts.units;
+        } else {
+            sphereCenter.x = self->position.components.x.parts.units;
+            sphereCenter.y = self->position.components.y.parts.units - 88;
+        }
+        sphereCenter.z = self->position.components.z.parts.units;
+        if (self->variant < 2) {
+            AddHitSphere(&sphereCenter.x, &data->hit,
+                         (uint32_t)self->index << 24 | HIT_CLASS_ENEMY | ((uint32_t)stats->hitStrength << 9) | 0x19,
+                         stats->contactDamage | HIT_BODY);
+            return;
+        }
+        status = data->status;
+        if (status & KONI_POUNCING) {
+            AddHitSphere(&sphereCenter.x, &data->hit,
+                         (uint32_t)self->index << 24 | HIT_CLASS_OBJECT | ((uint32_t)stats->hitStrength << 9) | 0x19,
+                         stats->contactDamage | (HIT_BODY | HIT_FROM_PLAYER | HIT_KNOCKDOWN));
+            return;
+        }
+        if (status & KONI_THROWN) {
+            if (self->spawn.settings.spawnSetting4 & 0x20) {
+                AddHitSphere(&sphereCenter.x, &data->hit,
+                             (uint32_t)self->index << 24 | HIT_CLASS_OBJECT | ((uint32_t)stats->hitStrength << 9) |
+                                 0x19,
+                             stats->contactDamage | (HIT_BODY | HIT_FROM_PLAYER | HIT_KNOCKDOWN));
+            } else {
+                AddHitSphere(&sphereCenter.x, &data->hit,
+                             (uint32_t)self->index << 24 | 0x200000 | ((uint32_t)stats->hitStrength << 9) | 0x19,
+                             stats->contactDamage | (HIT_BODY | HIT_FROM_PLAYER | HIT_KNOCKDOWN));
+            }
+            return;
+        }
+        AddHitSphere(&sphereCenter.x, &data->hit,
+                     (uint32_t)self->index << 24 | HIT_CLASS_ENEMY | ((uint32_t)stats->hitStrength << 9) | 0x19,
+                     stats->contactDamage | HIT_BODY);
+    }
+}
+
+/* 0x800F124C */
+void UpdateKoni(Actor *self)
+{
+    KoniData *data = KONI_DATA(self);
+    self->previousAnimation = self->animation;
+    self->previousPosition = self->position.coordinates;
+    SAVE_PREVIOUS_FACING(self);
+    self->wasAirborne = self->airborne;
+    self->wasOnEntity = self->onEntity;
+    self->tint = ENTITY_TINT_NORMAL;
+    g_koniStates[self->state](self);
+    if (self->animation == self->previousAnimation) {
+        AdvancePrimaryAnimationFrame(self);
+    } else {
+        SetPrimaryAnimationFrame(self, (uint32_t)self->animation, 0);
+    }
+    if (self->animation == 9) {
+        g_poseParts[0].heading += data->spin;
+    } else {
+        data->spin = 0;
+    }
+    UpdateAnimationRootTransform(self);
+    if ((self->flags & ENTITY_VISIBLE) != 0) {
+        AddShadow((struct EntityBody *)self, 96, 192, 0);
+    }
 }

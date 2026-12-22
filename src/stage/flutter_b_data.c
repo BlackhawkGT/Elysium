@@ -1,20 +1,20 @@
-#include "background_layer_data.h"
+#include "area_camera.h"
 #include "area_door.h"
+#include "background_layer_data.h"
 #include "callbacks.h"
 #include "entity_pool_updates.h"
 #include "entity_spawn.h"
 #include "flutter_stages.h"
 #include "game_globals.h"
-#include "player.h"
-#include "scene_event_steps.h"
-#include "stage_tables.h"
-#include "state_tables.h"
-#include "area_camera.h"
 #include "map_render_settings.h"
 #include "menu_data.h"
 #include "message_ids.h"
+#include "player.h"
 #include "scalar_types.h"
+#include "scene_event_steps.h"
 #include "stage_data.h"
+#include "stage_tables.h"
+#include "state_tables.h"
 
 void UpdateRoll_FlutterRooms(Actor *self);
 void UpdateFlutterBedroomProps(Model *self);
@@ -287,12 +287,3 @@ uint16_t g_flutterBQuadrantDirectionsPadding2 = 0;
 extern uint8_t g_quadrantDirectionsPadding;
 uint16_t g_flutterBQuadrantDirectionsPadding2 = 0x9222;
 #endif
-
-/* 0x800EB8E8 */
-DiaryMenuStateWord g_diaryMenu = { { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, { 0, 0 }, 0, { 0, 0 } } };
-
-/* The tables a load of their file puts back */
-const FileTable g_fileTables_stage_flutter_b_data[] = {
-    {"DAT/ST05T.BIN", &g_diaryMenu, sizeof(g_diaryMenu)},
-    {0},
-};

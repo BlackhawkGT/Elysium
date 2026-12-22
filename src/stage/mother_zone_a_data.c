@@ -1,25 +1,25 @@
-#include "background_layer_data.h"
+#include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
+#include "callbacks.h"
 #include "entity.h"
+#include "entity_spawn.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
+#include "main_disc.h"
+#include "map_render_settings.h"
+#include "message_ids.h"
 #include "message_trigger_controllers.h"
+#include "player.h"
+#include "scalar_types.h"
+#include "scene_script.h"
+#include "stage_palette_fades.h"
 #include "stage_tables.h"
 #include "state_tables.h"
-#include "scalar_types.h"
-#include "stage_palette_fades.h"
-
-#include "player.h"
 #include "treasure_chest_contents.h"
-#include "area_camera.h"
-#include "entity_spawn.h"
-#include "map_render_settings.h"
-#include "scene_script.h"
-#include "main_disc.h"
-#include "callbacks.h"
-#include "message_ids.h"
+
 void UpdateAttachedGlow(Unit *state);
 void UpdateMessageTrigger(SmallEntity *trigger);
 void UpdateGalgalfummiArenaController(SmallEntity *self);
@@ -35,10 +35,6 @@ void UpdateExplosionBlast_MotherZoneA(SceneObject *self);
 void UpdateGasCloud(SceneObject *self);
 void UpdateGalgalfummiBubble(SceneObject *self);
 void UpdateBlastRing(Unit *self);
-void UpdateAnimatedSpriteUnit(Unit *state);
-void UpdateAnimatedSpriteUnit_Stage00(Unit *state);
-void UpdateAnimatedSpriteUnit_KitoVillage(Unit *state);
-void UpdateCalbaniaPlainsASpawner(SmallEntity *self);
 void UpdateLockedDoorPaletteFades(SmallEntity *self);
 void RunDoorScene6(EventScene *scene);
 void RunEventScene14(EventScene *scene);
@@ -139,14 +135,6 @@ StageAreaUpdate g_motherZoneAAreaUpdates[] = {
     MotherZoneA_CheckEventSceneRequest2,
     MotherZoneA_CheckEventSceneRequest3,
 };
-
-extern ActorFunc g_motherZoneATreasureChestSubtypes[];
-extern ActorFunc g_motherZoneAGalgalfummiSubtypes[];
-extern ActorFunc g_motherZoneABalfuraSubtypes[];
-extern ModelFunc g_motherZoneASpinningPlatformVariant1Subtypes[];
-extern ModelFunc g_motherZoneARuinsElevatorSubtypes[];
-extern ModelFunc g_motherZoneAGalgalfummiTongueSubtypes[];
-extern ModelFunc g_motherZoneAOtomarnSubtypes[];
 
 /* 0x800F34E4 */
 /* Unused actor type 0 has one null subtype. */
@@ -495,7 +483,7 @@ AreaDoor g_motherZoneAArea4Doors[3] = {
 AreaDoor *g_motherZoneAAreaDoors[5] = { g_motherZoneAArea0Doors, g_motherZoneAArea1Doors, g_motherZoneAArea2Doors,
                                         g_motherZoneAArea3Doors, g_motherZoneAArea4Doors };
 
-extern const TreasureChestContents g_treasureChestContents0[];
+extern TreasureChestContents g_treasureChestContents0[];
 
 /* 0x800F4320 */
 extern const TreasureChestContents *g_treasureChestContents[1];
@@ -678,7 +666,7 @@ EntitySpawn g_motherZoneAArea2Entities[5] = {
 };
 
 /* 0x800F40C0 */
-extern const TreasureChestContents g_treasureChestContents0[76];
+extern TreasureChestContents g_treasureChestContents0[76];
 
 /* 0x800F47C4 */
 extern signed char g_areaTransitionSceneDirections[8];

@@ -1,8 +1,10 @@
 #include "callbacks_entity.h"
 #include "common_entity_dispatchers.h"
 #include "effect_functions.h"
+#include "effect_sprite.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_dispatch.h"
 #include "entity_views.h"
 #include "event_scene.h"
 #include "fixed_point.h"
@@ -10,17 +12,15 @@
 #include "game_globals.h"
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
+#include "model_part_transform_views.h"
 #include "models_misc.h"
 #include "packet_tags.h"
 #include "player.h"
 #include "player_record.h"
 #include "random.h"
+#include "rising_smoke_work_views.h"
 #include "scalar_types.h"
 #include "state_tables.h"
-#include "entity_dispatch.h"
-#include "effect_sprite.h"
-#include "rising_smoke_work_views.h"
-#include "model_part_transform_views.h"
 
 /* 0x800EF758 */
 uint8_t g_risingSmokeSettings[38][4] = {
@@ -216,12 +216,4 @@ void RisingSmoke_UpdateTrailPoints(Model *self)
             self->step = 2;
         }
     }
-}
-
-extern ModelFunc g_ninoRuinsCKeyPickupStates[];
-
-/* 0x800F252C */
-void UpdateNinoRuinsCKeyPickup(Model *self)
-{
-    ENTITY_HANDLER(self, g_ninoRuinsCKeyPickupStates, state)(self);
 }

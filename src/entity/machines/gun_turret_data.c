@@ -1,8 +1,8 @@
 #include "bola_calls.h"
-#include "state_tables.h"
 #include "game_functions.h"
 #include "gun_turret_points.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void GunTurret_Init(Actor *self);
 void GunTurret_RunVariant(Actor *self);

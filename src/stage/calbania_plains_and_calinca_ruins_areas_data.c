@@ -27,15 +27,3 @@ uint32_t g_calbaniaPlainsAEarlyAutoNavAreas[10] = {
 uint32_t g_calbaniaPlainsALateAutoNavAreas[10] = {
     0x1000104, 0x101004F, 0x3020020, 0x1051030, 0x306101F, 0x1091120, 0x20A1021, 0x30C1022, 0x10F1023, 0x7D0FFFF,
 };
-
-/* 0x800FE190 */
-signed char g_calincaRuinsAAreaCountingGroups[10][4] = {
-    { -1, -1, -1, -1 }, { 0, -1, -1, -1 }, { 5, 5, 5, 5 },   { -1, -1, -1, -1 }, { -1, -1, -1, -1 },
-    { 6, 6, 6, 6 },     { 4, 1, 1, -1 },   { -1, 3, 3, -1 }, { -1, -1, -1, -1 }, { -1, -1, -1, -1 },
-};
-
-/* 0x801032D4 */
-signed char g_calincaRuinsBAreaCountingGroups[12][2] = {
-    { -1, -1 }, { 2, 2 },   { 3, 3 }, { -1, -1 }, { 1, -1 },  { -1, -1 },
-    { 4, 4 },   { 11, 11 }, { 5, 5 }, { -1, -1 }, { -1, -1 }, { -1, -1 },
-};

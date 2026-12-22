@@ -1,6 +1,7 @@
+#include "collision_shape.h"
+#include "game_globals.h"
 #include "juunid_dispatch.h"
 #include "state_tables.h"
-#include "game_globals.h"
 
 void Juunid_Init(Model *self);
 void Juunid_RunMoveSteps(Model *self);
@@ -30,3 +31,6 @@ ModelFunc g_juunidMoveSteps[] = {
 int16_t g_unusedJuunidThrowData[16] = {
     40, -90, 0, 0, -60, -64, 60, 0, 90, -100, 0, 0, -100, -20, 60, 0,
 };
+
+/* 0x800FB84C in DAT/ST36T.BIN */
+CollisionShape g_juunidCollisionShape = { -64, 64, -64, 64, -64, 64 };

@@ -1,6 +1,3 @@
-#include "player_struct.h"
-#include "main_state_words.h"
-#include "message_ids.h"
 #include "angles.h"
 #include "area_transition.h"
 #include "audio_functions.h"
@@ -21,21 +18,29 @@
 #include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
+#include "game_bin_gameplay.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
 #include "gameplay_state.h"
 #include "gpu_primitives.h"
 #include "item_ids.h"
 #include "items.h"
 #include "main_disc.h"
 #include "main_functions.h"
+#include "main_state_words.h"
 #include "main_video.h"
+#include "main_video_task.h"
 #include "map_piece.h"
 #include "menu_functions.h"
 #include "menus.h"
 #include "message_data.h"
 #include "message_functions.h"
+#include "message_ids.h"
+#include "mine_saul_scene_entries.h"
 #include "minimap_runtime_state.h"
 #include "model_animation.h"
 #include "packet_tags.h"
@@ -43,6 +48,7 @@
 #include "player_data.h"
 #include "player_functions.h"
 #include "player_position_words.h"
+#include "player_struct.h"
 #include "player_turn.h"
 #include "player_views.h"
 #include "player_weapon_aim_views.h"
@@ -67,12 +73,6 @@
 #include "world_map.h"
 #include "world_map_views.h"
 #include "world_units.h"
-#include "mine_saul_scene_entries.h"
-#include "game_bin_functions.h"
-#include "game_bin_gameplay.h"
-#include "game_player_animation.h"
-#include "game_player_status.h"
-#include "main_video_task.h"
 
 /* 0x800FF050 */
 void AbandonedMineEvent54_WalkInAndStop(EventScene *scene)
@@ -268,6 +268,40 @@ void AbandonedMineEvent54_StartAndPlacePlayer(EventScene *scene)
                 player->rotation.heading = ANGLE_90;
                 g_controller0.held = 0;
                 EVENT_START_STEP(scene, 1);
+            }
+    }
+}
+
+/* 0x800FF0F8 */
+void AbandonedMineEvent54_TurnPlayerAndHead(EventScene *scene)
+{
+    EntityBody *player = (EntityBody *)&g_player;
+    int turning;
+    switch (scene->phase) {
+        case 0:
+            scene->phase++;
+        case 1:
+            if (scene->cueTime == 10) {
+                RequestPlayerAnimation(3, 0, PLAYER_ANIMATION_RESTART);
+                scene->actorTimeData.data.abandonedMine.bodyHeading = ANGLE_135;
+                scene->actorTimeData.data.abandonedMine.lookHeading = ANGLE_135;
+                scene->actorTimeData.data.abandonedMine.speed = 96;
+                scene->phase++;
+                return;
+            }
+            break;
+        case 2:
+            if (scene->cueTime == 13) {
+                scene->phase++;
+                return;
+            }
+            break;
+        case 3:
+            turning = TurnEntityToward(player, scene->actorTimeData.data.abandonedMine.bodyHeading, 96);
+            if (turning == 0) {
+                RequestPlayerAnimation(PLAYER_ANIMATION_STAND, 0, PLAYER_ANIMATION_RESTART);
+                scene->phase = 0;
+                AdvanceEventSceneCue(1);
             }
     }
 }

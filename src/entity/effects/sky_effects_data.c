@@ -1,8 +1,8 @@
-#include "sky_effects.h"
-#include "state_tables.h"
-#include "scalar_types.h"
 #include "entity_spawn.h"
 #include "player.h"
+#include "scalar_types.h"
+#include "sky_effects.h"
+#include "state_tables.h"
 
 void SunLensFlare_Init(SmallEntity *self);
 void SunLensFlare_Draw(SmallEntity *self);
@@ -51,6 +51,58 @@ SixColors g_rainbowBrightColors[7] = {
     { { 0xF, 0x7F, 0x7F7F, 0x7F7F00, 0x7F007F, 0xF000F } },
     { { 0x1F, 0x8F, 0x8F8F, 0x8F8F00, 0x8F008F, 0x1F001F } },
     { { 0x1F, 0x9F, 0xAFAF, 0xAFAF00, 0x9F009F, 0x1F001F } },
+};
+
+void IcefieldAurora_Init(Unit *self);
+void IcefieldAurora_Draw(Unit *self);
+
+/* 0x800F2EE0 in DAT/ST11T.BIN */
+UnitFunc g_icefieldAuroraStates[2] = {
+    IcefieldAurora_Init,
+    IcefieldAurora_Draw,
+};
+
+void Rainbow_Init(SmallEntity *self);
+void Rainbow_Draw(SmallEntity *self);
+
+/* 0x800EF80C */
+SmallEntityFunc g_rainbowStates[] = {
+    Rainbow_Init,
+    Rainbow_Draw,
+};
+
+/* 0x800EB854 in DAT/ST5BT.BIN */
+LensFlareSprite g_sunLensFlareVariant0Sprites[4] = {
+    /* 0 */ { 0, 2, 0x8, 0, 0x22E0E0E0 },
+    /* 1 */ { 0, 2, 0x30, 0x404040, 0x22C0C0C0 },
+    /* 2 */ { 0, 2, 0x300060, 0, 0x22404040 },
+    /* 3 */ { 32767, 0, 0, 0, 0 },
+};
+
+/* 0x800EB894 in DAT/ST5BT.BIN */
+LensFlareSprite g_sunLensFlareVariant1Sprites[15] = {
+    /* 0 */ { 176, 3, 0xC, 0, 0x22202020 },
+    /* 1 */ { 256, 3, 0x8, 0, 0x22404040 },
+    /* 2 */ { 304, 3, 0xC, 0, 0x22505050 },
+    /* 3 */ { 368, 3, 0x60000, 0x101010, 0x22202020 },
+    /* 4 */ { 384, 3, 0xA, 0, 0x22606060 },
+    /* 5 */ { 432, 2, 0x10, 0, 0x22303030 },
+    /* 6 */ { 544, 3, 0x8, 0, 0x22606060 },
+    /* 7 */ { 608, 3, 0xC0000, 0x101010, 0x22202020 },
+    /* 8 */ { 736, 3, 0xA, 0, 0x22505050 },
+    /* 9 */ { 928, 1, 0x200021, 0, 0x22181818 },
+    /* 10 */ { 928, 1, 0x200014, 0, 0x22282828 },
+    /* 11 */ { 928, 1, 0xA, 0, 0x22181818 },
+    /* 12 */ { 992, 2, 0x12, 0, 0x22808080 },
+    /* 13 */ { 1136, 3, 0x9, 0, 0x22808080 },
+    /* 14 */ { 32767, 0, 0, 0, 0 },
+};
+
+/* 0x800EB984 in DAT/ST5BT.BIN */
+/* 0x8010532C in DAT/ST15T.BIN */
+LensFlareSprite *g_sunLensFlareVariants[2] = {
+    g_sunLensFlareVariant0Sprites,
+    g_sunLensFlareVariant1Sprites,
 };
 
 /* The tables a load of their file puts back */

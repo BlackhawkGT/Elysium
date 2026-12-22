@@ -1,9 +1,10 @@
 #include "angles.h"
+#include "dialogue_event.h"
 #include "effect_sprite.h"
 #include "entity.h"
 #include "entity_allocation_views.h"
-#include "entity_views.h"
 #include "entity_spawn.h"
+#include "entity_views.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
@@ -14,9 +15,11 @@
 #include "items.h"
 #include "player.h"
 #include "scalar_types.h"
+#include "sound_names.h"
 #include "stage_event_state.h"
 #include "state_tables.h"
 #include "townsperson.h"
+#include "townsperson_collision.h"
 #include "townsperson_functions.h"
 #include "townsperson_yosyonke_a_update.h"
 #include "units.h"
@@ -63,13 +66,37 @@ void Townsperson_YosyonkeAVariant2_Init(Actor *self)
     self->position.coordinates.y.parts.units = (short)GetEntityFloorHeight((EntityBody *)self);
 }
 
-/* 0x800EC6D0 */
-void Townsperson_StandIdleOnce(Actor *actor)
+/* 0x800EC578 */
+void Townsperson_YosyonkeAVariant2_RunStepsAndTalk(Actor *self)
 {
-    TownspersonYosyonkeAData *data = TOWNSPERSON_YOSYONKE_A_DATA(actor);
-    if (!actor->phase) {
-        data->behavior = 0;
-        actor->animation = 0;
-        ENTITY_START_PHASE(actor, 1);
+    uint32_t fell;
+    TownspersonYosyonkeAData *data = TOWNSPERSON_YOSYONKE_A_DATA(self);
+    const EntityPosition *soundPosition;
+    Townsperson_YosyonkeA_SetWallAndFloorHitFlags(self);
+    self->previousAnimation = self->animation;
+    soundPosition = &self->position.coordinates;
+    self->previousPosition = self->position.coordinates;
+    SAVE_PREVIOUS_FACING(self);
+    self->tint = ENTITY_TINT_NORMAL;
+    self->wasAirborne = self->airborne;
+    self->wasOnEntity = self->onEntity;
+    g_townspersonYosyonkeAVariant2Steps[self->step](self);
+    if (((signed char)self->animationEvents & 0x80) != 0) {
+        PlaySoundAt(SOUND_HOROKKO_STEP, soundPosition);
+    }
+    fell = Townsperson_YosyonkeA_MoveWithCollision(self);
+    if (fell != 0) {
+        self->airborne = 1;
+        if ((data->behavior & 8) == 0) {
+            self->step = 2;
+            ENTITY_RESET_PHASE(self);
+        }
+    }
+    if ((data->behavior & 4) == 0) {
+        if ((IsPlayerExaminingEntity(self) != 0) && (g_dialogueEvent.active == 0)) {
+            BeginDialogueWithEntity((EntityBody *)self, 0, 0, (signed char)self->spawn.settings.spawnSetting4);
+            self->step = 1;
+            ENTITY_RESET_PHASE(self);
+        }
     }
 }

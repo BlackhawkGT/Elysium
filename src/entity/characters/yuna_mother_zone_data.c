@@ -1,17 +1,17 @@
-#include "scene_actors.h"
 #include "callback_adapters.h"
+#include "collision_shape.h"
 #include "entity.h"
 #include "entity_helpers.h"
 #include "event_scene.h"
 #include "game_functions.h"
 #include "game_globals.h"
+#include "scalar_types.h"
+#include "scene_actors.h"
 #include "state_tables.h"
 #include "yuna_after_forbidden_island_scene.h"
 #include "yuna_mother_zone.h"
 #include "yuna_opening.h"
 #include "yuna_sulphur_scene.h"
-#include "collision_shape.h"
-#include "scalar_types.h"
 
 void Yuna_AfterGeetzBattle_Variant0(Actor *self, EventScene *scene);
 void Yuna_AfterForbiddenIsland_Variant0_TalkOnCue0(Actor *self);
@@ -80,8 +80,6 @@ Handler g_yunaSulphurBottomStates[] = {
     RemoveActorState,
 };
 
-extern ActorFunc g_yunaAfterForbiddenIslandVariant0SceneSteps[];
-
 /* 0x800F3FD4 */
 ActorFunc *g_yunaAfterForbiddenIslandSceneSteps[] = {
     g_yunaAfterForbiddenIslandVariant0SceneSteps,
@@ -113,6 +111,19 @@ CollisionShape g_yunaMotherZoneCollisionShape = { -32, 32, -160, 0, -32, 32 };
 
 /* 0x801033C4 */
 CollisionShape g_yunaFrontOfBaseCollisionShape = { -32, 32, -160, 0, -32, 32 };
+
+void Yuna_SulphurBottomScene_PlayCue6Motion(Actor *self, EventScene *scene);
+void Yuna_SulphurBottomScene_HoldPoseUntilCue2(Actor *self, EventScene *scene);
+void Yuna_SulphurBottomScene_HoldPose(Actor *self, struct EventScene *context);
+void Yuna_SulphurBottomScene_ChangeFaceAtTime21(Actor *self, EventScene *scene);
+void Yuna_SulphurBottomScene_PlayCuedMotion(Actor *self, EventScene *scene);
+
+/* 0x800F550C */
+ActorSceneFunc g_yunaSulphurBottomSceneVariants[] = {
+    Yuna_SulphurBottomScene_PlayCue6Motion, Yuna_SulphurBottomScene_HoldPoseUntilCue2,
+    Yuna_SulphurBottomScene_HoldPose,       Yuna_SulphurBottomScene_ChangeFaceAtTime21,
+    Yuna_SulphurBottomScene_PlayCuedMotion,
+};
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_characters_yuna_mother_zone_data[] = {

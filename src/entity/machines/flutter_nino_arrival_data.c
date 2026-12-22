@@ -1,6 +1,6 @@
-#include "state_tables.h"
 #include "flutter_scene_effects.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void Flutter_OpeningPart2_Variant0(Actor *self);
 void Flutter_OpeningPart2_Variant1(Actor *self, EventScene *scene);

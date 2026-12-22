@@ -1,48 +1,53 @@
-#include "galgalfummi_pose_work.h"
-#include "galgalfummi_tongue.h"
-#include "galgalfummi_step_calls.h"
-#include "boss_master_tables.h"
-#include "struct_copies.h"
 #include "angles.h"
 #include "boss_functions.h"
+#include "boss_master_tables.h"
 #include "callbacks_entity.h"
 #include "common_unit_work.h"
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
+#include "entity_helpers.h"
+#include "entity_stats.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "galgalfummi.h"
+#include "galgalfummi_pose_work.h"
+#include "galgalfummi_scene_calls.h"
+#include "galgalfummi_step_calls.h"
+#include "galgalfummi_tongue.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
+#include "hit_record.h"
 #include "menu_data.h"
+#include "model_part_transform_views.h"
 #include "model_state_views.h"
 #include "player_position_words.h"
 #include "player_struct.h"
 #include "player_views.h"
 #include "random.h"
+#include "reaverbot_functions.h"
 #include "render_data.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "sera.h"
 #include "servbot_mole.h"
 #include "shop_menu.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "entity_stats.h"
-#include "hit_record.h"
-#include "model_part_transform_views.h"
-#include "reaverbot_functions.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
+
+extern ActorFunc g_galgalfummiVariant1States[];
+
+extern ActorFunc g_galgalfummiVariant2States[];
 
 /* 0x800F4720 */
 void Galgalfummi_SpawnFloorExplosion(Actor *self)
@@ -1222,7 +1227,340 @@ void Galgalfummi_Fight(Actor *self)
     }
 }
 
-extern ActorFunc g_galgalfummiVariant1States[];
+/* 0x800F4ED8 */
+void SpawnDustPuffAtRotatedOffset(Actor *self, uint8_t variant, int heading, short *relativePoint)
+{
+    Unit *unit;
+    LongVector rotated;
+    EntityRotation rotation;
+    unit = CreateCommonUnit();
+    if (unit != 0) {
+        rotation.pitch = 0;
+        rotation.heading = (short)heading;
+        rotation.roll = 0;
+        rotated = RotateVectorYXZ(&rotation, (int)relativePoint[0] << 4, (int)relativePoint[1] << 4,
+                                  (int)relativePoint[2] << 4);
+        unit->flags = 3;
+        unit->type = 3;
+        unit->variant = variant;
+        unit->spawnFlags |= 2;
+        unit->spawn.values.spawnValue = (uint16_t)heading;
+        unit->position.x = (short)(rotated.x >> 16) + self->position.components.x.parts.units;
+        unit->position.y = (uint16_t)GetEntityFloorHeight((EntityBody *)self);
+        unit->position.z = (short)(rotated.z >> 16) + self->position.components.z.parts.units;
+    }
+}
+
+/* 0x800F44D4 */
+void Galgalfummi_ExplodeAndDie(Actor *self)
+{
+    GalgalfummiData *data = (GalgalfummiData *)&self->data;
+    uint32_t random;
+    switch (self->phase) {
+        case 0:
+            data->timer = 130;
+            data->stepCount = 45;
+            self->animation = 12;
+            self->spawn.settings.spawnSetting4 = 0;
+            self->phase++;
+            break;
+        case 1:
+            data->stepCount--;
+            if (data->stepCount == 0) {
+                *(signed char *)&self->spawn.settings.spawnSetting += 1;
+                if (*(signed char *)&self->spawn.settings.spawnSetting > 31) {
+                    self->spawn.settings.spawnSetting = 31;
+                }
+                if (data->timer > 30) {
+                    random = NEXT_RANDOM2();
+                    data->stepCount = ((uint16_t)random & 7) + 6;
+                } else {
+                    data->stepCount = 4;
+                }
+                Galgalfummi_SpawnExplosionRandomly(self);
+            }
+            data->timer--;
+            if (data->timer == 0) {
+                Galgalfummi_SpawnExplosion(self);
+                data->spawner->spawn.settings.spawnSetting |= GALGALFUMMI_ARENA_BOSS_DEFEATED;
+                ENTITY_START_STATE(self, 2);
+                return;
+            }
+            break;
+    }
+}
+
+/* 0x800F47A0 */
+void Galgalfummi_SpawnGasCloud(Actor *self)
+{
+    SceneObject *object;
+    uint32_t seed;
+    GalgalfummiData *data;
+    data = (GalgalfummiData *)&self->data;
+    object = CreateStageObject();
+    if (object != 0) {
+        object->flags = 1;
+        object->type = 0xb;
+        object->spawnFlags |= 2;
+        object->variant = 0;
+        object->position.components.x.parts.units = self->position.components.x.parts.units;
+        object->position.components.y.parts.units = self->position.components.y.parts.units - 384;
+        object->position.components.z.parts.units = self->position.components.z.parts.units;
+        object->rotation.pitch = 256;
+        seed = NEXT_RANDOM2();
+        object->rotation.heading = data->headingToTarget + (seed & 0x1ff) - 256;
+        object->rotation.roll = 0;
+        object->spawn.spawnSettings = 0x20;
+    }
+}
+
+/* 0x800F4864 */
+void Galgalfummi_LaunchStageObjectFromPart(Actor *self)
+{
+    SceneObject *object;
+    uint32_t random;
+    uint32_t turnRandom;
+    uint32_t pitchRandom;
+    int turn;
+    int pitch;
+    int speed;
+    PaddedShortVector spawnPoint;
+    PaddedShortVector point;
+    object = CreateStageObject();
+    if (object != 0) {
+        point.x = 0;
+        point.y = 32;
+        point.z = -128;
+        TransformPointByModelPart(self, 0, &point, &spawnPoint);
+        turnRandom = NEXT_RANDOM_SEED2(g_randomSeed);
+        pitchRandom = NEXT_RANDOM_SEED2(turnRandom);
+        random = NEXT_RANDOM_SEED2(pitchRandom);
+        g_randomSeed = random;
+        turn = (turnRandom & 0x1ff) * 2 - 512;
+        speed = ((random & 0xff0) >> 4) + 128;
+        pitch = ((pitchRandom & 0x7fc0) >> 6) - 384;
+        object->spawnFlags |= 2;
+        object->flags = 1;
+        object->type = 0x12;
+        object->variant = 0;
+        object->position.components.x.parts.units = spawnPoint.x;
+        object->position.components.y.parts.units = spawnPoint.y;
+        object->position.components.z.parts.units = spawnPoint.z;
+        object->rotation.pitch = pitch;
+        object->rotation.heading = self->rotation.heading + turn;
+        object->rotation.roll = 0;
+        object->velocity.x = 0;
+        object->velocity.y = 0;
+        object->velocity.z = -speed;
+        object->acceleration.x = 0;
+        object->acceleration.y = 0;
+        object->acceleration.z = 0;
+        object->spawn.owner = 0;
+    }
+}
+
+/* 0x800F5110 */
+void Galgalfummi_AnimateAndSpawnModels(Actor *self)
+{
+    uint8_t shade;
+    uint8_t *data = self->data.bytes;
+    *(WorldPoint *)&self->previousPosition = *(WorldPoint *)&self->position;
+    SAVE_PREVIOUS_FACING(self);
+    self->previousAnimation = self->animation;
+    self->tint = self->phase | 0x4200;
+    if (--((GalgalfummiExplodingData *)data)->puffTimer == 0) {
+        shade = ++self->phase;
+        if (shade > 31) {
+            self->phase = 31;
+        }
+        if (((GalgalfummiExplodingData *)data)->burnTimeLeft > 30) {
+            ((GalgalfummiExplodingData *)data)->puffTimer = (NEXT_RANDOM2() & 7) + 6;
+        } else {
+            ((GalgalfummiExplodingData *)data)->puffTimer = 4;
+        }
+        Galgalfummi_SpawnExplosionRandomly(self);
+    }
+    if (--((GalgalfummiExplodingData *)data)->burnTimeLeft == 2) {
+        Galgalfummi_SpawnShockwave(self);
+    }
+    if (((GalgalfummiExplodingData *)data)->burnTimeLeft == 0) {
+        Galgalfummi_SpawnLargeShockwave(self);
+        self->state++;
+    }
+    self->velocity.x += self->acceleration.x;
+    self->velocity.y += self->acceleration.y;
+    self->velocity.z += self->acceleration.z;
+    MovePositionAtHeading(&self->position.coordinates, self->rotation.heading, self->velocity.x, self->velocity.y,
+                          self->velocity.z);
+    if (self->animation != self->previousAnimation) {
+        SetPrimaryAnimationFrameAndUpdate(self, self->animation, (signed char)self->spawn.settings.spawnSetting4);
+        return;
+    }
+    StepPrimaryAnimation(self);
+}
+
+/* 0x800F36B8 */
+void Galgalfummi_SpinJumpAndSlam(Actor *self)
+{
+    GalgalfummiData *data = (GalgalfummiData *)&self->data;
+    GalgalfummiMove *jump = data->moveData;
+    int16_t jumpSpeed;
+    EntityPosition *landing;
+    switch (self->phase) {
+        case 0:
+            self->animation = 7;
+            self->spawn.settings.spawnSetting4 = 0;
+            self->phase++;
+            break;
+        case 1:
+            if (*(signed char *)&self->animationStatus & ANIMATION_FINISHED) {
+                PlaySoundAt(SOUND_GALGALFUMMI_JUMP, &self->position.coordinates);
+                Galgalfummi_SpawnDustPuffCluster(self);
+                if ((data->statusData.status & GALGALFUMMI_HIGH_JUMP) == 0) {
+                    jumpSpeed = 640;
+                } else {
+                    data->statusData.status &= ~GALGALFUMMI_HIGH_JUMP;
+                    jumpSpeed = 1024;
+                }
+                landing = &g_galgalfummiJumpSpots[(signed char)jump->nextSpot];
+                self->velocity.x = 0;
+                self->velocity.y = CalcArcSpeedY(&self->position.coordinates, landing, jumpSpeed, 64, -1);
+                self->velocity.z = -(jumpSpeed << 1);
+                self->acceleration.x = 0;
+                self->acceleration.y = 64;
+                self->acceleration.z = 0;
+                self->animation = 20;
+                self->spawn.settings.spawnSetting4 = 0;
+                self->phase++;
+                data->statusData.status &= ~GALGALFUMMI_ON_FLOOR;
+            }
+            break;
+        case 2:
+            if (self->velocity.y > 0) {
+                self->velocity.z = 0;
+                self->phase++;
+                self->spawn.settings.spawnSetting4 = 0;
+                jump->jumpHeading = self->rotation.heading;
+            }
+            break;
+        case 3:
+            self->rotation.heading -= 480;
+            landing = &g_galgalfummiJumpSpots[(signed char)jump->nextSpot];
+            if (self->position.components.y.parts.units >= landing->y.parts.units) {
+                PlaySoundAt(SOUND_GALGALFUMMI_LAND, &self->position.coordinates);
+                self->position.components.x.value = landing->x.value;
+                self->position.components.y.value = landing->y.value;
+                self->position.components.z.value = landing->z.value;
+                *(uint32_t *)&self->velocity = 0;
+                *(uint32_t *)&self->velocity.z = 0;
+                *(uint32_t *)&self->acceleration = 0;
+                *(uint32_t *)&self->acceleration.z = 0;
+                self->rotation.heading = jump->jumpHeading;
+                self->animation = 22;
+                self->spawn.settings.spawnSetting4 = 0;
+                self->phase++;
+                data->statusData.status |= GALGALFUMMI_ON_FLOOR;
+                Galgalfummi_SpawnFloorExplosion(self);
+                StartCameraShakeAt(4096, 512, 256, 4096, &self->position.coordinates);
+            }
+            break;
+        case 4:
+            if (*(signed char *)&self->animationStatus & ANIMATION_FINISHED) {
+                self->velocity.z = 80;
+                self->animation = 28;
+                self->spawn.settings.spawnSetting4 = 0;
+                self->phase++;
+            }
+            break;
+        case 5:
+            if (*(signed char *)&self->animationStatus & ANIMATION_FINISHED) {
+                self->animation = 29;
+                self->spawn.settings.spawnSetting4 = 0;
+                self->phase++;
+                data->statusData.status |= GALGALFUMMI_BODY_EXPOSED;
+            }
+            break;
+        case 6:
+            if (*(signed char *)&self->animationStatus & ANIMATION_FINISHED) {
+                self->velocity.z = 0;
+                self->animation = 26;
+                self->spawn.settings.spawnSetting4 = 0;
+                self->phase++;
+                data->timer = 8;
+            }
+            break;
+        case 7:
+            if (*(signed char *)&self->animationStatus & ANIMATION_FINISHED)
+                --data->timer;
+            if (data->timer == 0) {
+                self->velocity.z = -208;
+                self->animation = 27;
+                self->spawn.settings.spawnSetting4 = 0;
+                self->phase++;
+                data->statusData.status &= ~GALGALFUMMI_BODY_EXPOSED;
+            }
+            break;
+        case 8:
+            if (*(signed char *)&self->animationStatus & ANIMATION_FINISHED) {
+                landing = &g_galgalfummiJumpSpots[(signed char)jump->nextSpot];
+                self->position.components.x.value = landing->x.value;
+                self->position.components.y.value = landing->y.value;
+                self->position.components.z.value = landing->z.value;
+                self->velocity.z = 0;
+                self->animation = 0;
+                self->spawn.settings.spawnSetting4 = 0;
+                self->step = 0;
+                self->phase = 0;
+                data->timer = 30;
+                jump->spot = jump->nextSpot;
+                data->statusData.status = (data->statusData.status | GALGALFUMMI_JUST_LANDED) & ~GALGALFUMMI_HURT;
+                if (self->statsRow != 0 && (data->statusData.status & GALGALFUMMI_DEFEATED)) {
+                    self->step = 10;
+                    self->phase = 0;
+                }
+            }
+            break;
+    }
+}
+
+/* 0x800F4628 */
+void Galgalfummi_TakeDamage(Actor *self)
+{
+    uint32_t damage = 0;
+    int died;
+    GalgalfummiData *data = GALGALFUMMI_DATA(self);
+    if ((**(uint32_t **)&data->hitData & 0x40000) != 0) {
+        damage = **(uint32_t **)&data->hitData & 0xfff;
+        self->tint = ENTITY_TINT_FLASH;
+    }
+    if (damage != 0) {
+        died = AddEntityLife(self, -damage);
+        if (died != 0) {
+            data->statusData.status |= GALGALFUMMI_DEFEATED;
+        }
+    }
+}
+
+/* 0x800F4698 */
+void Galgalfummi_CheckDamage(Actor *self)
+{
+    uint32_t hit;
+    uint32_t damage = 0;
+    int died;
+    GalgalfummiData *data = GALGALFUMMI_DATA(self);
+    hit = **(uint32_t **)&data->hitData | (*(uint32_t **)&data->hitData)[2];
+    if ((hit & HIT_KNOCKDOWN) != 0) {
+        data->statusData.status |= GALGALFUMMI_HURT;
+        damage = hit & 0xfff;
+        self->tint = ENTITY_TINT_FLASH;
+    }
+    if (damage != 0) {
+        died = AddEntityLife(self, -damage);
+        if (died != 0) {
+            data->statusData.status |= GALGALFUMMI_DEFEATED;
+        }
+    }
+}
 
 /* 0x800F5544 */
 void UpdateGalgalfummi_Variant1(Actor *self)
@@ -1230,10 +1568,77 @@ void UpdateGalgalfummi_Variant1(Actor *self)
     g_galgalfummiVariant1States[self->state](self);
 }
 
-extern ActorFunc g_galgalfummiVariant2States[];
-
 /* 0x800F5008 */
 void UpdateGalgalfummi_Variant2(Actor *self)
 {
     g_galgalfummiVariant2States[self->state](self);
+}
+
+/* 0x800F5820 */
+void Galgalfummi_RemoveActorState(Actor *self)
+{
+    RemoveActor(self);
+}
+
+/* JP 0x800F430C; US 0x800F420C */
+void Galgalfummi_FlinchAndRecover(Actor *self)
+{
+    GalgalfummiData *work = (GalgalfummiData *)&self->data;
+    GalgalfummiMove *data;
+    uint32_t newStatus;
+    EntityPosition *landing;
+    data = work->moveData;
+    switch (self->phase) {
+        case 0:
+            self->velocity.z = 80;
+            self->animation = 25;
+            self->spawn.settings.spawnSetting4 = 0;
+            self->phase++;
+            work->statusData.status = (work->statusData.status | GALGALFUMMI_BODY_EXPOSED) & ~GALGALFUMMI_FRONT_EXPOSED;
+            data->nextSpot = data->spot;
+            return;
+        case 1:
+            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
+                self->velocity.z = 0;
+                self->animation = 26;
+                self->spawn.settings.spawnSetting4 = 0;
+                self->phase++;
+                work->timer = 8;
+                return;
+            }
+            break;
+        case 2:
+            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
+                work->timer--;
+            }
+            if (work->timer == 0) {
+                self->velocity.z = -208;
+                self->animation = 27;
+                self->spawn.settings.spawnSetting4 = 0;
+                self->phase++;
+                work->statusData.status &= ~GALGALFUMMI_BODY_EXPOSED;
+                return;
+            }
+            break;
+        case 3:
+            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
+                landing = &g_galgalfummiJumpSpots[data->nextSpot];
+                self->position.coordinates.x.value = landing->x.value;
+                self->position.coordinates.y.value = landing->y.value;
+                self->position.coordinates.z.value = landing->z.value;
+                self->velocity.z = 0;
+                self->animation = 0;
+                self->spawn.settings.spawnSetting4 = 0;
+                self->step = 0;
+                self->phase = 0;
+                newStatus = work->statusData.status;
+                work->timer = 30;
+                work->statusData.status = newStatus & ~GALGALFUMMI_HURT;
+                if (self->statsRow != 0 && (newStatus & GALGALFUMMI_DEFEATED) != 0) {
+                    self->step = 10;
+                    self->phase = 0;
+                }
+            }
+            break;
+    }
 }

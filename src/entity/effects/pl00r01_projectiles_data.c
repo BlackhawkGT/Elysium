@@ -1,6 +1,6 @@
 #include "pl00r01.h"
-#include "state_tables.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void UnusedThrownShot_Launch(UnusedThrownShot *self);
 void UnusedThrownShot_BounceUntilLifted(UnusedThrownShot *self);

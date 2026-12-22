@@ -1,7 +1,7 @@
-#include "nino_ruins_fish_functions.h"
-#include "state_tables.h"
 #include "game_globals.h"
+#include "nino_ruins_fish_functions.h"
 #include "scalar_types.h"
+#include "state_tables.h"
 
 void NinoRuinsFish_Init(Actor *self);
 void NinoRuinsFish_RunStep(Actor *self);

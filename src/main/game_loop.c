@@ -1,16 +1,16 @@
+#include "audio_sequence_engine.h"
+#include "debug_font.h"
 #include "frame_counter.h"
-#include "ps1_libgpu.h"
-#include "ps1_libetc.h"
-#include "main_game_loop.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "main_draw_commands.h"
+#include "main_game_loop.h"
 #include "menu_drawing_data.h"
 #include "packet_tags.h"
-#include "audio_sequence_engine.h"
-#include "debug_font.h"
-#include "main_draw_commands.h"
 #include "render_data.h"
+#include "ps1_libetc.h"
+#include "ps1_libgpu.h"
 
 /* 0x80010ED4 */
 int main(void)

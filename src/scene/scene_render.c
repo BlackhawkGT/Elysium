@@ -1,7 +1,7 @@
 #include "game_task_loop.h"
-#include "scene_geometry_packets.h"
 #include "mission_banner.h"
 #include "scene_functions.h"
+#include "scene_geometry_packets.h"
 
 /* 0x800390C0 */
 void ResetSceneGeometryPacketArena(void)

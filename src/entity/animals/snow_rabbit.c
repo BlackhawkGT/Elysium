@@ -1,4 +1,3 @@
-#include "frame_counter.h"
 #include "angles.h"
 #include "bola_kon.h"
 #include "callbacks_entity.h"
@@ -7,33 +6,37 @@
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
+#include "entity_model_parts.h"
 #include "entity_stats.h"
+#include "entity_views.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
-#include "menu_data.h"
 #include "long_vector_views.h"
+#include "menu_data.h"
 #include "model_state_views.h"
-#include "player_views.h"
 #include "player.h"
+#include "player_position_words.h"
+#include "player_views.h"
 #include "random.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "shop_menu.h"
+#include "snow_rabbit_collision.h"
+#include "snow_rabbit_states.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "state_tables.h"
-#include "snow_rabbit_states.h"
 #include "struct_copies.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
-#include "entity_model_parts.h"
 
 /* 0x800ED490 */
 void UpdateSnowRabbit(Actor *self)
@@ -538,5 +541,152 @@ void SnowRabbit_FlyAfterThrow(Actor *self)
     SnowRabbit_MoveWithCollision(self);
     if ((data->contact & (SNOW_RABBIT_CONTACT_WALL_X | SNOW_RABBIT_CONTACT_WALL_Z)) != 0) {
         data->turnStep += ANGLE_180;
+    }
+}
+
+/* 0x800ED698 */
+void SnowRabbit_Init(Actor *self)
+{
+    SnowRabbitData *data;
+    int oldEngineFlags;
+    int type;
+    EntityStats *stats;
+    int life;
+    data = (SnowRabbitData *)&self->data;
+    self->flags |= ENTITY_VISIBLE;
+    ORIGINAL_STACK(0x1F800360) = OriginalActorAddress(self); /* original stack */
+    ORIGINAL_STACK(0x1F800368) = OriginalActorAddress(self) + 0x14C; /* original stack */
+    ORIGINAL_STACK(0x1F800370) = ORIGINAL_EVENT_SCENE_ADDRESS; /* original stack */
+    if (AttachEntityModelDefault(self) == 0) {
+        RemoveActor(self);
+        return;
+    }
+    oldEngineFlags = self->engineFlags;
+    self->rotation.pitch = 0;
+    type = self->type;
+    self->rotation.roll = 0;
+    self->animation = 0;
+    self->previousAnimation = ANIMATION_NONE;
+    self->engineFlags = oldEngineFlags | ENGINE_ALWAYS_IN_VIEW;
+    stats = g_entityStats[type];
+    life = (uint16_t)stats->life;
+    self->maxLife = life;
+    self->life = life;
+    self->collisionShape = &g_snowRabbitCollisionShape;
+    self->extraCollisionShapes = g_snowRabbitExtraCollisionShapes;
+    self->extraCollisionShapeCount = 2;
+    self->airborne = 0;
+    self->onEntity = 0;
+    ZeroWordRange(data, &self->data.words[7]);
+    data->hit.x = self->position.components.x.parts.units;
+    data->hit.z = self->position.components.z.parts.units;
+    data->hit.flags = 0;
+    ENTITY_START_STATE(self, 1);
+}
+
+/* 0x800F0F50 */
+CollisionShape g_snowRabbitCollisionShape = { -32, 32, -160, 0, -32, 32 };
+
+/* 0x800F0F5C */
+CollisionCylinder g_snowRabbitExtraCollisionShapes[1] = {
+    { 0, 0, 0, 64, -64, 64 },
+};
+
+/* 0x800ED8DC */
+void SnowRabbit_Wander(Actor *self)
+{
+    EntityPosition *position;
+    SnowRabbitData *data = (SnowRabbitData *)&self->data;
+    int angleToPlayer;
+    int watchArc;
+    uint32_t seed;
+    switch (self->phase) {
+        case 0:
+            data->status = 0;
+            self->velocity.z = 0;
+            self->velocity.y = 0;
+            self->acceleration.y = 0;
+            self->animation = 0;
+            ENTITY_START_PHASE(self, 1);
+            break;
+        case 1:
+            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
+                self->phase++;
+            }
+            break;
+        case 2:
+            NEXT_RANDOM2();
+            if ((g_randomSeed & 3) == 0) {
+                self->animation = 1;
+                self->phase = 1;
+            } else {
+                NEXT_RANDOM2();
+                if ((g_randomSeed & 0xf) == 0) {
+                    self->animation = 0;
+                    self->phase = 1;
+                } else {
+                    NEXT_RANDOM2();
+                    if ((g_randomSeed & 3) == 0) {
+                        seed = NEXT_RANDOM2();
+                        data->targetHeading = self->rotation.heading + (seed & 0x3ff) - ANGLE_45;
+                        self->animation = 9;
+                        self->velocity.z = -256;
+                        self->phase = 3;
+                    } else {
+                        seed = NEXT_RANDOM2();
+                        data->targetHeading = self->rotation.heading + (seed & 0x3ff) - ANGLE_45;
+                        self->animation = 8;
+                        self->velocity.z = -64;
+                        self->phase = 3;
+                    }
+                }
+            }
+            break;
+        case 3:
+            TurnEntityToward((struct EntityBody *)self, data->targetHeading, 32);
+            MovePositionAtHeading(&self->position.coordinates, self->rotation.heading, 0, 0, self->velocity.z);
+            if ((data->contact & (SNOW_RABBIT_CONTACT_WALL_X | SNOW_RABBIT_CONTACT_WALL_Z)) != 0) {
+                switch (self->subPhase) {
+                    case 0:
+                        NEXT_RANDOM2();
+                        if ((g_randomSeed & 1) != 0) {
+                            data->turnStep = 32;
+                        } else {
+                            data->turnStep = -32;
+                        }
+                        self->subPhase = 1;
+                    case 1:
+                        data->targetHeading += data->turnStep;
+                }
+            } else if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
+                NEXT_RANDOM2();
+                if ((g_randomSeed & 1) != 0) {
+                    self->animation = 0;
+                    self->phase = 1;
+                    self->subPhase = 0;
+                }
+            }
+            break;
+    }
+    position = &self->position.coordinates;
+    angleToPlayer =
+        (self->rotation.heading & ANGLE_MASK) - (GetHeadingTo(&g_player.position.coordinates, position) & ANGLE_MASK);
+    if ((uint32_t)(angleToPlayer + ANGLE_180) > ANGLE_360) {
+        angleToPlayer = (-angleToPlayer ^ 0xfff) + 1;
+    }
+    watchArc = ANGLE_90;
+    if (self->animation == 1) {
+        watchArc = ANGLE_135;
+    }
+    ORIGINAL_STACK(0x1F800360) = (uint32_t)(watchArc + angleToPlayer) < (uint32_t)(watchArc * 2) ? 0x800EDBFC : 0x800EDBA4; /* original stack */
+    if ((uint32_t)(angleToPlayer + watchArc) < (uint32_t)(watchArc * 2) &&
+        GetDistanceXZ(&g_player.position.coordinates, position) < 1024) {
+        if (angleToPlayer < 0) {
+            data->targetHeading = self->rotation.heading + ANGLE_90;
+        } else {
+            data->targetHeading = self->rotation.heading - ANGLE_90;
+        }
+        self->step = 2;
+        ENTITY_RESET_PHASE(self);
     }
 }

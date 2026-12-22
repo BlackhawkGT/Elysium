@@ -1,4 +1,3 @@
-#include "player_views.h"
 #include "angles.h"
 #include "area_transition.h"
 #include "camera.h"
@@ -8,14 +7,19 @@
 #include "entity.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
+#include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
 #include "item_ids.h"
 #include "items.h"
 #include "main_disc.h"
+#include "main_video_task.h"
 #include "menu_data.h"
 #include "menu_functions.h"
 #include "message_functions.h"
@@ -24,11 +28,12 @@
 #include "player.h"
 #include "player_functions.h"
 #include "player_scene_state.h"
+#include "player_views.h"
 #include "render_functions.h"
 #include "scalar_types.h"
 #include "scene_data.h"
+#include "scene_event_control.h"
 #include "scene_functions.h"
-#include "event_scene_views.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
@@ -38,11 +43,6 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "game_bin_functions.h"
-#include "game_player_animation.h"
-#include "game_player_status.h"
-#include "main_video_task.h"
-#include "scene_event_control.h"
 
 /* 0x800EABEC */
 void SulphurBottomEvent64_AskForHelp(EventScene *scene)
@@ -330,3 +330,57 @@ EventStep g_sulphurBottomEvent64RepeatTimeline[3] = {
     EVENT_STEP(0, 1, EVENT_UNTIL_TOLD, SulphurBottomEvent64_SeeYouOnFlutterAndFade),
     EVENT_END,
 };
+
+/* 0x800EAD84 */
+void SulphurBottomEvent64_AskToBringKeyBackAndFade(EventScene *scene)
+{
+    switch (scene->cuePhase) {
+        case 0:
+            OpenMessageBox(0, g_loadedMessages, MESSAGE_SULPHUR_BOTTOM_B_BRING_KEYS_BACK);
+            scene->cuePhase++;
+            return;
+        case 1:
+            scene->entitiesData.headers[1]->spawn.settings.spawnSetting = 3;
+            scene->cuePhase++;
+            return;
+        case 2:
+            if (GetMessageBoxStatus(0) == 0) {
+                StartScreenFade(FADE_OUT_TO_BLACK, 0);
+                scene->cuePhase++;
+                return;
+            }
+            break;
+        case 3:
+            if (g_screenFadeDirection == 0) {
+                EVENT_RESET_CUE_PHASES(scene);
+                AdvanceEventSceneCue(1);
+            }
+    }
+}
+
+/* 0x800EAF0C */
+void SulphurBottomEvent64_SeeYouOnFlutterAndFade(EventScene *scene)
+{
+    switch (scene->cuePhase) {
+        case 0:
+            OpenMessageBox(0, g_loadedMessages, MESSAGE_SULPHUR_BOTTOM_B_SEE_YOU_ON_FLUTTER);
+            scene->cuePhase++;
+            return;
+        case 1:
+            scene->entitiesData.headers[0]->spawn.settings.spawnSetting = 3;
+            scene->cuePhase++;
+            return;
+        case 2:
+            if (GetMessageBoxStatus(0) == 0) {
+                StartScreenFade(FADE_OUT_TO_BLACK, 0);
+                scene->cuePhase++;
+                return;
+            }
+            break;
+        case 3:
+            if (g_screenFadeDirection == 0) {
+                EVENT_RESET_CUE_PHASES(scene);
+                AdvanceEventSceneCue(1);
+            }
+    }
+}

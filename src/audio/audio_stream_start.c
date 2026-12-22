@@ -1,8 +1,8 @@
-#include "ps1_libapi.h"
 #include "audio_data.h"
 #include "audio_functions.h"
 #include "audio_voice_parameters.h"
 #include "main_threads.h"
+#include "ps1_libapi.h"
 
 /* 0x80020E40 */
 struct StreamCommandVoice *StartStreamChannel(int channel, void *bank, int source, int mode)

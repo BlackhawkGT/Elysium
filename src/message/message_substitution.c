@@ -1,7 +1,7 @@
 #include "gameplay_state.h"
+#include "items.h"
 #include "message_data.h"
 #include "message_flags.h"
-#include "items.h"
 #include "message_format.h"
 #include "message_functions.h"
 #include "message_glyph.h"

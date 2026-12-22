@@ -15,28 +15,28 @@
 #include "item_ids.h"
 #include "items.h"
 #include "main_disc.h"
+#include "main_functions.h"
+#include "math_macros.h"
 #include "menu_functions.h"
 #include "message_functions.h"
 #include "packet_tags.h"
 #include "player.h"
 #include "player_functions.h"
+#include "player_interaction.h"
 #include "player_struct.h"
 #include "player_views.h"
 #include "render_functions.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "sine_cosine_table.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
 #include "units.h"
 #include "world_units.h"
-#include "sine_cosine_table.h"
-#include "player_interaction.h"
-#include "math_macros.h"
-#include "sound_names.h"
-#include "main_functions.h"
 
 /* 0x800CF604 */
 void RunPlayerMotion49Sequence(Player *player)
@@ -248,6 +248,33 @@ uint32_t TryPlayerInteractWithModel(Model *model)
                 }
             }
         }
+    }
+    return 0;
+}
+
+/* 0x800CFE24 */
+int HoldPlayerUntilMashedFree(Actor *self, short *mashesLeft, int hidePlayer)
+{
+    Player *player = &g_player;
+    player->position = self->position;
+    if (((player->forwardButton | player->backButton | (player->turnLeftButton | player->turnRightButton) |
+          player->jumpButton) &
+         player->buttonsPressed) != 0 &&
+        mashesLeft != 0) {
+        if (--*mashesLeft == 0) {
+            SetPlayerMotionSequences(player, 0, 0);
+            player->appliedTint = 0;
+            player->action = 0;
+            PLAYER_START_ACTION_STEP(player, 0);
+            return 1;
+        }
+        if (hidePlayer != 0) {
+            player->hiddenParts = 0x7ffc;
+        }
+        return 0;
+    }
+    if (hidePlayer != 0) {
+        player->hiddenParts = 0x7ffc;
     }
     return 0;
 }

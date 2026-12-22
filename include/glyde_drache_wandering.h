@@ -5,5 +5,5 @@ struct Model;
 extern uint8_t g_wanderingDracheCruiseTimes[16];
 extern GlydeDracheTurnLimit g_wanderingDracheTurnLimits[8];
 extern uint8_t g_wanderingDracheStraightTimes[16];
-void GlydeDrache_WanderAndWatchPlayer(struct Model *self);
+void GlydeDracheAce_Variant3_WanderAndWatchPlayer(struct Model *self);
 #endif

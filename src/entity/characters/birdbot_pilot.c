@@ -1,5 +1,3 @@
-#include "birdbot_pilot_setup.h"
-#include "player.h"
 #include "birdbot.h"
 #include "callbacks_entity.h"
 #include "character_functions.h"
@@ -13,9 +11,9 @@
 #include "game_macros.h"
 #include "jagd_krabbe.h"
 #include "object_functions.h"
+#include "player.h"
 #include "scalar_types.h"
 #include "state_tables.h"
-#include "birdbot_dock_scene.h"
 
 /* 0x800ED564 */
 void Birdbot_GlydesBaseA_BlinkTwiceAndAnimateOnSignal(Actor *self)

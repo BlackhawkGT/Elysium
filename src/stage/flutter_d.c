@@ -3,20 +3,20 @@
 #include "background_layer_sources.h"
 #include "background_layers.h"
 #include "entity_descriptor_creation.h"
+#include "entity_spawn.h"
 #include "flag_names.h"
+#include "flutter_map.h"
 #include "flutter_stages.h"
 #include "game_functions.h"
 #include "game_globals.h"
+#include "race_state.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "sound_names.h"
+#include "stage_event_reset.h"
 #include "stage_event_state.h"
 #include "stage_loading.h"
 #include "trigger_spawner.h"
-#include "entity_spawn.h"
-#include "race_state.h"
-#include "stage_event_reset.h"
-#include "sound_names.h"
-#include "flutter_map.h"
 
 /* 0x800E7018 */
 void SetupFlutterD(void)
@@ -106,4 +106,14 @@ void EnterFlutterD_Area(int mode)
     g_areaZones = 0;
     g_areaDoors = g_flutterDAreaDoors[g_gameplayState.location.bytes.area];
     SelectSpecialWeaponMode(0);
+}
+
+/* 0x800E72F4 */
+void FlutterD_DoNothing(void)
+{
+}
+
+/* 0x800E735C */
+void FlutterD_DoNothing2(void)
+{
 }

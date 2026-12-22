@@ -1,5 +1,5 @@
-#include "background_layer_data.h"
 #include "area_camera.h"
+#include "background_layer_data.h"
 #include "common_entity_dispatchers.h"
 #include "entity.h"
 #include "entity_pool_updates.h"
@@ -85,11 +85,6 @@ SmallEntityFunc g_stage00SmallTypes[] = {
     0,
     UpdateStage00TextureScroll,
 };
-
-extern ActorFunc g_stage00TownspersonSubtypes[];
-extern ActorFunc g_stage00MiniatureSubtypes[];
-extern ModelFunc g_stage00ExaminableObjectSubtypes[];
-extern ModelFunc g_stage00PropsSubtypes[];
 
 /* 0x800EEC80 */
 ActorFunc *g_stage00ActorTypes[3] = {

@@ -1,12 +1,14 @@
-#include "drache_small_steps.h"
-#include "entity_pool_updates.h"
-#include "game_functions.h"
-#include "state_tables.h"
+#include "bonne_drache_pokte_states.h"
 #include "drache_ships.h"
+#include "drache_small_steps.h"
 #include "effect_functions.h"
+#include "entity_pool_updates.h"
 #include "entity_state_dispatch.h"
+#include "game_functions.h"
 #include "handler_tables.h"
 #include "scalar_types.h"
+#include "state_tables.h"
+#include "tron_story.h"
 
 void BonneDrache_SaulKada_StartFlyby(Model *self);
 void BonneDrache_SaulKada_RockBeforeFlyby(Model *self);
@@ -80,7 +82,7 @@ ModelFunc g_bonneDracheSpinnerStates[] = {
 };
 
 /* 0x800F56DC */
-CollisionShape g_bonneDracheGrampsShipSceneCollisionShape = {
+CollisionShape g_bonneDracheSulphurBottomSceneCollisionShape = {
     -32, 32, -32, 32, -32, 32,
 };
 
@@ -92,4 +94,38 @@ uint8_t g_bonneDracheBurstLengths[16] = {
 /* 0x800FB4E4 */
 uint8_t g_bonneDracheBurstPauses[16] = {
     30, 30, 60, 30, 15, 30, 15, 30, 30, 15, 30, 15, 30, 15, 30, 15,
+};
+
+/* 0x800FB464 */
+uint8_t g_bonneDracheSaulKadaFirstSteps[3][4] = {
+    { 0, 8, 9, 10 },
+    { 3, 8, 9, 10 },
+    { 11, 11, 11, 11 },
+};
+
+void BonneDrache_Pokte_Init(Model *self, BonneDracheData *data, EventScene *scene);
+
+/* 0x800FA27C in DAT/ST2502T.BIN */
+BonneDrachePokteState g_bonneDrachePokteStates[] = {
+    BonneDrache_Pokte_Init,
+    BonneDrache_Pokte_RunAction,
+};
+
+void BonneDrache_Kimotoma_Init(Model *self);
+void BonneDrache_Kimotoma_RunVariant(Model *self);
+
+/* 0x801013C8 in DAT/ST3C01T.BIN */
+ModelFunc g_bonneDracheKimotomaStates[] = {
+    BonneDrache_Kimotoma_Init,
+    BonneDrache_Kimotoma_RunVariant,
+};
+
+void BonneDrache_SulphurBottom_Variant1_Init(Model *self);
+void BonneDrache_SulphurBottom_Variant1_GetHitAndCrash(Model *self);
+
+/* 0x800F97AC */
+ModelFunc g_bonneDracheSulphurBottomVariant1States[] = {
+    BonneDrache_SulphurBottom_Variant1_Init,
+    BonneDrache_SulphurBottom_Variant1_GetHitAndCrash,
+    RemoveModelState,
 };

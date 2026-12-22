@@ -2,6 +2,9 @@
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
+#include "entity_model_parts.h"
 #include "entity_stats.h"
 #include "fixed_point.h"
 #include "flag_names.h"
@@ -15,6 +18,7 @@
 #include "menu_data.h"
 #include "minimap_runtime_state.h"
 #include "model_state_views.h"
+#include "models_props.h"
 #include "player.h"
 #include "player_hit_views.h"
 #include "player_position_words.h"
@@ -27,17 +31,13 @@
 #include "scene_spawn_helpers.h"
 #include "sera.h"
 #include "shop_menu.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_spawn_record_views.h"
 #include "struct_copies.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "wrapped_weapon_updates.h"
-#include "models_props.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
-#include "entity_model_parts.h"
 
 /* 0x800EFD9C */
 void Ganburi_Init(Actor *self)
@@ -277,4 +277,14 @@ void Ganburi_LaunchLimbs(Actor *self)
             }
             break;
     }
+}
+
+/* 0x800F038C */
+void Ganburi_Despawn(Actor *self)
+{
+    int spawnFlag = (signed char)self->spawn.settings.spawnSetting;
+    if ((spawnFlag & 0x80) != 0) {
+        ClearGameFlag(g_ganburiAliveFlags[spawnFlag & 0x7f]);
+    }
+    RemoveActor(self);
 }

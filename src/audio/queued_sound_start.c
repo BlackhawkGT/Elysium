@@ -1,5 +1,5 @@
-#include "audio_queued_sound.h"
 #include "audio_data.h"
+#include "audio_queued_sound.h"
 
 /* 0x8001DAC4 */
 int StartQueuedSound(AudioState *context)

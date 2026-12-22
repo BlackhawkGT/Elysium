@@ -1,11 +1,11 @@
-#include "joe_retained.h"
 #include "entity.h"
+#include "entity_animation_functions.h"
 #include "event_scene_views.h"
 #include "flag_names.h"
 #include "game_functions.h"
+#include "joe_retained.h"
 #include "player.h"
 #include "struct_copies.h"
-#include "entity_animation_functions.h"
 
 /* 0x800F0E80 */
 void UpdateJoe_Retained(Actor *self)

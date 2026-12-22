@@ -1,4 +1,3 @@
-#include "ps1_libc.h"
 #include "angles.h"
 #include "audio_state.h"
 #include "callbacks_entity.h"
@@ -7,19 +6,23 @@
 #include "damaged_ship_smoke_work.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_model_parts.h"
 #include "entity_stats.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
-#include "machine_gun_cannon_steps.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
+#include "hit_record.h"
 #include "machine_functions.h"
+#include "machine_gun_cannon_steps.h"
 #include "menu_data.h"
 #include "model_state_views.h"
 #include "models_misc.h"
+#include "player.h"
 #include "player_struct.h"
 #include "player_views.h"
 #include "random.h"
@@ -28,15 +31,16 @@
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "shop_menu.h"
+#include "ps1_libc.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "world_functions.h"
-#include "entity_allocators.h"
-#include "entity_model_parts.h"
+#include "world_units.h"
 int MachineGunCannon_AimAtPlayer(Actor *self, MachineGunCannonData *data);
 int MachineGunCannon_IsFarFromPlayer(Actor *self, MachineGunCannonData *unusedData);
-int MachineGunCannon_TakeDamage();
+int MachineGunCannon_TakeDamage(Actor *self, MachineGunCannonData *data);
 
 
 /* 0x800EFDB0 */
@@ -64,10 +68,6 @@ void MachineGunCannon_WaitForPlayer(Actor *self, MachineGunCannonData *data)
         ENTITY_SET_STATE(self, 2);
     }
 }
-#include "world_units.h"
-#include "player.h"
-#include "hit_record.h"
-#include "sound_names.h"
 
 /* 0x800F04C8 */
 int MachineGunCannon_IsFarFromPlayer(Actor *self, MachineGunCannonData *unusedData)
@@ -538,4 +538,31 @@ void MachineGunCannon_RunStep(Actor *self, MachineGunCannonData *data)
                      (uint32_t)self->index << 24 | (((stats->hitStrength << 9) | HIT_CLASS_ENEMY) & 0x00ffffffu) | 0x18,
                      hitKind | stats->contactDamage);
     }
+}
+
+/* 0x800F04F0 */
+int MachineGunCannon_TakeDamage(Actor *self, MachineGunCannonData *data)
+{
+    int hitResult;
+    uint32_t damage;
+    damage = data->hit.flags & HIT_DAMAGE;
+    if ((data->hit.flags & HIT_FROM_PLAYER) != 0 && damage != 0) {
+        hitResult = 1;
+        self->tint = ENTITY_TINT_FLASH;
+        PlaySoundAt(SOUND_ENEMY_HIT, &self->position.coordinates);
+        data->damageTaken += (short)damage;
+        if (data->damageTaken > 32) {
+            hitResult = 2;
+        }
+        if (AddEntityLife(self, -damage) != 0) {
+            hitResult = -1;
+        }
+    } else {
+        hitResult = 0;
+        data->damageTaken--;
+        if (data->damageTaken < hitResult) {
+            data->damageTaken = hitResult;
+        }
+    }
+    return hitResult;
 }

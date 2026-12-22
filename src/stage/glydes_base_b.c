@@ -1,49 +1,49 @@
-#include "background_layer_data.h"
-#include "area_transition.h"
-#include "entity.h"
-#include "game_functions.h"
-#include "game_globals.h"
-#include "libgpu.h"
-#include "message_ids.h"
-#include "scalar_types.h"
-#include "flag_names.h"
-#include "glydes_base_stage.h"
-#include "quailbon_stage_tables.h"
-#include "event_scene.h"
 #include "angles.h"
-#include "player_struct.h"
-#include "stage_data.h"
-#include "map_piece.h"
-#include "map_piece_functions.h"
-#include "machine_functions.h"
-#include "mission_banner_dialogues.h"
-#include "quailbon.h"
-#include "stage_functions.h"
-#include "render_data.h"
-#include "draw_env.h"
-#include "packet_tags.h"
-#include "effects_small.h"
-#include "entity_allocators.h"
-#include "entity_spawn.h"
-#include "game_macros.h"
-#include "gameplay_state.h"
-#include "player_functions.h"
-#include "scene_data.h"
-#include "state_tables.h"
-#include "world_functions.h"
 #include "area_camera.h"
+#include "area_transition.h"
+#include "background_layer_data.h"
 #include "background_layer_sources.h"
 #include "background_layers.h"
-#include "callbacks.h"
-#include "entity_descriptor_creation.h"
-#include "stage_loading.h"
-#include "trigger_spawner.h"
-#include "stage_event_state.h"
-#include "sound_names.h"
 #include "calbania_island_map.h"
+#include "callbacks.h"
+#include "dialogue_event.h"
+#include "draw_env.h"
+#include "effects_small.h"
+#include "entity.h"
+#include "entity_allocators.h"
+#include "entity_descriptor_creation.h"
+#include "entity_spawn.h"
+#include "event_scene.h"
+#include "flag_names.h"
 #include "game_bin_gameplay.h"
+#include "game_functions.h"
+#include "game_globals.h"
+#include "game_macros.h"
+#include "gameplay_state.h"
+#include "glydes_base_stage.h"
+#include "libgpu.h"
+#include "machine_functions.h"
 #include "main_resource_updates.h"
+#include "map_piece.h"
+#include "map_piece_functions.h"
+#include "message_ids.h"
+#include "packet_tags.h"
+#include "player_functions.h"
+#include "player_struct.h"
+#include "quailbon.h"
+#include "quailbon_stage_tables.h"
 #include "quailbon_target_cells.h"
+#include "render_data.h"
+#include "scalar_types.h"
+#include "scene_data.h"
+#include "sound_names.h"
+#include "stage_data.h"
+#include "stage_event_state.h"
+#include "stage_functions.h"
+#include "stage_loading.h"
+#include "state_tables.h"
+#include "trigger_spawner.h"
+#include "world_functions.h"
 
 /* 0x800E8564 */
 SmallEntity *SpawnGlydesBaseMessageTrigger(uint8_t showCondition, uint16_t message)
@@ -165,6 +165,34 @@ void UpdateGlydesBaseB_Area1(StageEventState *state)
             }
             break;
     }
+}
+
+/* 0x800E7DC4 */
+int GlydesBaseB_PlayBannerDialogue(StageEventState *state, int message)
+{
+    switch (state->subPhase) {
+        case 0:
+            ShowMissionBanner(84, 48, 1);
+            BeginDialogueAtPosition(0, 0, 8, 0, message);
+            state->subPhase++;
+            break;
+        case 1:
+            ControlEntityPools(POOLS_ALL_BUT_PLAYER, POOLS_TOGGLE_UPDATE);
+            state->subPhase++;
+            break;
+        case 2:
+            if (g_dialogueEvent.active == 0) {
+                state->subPhase++;
+                HideMissionBanner();
+                g_playerControlLock = 0;
+                ControlEntityPools(POOLS_ALL_BUT_PLAYER, POOLS_ENABLE_UPDATE);
+                return 1;
+            }
+            break;
+        case 3:
+            return 1;
+    }
+    return 0;
 }
 
 /* 0x800E766C */

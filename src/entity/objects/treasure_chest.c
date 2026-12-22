@@ -1,10 +1,13 @@
 #include "angles.h"
 #include "callbacks_entity.h"
+#include "common_model_work_views.h"
 #include "common_unit_work.h"
 #include "dialogue_event.h"
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
 #include "entity_stats.h"
 #include "event_scene.h"
 #include "fixed_point.h"
@@ -13,31 +16,28 @@
 #include "game_globals.h"
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
+#include "menu_data.h"
 #include "mimic.h"
+#include "minimap_runtime_state.h"
 #include "object_functions.h"
 #include "player.h"
+#include "player_position_words.h"
 #include "player_record.h"
 #include "player_views.h"
+#include "player_weapon_loading.h"
 #include "scalar_types.h"
 #include "scene_actors.h"
+#include "scene_event_helpers.h"
+#include "shop_menu.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "treasure_chest_contents.h"
 #include "treasure_chest_tables.h"
-#include "weapon_functions.h"
-#include "common_model_work_views.h"
-#include "menu_data.h"
-#include "minimap_runtime_state.h"
-#include "player_position_words.h"
-#include "scene_event_helpers.h"
-#include "shop_menu.h"
 #include "treasure_chest_vanishing.h"
+#include "weapon_functions.h"
 #include "wrapped_weapon_updates.h"
-#include "player_weapon_loading.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
 
 /* 0x800EC900 */
 void TreasureChest_InitDefaultModel(Actor *self)
@@ -304,46 +304,6 @@ void TreasureChest_Tutorial_WaitToBeOpened(Actor *self)
     }
 }
 
-/* 0x800F0960 */
-void FireMimicShotAtPlayer(Actor *self, int height)
-{
-    SceneObject *shot;
-    EntityStats *stats;
-    int heading;
-    int delta;
-    shot = CreateStageObject();
-    stats = g_entityStats[self->type] + self->statsRow;
-    heading = GetHeadingTo(&g_player.position.coordinates, &self->position.coordinates);
-    delta = ShortestAngleDelta12(self->rotation.heading, heading);
-    if (delta < -1024) {
-        heading += -ANGLE_90 - delta;
-    } else if (delta > 1024) {
-        heading += ANGLE_90 - delta;
-    }
-    if (shot != 0) {
-        shot->flags = 1;
-        shot->type = 7;
-        shot->variant = 1;
-        shot->spawnFlags |= 2;
-        shot->position.components.x.value = self->position.components.x.value;
-        shot->position.components.y.value = self->position.components.y.value - height;
-        shot->position.components.z.value = self->position.components.z.value;
-        shot->rotation.pitch = 0;
-        shot->rotation.heading = heading;
-        shot->rotation.roll = 0;
-        shot->velocity.x = 0;
-        shot->velocity.y = -384;
-        heading = GetDistanceXZ(&g_player.position.coordinates, &self->position.coordinates) << 4;
-        heading = heading / 16;
-        shot->velocity.z = -heading;
-        shot->acceleration.y = 48;
-        shot->moveHeading = 32;
-        shot->spawn.values.spawnValue = stats->shotDamage;
-        shot->spawn.values.spawnValue2 = 0xad;
-        PlaySoundAt(SOUND_MIMIC_FIRE, &self->position.coordinates);
-    }
-}
-
 /* 0x800EC81C */
 void UpdateVanishingTreasureChest(Actor *self)
 {
@@ -383,7 +343,7 @@ void TreasureChest_VanishOnceFlagSet(Actor *self)
 }
 
 /* 0x800E75F4 */
-void TreasureChest_ApplySceneCues(Actor *self, SceneActorData *motion, EventScene *ev)
+void Bluecher_ApplySceneCues(Actor *self, SceneActorData *motion, EventScene *ev)
 {
     motion->motionCueIndicesData.animation.animationFlags &= ~1;
     switch (ev->actorTimeData.actor.actorCue) {

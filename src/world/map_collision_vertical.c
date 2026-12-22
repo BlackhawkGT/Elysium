@@ -1,8 +1,8 @@
 #include "entity.h"
-#include "scalar_types.h"
-#include "world_functions.h"
 #include "map_collision_work.h"
 #include "math_macros.h"
+#include "scalar_types.h"
+#include "world_functions.h"
 
 #define COLLISION_PUSHED_POS_Y 0x10u
 #define COLLISION_PUSHED_NEG_Y 0x20u

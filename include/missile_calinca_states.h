@@ -7,6 +7,6 @@
 
 typedef uint32_t (*CalincaMissileStateFunc)(SceneObject *self, HitRecord *hit);
 
-extern CalincaMissileStateFunc g_missileCalincaTundraStates[2];
+extern CalincaMissileStateFunc g_gemeinschaftGlydeCarShotStates[2];
 
 #endif

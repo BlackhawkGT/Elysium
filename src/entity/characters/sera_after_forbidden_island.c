@@ -1,21 +1,24 @@
 #include "callbacks_entity.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
+#include "entity_model_parts.h"
+#include "face_animation.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "geetz_wingtip_trail_work.h"
+#include "model_animation.h"
+#include "player.h"
 #include "scalar_types.h"
 #include "scene_entity_functions.h"
 #include "sera_after_forbidden_island.h"
+#include "sera_scene.h"
 #include "state_tables.h"
 #include "struct_copies.h"
-#include "player.h"
-#include "sera_scene.h"
-#include "model_animation.h"
 #include "work_point.h"
-#include "face_animation.h"
-#include "entity_animation_functions.h"
 
 /* 0x800EC514 */
 void Sera_AfterForbiddenIsland_Variant0_PlayAnimations3To5(Actor *self)
@@ -277,4 +280,65 @@ void Sera_AfterForbiddenIsland_Init(Actor *self)
     SetMouthAnimation(g_seraAfterForbiddenIslandMotionTrack, 0, 0);
     Sera_AfterForbiddenIsland_RunVariantSceneStep(self);
     ENTITY_START_STATE(self, 1);
+}
+
+/* 0x800EC6C8 */
+void Sera_AfterForbiddenIsland_AdvanceMotionScript(FaceCue *eyeCues, FaceCue *mouthCues)
+{
+    FaceCue *cue;
+    int i;
+    FaceCue *nextCues[2];
+    nextCues[0] = eyeCues + g_seraAfterForbiddenIslandMotionTrack->faceCues[0];
+    nextCues[1] = mouthCues + g_seraAfterForbiddenIslandMotionTrack->faceCues[1];
+    for (i = 0; i < 2; i++) {
+        cue = nextCues[i];
+        if (cue->frame != FACE_CUES_END && cue->frame == g_eventSceneFrame) {
+            if (i != 0) {
+                SetMouthAnimation(g_seraAfterForbiddenIslandMotionTrack, cue->animation, cue->step);
+            } else {
+                SetEyeAnimation(g_seraAfterForbiddenIslandMotionTrack, nextCues[0]->animation, nextCues[0]->step);
+            }
+            g_seraAfterForbiddenIslandMotionTrack->faceCues[i]++;
+        }
+    }
+}
+
+extern FaceCue g_seraAfterForbiddenIslandVariant0Cue6EyeCues[2];
+extern FaceCue g_seraAfterForbiddenIslandVariant0Cue6MouthCues[2];
+
+/* 0x800EC470 */
+void Sera_AfterForbiddenIsland_Variant0_PlayAnimation3WithLight(Actor *self)
+{
+    if (g_eventSceneFrame == 0) {
+        *(uint16_t *)&g_seraAfterForbiddenIslandMotionTrack->faceCues[0] = 0;
+        self->animation = 3;
+        *g_packedPose = 0;
+        g_workPoint.result.x = 0;
+        Sera_AfterForbiddenIsland_SpawnCutsceneLightAtPart(self, &g_workPoint);
+        g_seraAfterForbiddenIslandMotionTrack->light->variant = 1;
+    }
+    Sera_AfterForbiddenIsland_AdvanceMotionScript(g_seraAfterForbiddenIslandVariant0Cue6EyeCues,
+                                                  g_seraAfterForbiddenIslandVariant0Cue6MouthCues);
+    AddShadow((EntityBody *)self, 32, 256, 0);
+}
+
+/* 0x800EC7B4 */
+void Sera_AfterForbiddenIsland_SpawnCutsceneLightAtPart(Actor *self, HeadingVector *unusedPoint)
+{
+    Unit *effect;
+    PartPosition *modelPartPosition;
+    effect = CreateStageUnit();
+    if (effect != 0) {
+        effect->flags = ENTITY_ACTIVE;
+        effect->type = 0x19;
+        effect->subtype = 3;
+        effect->variant = 0;
+        effect->spawnFlags |= SPAWN_LATE_UPDATE;
+        modelPartPosition = GetModelPartPosition(self, 10);
+        *(PartPosition **)&effect->spawn.spawnerPartPosition = modelPartPosition;
+        effect->position.x = 0;
+        effect->position.y = 0;
+        effect->position.z = 0;
+        g_seraAfterForbiddenIslandMotionTrack->light = effect;
+    }
 }

@@ -1,5 +1,6 @@
 #include "angles.h"
 #include "area_transition.h"
+#include "calinca_ruins_scene_tables.h"
 #include "camera.h"
 #include "controller.h"
 #include "effect_sprite.h"
@@ -8,34 +9,33 @@
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_status.h"
 #include "item_ids.h"
 #include "items.h"
 #include "main_disc.h"
+#include "main_video_task.h"
 #include "menu_functions.h"
 #include "message_functions.h"
 #include "player.h"
 #include "player_functions.h"
+#include "player_struct.h"
 #include "player_views.h"
 #include "render_functions.h"
+#include "runtime_startup.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "scene_script.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
 #include "units.h"
 #include "world_units.h"
-#include "calinca_ruins_scene_tables.h"
-#include "runtime_startup.h"
-#include "player_struct.h"
-#include "scene_script.h"
-#include "game_bin_functions.h"
-#include "game_player_status.h"
-#include "main_video_task.h"
 
 /* 0x80100C54 */
 void CalincaRuinsEvent49_FinishAndChangeArea(EventScene *scene)
@@ -147,6 +147,16 @@ void CalincaRuinsEvent49_StartAndSpawnHangekals(EventScene *scene)
             SpawnEventEntity(&g_calincaRuinsEvent49Entities.secondHangekal);
             SpawnEventEntity(&g_calincaRuinsEvent49Entities.thirdHangekal);
     }
+}
+
+/* 0x80100D6C */
+void CalincaRuinsEvent49_DoNothing(void *unused)
+{
+}
+
+/* 0x80100E54 */
+void CalincaRuinsEvent49_DoNothing2(void *unused)
+{
 }
 
 /* clang-format off */

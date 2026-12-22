@@ -1,4 +1,3 @@
-#include "player_struct.h"
 #include "angles.h"
 #include "camera.h"
 #include "controller.h"
@@ -8,22 +7,30 @@
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
 #include "item_ids.h"
 #include "items.h"
 #include "main_disc.h"
+#include "main_resource_updates.h"
+#include "main_state_words.h"
+#include "main_video_task.h"
 #include "menu_functions.h"
 #include "message_functions.h"
 #include "minimap_runtime_state.h"
 #include "player.h"
 #include "player_functions.h"
+#include "player_struct.h"
 #include "player_views.h"
 #include "render_functions.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
@@ -33,13 +40,6 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "sound_names.h"
-#include "game_bin_functions.h"
-#include "game_player_animation.h"
-#include "game_player_status.h"
-#include "main_resource_updates.h"
-#include "main_state_words.h"
-#include "main_video_task.h"
 
 /* 0x80101A78 */
 void SaulKadaRuinsEvent42_StartAndPlacePlayer(EventScene *scene)
@@ -205,6 +205,21 @@ void SaulKadaRuinsEvent42_SpawnHoverGustaffAndFinish(EventScene *scene)
             FinishEventScene();
             break;
     }
+}
+
+/* 0x80102010 */
+void SaulKadaRuinsEvent42_DoNothing(void *unused)
+{
+}
+
+/* 0x80102110 */
+void SaulKadaRuinsEvent42_DoNothing2(void *unused)
+{
+}
+
+/* 0x80102118 */
+void SaulKadaRuinsEvent42_DoNothing3(void *unused)
+{
 }
 
 /* 0x801075BC */

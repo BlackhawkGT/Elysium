@@ -4,6 +4,9 @@
 #include "common_unit_work.h"
 #include "drill_bon.h"
 #include "entity.h"
+#include "entity_allocators.h"
+#include "entity_animation_functions.h"
+#include "entity_model_parts.h"
 #include "entity_views.h"
 #include "event_scene.h"
 #include "fixed_point.h"
@@ -17,16 +20,13 @@
 #include "player.h"
 #include "player_record.h"
 #include "player_struct.h"
+#include "position_math_functions.h"
 #include "scalar_types.h"
 #include "scene_objects.h"
 #include "sera_exploding_shot.h"
+#include "sound_names.h"
 #include "state_tables.h"
 #include "weapon_functions.h"
-#include "sound_names.h"
-#include "entity_allocators.h"
-#include "entity_animation_functions.h"
-#include "entity_model_parts.h"
-#include "position_math_functions.h"
 
 /* 0x800F1BC4 */
 int SeraExplodingShot_Init(SceneObject *self, ExplodingShotData *data)
@@ -180,3 +180,36 @@ void SeraExplodingShot_AimPitchAtPlayer(SceneObject *self, ExplodingShotData *da
     self->rotation.heading = data->aim.heading;
     self->rotation.roll = 0;
 }
+
+/* 0x800F1ACC */
+void UpdateSeraExplodingShot(SceneObject *self)
+{
+    ExplodingShotData *data = (ExplodingShotData *)&self->data;
+    int result = g_seraExplodingShotStates[self->state](self, data);
+    int collision;
+    switch (result) {
+        case 0:
+            collision = TestEntityMapCollision((EntityBody *)self);
+            if (collision < 0) {
+                QueueMapPieceHit(collision, data->attack << 4);
+                MoveEntityWithMapCollision((EntityBody *)self);
+                SeraExplodingShot_SpawnGroundShockwaveAndRemove(self, data);
+                return;
+            }
+            if (!(self->variant & 0x80))
+                QueueCollisionBody(self);
+            break;
+        case 1:
+            SeraExplodingShot_SpawnGroundShockwaveAndRemove(self, data);
+            return;
+        case 2:
+            RemoveObject(self);
+            return;
+    }
+}
+
+SeraExplodingShotStateFunc g_seraExplodingShotStates[3] = {
+    SeraExplodingShot_Init,
+    SeraExplodingShot_ChargeWhileAiming,
+    SeraExplodingShot_FlyAtTarget,
+};

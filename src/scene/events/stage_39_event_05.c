@@ -1,4 +1,3 @@
-#include "main_disc.h"
 #include "angles.h"
 #include "area_transition.h"
 #include "audio_functions.h"
@@ -7,6 +6,7 @@
 #include "controller.h"
 #include "dialogue_event.h"
 #include "drache_ships.h"
+#include "effect_functions.h"
 #include "effect_sprite.h"
 #include "effects_small.h"
 #include "entity.h"
@@ -17,13 +17,19 @@
 #include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
+#include "game_bin_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
+#include "game_player_status.h"
 #include "gameplay_state.h"
 #include "item_ids.h"
 #include "items.h"
+#include "main_disc.h"
 #include "main_functions.h"
+#include "main_state_words.h"
+#include "main_video_task.h"
 #include "map_piece.h"
 #include "menu_data.h"
 #include "menu_functions.h"
@@ -36,31 +42,26 @@
 #include "player_struct.h"
 #include "player_views.h"
 #include "race_state.h"
+#include "random.h"
 #include "render_functions.h"
 #include "scalar_types.h"
 #include "scene_data.h"
+#include "scene_event_control.h"
 #include "scene_functions.h"
 #include "scene_objects.h"
+#include "screen_fade_state.h"
 #include "shop_tables.h"
+#include "stage39_arrival_scene_steps.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
+#include "struct_copies.h"
 #include "townsperson.h"
 #include "units.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "screen_fade_state.h"
-#include "effect_functions.h"
-#include "random.h"
-#include "scene_event_control.h"
-#include "struct_copies.h"
-#include "stage39_arrival_scene_steps.h"
-#include "game_bin_functions.h"
-#include "game_player_animation.h"
-#include "game_player_status.h"
-#include "main_state_words.h"
 
 /* 0x800EC7EC */
 void Stage39Event05_Part0Cue8(EventScene *scene)
@@ -491,3 +492,187 @@ EventStep g_stage39Event05Timeline[11] = {
     EVENT_STEP(0, 9, EVENT_UNTIL_TOLD, Stage39Event05_Part0Cue9),
     EVENT_END,
 };
+
+/* 0x800EC010 */
+void Stage39Event05_Part0Cue4(EventScene *scene)
+{
+    AreaTransition *transition;
+    EntityBody *actor;
+    switch (scene->cueTime) {
+        case 0:
+            RequestPlayerAnimation(0x86, 0, PLAYER_ANIMATION_RESTART);
+            SetEyeAnimation(&scene->playerFace, 9, 0);
+            SetMouthAnimation(&scene->playerFace, 9, 0);
+            actor = scene->entitiesData.bodies[2];
+            actor->spawn.settings.spawnSetting = 5;
+            actor->spawn.settings.spawnSetting2 = 0;
+            break;
+        case 240:
+            SetEyeAnimation(&scene->playerFace, 10, 0);
+            SetMouthAnimation(&scene->playerFace, 8, 0);
+            break;
+        case 390:
+            SetMouthAnimation(&scene->playerFace, 9, 0);
+            break;
+        case 530:
+            RequestPlayerAnimation(0x87, 0, PLAYER_ANIMATION_RESTART);
+            SetEyeAnimation(&scene->playerFace, 0xb, 0);
+            SetMouthAnimation(&scene->playerFace, 10, 0);
+            break;
+        case 605:
+            transition = &g_areaTransition;
+            transition->state = -1;
+            transition->placement = 0;
+            transition->doorId = 0;
+            transition->doorParam = 0;
+            transition->stage = 0x39;
+            transition->area = 0;
+            transition->posX = 0;
+            transition->posY = 0;
+            transition->posZ = 0;
+            transition->angle = 0;
+            transition->fadeOut = 0xff;
+            transition->fadeIn = 0xff;
+            EVENT_RESET_CUE_PHASES(scene);
+            AdvanceEventSceneCue(1);
+            break;
+    }
+}
+
+/* 0x800EC178 */
+void Stage39Event05_Part0Cue5(EventScene *scene)
+{
+    AreaTransition *transition;
+    if (scene->cueTime == 0) {
+        g_playerFlags &= ~ENTITY_VISIBLE;
+        g_backgroundLayers[0].height = 580;
+        g_backgroundLayers[0].speed[0] = -384;
+        PlaySound(0x2a0);
+        scene->actorTimeData.data.stage39Event05.soundPlaying = 0;
+        return;
+    }
+    if (scene->cueTime == 120) {
+        transition = &g_areaTransition;
+        transition->state = -1;
+        transition->placement = 0;
+        transition->doorId = 0;
+        transition->doorParam = 0;
+        transition->stage = 0x39;
+        transition->area = 1;
+        transition->posX = 64;
+        transition->posY = 0;
+        transition->posZ = -160;
+        transition->angle = 0;
+        transition->fadeOut = 0xff;
+        transition->fadeIn = 0xff;
+        EVENT_RESET_CUE_PHASES(scene);
+        AdvanceEventSceneCue(1);
+    }
+}
+
+/* 0x800EBB7C */
+void Stage39Event05_Part0Cue0(EventScene *scene)
+{
+    AreaTransition *transition;
+    switch (scene->cueTime) {
+        /* Any number below 300 compiles the same here. */
+        case 0:
+            break;
+        case 300:
+            g_backgroundLayers[0].height = 640;
+            g_backgroundLayers[0].speed[0] = 0;
+            break;
+        case 565:
+            transition = &g_areaTransition;
+            transition->state = -1;
+            transition->placement = 0;
+            transition->doorId = 0;
+            transition->doorParam = 0;
+            transition->stage = 0x39;
+            transition->area = 1;
+            transition->posX = 0;
+            transition->posY = 0;
+            transition->posZ = -184;
+            transition->angle = 0;
+            transition->fadeOut = 0xff;
+            transition->fadeIn = 0xff;
+            EVENT_RESET_CUE_PHASES(scene);
+            AdvanceEventSceneCue(1);
+            break;
+    }
+}
+
+/* 0x800EC94C */
+void Stage39Event05_Part0Cue9(EventScene *scene)
+{
+    Player *player = &g_player;
+    if (scene->cueTime == 0) {
+        EVENT_RESET_CUE_PHASES(scene);
+    }
+    switch (scene->cuePhase) {
+        case 0:
+            switch (scene->cueTime) {
+                case 0:
+                    RequestPlayerAnimation(0x92, 0, PLAYER_ANIMATION_RESTART);
+                    SetEyeAnimation(&scene->playerFace, 0x13, 0);
+                    SetMouthAnimation(&scene->playerFace, 0x12, 0);
+                    FIObjectPlaced(&g_player); /* frame interpolation */
+                    player->position.components.x.parts.units = 80;
+                    player->rotation.heading = 96;
+                    return;
+                case 5:
+                    RequestPlayerAnimation(0x93, 0, PLAYER_ANIMATION_RESTART);
+                    return;
+                case 30:
+                    RequestPlayerAnimation(0x94, 0, PLAYER_ANIMATION_RESTART);
+                    return;
+                case 40:
+                    RequestPlayerAnimation(0x95, 0, PLAYER_ANIMATION_RESTART);
+                    SetEyeAnimation(&scene->playerFace, 0xc, 0);
+                    return;
+                case 80:
+                    SetMouthAnimation(&scene->playerFace, 0x13, 0);
+                    return;
+                case 120:
+                    SetMouthAnimation(&scene->playerFace, 0xd, 0);
+                    return;
+                case 200:
+                    RequestPlayerAnimation(0x96, 0, PLAYER_ANIMATION_RESTART);
+                    SetEyeAnimation(&scene->playerFace, 0xd, 0);
+                    SetMouthAnimation(&scene->playerFace, 0x10, 0);
+                    return;
+                case 220:
+                    RequestPlayerAnimation(0x97, 0, PLAYER_ANIMATION_RESTART);
+                    SetMouthAnimation(&scene->playerFace, 10, 0);
+                    return;
+                case 224:
+                    scene->cuePhase++;
+                    return;
+            }
+            break;
+        case 1:
+            RequestPlayerAnimation(1, 4, PLAYER_ANIMATION_RESTART);
+            player->rotation.heading += 2048;
+            scene->cuePhase++;
+        case 2:
+            MoveEntityLocal((EntityBody *)player, 0, 0, -512);
+            switch (scene->cueSubPhase) {
+                case 0:
+                    if (scene->cueTime == 250) {
+                        StartScreenFade(FADE_OUT_TO_BLACK, 0);
+                        scene->flags |= EVENT_SKIP_LOCKED;
+                        scene->cueSubPhase++;
+                        return;
+                    }
+                    break;
+                case 1:
+                    if (g_screenFadeDirection == 0) {
+                        EVENT_RESET_CUE_PHASES(scene);
+                        AdvanceEventSceneCue(1);
+                        return;
+                    }
+                    break;
+            }
+            break;
+    }
+}

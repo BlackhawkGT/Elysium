@@ -1,5 +1,5 @@
-#include "object_state_dispatch.h"
 #include "collision_shape.h"
+#include "object_state_dispatch.h"
 
 void RollingBomb_GlydesBase_Init(SceneObject *self);
 void RollingBomb_GlydesBase_MoveUntilHit(SceneObject *self);

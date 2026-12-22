@@ -1,7 +1,7 @@
 #include "entity.h"
 #include "game_functions.h"
-#include "player.h"
 #include "map_piece.h"
+#include "player.h"
 #include "scalar_types.h"
 #include "world_functions.h"
 

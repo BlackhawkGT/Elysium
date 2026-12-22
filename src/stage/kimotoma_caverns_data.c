@@ -1,21 +1,21 @@
-#include "background_layer_data.h"
+#include "area_camera.h"
 #include "area_signal.h"
+#include "background_layer_data.h"
 #include "callback_adapters.h"
 #include "entity.h"
 #include "entity_spawn.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "handler_tables.h"
-#include "miitan_callbacks.h"
-#include "stage_tables.h"
-#include "state_tables.h"
-#include "scalar_types.h"
-#include "stage_palette_fades.h"
-
-#include "player.h"
-#include "area_camera.h"
 #include "map_render_settings.h"
 #include "message_ids.h"
+#include "miitan_callbacks.h"
+#include "player.h"
+#include "scalar_types.h"
+#include "stage_palette_fades.h"
+#include "stage_tables.h"
+#include "state_tables.h"
+
 void UpdateHomingEnergyBall(SceneObject *self);
 void UpdateHomingTorpedo(SceneObject *self);
 void UpdateLobbedShot(SceneObject *self);
@@ -34,10 +34,7 @@ void UpdateBouncingDebris(Model *self);
 void UpdateRuinsElevator(Model *self);
 void UpdateJuunid(Model *self);
 void UpdateUnderwaterBubbles(Model *self);
-void KimotomaCaverns_UpdateBazookaRocket(SceneObject *self);
-void UpdateExplosivePod(SceneObject *self);
 void UpdateGolbeshSprayShot(SceneObject *self);
-void KimotomaCaverns_UpdateBazookaRocket2(SceneObject *self);
 void RunDoorScene6(EventScene *scene);
 void RunEventScene14(EventScene *scene);
 
@@ -143,18 +140,7 @@ EventSceneStepFunc g_kimotomaCavernsEventScenes[] = {
     0, 0, 0, 0, 0, 0, RunDoorScene6, 0, 0, 0, 0, 0, 0, 0, RunEventScene14,
 };
 
-extern ActorFunc g_kimotomaCavernsGolbeshSubtypes[];
-extern ActorFunc g_kimotomaCavernsTreasureChestSubtypes[];
-extern ActorFunc g_kimotomaCavernsKuruguruSubtypes[];
-extern ActorFunc g_kimotomaCavernsMirocSubtypes[];
-extern ActorFunc g_kimotomaCavernsFloatingTreasureSubtypes[];
-extern ActorFunc g_kimotomaCavernsMidosuSubtypes[];
-extern ActorFunc g_kimotomaCavernsNorieibiSubtypes[];
-extern ModelFunc g_kimotomaCavernsMiitanSubtypes[];
 extern ModelFunc g_kimotomaCavernsBouncingDebrisSubtypes[];
-extern ModelFunc g_kimotomaCavernsRuinsElevatorSubtypes[];
-extern ModelFunc g_kimotomaCavernsModelType45Subtypes[];
-extern ModelFunc g_kimotomaCavernsModelType48Subtypes[];
 
 /* 0x800FD288 */
 ActorFunc *g_kimotomaCavernsActorTypes[128] = {
@@ -617,6 +603,7 @@ AreaDoor *g_kimotomaCavernsAreaDoors[11] = {
 };
 
 void UpdateSightCheck(SmallEntity *self);
+void UpdateBalKaccheAreaTrigger(SmallEntity *self);
 void UpdateBalKaccheAreaTrigger_KimotomaCaverns(SmallEntity *self);
 void SpawnUnderwaterBubblesOnPlayer(SmallEntity *spawner);
 
@@ -892,6 +879,53 @@ EntitySpawn g_kimotomaCavernsUnderwaterEntities[2] = {
 /* 0x800FEDB8 */
 EntitySpawn g_kimotomaCavernsArea10FloatingTreasure[1] = {
     { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x6F, 0, 2, 0, { 1, 32, 16, MESSAGE_KIMOTOMA_CAVERNS_FOUND_REFRACTOR }, 0, -320, 512, 2048 },
+};
+/* clang-format on */
+
+void Spawner_DoNothing(SmallEntity *self);
+void Spawner_DoNothing2(SmallEntity *self);
+void Spawner_DoNothing3(SmallEntity *self);
+void Spawner_DoNothing4(SmallEntity *self);
+void Spawner_DoNothing5(SmallEntity *self);
+void Spawner_DoNothing6(SmallEntity *self);
+void Spawner_DoNothing7(SmallEntity *self);
+void Spawner_DoNothing8(SmallEntity *self);
+void Spawner_DoNothing9(SmallEntity *self);
+
+/* 0x800FF6E8 */
+SmallEntityFunc g_kimotomaCavernsSpawnerVariants[] = {
+    Spawner_DoNothing,  Spawner_DoNothing2, Spawner_DoNothing3, Spawner_DoNothing4, Spawner_DoNothing5,
+    Spawner_DoNothing6, Spawner_DoNothing7, Spawner_DoNothing8, Spawner_DoNothing9,
+};
+
+void UpdateCavernsArea0(StageEventState *state);
+void UpdateCavernsArea1(StageEventState *state);
+void UpdateCavernsArea2(StageEventState *state);
+void UpdateCavernsArea3(StageEventState *state);
+void UpdateCavernsArea4(StageEventState *state);
+void UpdateCavernsArea5(StageEventState *state);
+void UpdateCavernsArea6(StageEventState *state);
+void UpdateKimotomaCavernsArea7(StageEventState *state);
+void UpdateCavernsArea8(StageEventState *state);
+void UpdateKimotomaCavernsArea9(StageEventState *state);
+void UpdateKimotomaCavernsArea10(StageEventState *state);
+void UpdateGroundDebris(Unit *state);
+void UpdateAttachedGlow(Unit *state);
+void UpdateEnergyBallBurst(Unit *self);
+void UpdateScreenWave2(Unit *self);
+
+/* 0x800FED64 */
+StageAreaUpdate g_kimotomaCavernsAreaUpdates[] = {
+    UpdateCavernsArea0, UpdateCavernsArea1,         UpdateCavernsArea2,          UpdateCavernsArea3,
+    UpdateCavernsArea4, UpdateCavernsArea5,         UpdateCavernsArea6,          UpdateKimotomaCavernsArea7,
+    UpdateCavernsArea8, UpdateKimotomaCavernsArea9, UpdateKimotomaCavernsArea10,
+};
+
+/* 0x800FD66C */
+/* clang-format off */
+UnitFunc g_kimotomaCavernsUnitTypes[16] = {
+    0, UpdateGroundDebris, 0, 0, 0, 0, UpdateAttachedGlow, 0,
+    UpdateEnergyBallBurst, 0, UpdateScreenWave2, 0, 0, 0, 0, 0,
 };
 /* clang-format on */
 

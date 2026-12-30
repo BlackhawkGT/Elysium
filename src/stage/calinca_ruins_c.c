@@ -98,7 +98,7 @@ void SetupCalincaRuinsC(void)
     g_stageVoiceClips = g_calincaRuinsCVoiceClips;
     g_stageVoiceClipsHigh = g_calincaRuinsCVoiceClipsHigh;
     SetupStageAudio(MUSIC_NONE, 3);
-    SetStageAudioParameters(0x34, 0x103, 2, 1);
+    SetStageAudioParameters(MUSIC_CALINCA_RUINS, 0x103, 2, 1);
     g_stageMapDrawer = DrawMapCalincaRuins;
     g_minimapDrawer = DrawMinimapCalincaRuins;
 }

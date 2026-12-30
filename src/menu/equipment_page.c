@@ -5,6 +5,7 @@
 #include "effect_sprite.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_spawn.h"
 #include "equipment_menu.h"
 #include "equipment_page_controllers.h"
@@ -37,8 +38,6 @@
 #include "world_functions.h"
 #include "world_units.h"
 #include "wrapped_weapon_updates.h"
-void *CreateMenuActor();
-
 
 /* 0x801DA99C */
 void RunEquipmentPageMenu(SubScreenMenu *menu)
@@ -366,7 +365,7 @@ void ShowSpecialWeaponModel(SubScreenMenu *subScreen, uint8_t weapon)
         }
         subScreen->shownActor = 0;
         if (weapon != 0) {
-            weaponModel = (Actor *)CreateMenuActor();
+            weaponModel = CreateMenuActor();
             subScreen->shownActor = weaponModel;
             if (weaponModel != 0) {
                 weaponModel->flags = ENTITY_ACTIVE | ENTITY_VISIBLE | ENTITY_NO_FOG;

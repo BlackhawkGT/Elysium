@@ -1,4 +1,5 @@
 #include "angles.h"
+#include "collision_functions.h"
 #include "collision_shape.h"
 #include "damaged_ship_smoke_work.h"
 #include "drache_ships.h"
@@ -28,8 +29,6 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "collision_functions.h"
-
 
 /* 0x80104E84 */
 CollisionShape g_defensePlatformCollisionShape = { -64, 64, -64, 64, -64, 64 };

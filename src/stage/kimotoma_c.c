@@ -202,7 +202,7 @@ void SetupKimotomaC(void)
             mode = 2;
     } else
         mode = 0;
-    SetStageAudioParameters(0x31, 0xFE, 2, mode);
+    SetStageAudioParameters(MUSIC_KIMOTOMA_CRISIS, 0xFE, 2, mode);
     g_minimapDrawer = 0;
     g_stageMapDrawer = DrawMapSaulKadaIsland;
 }

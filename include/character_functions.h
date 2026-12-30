@@ -106,5 +106,8 @@ void Birdbot_Variant3_TurnAround(struct Actor *self);
 void Birdbot_Variant3_HoldLinkedEntity(struct Actor *self);
 void Servbot_CalincaTundra_Variant1_RunStep(Actor *self);
 void Townsperson_InitMotion(Actor *self);
+uint32_t Roll_CalincaTundra_TakeHit(struct Actor *self);
+uint32_t Roll_MoveWithCollision(struct Actor *self, uint16_t *collisionOut, uint16_t *wallAngleOut);
+void Yuna_PickMotionTracks(struct Actor *self, FaceCue *primaryKeys, FaceCue *secondaryKeys);
 
 #endif

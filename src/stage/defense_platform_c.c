@@ -130,11 +130,11 @@ void SetupDefensePlatformC(void)
             case 6:
                 if (!IsGameFlagSet(FLAG_NINO_BATTLE_OVER) &&
                     (IsGameFlagSet(FLAG_NINO_BATTLE_STARTED) || (IsGameFlagSet(0x580) && IsGameFlagSet(0x581))))
-                    music = MUSIC_NINO_ISLAND_BATTLE;
+                    music = MUSIC_NINO_ISLAND_CRISIS;
                 break;
             case 9:
                 if (IsGameFlagSet(FLAG_NINO_SECOND_BATTLE_STARTED) && !IsGameFlagSet(FLAG_NINO_ROOF_COUNTER_FULL))
-                    music = MUSIC_NINO_ISLAND_BATTLE;
+                    music = MUSIC_NINO_ISLAND_CRISIS;
                 break;
         }
         SetupStageAudio(music, 0);

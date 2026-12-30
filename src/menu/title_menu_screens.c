@@ -38,11 +38,6 @@
 #include "units.h"
 #include "world_units.h"
 #include "wrapped_weapon_updates.h"
-void DrawDifficultyMenu();
-void DrawTitleBackground();
-void UpdateAndDrawActors();
-void UpdateDifficultyMenu();
-
 
 /* 0x800AD984 */
 void RunDifficultyMenuScreen(TitleScreen *screen)

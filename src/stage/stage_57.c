@@ -1,5 +1,7 @@
 #include "area_transition.h"
 #include "background_layer_data.h"
+#include "background_layer_sources.h"
+#include "entity_descriptor_creation.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
@@ -7,9 +9,6 @@
 #include "sound_names.h"
 #include "stage_57.h"
 #include "yosyonke_city.h"
-#include "background_layer_sources.h"
-#include "entity_descriptor_creation.h"
-
 
 /* 0x800E7018 */
 void SetupStage57(void)

@@ -25,6 +25,7 @@
 #include "libgte.h"
 #include "main_resource_updates.h"
 #include "map_piece.h"
+#include "message_functions.h"
 #include "message_ids.h"
 #include "model_part_transform_views.h"
 #include "models_props.h"
@@ -37,8 +38,6 @@
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "world_functions.h"
-#include "message_functions.h"
-
 
 extern ModelFunc g_saulKadaRuinsKeyVariant2Steps[2];
 

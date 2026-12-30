@@ -74,8 +74,6 @@
 #include "world_functions.h"
 #include "world_units.h"
 #include "zimmerman_glyde_gun.h"
-void NinoEvent3B_SpawnNinoRoofEffect();
-
 
 /* 0x800F81A0 */
 void MandaEvent1C_HoldPlayerFace(EventScene *scene)

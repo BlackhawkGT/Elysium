@@ -377,7 +377,7 @@ void Shu_Carried(Actor *self)
     }
     if (--data->timer == -1) {
         data->timer = (rand() & 0x3f) + 45;
-        PlaySoundAt(SOUND_SHU_CARRIED_CRY, &self->position.coordinates);
+        PlaySoundAt(SOUND_SHU_CARRIED_GIGGLE, &self->position.coordinates);
     }
 }
 

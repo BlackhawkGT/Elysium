@@ -75,7 +75,7 @@ void SetupYosyonkeGallery(void)
     g_stageVoiceClips = g_yosyonkeGalleryVoiceClips;
     g_stageVoiceClipsHigh = g_yosyonkeGalleryVoiceClipsHigh;
     if (g_currentArea == 1)
-        SetupStageAudio(MUSIC_YOSYONKE_GALLERY, 0);
+        SetupStageAudio(MUSIC_YOSYONKE_CHURCH, 0);
     else
         SetupStageAudio(MUSIC_NONE, 0);
     g_minimapDrawer = 0;

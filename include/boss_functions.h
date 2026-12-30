@@ -16,6 +16,7 @@ struct BolaData;
 struct BolaSceneData;
 struct SeraFirstFormData;
 struct BlitzkriegCue;
+struct Unit;
 
 extern void (*g_bolaMandaRuinsBVariant1States[2])(struct Actor *);
 
@@ -47,6 +48,8 @@ void GemeinschaftGlydeCar_CalincaTundra_ChargeAndSweepBeam(struct Actor *self);
 void GemeinschaftGlydeCar_EmitCoreEffects(struct Actor *self);
 void GemeinschaftGlydeCar_EmitPartEffects(struct Actor *self, uint8_t partNumber, signed char side);
 void GemeinschaftGlydeCar_EmitPart7Effects(struct Actor *self);
+void Gemeinschaft_CalincaTundra_SpawnServbot(struct Actor *gemeinschaft, char servbotVariant);
+void QueueTexturedQuadAtPoint(struct Unit *unit);
 
 int SeraFirstForm_TakeDamage(struct Actor *self, struct SeraFirstFormData *hit);
 

@@ -1,6 +1,7 @@
 #include "area_camera.h"
 #include "area_spawn_scripts.h"
 #include "area_transition.h"
+#include "audio_state.h"
 #include "background_layer_data.h"
 #include "background_layer_sources.h"
 #include "background_layers.h"
@@ -58,7 +59,7 @@ void SetupCalincaTundraA(void)
     g_stageEventScenes = g_calincaTundraAEventScenes;
     g_stageVoiceClips = 0;
     g_stageVoiceClipsHigh = 0;
-    SetupStageAudio(MUSIC_CALINCA_TUNDRA, 0x1804);
+    SetupStageAudio(MUSIC_CALINCA_TUNDRA, AUDIO_HAS_BATTLE_MUSIC | MUSIC_CALINCA_TUNDRA_BATTLE << 8);
     g_minimapDrawer = DrawMinimapCalinca;
     g_stageMapDrawer = DrawMapCalinca;
 }

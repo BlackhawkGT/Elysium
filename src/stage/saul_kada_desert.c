@@ -1,5 +1,6 @@
 #include "angles.h"
 #include "area_transition.h"
+#include "audio_state.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
 #include "effect_sprite.h"
@@ -90,7 +91,7 @@ void SetupSaulKadaDesert(void)
     g_stageEventScenes = g_saulKadaDesertEventScenes;
     g_stageVoiceClips = g_saulKadaDesertVoiceClips;
     g_stageVoiceClipsHigh = g_saulKadaDesertVoiceClipsHigh;
-    SetupStageAudio(MUSIC_SAUL_KADA_DESERT, 0x3A04);
+    SetupStageAudio(MUSIC_SAUL_KADA_DESERT, AUDIO_HAS_BATTLE_MUSIC | MUSIC_SAUL_KADA_DESERT_BATTLE << 8);
     g_minimapDrawer = DrawMinimapSaulKadaIsland;
     g_stageMapDrawer = DrawMapSaulKadaIsland;
 }

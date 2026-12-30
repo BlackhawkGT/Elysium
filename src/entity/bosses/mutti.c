@@ -21,6 +21,7 @@
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
 #include "hit_record.h"
+#include "input_vibration.h"
 #include "life_and_energy.h"
 #include "main_resource_bits.h"
 #include "main_tables.h"
@@ -52,9 +53,8 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "zimmerman_glyde_gun.h"
-int SlowMuttiToStop(Model *self);
-void StartVibrationFromShortPoint();
 
+int SlowMuttiToStop(Model *self);
 
 /* 0x800F6CA4 */
 void Mutti_ExplodeAndCrash(Model *self)

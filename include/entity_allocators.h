@@ -11,5 +11,6 @@ void *CreateStageModel(void);
 void *CreateCommonModel(void);
 void *CreateStageUnit(void);
 void *CreateCommonUnit(void);
+void *CreateMenuActor(void);
 
 #endif

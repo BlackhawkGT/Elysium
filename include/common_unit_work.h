@@ -29,7 +29,7 @@ typedef struct ShiningLaserWork {
    matrix. */
 typedef union WeaponUnitData {
     struct ParticleSet *vortex;
-    struct LaserTrail *trail;
+    struct ZetsabreTrail *trail;
     ShiningLaserWork *laser;
     struct Effect *shot;
 } WeaponUnitData;

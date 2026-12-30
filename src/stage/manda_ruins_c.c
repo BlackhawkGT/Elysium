@@ -176,7 +176,7 @@ void SetupMandaRuinsC(void)
     g_stageVoiceClips = g_mandaRuinsCVoiceClips;
     g_stageVoiceClipsHigh = g_mandaRuinsCVoiceClipsHigh;
     SetupStageAudio(MUSIC_NONE, 1);
-    SetStageAudioParameters(0x10, 0x1E, 2, 1);
+    SetStageAudioParameters(MUSIC_MANDA_RUINS, 0x1E, 2, 1);
     g_stageMapDrawer = DrawMapMandaRuins;
     g_minimapDrawer = DrawMinimapMandaRuins;
 }

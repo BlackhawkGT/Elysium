@@ -43,9 +43,8 @@
 #include "world_functions.h"
 #include "world_units.h"
 #include "wrapped_weapon_updates.h"
+
 int Snowlbit_TakeDamage(Actor *self);
-
-
 void Snowlbit_SpawnSmokePuffRandomly(Actor *self);
 
 /* 0x800EF3B0 */

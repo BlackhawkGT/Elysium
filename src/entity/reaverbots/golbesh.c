@@ -70,8 +70,6 @@ typedef union RotationOutput {
     } halves;
 } RotationOutput;
 
-void Golbesh_PickAnimation(Actor *self);
-
 extern ActorFunc g_golbeshAttackPhases[];
 
 /* 0x800EB0DC */

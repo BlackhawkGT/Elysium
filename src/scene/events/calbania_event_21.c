@@ -31,6 +31,7 @@
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
@@ -102,7 +103,7 @@ void CalbaniaEvent21_StartAndPlayVoice(EventScene *scene)
             }
             break;
         case 2:
-            PlaySoundAlways(0x28);
+            PlaySoundAlways(MUSIC_GLYDES_BASE_4);
             PlayVoiceClip(9);
             scene->phase++;
             return;

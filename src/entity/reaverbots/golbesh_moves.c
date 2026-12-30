@@ -35,9 +35,6 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "wrapped_weapon_updates.h"
-int Golbesh_CheckOutOfRange();
-void Golbesh_PickAnimation();
-
 
 /* 0x800E9C20 */
 void Golbesh_Init(Actor *self)

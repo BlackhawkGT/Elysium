@@ -44,9 +44,6 @@
 #include "world_map_work_view.h"
 #include "wrapped_weapon_updates.h"
 #include "zimmerman_variant1_steps.h"
-uint32_t BalKacche_MoveWithCollision();
-void BalKacche_SpawnMothSporeCloudGroup();
-
 
 /* 0x800F46BC */
 void BalKacche_Patroller_SprayPlayerWithSpores(Actor *self)

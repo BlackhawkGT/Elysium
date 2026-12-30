@@ -1,5 +1,6 @@
 #include "angles.h"
 #include "callbacks_entity.h"
+#include "character_functions.h"
 #include "common_unit_work.h"
 #include "dialogue_event.h"
 #include "drache_ships.h"
@@ -33,9 +34,6 @@
 #include "struct_copies.h"
 #include "weapon_functions.h"
 #include "wrapped_weapon_updates.h"
-uint32_t Roll_CalincaTundra_TakeHit();
-uint32_t Roll_MoveWithCollision();
-
 
 /* 0x800ED048 */
 void Roll_CalincaTundra_TalkThenGetUp(Actor *self)

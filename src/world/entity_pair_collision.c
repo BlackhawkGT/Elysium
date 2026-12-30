@@ -1,12 +1,11 @@
 #include "entity_pair_collision.h"
+#include "game_functions.h"
 #include "libgte.h"
 #include "map_sweep_runtime.h"
 #include "math_macros.h"
 #include "ps1_libgte.h"
 #include "struct_copies.h"
-#include "game_functions.h"
 #include "world_functions.h"
-
 
 /* 0x800B931C */
 uint32_t PushOutOfEntityShapes(EntityBody *solid, EntityPosition *org, EntityPosition *pos, EntityPosition *dst,

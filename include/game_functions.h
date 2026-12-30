@@ -174,6 +174,7 @@ unsigned int Norieibi_Variant1_TakeDamage(struct Actor *self);
 int PlaySound(int argument);
 int PlaySoundAlways(int argument);
 int PlaySoundAtShortPosition(int argument, const uint16_t *source);
+int PlaySoundIfEnabled(int argument);
 void PlayVoiceClip(uint32_t clip);
 void ProcessPrimaryAnimationFrame(struct Actor *object);
 void QueueCollisionProbe(void *object, int16_t kind, int16_t argument, uint32_t contactDamage);

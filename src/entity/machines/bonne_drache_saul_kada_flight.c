@@ -24,6 +24,7 @@
 #include "player_struct.h"
 #include "player_views.h"
 #include "random.h"
+#include "reaverbot_functions.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "stage_data.h"
@@ -31,8 +32,6 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "reaverbot_functions.h"
-
 
 /* 0x800F50FC */
 void ApplyBonneDracheTurnSpeed(Model *self, int maxTurnSpeed)

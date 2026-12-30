@@ -96,10 +96,10 @@ void SetupIcefieldA(void)
     g_stageVoiceClips = 0;
     g_stageVoiceClipsHigh = g_icefieldAVoiceClipsHigh;
     if (g_storyProgress <= 1u) {
-        SetupStageAudio(0x1D, AUDIO_MODE_EXTRA_EFFECT_VOICE);
+        SetupStageAudio(MUSIC_FORBIDDEN_ISLAND, AUDIO_MODE_EXTRA_EFFECT_VOICE);
         PlaySoundAlways(SOUND_ICEFIELD_AMBIENCE);
     } else
-        SetupStageAudio(0x20, AUDIO_MODE_EXTRA_EFFECT_VOICE);
+        SetupStageAudio(MUSIC_FORBIDDEN_ISLAND_CALM, AUDIO_MODE_EXTRA_EFFECT_VOICE);
     for (i = 0; i < 256; ++i)
         ((uint8_t *)g_lightPattern)[i] = rcossin_tbl[(i * 16 & ANGLE_MASK) * 2] / 80;
     g_minimapDrawer = DrawMinimapForbiddenIsland;

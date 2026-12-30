@@ -52,7 +52,7 @@ void MandaRuinsEvent0C_PlaySoundAfterFade(EventScene *scene)
 {
     if (scene->cuePhase == 0) {
         if (AreAudioChannelFadesDone(AUDIO_CHANNELS_ALL_STREAMS) != 0) {
-            PlaySoundAlways(0x11);
+            PlaySoundAlways(MUSIC_BOLA_INTRO);
             scene->flags &= ~EVENT_SKIP_LOCKED;
             scene->cuePhase++;
         }

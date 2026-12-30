@@ -28,6 +28,7 @@
 #include "packet_tags.h"
 #include "pickup_states.h"
 #include "player.h"
+#include "player_functions.h"
 #include "player_struct.h"
 #include "position_spot.h"
 #include "random.h"
@@ -46,8 +47,6 @@
 #include "yosyonke_lift_functions.h"
 #include "yosyonke_prop_states.h"
 #include <INLINE_C.H>
-void PlacePlayerRelativeToModel();
-
 
 /* 0x80105AEC */
 uint8_t g_defensePlatformBPropsModels[4] = { 0, 1, 2, 2 };

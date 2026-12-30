@@ -54,8 +54,6 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-void BonneDrache_SpawnAttachedRisingSmoke();
-
 
 /* 0x800EF408 */
 void BonneDrache_SaulKada_StartFlyby(Model *self)

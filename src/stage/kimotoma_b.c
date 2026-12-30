@@ -46,13 +46,12 @@
 #include "stage_loading.h"
 #include "state_tables.h"
 #include "sub_screen_state.h"
+#include "trigger_spawner.h"
 #include "units.h"
 #include "weapon.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "trigger_spawner.h"
-
 
 /* 0x800E7714 */
 void SetupKimotomaB(void)
@@ -79,7 +78,7 @@ void SetupKimotomaB(void)
         mode = !IsGameFlagSet(FLAG_KIMOTOMA_B_AREA1_ENEMIES_DEFEATED) ? 1 : 2;
     else
         mode = 0;
-    SetStageAudioParameters(0x31, 0xFE, 2, mode);
+    SetStageAudioParameters(MUSIC_KIMOTOMA_CRISIS, 0xFE, 2, mode);
     g_minimapDrawer = 0;
     g_stageMapDrawer = DrawMapSaulKadaIsland;
 }

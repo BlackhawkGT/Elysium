@@ -77,8 +77,6 @@
 #include "tron_story.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-void ShowPurpleTopLifeGauge();
-
 
 void Klaymoor_DrawSpriteAbovePart(Actor *self, KlaymoorVariant4Data *unusedStateData);
 uint32_t Klaymoor_TakeDamage(Actor *self);
@@ -1303,7 +1301,7 @@ void Klaymoor_NinoRuins_Init(Actor *self)
     result = FindAreaSignal(0x40, 0x26, 4);
     data->wakeSignal = (char)result;
     ENTITY_START_STATE(self, 1);
-    ShowPurpleTopLifeGauge((unsigned char *)self, 3, 5);
+    ShowPurpleTopLifeGauge((struct EntityBody *)self, 3, 5);
 }
 
 /* 0x800EE790 */

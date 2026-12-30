@@ -56,7 +56,7 @@
 #include "world_functions.h"
 #include "zimmerman_glyde_gun.h"
 
-void SeraFirstForm_SpawnRandomUnit(Actor *self, uintptr_t scene);
+void SeraFirstForm_SpawnRandomUnit(Actor *self, EventScene *scene);
 
 /* 0x800EC658 */
 void SeraFirstForm_SpawnSparkRingVariant4(Actor *self, EventScene *scene)
@@ -154,7 +154,7 @@ void SeraFirstForm_RunScene(Actor *self, EventScene *scene)
                     SetMouthAnimation(data, 0, 0);
                     break;
             }
-            SeraFirstForm_SpawnRandomUnit(self, (uintptr_t)scene);
+            SeraFirstForm_SpawnRandomUnit(self, scene);
             SeraFirstForm_SpawnTimedSeraLightTrail(self, scene);
             SeraFirstForm_SpawnTimedSpark(self, (struct EventScene *)&g_eventSceneFlags);
             if (scene->cue == 1) {
@@ -1567,14 +1567,14 @@ void SeraFirstForm_SpawnScatteredEffects(Actor *self)
 }
 
 /* 0x800EBFB8 */
-void SeraFirstForm_SpawnRandomUnit(Actor *self, uintptr_t scene)
+void SeraFirstForm_SpawnRandomUnit(Actor *self, EventScene *scene)
 {
     uint32_t r;
     short spot;
     Unit *spawned;
     NEXT_RANDOM2();
     if ((g_randomSeed & 3) == 0) {
-        if (((EventScene *)scene)->cueTime < 550) {
+        if (scene->cueTime < 550) {
             NEXT_RANDOM2();
             spot = (g_randomSeed >> 4 & 7) * 3;
             NEXT_RANDOM2();

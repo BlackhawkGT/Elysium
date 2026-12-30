@@ -19,6 +19,7 @@
 #include "player.h"
 #include "player_animation_weapon_tables.h"
 #include "player_damage_state.h"
+#include "player_functions.h"
 #include "player_struct.h"
 #include "player_views.h"
 #include "save_state_views.h"
@@ -31,8 +32,6 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-void ApplyPlayerHitDamage();
-
 
 /* 0x800CB274 */
 void ProcessPlayerHitsAndStatus(Player *player)

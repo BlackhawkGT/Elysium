@@ -3,8 +3,8 @@
 #include "effects_small.h"
 #include "state_tables.h"
 
-void BladeArmEffect_Start(Effect *self, LaserTrail *trail);
-void BladeArmEffect_Fire(Effect *self, LaserTrail *trail);
+void BladeArmEffect_Start(Effect *self, ZetsabreTrail *trail);
+void BladeArmEffect_Fire(Effect *self, ZetsabreTrail *trail);
 void LaunchDrillArm(Effect *self, PlayerWeaponData *data);
 void SpinDrillArm(Effect *self, PlayerWeaponData *data);
 

@@ -1,12 +1,14 @@
 #include "angles.h"
 #include "area_transition.h"
 #include "background_layer_data.h"
+#include "background_layer_sources.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
 #include "defense_area_map.h"
 #include "defense_area_stage.h"
 #include "effect_sprite.h"
 #include "entity.h"
+#include "entity_descriptor_creation.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
 #include "fixed_point.h"
@@ -32,9 +34,6 @@
 #include "state_tables.h"
 #include "units.h"
 #include "world_units.h"
-#include "background_layer_sources.h"
-#include "entity_descriptor_creation.h"
-
 
 /* clang-format off */
 /* 0x80104050 */

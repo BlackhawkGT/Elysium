@@ -47,12 +47,11 @@
 #include "stage_functions.h"
 #include "stage_loading.h"
 #include "state_tables.h"
+#include "trigger_spawner.h"
 #include "units.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "trigger_spawner.h"
-
 
 /* 0x800E77C4 */
 void UpdatePoktePlainsArea1_Story4(StageEventState *state)

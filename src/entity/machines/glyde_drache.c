@@ -14,6 +14,7 @@
 #include "effects_small.h"
 #include "entity.h"
 #include "entity_allocators.h"
+#include "entity_approach_helpers.h"
 #include "entity_dispatch.h"
 #include "entity_stats.h"
 #include "entity_views.h"
@@ -74,8 +75,6 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "entity_approach_helpers.h"
-
 
 uint8_t g_glydeDracheNinoRoofCruiseTimes[16] = { 60, 30, 60, 30, 60, 30, 60, 75, 60, 30, 60, 30, 60, 30, 60, 75 };
 

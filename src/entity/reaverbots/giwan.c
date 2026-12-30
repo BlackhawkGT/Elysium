@@ -66,9 +66,8 @@
 #include "wrapped_weapon_updates.h"
 #include "zimmerman_glyde_gun.h"
 #include <INLINE_C.H>
+
 int Giwan_PickOpenDirection(Actor *self, int angleStep, int playerTolerance);
-
-
 uint32_t Giwan_TakeDamage(Actor *self);
 
 /* 0x80100AA4 */

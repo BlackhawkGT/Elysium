@@ -44,8 +44,6 @@
 #include "world_functions.h"
 #include "world_units.h"
 #include "wrapped_weapon_updates.h"
-void Hangekal_CheckPlayerNear();
-
 
 uint32_t Hangekal_TakeDamage(Actor *self, HangekalData *data);
 

@@ -1,7 +1,6 @@
 #include "card_menu_status.h"
 #include "main_memory_card_io.h"
 #include "main_memory_card_operation.h"
-
 int ApplySaveGameMenuCardStatus(CardMenuState *menu, MainMemoryCardState *card);
 int CheckLoadGameCardStatus(CardMenuState *menu, MainMemoryCardState *card);
 

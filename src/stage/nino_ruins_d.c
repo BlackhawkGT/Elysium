@@ -1,8 +1,10 @@
 #include "area_transition.h"
 #include "audio_reverb.h"
+#include "background_layer_sources.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
 #include "entity.h"
+#include "entity_descriptor_creation.h"
 #include "entity_spawn.h"
 #include "fixed_point.h"
 #include "flag_names.h"
@@ -25,12 +27,9 @@
 #include "stage_event_state.h"
 #include "stage_shared_values.h"
 #include "state_tables.h"
+#include "trigger_spawner.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "trigger_spawner.h"
-#include "background_layer_sources.h"
-#include "entity_descriptor_creation.h"
-
 
 /* 0x800E74F8 */
 void UpdateNinoRuinsArea1(StageEventState *state)
@@ -190,7 +189,7 @@ void UpdateNinoRuinsD_Area11(StageEventState *state)
             break;
         case 1:
             if (AreAudioChannelFadesDone(AUDIO_CHANNELS_ALL_STREAMS)) {
-                PlaySoundAlways(MUSIC_NINO_RUINS_BATTLE);
+                PlaySoundAlways(MUSIC_NINO_RUINS_MANDOMANTAL);
                 state->step++;
                 return;
             }

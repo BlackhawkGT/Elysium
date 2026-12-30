@@ -29,6 +29,7 @@
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
@@ -210,7 +211,7 @@ void CalbaniaEvent25_WalkInAndSwitchArea(EventScene *scene)
     switch (scene->cueTime) {
         case 0:
             scene->cuePhase = 0;
-            PlaySoundAlways(0x29);
+            PlaySoundAlways(MUSIC_GLYDES_BASE_5);
             break;
         case 10:
             SpawnEventEntity(&g_calbaniaEvent25GlydeDracheAceDescending);

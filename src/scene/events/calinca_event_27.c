@@ -98,7 +98,7 @@ void CalincaEvent27_ChangeAreaAndFinish(EventScene *scene)
             if (scene->actorTimeData.data.calinca27.nextArea != 0) {
                 SetMapPieceFlagBit((uint16_t)scene->actorTimeData.data.calinca27.doorPieces[0], 0);
                 SetMapPieceFlagBit((uint16_t)scene->actorTimeData.data.calinca27.doorPieces[1], 0);
-                PlaySoundAlways(MUSIC_YOSYONKE_GALLERY);
+                PlaySoundAlways(MUSIC_YOSYONKE_CHURCH);
             } else {
                 SetMapPieceFlagBit((uint16_t)scene->actorTimeData.data.calinca27.doorPieces[0], 0);
                 FadeOutAudioChannels(AUDIO_CHANNELS_ALL_STREAMS, 546, 0);

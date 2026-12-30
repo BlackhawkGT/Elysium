@@ -27,5 +27,11 @@ typedef struct TitleScreen {
 #define TITLE_ORDERING_TABLE_SLOT 6
 
 void DrawGameOverScreen(TitleScreen *gameOver);
+void DrawDifficultyMenu(TitleScreen *title);
+void DrawTitleBackground(TitleScreen *title);
+void DrawTitleMenu(TitleScreen *menu);
+void MoveTitleMenuCursor(TitleScreen *menu);
+void UpdateAndDrawActors(void);
+void UpdateDifficultyMenu(TitleScreen *menu);
 
 #endif

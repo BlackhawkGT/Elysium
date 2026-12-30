@@ -97,7 +97,7 @@ void UpdateNinoShipDock_FlyingShipDock_Story6(StageEventState *state)
                 return;
             }
             if (!IsGameFlagSet(FLAG_NINO_SHIP_DOCK_SCENE_3D_SEEN) && !g_dialogueEvent.active) {
-                PlaySoundAlways(MUSIC_DEFENSE_PLATFORM);
+                PlaySoundAlways(MUSIC_NINO_ISLAND_DEFENSE_PLATFORM);
                 StartEventScene(EVENT_SCENE_NINO_3D);
                 SetGameFlag(FLAG_NINO_SHIP_DOCK_SCENE_3D_SEEN);
                 STAGE_EVENT_SET_STEP(state, 2);
@@ -241,7 +241,7 @@ void SetupNinoShipDock(void)
     if (g_storyProgress <= 6u)
         SetupStageAudio(MUSIC_NONE, 0);
     else if (g_storyProgress == 9 && IsGameFlagSet(FLAG_NINO_SECOND_BATTLE_STARTED))
-        SetupStageAudio(MUSIC_NINO_ISLAND_BATTLE, 0);
+        SetupStageAudio(MUSIC_NINO_ISLAND_CRISIS, 0);
     else
         SetupStageAudio(MUSIC_NINO_ISLAND, 0);
     for (i = 0; i < 256; ++i)

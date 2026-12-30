@@ -276,7 +276,7 @@ void NinoEvent39_ChangeAreaAndFinish(EventScene *scene)
                     player->airborne = 0;
                 }
                 SetPendingVoiceClipSeek(-1);
-                PlaySoundAlways(MUSIC_NINO_ISLAND_BATTLE);
+                PlaySoundAlways(MUSIC_NINO_ISLAND_CRISIS);
                 FinishEventScene();
             }
     }

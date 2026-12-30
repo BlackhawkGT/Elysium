@@ -141,7 +141,7 @@ void SetupElysium(void)
     g_stageVoiceClips = g_elysiumVoiceClips;
     g_stageVoiceClipsHigh = g_elysiumVoiceClipsHigh;
     SetupStageAudio(MUSIC_NONE, 0);
-    SetStageAudioParameters(0x49, 1, 2, 2);
+    SetStageAudioParameters(MUSIC_ELYSIUM, 1, 2, 2);
     g_minimapDrawer = DrawMinimapElysium;
     g_stageMapDrawer = DrawMapElysium;
 }

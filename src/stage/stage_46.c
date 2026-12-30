@@ -1,5 +1,7 @@
 #include "area_transition.h"
 #include "background_layer_data.h"
+#include "background_layer_sources.h"
+#include "entity_descriptor_creation.h"
 #include "flag_names.h"
 #include "game_bin_gameplay.h"
 #include "game_functions.h"
@@ -8,9 +10,6 @@
 #include "sound_names.h"
 #include "stage_46.h"
 #include "yosyonke_city.h"
-#include "background_layer_sources.h"
-#include "entity_descriptor_creation.h"
-
 
 /* 0x800E7418 */
 void UpdateStage46Area0(StageEventState *state)

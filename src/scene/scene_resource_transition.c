@@ -6,6 +6,7 @@
 #include "gameplay_state_views.h"
 #include "map_render_settings.h"
 #include "map_render_state.h"
+#include "message_functions.h"
 #include "player_struct.h"
 #include "render_functions.h"
 #include "scene_audio_listener.h"
@@ -13,8 +14,6 @@
 #include "scene_event_runners.h"
 #include "ps1_libgte.h"
 #include "stage_event_reset.h"
-#include "message_functions.h"
-
 
 /* 0x800C0A44 */
 void StartEventScene(unsigned mode)

@@ -4,6 +4,7 @@
 #include "common_unit_work.h"
 #include "entity.h"
 #include "entity_animation_functions.h"
+#include "entity_shadows.h"
 #include "event_scene.h"
 #include "face_animation.h"
 #include "fixed_point.h"
@@ -27,8 +28,6 @@
 #include "tron_opening_scenes.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "entity_shadows.h"
-
 
 /* 0x800F3F50 */
 FaceCue g_tronSceneAnimationFrom4EyeCues[3] = {

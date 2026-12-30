@@ -44,6 +44,7 @@ void Glyde_StepMotionScript(FaceCue *primaryScript, FaceCue *secondaryScript);
 void BreakableFloor_AddHitCapsules(struct Model *self);
 
 void SaulKadaRuinsDoorKey_WaitForPickup(struct Model *self);
+void SpawnSaulKadaRuinsDoorKeyAtHolderPart(void *holder);
 
 void Barrell_AdvanceMotionScript(FaceCue *primaryCues, FaceCue *secondaryCues);
 void GeetzHumanForm_AdvanceMotionScript(FaceCue *primaryKeys, FaceCue *secondaryKeys);

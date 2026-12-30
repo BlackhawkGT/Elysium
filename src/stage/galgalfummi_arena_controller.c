@@ -20,9 +20,6 @@
 #include "state_tables.h"
 #include "units.h"
 #include "world_units.h"
-void GalgalfummiArena_SpawnBalfura();
-void GalgalfummiArena_SpawnOtomarn();
-
 
 /* 0x800FFDF4 */
 void GalgalfummiArenaController_SpawnEnemiesUntilCleared(SmallEntity *self)

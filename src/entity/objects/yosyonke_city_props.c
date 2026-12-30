@@ -1,4 +1,5 @@
 #include "angles.h"
+#include "collision_angles.h"
 #include "dialogue_event.h"
 #include "entity.h"
 #include "entity_allocators.h"
@@ -25,8 +26,6 @@
 #include "yosyonke_prop_drawing.h"
 #include "yosyonke_prop_states.h"
 #include <INLINE_C.H>
-#include "collision_angles.h"
-
 
 /* 0x800EBDC0 */
 void YosyonkeCityProps_UpdateKickedObject(Model *self)

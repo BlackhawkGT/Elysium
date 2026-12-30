@@ -38,6 +38,7 @@
 #include "message_functions.h"
 #include "minimap_runtime_state.h"
 #include "model_animation.h"
+#include "nino_zimmerman_scene.h"
 #include "packet_tags.h"
 #include "player.h"
 #include "player_action_state_helpers.h"
@@ -75,8 +76,6 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "nino_zimmerman_scene.h"
-
 
 /* 0x800CC750 */
 void SpawnPlayerFootDust(Player *player)

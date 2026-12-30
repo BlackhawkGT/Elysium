@@ -108,7 +108,7 @@ void SetupFlutterE(void)
     g_stageEventScenes = g_flutterEEventScenes;
     g_stageVoiceClips = 0;
     g_stageVoiceClipsHigh = g_flutterEVoiceClipsHigh;
-    SetupStageAudio(MUSIC_FLUTTER_FIRE, 0);
+    SetupStageAudio(MUSIC_FLUTTER_FIRE_2, 0);
     g_minimapDrawer = 0;
     g_stageMapDrawer = DrawMapFlutter;
 }

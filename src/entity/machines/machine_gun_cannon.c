@@ -38,10 +38,10 @@
 #include "struct_copies.h"
 #include "world_functions.h"
 #include "world_units.h"
-int MachineGunCannon_AimAtPlayer(Actor *self, MachineGunCannonData *data);
-int MachineGunCannon_IsFarFromPlayer(Actor *self, MachineGunCannonData *unusedData);
-int MachineGunCannon_TakeDamage(Actor *self, MachineGunCannonData *data);
 
+int MachineGunCannon_TakeDamage(Actor *self, MachineGunCannonData *data);
+int MachineGunCannon_IsFarFromPlayer(Actor *self, MachineGunCannonData *unusedData);
+int MachineGunCannon_AimAtPlayer(Actor *self, MachineGunCannonData *data);
 
 /* 0x800EFDB0 */
 void MachineGunCannon_WaitForPlayer(Actor *self, MachineGunCannonData *data)

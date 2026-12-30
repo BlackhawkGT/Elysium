@@ -2,6 +2,7 @@
 #include "area_transition.h"
 #include "audio_functions.h"
 #include "audio_listener.h"
+#include "background_layer_sources.h"
 #include "bal_kacche_trigger.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
@@ -12,6 +13,7 @@
 #include "effects_small.h"
 #include "entity.h"
 #include "entity_allocators.h"
+#include "entity_descriptor_creation.h"
 #include "entity_spawn.h"
 #include "entity_variant_dispatch.h"
 #include "entity_views.h"
@@ -55,14 +57,11 @@
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
+#include "trigger_spawner.h"
 #include "units.h"
 #include "weapon.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "trigger_spawner.h"
-#include "background_layer_sources.h"
-#include "entity_descriptor_creation.h"
-
 
 /* 0x800E73FC */
 void PrepareSaulKadaRuinsA_Area(void)

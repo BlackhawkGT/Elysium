@@ -27,6 +27,7 @@
 #include "main_video_task.h"
 #include "map_piece.h"
 #include "menu_functions.h"
+#include "message_functions.h"
 #include "message_ids.h"
 #include "player.h"
 #include "player_animation_weapon_tables.h"
@@ -53,8 +54,6 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "message_functions.h"
-
 
 /* 0x800E8568 */
 void CalincaEvent73_Part1Cue3(EventScene *scene)
@@ -351,7 +350,7 @@ void CalincaEvent73_ChangeStageAndUnlockDoors(EventScene *scene)
             g_playerFlags |= ENTITY_VISIBLE;
             FinishEventScene();
             ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
-            PlaySoundAlways(0x16);
+            PlaySoundAlways(MUSIC_YOSYONKE_INDOORS);
             break;
     }
 }

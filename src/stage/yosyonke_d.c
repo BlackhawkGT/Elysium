@@ -1,6 +1,8 @@
 #include "area_transition.h"
 #include "background_layer_data.h"
+#include "background_layer_sources.h"
 #include "dialogue_event.h"
+#include "entity_descriptor_creation.h"
 #include "entity_spawn.h"
 #include "flag_names.h"
 #include "game_functions.h"
@@ -14,9 +16,6 @@
 #include "sulphur_bottom_stage.h"
 #include "yosyonke_city.h"
 #include "yosyonke_d.h"
-#include "background_layer_sources.h"
-#include "entity_descriptor_creation.h"
-
 
 extern MapTileTextures g_yosyonkeDMapTileTextures;
 extern uint32_t g_yosyonkeDFogLevels[];
@@ -42,7 +41,7 @@ void UpdateYosyonkeD_JoesRoom_Story1(StageEventState *state)
             SpawnStageEntities(g_yosyonkeDJoesRoomActors, 1);
             break;
         case 1:
-            PlaySoundAlways(0x16);
+            PlaySoundAlways(MUSIC_YOSYONKE_INDOORS);
             state->step = 2;
             break;
     }
@@ -87,7 +86,7 @@ void SetupYosyonkeD(void)
     if (g_storyProgress == 1 && !IsGameFlagSet(FLAG_JOES_ROOM_SCENE_12_SEEN))
         SetupStageAudio(MUSIC_NONE, 0);
     else
-        SetupStageAudio(0x16, 0);
+        SetupStageAudio(MUSIC_YOSYONKE_INDOORS, 0);
     g_minimapDrawer = 0;
     g_stageMapDrawer = DrawMapCalinca;
 }

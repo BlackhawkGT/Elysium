@@ -53,8 +53,6 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-void Gemeinschaft_CalincaTundra_SpawnServbot();
-
 
 extern void (*g_gemeinschaftCalincaTundraSteps[])(Actor *self);
 

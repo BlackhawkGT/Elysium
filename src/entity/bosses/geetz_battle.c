@@ -43,8 +43,6 @@
 #include "tanks.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-void GeetzBattle_FireFlameSpray();
-
 
 /* 0x800EB468 */
 void GeetzBattle_SteerTowardHeading(Actor *self)

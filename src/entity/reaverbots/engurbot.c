@@ -1,6 +1,7 @@
 #include "angles.h"
 #include "audio_state.h"
 #include "callbacks_entity.h"
+#include "collision_cell_tests.h"
 #include "common_model_work_views.h"
 #include "drache_ships.h"
 #include "effects_small.h"
@@ -49,8 +50,6 @@
 #include "world_functions.h"
 #include "wrapped_weapon_updates.h"
 #include "zimmerman_variant1_steps.h"
-#include "collision_cell_tests.h"
-
 
 /* 0x800EC824 */
 void DarkEngurbot_RunStep(Actor *self)

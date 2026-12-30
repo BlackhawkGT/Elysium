@@ -132,7 +132,7 @@ void SetupKimotomaE(void)
         mode = IsGameFlagSet(FLAG_KIMOTOMA_E_AREA0_ENEMIES_DEFEATED) == 0 ? 1 : 2;
     else
         mode = 0;
-    SetStageAudioParameters(0x31, 0xFE, 2, mode);
+    SetStageAudioParameters(MUSIC_KIMOTOMA_CRISIS, 0xFE, 2, mode);
     g_minimapDrawer = DrawMinimapOutdoor;
     g_stageMapDrawer = DrawMapSaulKadaIsland;
 }

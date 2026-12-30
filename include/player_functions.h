@@ -1,6 +1,9 @@
 #ifndef MML2_PLAYER_FUNCTIONS_H
 #define MML2_PLAYER_FUNCTIONS_H
 
+#include "scalar_types.h"
+
+struct Model;
 struct Player;
 
 void AdvancePlayerMotionSequence(struct Player *player);
@@ -60,6 +63,8 @@ void SetupReturnFromDiggerTest(void);
 
 void DampenPlayerVelocity(struct Player *player, int amount);
 void SpawnGroundImpactRing(struct Player *player, int large);
+void ApplyPlayerHitDamage(struct Player *player, uint32_t knockdownHits, uint32_t hits, int damage);
+void PlacePlayerRelativeToModel(struct Model *model, int keepHeading, int side, int height, int forward);
 
 int ChoosePlayerMotion96(struct Player *player);
 

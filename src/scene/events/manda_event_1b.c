@@ -42,6 +42,7 @@
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
@@ -559,7 +560,7 @@ void MandaEvent1B_ChangeAreaAndSetMapPieces(EventScene *scene)
         case 1:
             streamState = IsCurrentStreamStopped();
             if ((streamState != 0) && (g_screenFadeDirection == 0)) {
-                PlaySoundAlways(0x2d);
+                PlaySoundAlways(MUSIC_POKTE_VILLAGE_BOSS);
                 StartVibration(0, VIBRATION_STOP);
                 ControlEntityPools(POOLS_ALL_BUT_PLAYER, POOLS_REMOVE);
                 transition->state = -1;

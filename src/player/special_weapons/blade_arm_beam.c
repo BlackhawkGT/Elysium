@@ -1,4 +1,5 @@
 #include "angles.h"
+#include "blade_arm_beam.h"
 #include "camera.h"
 #include "common_unit_work.h"
 #include "controller.h"
@@ -36,8 +37,6 @@
 #include "state_tables.h"
 #include "units.h"
 #include "world_units.h"
-void DrawZetsabreBeam();
-
 
 #define TS(a) rcossin_tbl[((a) & ANGLE_MASK) * 2]
 #define TC(a) *(rcossin_tbl + ((a) & ANGLE_MASK) * 2 + 1)

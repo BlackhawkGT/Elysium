@@ -208,7 +208,7 @@ void Stage46Event3C_StartAndPlayVoice(EventScene *scene)
             player->flags &= ~ENTITY_VISIBLE;
             ZeroWordRange(&scene->actorTimeData.data.words[0], &scene->actorTimeData.data.words[3]);
             AdvanceEventSceneTimeline();
-            PlaySoundAlways(MUSIC_DEFENSE_PLATFORM);
+            PlaySoundAlways(MUSIC_NINO_ISLAND_DEFENSE_PLATFORM);
             QueueVoiceClipSeek(1);
             scene->phase++;
         case 1:

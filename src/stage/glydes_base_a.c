@@ -197,7 +197,7 @@ void UpdateGlydesBaseA_Area0(StageEventState *state)
     switch (state->step) {
         case 0:
             state->step = -1;
-            music = 0x28;
+            music = MUSIC_GLYDES_BASE_4;
             if (IsGameFlagSet(ITEM_FLAG_BASE + ITEM_DOOR_CARD_KEY_1) == 0) {
                 SetGameFlag(FLAG_DOOR_LOCKED(1));
                 if (IsGameFlagSet(FLAG_GLYDES_BASE_CARD_KEY_1_DROPPED) != 0) {
@@ -205,7 +205,7 @@ void UpdateGlydesBaseA_Area0(StageEventState *state)
                     SpawnGlydesBaseGateKey(0);
                 } else {
                     state->step = 1;
-                    music = 0x25;
+                    music = MUSIC_GLYDES_BASE_1;
                     SpawnCountingGroup(4);
                 }
             }
@@ -238,7 +238,7 @@ void UpdateGlydesBaseA_Area0(StageEventState *state)
         case 4:
             state->step++;
             SpawnGlydesBaseGateKey(0);
-            PlaySoundAlways(0x28);
+            PlaySoundAlways(MUSIC_GLYDES_BASE_4);
             messageTrigger = CreateSmallEntity();
             if (messageTrigger != 0) {
                 messageTrigger->flags = 1;
@@ -273,17 +273,17 @@ void UpdateGlydesBaseA_Area1(StageEventState *state)
                 return;
             }
             state->step = -1;
-            music = 0x28;
+            music = MUSIC_GLYDES_BASE_4;
             if (IsGameFlagSet(ITEM_FLAG_BASE + ITEM_DOOR_CARD_KEY_2) == 0) {
                 state->step = 1;
                 SetGameFlag(FLAG_DOOR_LOCKED(2));
-                music = 0x2a;
+                music = MUSIC_QUAILBON_BATTLE;
                 if (IsGameFlagSet(FLAG_GLYDES_BASE_CARD_KEY_2_DROPPED) != 0) {
                     state->step = 9;
                     SpawnGlydesBaseGateKey(1);
                 } else {
                     SpawnCountingGroup(5);
-                    music = 0x26;
+                    music = MUSIC_GLYDES_BASE_2;
                 }
             }
             PlaySoundAlways(music);
@@ -347,7 +347,7 @@ void UpdateGlydesBaseA_Area1(StageEventState *state)
         case 8:
             state->step++;
             SpawnGlydesBaseGateKey(1);
-            PlaySoundAlways(0x28);
+            PlaySoundAlways(MUSIC_GLYDES_BASE_4);
             return;
         case 9:
             if (IsGameFlagSet(ITEM_FLAG_BASE + ITEM_DOOR_CARD_KEY_2) != 0) {
@@ -389,7 +389,7 @@ void UpdateGlydesBaseA_Area2(StageEventState *state)
                     return;
                 }
                 state->step = -1;
-                index = 0x28;
+                index = MUSIC_GLYDES_BASE_4;
                 if (IsGameFlagSet(ITEM_FLAG_BASE + ITEM_DOOR_CARD_KEY_3) == 0) {
                     state->step = 1;
                     SetGameFlag(FLAG_DOOR_LOCKED(3));
@@ -398,7 +398,7 @@ void UpdateGlydesBaseA_Area2(StageEventState *state)
                         SpawnGlydesBaseGateKey(2);
                     } else {
                         SpawnCountingGroup(2);
-                        index = 0x27;
+                        index = MUSIC_GLYDES_BASE_3;
                     }
                 }
                 PlaySoundAlways(index);
@@ -453,7 +453,7 @@ void UpdateGlydesBaseA_Area2(StageEventState *state)
                 model = SpawnGlydesBaseGateKey(2);
                 model->position.coordinates.x.parts.units = g_glydesBaseItemX;
                 model->position.coordinates.z.parts.units = g_glydesBaseItemZ;
-                PlaySoundAlways(0x28);
+                PlaySoundAlways(MUSIC_GLYDES_BASE_4);
                 return;
             case 6:
                 if (IsGameFlagSet(ITEM_FLAG_BASE + ITEM_DOOR_CARD_KEY_3) != 0) {
@@ -479,7 +479,7 @@ void UpdateGlydesBaseA_Area2(StageEventState *state)
                 break;
             case 2:
                 if ((g_playingStreamChannels & 1) == 0) {
-                    PlaySoundAlways(0x29);
+                    PlaySoundAlways(MUSIC_GLYDES_BASE_5);
                 }
                 state->step++;
                 g_glydesBaseCountdown = 3630;

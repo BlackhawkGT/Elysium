@@ -98,6 +98,7 @@ void BonneDrache_ChooseNextState(struct Model *self);
 uint8_t *BonneDrache_FireStraightBulletAtPlayer(struct Model *self, int side, int maxAim);
 int BonneDrache_OscillateNearPlayerHeight(struct Model *self, int speed);
 void BonneDrache_SaulKada_HoverAtHeight(struct Model *self);
+void BonneDrache_SpawnAttachedRisingSmoke(struct Model *parent);
 void BonneDrache_SaulKada_TurnTowardPlayer(struct Model *self, uint32_t maxTurnSpeed, int turnAcceleration);
 int BonneDrache_TurnTowardPlayer(struct Model *self, int maxTurnSpeed, int turnAcceleration, int tolerance);
 int BonneDrache_KeepDistanceFromPlayer(struct Model *self, int speed);

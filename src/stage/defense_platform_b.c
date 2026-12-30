@@ -202,7 +202,7 @@ void SetupDefensePlatformB(void)
     g_stageEventScenes = g_defensePlatformBEventScenes;
     g_stageVoiceClips = g_defensePlatformBVoiceClips;
     g_stageVoiceClipsHigh = g_defensePlatformBVoiceClipsHigh;
-    SetupStageAudio(MUSIC_DEFENSE_PLATFORM, 0);
+    SetupStageAudio(MUSIC_NINO_ISLAND_DEFENSE_PLATFORM, 0);
     for (i = 0; i < 256; ++i)
         ((uint8_t *)g_lightPattern)[i] = rcossin_tbl[(i * 16 & ANGLE_MASK) * 2] / 80;
     g_minimapDrawer = DrawMinimapNinoIsland;

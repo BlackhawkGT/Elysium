@@ -23,6 +23,7 @@
 #include "player_struct.h"
 #include "player_views.h"
 #include "random.h"
+#include "rush_mammoo_update.h"
 #include "scalar_types.h"
 #include "scene_actors.h"
 #include "servbot_mole.h"
@@ -33,8 +34,6 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "rush_mammoo_update.h"
-
 
 /* 0x800F4BC4 */
 void ServbotMole_Init(Actor *self)

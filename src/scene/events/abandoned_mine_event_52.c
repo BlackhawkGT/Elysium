@@ -38,6 +38,7 @@
 #include "scene_data.h"
 #include "scene_functions.h"
 #include "scene_script.h"
+#include "sound_names.h"
 #include "staff_roll.h"
 #include "staff_roll_steps.h"
 #include "stage57_scene.h"
@@ -74,7 +75,7 @@ void AbandonedMineEvent52_WalkInAndSwapModels(EventScene *scene)
         if (fadesDone != 0 && (g_discRequestFlags & DISC_REQUESTS_QUEUED) == 0 && g_drawBufferIndex == 1) {
             g_modelBufferIndex ^= 1;
             SelectActorRenderBuffer();
-            PlaySoundAlways(0x30);
+            PlaySoundAlways(MUSIC_ABANDONED_MINE_BOSS);
             AdvanceEventSceneCue(1);
         }
     }

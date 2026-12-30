@@ -50,6 +50,7 @@ void SetCollisionSideFlagsZ(struct ShortVector *push);
 void SetMapCellAttributes(int cellX, int cellZ, uint32_t texture, uint32_t upperBits);
 void SetMapPieceFlag(uint16_t piece, int on);
 void ShowMissionBanner(unsigned short screenX, unsigned short screenY, int banner);
+void ShowPurpleTopLifeGauge(struct EntityBody *owner, char style, uint8_t shift);
 void ShowTopLifeGauge(struct EntityBody *owner, char type, uint8_t shift, uint32_t color);
 void SlideGauge(struct Gauge *gauge);
 void SpawnFormation(struct Spawner *spawner);

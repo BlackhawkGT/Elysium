@@ -1,6 +1,7 @@
 #include "angles.h"
 #include "callbacks_entity.h"
 #include "camera.h"
+#include "collision_angles.h"
 #include "collision_shape.h"
 #include "common_unit_work.h"
 #include "dialogue_event.h"
@@ -27,8 +28,6 @@
 #include "sound_names.h"
 #include "state_tables.h"
 #include "struct_copies.h"
-#include "collision_angles.h"
-
 
 /* 0x800EDBEC */
 void KickableCan_Init(Model *self)

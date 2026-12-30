@@ -19,9 +19,8 @@
 #include "reaverbot_functions.h"
 #include "scalar_types.h"
 #include "sound_names.h"
-#include "struct_copies.h"
 #include "spawn_track.h"
-
+#include "struct_copies.h"
 
 /* 0x800F0B68 */
 CollisionShape g_horokkoCollisionShape = { -32, 32, -160, 0, -32, 32 };

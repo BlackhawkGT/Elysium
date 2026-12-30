@@ -18,6 +18,7 @@
 #include "main_video_task.h"
 #include "nino_ruins_event_16_steps.h"
 #include "player.h"
+#include "player_functions.h"
 #include "player_struct.h"
 #include "player_views.h"
 #include "scalar_types.h"
@@ -28,8 +29,6 @@
 #include "state_tables.h"
 #include "units.h"
 #include "world_units.h"
-#include "player_functions.h"
-
 
 /* 0x800F6F58 */
 void NinoRuinsEvent16_StartKlaymoorAnimation26(EventScene *scene)

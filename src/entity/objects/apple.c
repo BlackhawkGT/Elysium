@@ -1,6 +1,7 @@
 #include "angles.h"
 #include "apple.h"
 #include "callbacks_entity.h"
+#include "collision_functions.h"
 #include "common_unit_work.h"
 #include "entity.h"
 #include "fixed_point.h"
@@ -18,8 +19,6 @@
 #include "scene_entity_functions.h"
 #include "struct_copies.h"
 #include "world_functions.h"
-#include "collision_functions.h"
-
 
 /* 0x800ED724 */
 void UpdateApple(Model *self)

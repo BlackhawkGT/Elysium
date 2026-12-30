@@ -119,11 +119,11 @@ void PrepareYosyonkeB_Area(void)
     STAGE_EVENT_SET_STEP(&g_stageEventState, 0);
     SetAreaAutoNav(0, g_yosyonkeBAutoNavAreas, g_yosyonkeBAutoNavExits);
     if (g_gameplayState.location.bytes.area != 0) {
-        PlaySoundAlways(0x16);
+        PlaySoundAlways(MUSIC_YOSYONKE_INDOORS);
         return;
     }
     if (g_gameplayState.storyProgress != 0)
-        PlaySoundAlways(0x16);
+        PlaySoundAlways(MUSIC_YOSYONKE_INDOORS);
 }
 
 /* 0x800E74E8 */
@@ -170,7 +170,7 @@ void UpdateYosyonkeB_Area0_Story0(StageEventState *state)
             state->step = 1;
             break;
         case 1:
-            PlaySoundAlways(0x16);
+            PlaySoundAlways(MUSIC_YOSYONKE_INDOORS);
             state->step = 2;
             return;
         case 2:

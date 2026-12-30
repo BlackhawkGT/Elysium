@@ -26,7 +26,6 @@
 #include "stage_loading.h"
 #include "trigger_spawner.h"
 
-
 /* 0x800E7600 */
 void UpdatePokteVillageArea5(StageEventState *state)
 {

@@ -1,16 +1,16 @@
 #include "area_spawn_scripts.h"
 #include "area_transition.h"
 #include "background_layer_data.h"
+#include "background_layer_sources.h"
+#include "entity_descriptor_creation.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "scene_data.h"
+#include "sound_names.h"
 #include "stage_event_state.h"
 #include "stage_loading.h"
 #include "yosyonke_c.h"
 #include "yosyonke_city.h"
-#include "background_layer_sources.h"
-#include "entity_descriptor_creation.h"
-
 
 /* 0x800E705C */
 void SetupYosyonkeC(void)
@@ -30,7 +30,7 @@ void SetupYosyonkeC(void)
     g_stageEventScenes = g_yosyonkeCEventScenes;
     g_stageVoiceClips = 0;
     g_stageVoiceClipsHigh = 0;
-    SetupStageAudio(0x16, 0);
+    SetupStageAudio(MUSIC_YOSYONKE_INDOORS, 0);
     g_minimapDrawer = 0;
     g_stageMapDrawer = DrawMapCalinca;
 }

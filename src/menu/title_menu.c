@@ -40,12 +40,6 @@
 #include "units.h"
 #include "world_units.h"
 #include "wrapped_weapon_updates.h"
-void DrawTitleBackground();
-void DrawTitleMenu();
-void MoveTitleMenuCursor();
-int PlaySoundIfEnabled();
-void UpdateAndDrawActors();
-
 
 /* 0x800AD600 */
 void RunTitleMenu(TitleScreen *title)

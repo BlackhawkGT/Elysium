@@ -1,9 +1,11 @@
 #include "angles.h"
 #include "area_transition.h"
+#include "background_layer_sources.h"
 #include "callbacks.h"
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_descriptor_creation.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
@@ -21,13 +23,10 @@
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "state_tables.h"
+#include "trigger_spawner.h"
 #include "weapon.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "trigger_spawner.h"
-#include "background_layer_sources.h"
-#include "entity_descriptor_creation.h"
-
 
 /* clang-format off */
 /* 0x800F2C64 */
@@ -96,10 +95,10 @@ void SetupIcefieldB(void)
     g_stageVoiceClips = g_icefieldBVoiceClips;
     g_stageVoiceClipsHigh = g_icefieldBVoiceClipsHigh;
     if (g_storyProgress <= 1u) {
-        SetupStageAudio(0x1D, AUDIO_MODE_EXTRA_EFFECT_VOICE);
+        SetupStageAudio(MUSIC_FORBIDDEN_ISLAND, AUDIO_MODE_EXTRA_EFFECT_VOICE);
         PlaySoundAlways(SOUND_ICEFIELD_AMBIENCE);
     } else
-        SetupStageAudio(0x20, AUDIO_MODE_EXTRA_EFFECT_VOICE);
+        SetupStageAudio(MUSIC_FORBIDDEN_ISLAND_CALM, AUDIO_MODE_EXTRA_EFFECT_VOICE);
     for (i = 0; i < 256; ++i)
         ((uint8_t *)g_lightPattern)[i] = rcossin_tbl[(i * 16 & ANGLE_MASK) * 2] / 80;
     g_minimapDrawer = DrawMinimapForbiddenIsland;

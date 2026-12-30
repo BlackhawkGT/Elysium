@@ -1,5 +1,6 @@
 #include "area_camera.h"
 #include "area_transition.h"
+#include "audio_state.h"
 #include "background_layer_data.h"
 #include "background_layer_sources.h"
 #include "background_layers.h"
@@ -103,13 +104,13 @@ void SetupCalincaTundraB(void)
     g_stageVoiceClipsHigh = g_calincaTundraBVoiceClipsHigh;
     if (g_gameplayState.storyProgress == 15) {
         if (IsGameFlagSet(FLAG_STAGE53_SCENE_61_SEEN))
-            SetupStageAudio(0x47, 0);
+            SetupStageAudio(MUSIC_CALINCA_TUNDRA_GEMEINSCHAFT, 0);
         else if (IsGameFlagSet(FLAG_STAGE53_SCENE_60_SEEN))
-            SetupStageAudio(0x46, 0);
+            SetupStageAudio(MUSIC_CALINCA_TUNDRA_GLYDE_CAR, 0);
         else
-            SetupStageAudio(MUSIC_CALINCA_TUNDRA, 0x1804);
+            SetupStageAudio(MUSIC_CALINCA_TUNDRA, AUDIO_HAS_BATTLE_MUSIC | MUSIC_CALINCA_TUNDRA_BATTLE << 8);
     } else
-        SetupStageAudio(MUSIC_CALINCA_TUNDRA, 0x1804);
+        SetupStageAudio(MUSIC_CALINCA_TUNDRA, AUDIO_HAS_BATTLE_MUSIC | MUSIC_CALINCA_TUNDRA_BATTLE << 8);
     g_minimapDrawer = DrawMinimapCalinca;
     g_stageMapDrawer = DrawMapCalinca;
 }

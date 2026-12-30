@@ -214,6 +214,7 @@ void NinoEvent3A_RaisePlayerAndChangeArea(EventScene *scene);
 void NinoEvent3A_HidePlayerAndChangeArea(EventScene *scene);
 void NinoEvent3A_FireStreaksAndChangeArea(EventScene *scene);
 void NinoEvent3A_ShowPlayerTalkingAndFadeOut(EventScene *scene);
+void NinoEvent3B_SpawnNinoRoofEffect(int setting);
 void NinoRuinsEvent19_StartVoice(EventScene *scene);
 void NinoRuinsEvent19_ClearActorsAndPlacePlayer(EventScene *scene);
 void NinoRuinsEvent19_AnimateKlaymoorAndStepBack(EventScene *scene);

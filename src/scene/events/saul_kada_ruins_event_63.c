@@ -8,6 +8,7 @@
 #include "game_macros.h"
 #include "game_player_status.h"
 #include "main_disc.h"
+#include "message_functions.h"
 #include "message_ids.h"
 #include "player.h"
 #include "player_functions.h"
@@ -16,8 +17,6 @@
 #include "saul_kada_ruins_endings.h"
 #include "scene_script.h"
 #include "screen_fade_state.h"
-#include "message_functions.h"
-
 
 /* 0x800F8040 */
 void SaulKadaRuinsEvent63_StartAndPlacePlayer(EventScene *scene)

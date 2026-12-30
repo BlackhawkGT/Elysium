@@ -1,6 +1,8 @@
 #include "area_transition.h"
 #include "background_layer_data.h"
+#include "background_layer_sources.h"
 #include "entity.h"
+#include "entity_descriptor_creation.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
@@ -13,9 +15,6 @@
 #include "scene_data.h"
 #include "sound_names.h"
 #include "stage_event_state.h"
-#include "background_layer_sources.h"
-#include "entity_descriptor_creation.h"
-
 
 /* 0x800E7AB8 */
 SmallEntity *SpawnElysiumMessageTrigger(uint8_t showCondition, uint16_t message)

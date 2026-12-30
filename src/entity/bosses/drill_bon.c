@@ -78,8 +78,6 @@
 #include "wrapped_weapon_updates.h"
 #include "zimmerman_glyde_gun.h"
 #include "zimmerman_variant1_steps.h"
-void SpawnSaulKadaRuinsDoorKeyAtHolderPart();
-
 
 /* 0x800EAE1C */
 void DrillBon_SaulKadaRuinsB_Variant1_WaitUntilHelpingTron(Actor *self)

@@ -18,6 +18,7 @@
 #include "main_resource_update_values.h"
 #include "main_state_words.h"
 #include "main_video_task.h"
+#include "message_functions.h"
 #include "message_ids.h"
 #include "mine_saul_scene_entries.h"
 #include "player.h"
@@ -30,8 +31,6 @@
 #include "state_tables.h"
 #include "units.h"
 #include "world_units.h"
-#include "message_functions.h"
-
 
 /* 0x80104118 */
 void SaulKadaRuinsEvent47_PlayPlayerAnimation50(EventScene *scene)

@@ -1,10 +1,12 @@
 #include "area_transition.h"
 #include "background_layer_data.h"
+#include "background_layer_sources.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
 #include "dialogue_event.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_descriptor_creation.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
@@ -22,12 +24,9 @@
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "state_tables.h"
+#include "trigger_spawner.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "trigger_spawner.h"
-#include "background_layer_sources.h"
-#include "entity_descriptor_creation.h"
-
 
 /* 0x800E74E4 */
 void UpdateSaulKadaRuinsD_Area0(StageEventState *state)

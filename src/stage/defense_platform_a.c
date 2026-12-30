@@ -169,7 +169,7 @@ void SetupDefensePlatformA(void)
     g_stageEventScenes = g_defensePlatformAEventScenes;
     g_stageVoiceClips = g_defensePlatformAVoiceClips;
     g_stageVoiceClipsHigh = g_defensePlatformAVoiceClipsHigh;
-    SetupStageAudio(MUSIC_DEFENSE_PLATFORM, 0);
+    SetupStageAudio(MUSIC_NINO_ISLAND_DEFENSE_PLATFORM, 0);
     /* One full sine wave over 256 bytes, peaking at 51. */
     for (i = 0; i < 256; i++)
         ((uint8_t *)g_lightPattern)[i] = rcossin_tbl[(i * 16 & ANGLE_MASK) * 2] / 80;

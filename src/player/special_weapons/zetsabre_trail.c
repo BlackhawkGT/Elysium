@@ -1,3 +1,4 @@
+#include "blade_arm_beam.h"
 #include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
@@ -5,17 +6,6 @@
 #include "libgte.h"
 #include "packet_tags.h"
 #include <INLINE_C.H>
-
-/* The Zet Saber's swing trail, with the last eight hilt positions and blade angles, newest at head. */
-typedef struct ZetsabreTrail {
-    uint16_t length;
-    uint16_t _02;
-    uint16_t size;
-    uint16_t head;
-    PaddedShortVector points[8];
-    uint16_t pitch[8];
-    uint16_t yaw[8];
-} ZetsabreTrail;
 
 typedef union ZetsabreScreenPoint {
     uint32_t xy;

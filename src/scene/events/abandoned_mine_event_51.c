@@ -18,6 +18,7 @@
 #include "items.h"
 #include "main_state_words.h"
 #include "main_video_task.h"
+#include "message_functions.h"
 #include "message_ids.h"
 #include "player.h"
 #include "player_position_words.h"
@@ -28,8 +29,6 @@
 #include "state_tables.h"
 #include "units.h"
 #include "world_units.h"
-#include "message_functions.h"
-
 
 /* 0x800FE3F4 */
 void AbandonedMineEvent51_StartWalkingToJoe(EventScene *scene)

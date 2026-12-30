@@ -35,10 +35,9 @@
 #include "sound_names.h"
 #include "state_tables.h"
 #include "struct_copies.h"
+#include "weapon_functions.h"
 #include "world_units.h"
 #include <INLINE_C.H>
-#include "weapon_functions.h"
-
 
 /* 0x80101498 */
 CollisionShape g_missileObjectCollisionShape = { -32, 32, -224, 0, -32, 32 };

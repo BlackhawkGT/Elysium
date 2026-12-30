@@ -27,6 +27,7 @@
 #include "libgpu.h"
 #include "load_game_card_scan.h"
 #include "load_game_menu.h"
+#include "load_game_screen.h"
 #include "main_memory_card.h"
 #include "main_memory_card_file_list.h"
 #include "main_memory_card_io.h"
@@ -60,8 +61,6 @@
 #include "world_functions.h"
 #include "world_units.h"
 #include "wrapped_weapon_updates.h"
-#include "load_game_screen.h"
-
 
 /* Where the save written after the ending is built. */
 #define g_clearSaveBuffer (*(SaveData *)FILE_MEMORY(0x8010FC00))

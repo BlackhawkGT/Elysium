@@ -1,9 +1,11 @@
 #include "abandoned_mine.h"
 #include "area_transition.h"
 #include "background_layer_data.h"
+#include "background_layer_sources.h"
 #include "callbacks.h"
 #include "dialogue_event.h"
 #include "entity.h"
+#include "entity_descriptor_creation.h"
 #include "entity_spawn.h"
 #include "fixed_point.h"
 #include "flag_names.h"
@@ -24,9 +26,6 @@
 #include "state_tables.h"
 #include "trigger_spawner.h"
 #include "world_functions.h"
-#include "background_layer_sources.h"
-#include "entity_descriptor_creation.h"
-
 
 /* 0x800E7574 */
 void UpdateAbandonedMineArea0_Story0(StageEventState *state)

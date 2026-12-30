@@ -17,7 +17,7 @@
 CollisionShape g_laserCollisionShape = { -64, 64, -64, 64, -64, 64 };
 
 /* 0x8010A040 */
-void BladeArmEffect_Start(Effect *self, LaserTrail *trail)
+void BladeArmEffect_Start(Effect *self, ZetsabreTrail *trail)
 {
     Player *player = &g_player;
     Unit *unit;
@@ -35,13 +35,13 @@ void BladeArmEffect_Start(Effect *self, LaserTrail *trail)
     unit->flags = 1;
     unit->type = 5;
     unit->variant = 0;
-    WEAPON_UNIT_DATA(unit)->trail = (LaserTrail *)&self->matrix;
+    WEAPON_UNIT_DATA(unit)->trail = (ZetsabreTrail *)&self->matrix;
     unit->spawnFlags |= 5;
     self->hit.flags = 0;
-    trail->len = GetWeaponRange(player, player->currentSpecialWeapon);
-    trail->f2 = GetWeaponAttack(player, player->currentSpecialWeapon);
-    trail->f4 = (signed char)player->weaponLevels[player->currentSpecialWeapon][STAT_ATTACK];
-    trail->idx = 0;
+    trail->length = GetWeaponRange(player, player->currentSpecialWeapon);
+    trail->attack = GetWeaponAttack(player, player->currentSpecialWeapon);
+    trail->size = (signed char)player->weaponLevels[player->currentSpecialWeapon][STAT_ATTACK];
+    trail->head = 0;
     if ((signed char)player->weaponLevels[player->currentSpecialWeapon][STAT_ENERGY] < 3) {
         i = player->specialWeaponShotCost;
         player->specialWeaponEnergy -= i;
@@ -54,11 +54,11 @@ void BladeArmEffect_Start(Effect *self, LaserTrail *trail)
     aim.roll = 0;
     reach = RotateVectorYXZ(&aim, 0, 0, -352);
     for (i = 0; i < 8; i++) {
-        trail->a[i] = aim.pitch;
-        trail->b[i] = aim.heading;
-        trail->pts[i].x = (player->partPositions[4].x + (reach.x >> 16)) >> g_mapScaleShift;
-        trail->pts[i].y = (player->partPositions[4].y + (reach.y >> 16)) >> g_mapScaleShift;
-        trail->pts[i].z = (player->partPositions[4].z + (reach.z >> 16)) >> g_mapScaleShift;
+        trail->pitch[i] = aim.pitch;
+        trail->yaw[i] = aim.heading;
+        trail->points[i].x = (player->partPositions[4].x + (reach.x >> 16)) >> g_mapScaleShift;
+        trail->points[i].y = (player->partPositions[4].y + (reach.y >> 16)) >> g_mapScaleShift;
+        trail->points[i].z = (player->partPositions[4].z + (reach.z >> 16)) >> g_mapScaleShift;
     }
     self->collisionShape = &g_laserCollisionShape;
     self->entityCollision = 0;

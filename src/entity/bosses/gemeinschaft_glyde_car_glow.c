@@ -1,3 +1,4 @@
+#include "boss_functions.h"
 #include "controller_views.h"
 #include "entity.h"
 #include "fixed_point.h"
@@ -8,8 +9,6 @@
 #include "scalar_types.h"
 #include "state_tables.h"
 #include "units.h"
-void QueueTexturedQuadAtPoint();
-
 
 /* 0x800FB00C */
 void GemeinschaftGlydeCarGlow_CalincaTundraB_PulseSteadyGlow(Unit *self)

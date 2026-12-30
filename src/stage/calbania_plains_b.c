@@ -2,6 +2,7 @@
 #include "area_camera.h"
 #include "area_transition.h"
 #include "audio_functions.h"
+#include "audio_state.h"
 #include "background_layer_sources.h"
 #include "background_layers.h"
 #include "calbania_island_map.h"
@@ -121,7 +122,7 @@ void SetupCalbaniaPlainsB(void)
     g_stageEventScenes = g_calbaniaPlainsBEventScenes;
     g_stageVoiceClips = 0;
     g_stageVoiceClipsHigh = 0;
-    SetupStageAudio(MUSIC_CALBANIA_PLAINS_B, 0x904);
+    SetupStageAudio(MUSIC_CALBANIA_PLAINS_B, AUDIO_HAS_BATTLE_MUSIC | MUSIC_CALBANIA_PLAINS_B_BATTLE << 8);
     for (i = 0; i < 256; ++i)
         ((uint8_t *)g_lightPattern)[i] = rcossin_tbl[(i * 16 & ANGLE_MASK) * 2] / 80;
     g_minimapDrawer = DrawMinimapCalbaniaIsland;

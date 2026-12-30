@@ -1,8 +1,10 @@
 #include "area_transition.h"
 #include "background_layer_data.h"
+#include "background_layer_sources.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
 #include "entity.h"
+#include "entity_descriptor_creation.h"
 #include "entity_variant_dispatch.h"
 #include "fixed_point.h"
 #include "flag_names.h"
@@ -21,11 +23,8 @@
 #include "ps1_libc.h"
 #include "sound_names.h"
 #include "state_tables.h"
-#include "world_functions.h"
 #include "trigger_spawner.h"
-#include "background_layer_sources.h"
-#include "entity_descriptor_creation.h"
-
+#include "world_functions.h"
 
 #define TINT_VERTEX_BY_HEIGHT(point, color)                                                                      \
     {                                                                                                            \

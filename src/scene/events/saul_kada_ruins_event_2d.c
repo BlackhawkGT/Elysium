@@ -16,6 +16,7 @@
 #include "main_disc.h"
 #include "main_state_words.h"
 #include "main_video_task.h"
+#include "message_functions.h"
 #include "minimap_runtime_state.h"
 #include "player.h"
 #include "player_struct.h"
@@ -32,8 +33,6 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "message_functions.h"
-
 
 /* 0x800F3F48 */
 void SaulKadaRuinsEvent2D_RunSkippableTimeline(EventScene *scene)

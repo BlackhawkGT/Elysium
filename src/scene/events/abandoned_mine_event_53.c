@@ -15,6 +15,7 @@
 #include "main_resource_updates.h"
 #include "main_state_words.h"
 #include "main_video_task.h"
+#include "message_functions.h"
 #include "player.h"
 #include "player_functions.h"
 #include "player_struct.h"
@@ -23,8 +24,6 @@
 #include "scene_functions.h"
 #include "stage_shared_values.h"
 #include "world_units.h"
-#include "message_functions.h"
-
 
 /* 0x800FEA1C */
 void AbandonedMineEvent53_StartAndLoadSceneData(EventScene *scene)

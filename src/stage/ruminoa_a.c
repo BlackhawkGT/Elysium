@@ -47,7 +47,7 @@ void SetupRuminoaA(void)
     g_stageVoiceClipsHigh = 0;
     if ((g_gameplayState.storyProgress == 6 && IsGameFlagSet(FLAG_NINO_BATTLE_STARTED)) ||
         (g_gameplayState.storyProgress == 9 && IsGameFlagSet(FLAG_NINO_SECOND_BATTLE_STARTED)))
-        SetupStageAudio(MUSIC_NINO_ISLAND_BATTLE, 0);
+        SetupStageAudio(MUSIC_NINO_ISLAND_CRISIS, 0);
     else
         SetupStageAudio(MUSIC_NINO_ISLAND, 0);
     g_minimapDrawer = 0;

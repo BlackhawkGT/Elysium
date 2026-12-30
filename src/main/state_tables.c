@@ -1,3 +1,4 @@
+#include "audio_state.h"
 #include "main_tables.h"
 
 /* 0x8001AFD8 */
@@ -43,7 +44,7 @@ int FindSoundBankByTag(int tag)
 void SetAudioModeFlags(uint32_t flags)
 {
     g_audioState.playbackFlags = flags;
-    if (flags & 4) {
+    if (flags & AUDIO_HAS_BATTLE_MUSIC) {
         g_audioState.battleMusicSound = flags >> 8;
     }
 }

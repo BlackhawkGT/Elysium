@@ -90,9 +90,9 @@ void AppoAndDah_Carried(Actor *self)
         NEXT_RANDOM2();
         if ((g_randomSeed & 0xf) == 0) {
             if (self->variant == 0) {
-                PlaySoundAt(SOUND_APPO_CRY, &self->position.coordinates);
+                PlaySoundAt(SOUND_APPO_LAUGH, &self->position.coordinates);
             } else {
-                PlaySoundAt(SOUND_DAH_CRY, &self->position.coordinates);
+                PlaySoundAt(SOUND_DAH_LAUGH, &self->position.coordinates);
             }
             data->timer = 40;
         }
@@ -3407,7 +3407,7 @@ void AppoAndDah_FrontOfBase_Carried(Actor *self)
     AppoAndDahData *data = APPO_AND_DAH_DATA(self);
     int release;
     signed char shade;
-    short cryTimer;
+    short laughTimer;
     LongVector throwVelocity;
     if (self->phase == 0) {
         data->routeData.frontOfBase.behavior = APPO_AND_DAH_NO_HIT_SPHERE | APPO_AND_DAH_BOUNCES;
@@ -3423,19 +3423,19 @@ void AppoAndDah_FrontOfBase_Carried(Actor *self)
         data->timer = 0;
     }
     if (self->life >= 0) {
-        cryTimer = data->timer;
-        if (cryTimer == 0) {
+        laughTimer = data->timer;
+        if (laughTimer == 0) {
             NEXT_RANDOM2();
             if ((g_randomSeed & 0xf) == 0) {
                 if (self->variant == 0) {
-                    PlaySoundAt(SOUND_APPO_CRY, &self->position.coordinates);
+                    PlaySoundAt(SOUND_APPO_LAUGH, &self->position.coordinates);
                 } else {
-                    PlaySoundAt(SOUND_DAH_CRY, &self->position.coordinates);
+                    PlaySoundAt(SOUND_DAH_LAUGH, &self->position.coordinates);
                 }
                 data->timer = 40;
             }
         } else {
-            data->timer = cryTimer - 1;
+            data->timer = laughTimer - 1;
         }
     }
     PlaceLiftedEntity((EntityBody *)self, 0, -24, 0);

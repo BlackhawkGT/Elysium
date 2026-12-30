@@ -27,7 +27,7 @@ void SetupStage01(void)
     g_stageEventScenes = g_stage01EventScenes;
     g_stageVoiceClips = 0;
     g_stageVoiceClipsHigh = 0;
-    SetupStageAudio(MUSIC_STAGE_01, 0);
+    SetupStageAudio(MUSIC_WORLD_MAP, 0);
 }
 
 /* 0x800E7130 */

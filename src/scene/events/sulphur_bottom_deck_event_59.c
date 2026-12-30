@@ -285,7 +285,7 @@ void SulphurBottomDeckEvent59_Part7_PlayerTalksThroughQuake(EventScene *scene)
                     break;
                 case 513:
                     StartCameraShake(CAMERA_SHAKE_FORCE, 0, 0);
-                    PlaySoundAlways(0x51);
+                    PlaySoundAlways(MUSIC_SULPHUR_BOTTOM_DECK_CUTSCENE);
                     break;
                 case 543:
                     RequestPlayerAnimation(0x87, 0, PLAYER_ANIMATION_RESTART);

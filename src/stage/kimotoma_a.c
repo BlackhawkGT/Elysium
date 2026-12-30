@@ -52,12 +52,11 @@
 #include "stage_functions.h"
 #include "stage_loading.h"
 #include "state_tables.h"
+#include "trigger_spawner.h"
 #include "units.h"
 #include "weapon.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "trigger_spawner.h"
-
 
 /* 0x800E7C54 */
 void UpdateKimotomaA_CentralArea_Story13To20(StageEventState *state)
@@ -196,7 +195,7 @@ void SetupKimotomaA(void)
         mode = 32;
         if (flagSet == 0)
             mode = 1;
-        SetStageAudioParameters(0x31, 0xFE, 2, mode);
+        SetStageAudioParameters(MUSIC_KIMOTOMA_CRISIS, 0xFE, 2, mode);
     } else
         SetupStageAudio(MUSIC_KIMOTOMA, 0);
     g_minimapDrawer = DrawMinimapOutdoor;

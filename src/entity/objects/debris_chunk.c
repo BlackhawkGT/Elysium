@@ -21,6 +21,7 @@
 #include "hit_record.h"
 #include "libgpu.h"
 #include "map_piece.h"
+#include "map_piece_functions.h"
 #include "menu_data.h"
 #include "minimap_runtime_state.h"
 #include "models_misc.h"
@@ -43,8 +44,6 @@
 #include "world_functions.h"
 #include "wrapped_weapon_updates.h"
 #include "zimmerman_variant1_steps.h"
-#include "map_piece_functions.h"
-
 
 extern ModelFunc g_debrisChunkStates[];
 

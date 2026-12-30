@@ -4,5 +4,7 @@
 struct SmallEntity;
 
 void GalgalfummiArenaController_RemoveWhenIdle(struct SmallEntity *self);
+void GalgalfummiArena_SpawnBalfura(struct SmallEntity *spawner);
+void GalgalfummiArena_SpawnOtomarn(struct SmallEntity *self, unsigned index);
 
 #endif

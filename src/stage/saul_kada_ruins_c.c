@@ -1,6 +1,7 @@
 #include "angles.h"
 #include "animation_pose_build.h"
 #include "area_transition.h"
+#include "background_layer_sources.h"
 #include "calinca_tundra_stage.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
@@ -9,6 +10,7 @@
 #include "effect_sprite.h"
 #include "entity.h"
 #include "entity_allocators.h"
+#include "entity_descriptor_creation.h"
 #include "entity_spawn.h"
 #include "entity_variant_dispatch.h"
 #include "event_scene.h"
@@ -31,22 +33,19 @@
 #include "saul_kada_ruins_map.h"
 #include "scalar_types.h"
 #include "scene_functions.h"
+#include "scene_resource_allocators.h"
 #include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "state_tables.h"
 #include "struct_copies.h"
+#include "trigger_spawner.h"
 #include "units.h"
 #include "weapon.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "trigger_spawner.h"
-#include "background_layer_sources.h"
-#include "entity_descriptor_creation.h"
-#include "scene_resource_allocators.h"
-
 
 /* 0x800E7944 */
 void UpdateSaulKadaRuinsC_Area3(StageEventState *state)
@@ -191,7 +190,7 @@ void UpdateSaulKadaRuinsC_Area0_Story13(StageEventState *state)
         case 1:
             if (AreAudioChannelFadesDone(AUDIO_CHANNELS_ALL_STREAMS) != 0 &&
                 PlayMissionStart(state, MESSAGE_SAUL_KADA_RUINS_C_GET_KEY_BACK_MISSION) != 0) {
-                SetStageAudioParameters(0x3e, 0x380, 2, 1);
+                SetStageAudioParameters(MUSIC_SAUL_KADA_CHASE, 0x380, 2, 1);
                 state->step = 2;
                 state->subStep = 0;
             }

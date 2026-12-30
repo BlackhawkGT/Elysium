@@ -1,7 +1,6 @@
 #include "main_disc_music_sectors.h"
-#include "main_disc_sector_destinations.h"
 #include "main_disc_sector_copy.h"
-
+#include "main_disc_sector_destinations.h"
 
 /* 0x800199B0 */
 void ProcessDiscMusicSector(DiscReadState *state, const uint8_t *source)

@@ -207,7 +207,7 @@ void MandaRuinsEvent1A_SwapModelsAndStartVoice(EventScene *scene)
             if (IsCurrentStreamPlaying() != 0) {
                 EVENT_RESET_CUE_PHASES(scene);
                 scene->flags &= ~EVENT_SKIP_LOCKED;
-                PlaySoundAlways(0x13);
+                PlaySoundAlways(MUSIC_GALGALFUMMI_INTRO);
                 AdvanceEventSceneCue(1);
             }
     }

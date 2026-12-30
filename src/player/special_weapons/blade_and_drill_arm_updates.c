@@ -32,7 +32,7 @@ void RunShotLauncherState(Effect *self)
 }
 
 /* 0x8010A27C */
-void BladeArmEffect_Fire(Effect *self, LaserTrail *trail)
+void BladeArmEffect_Fire(Effect *self, ZetsabreTrail *trail)
 {
     Player *player;
     uint32_t previousIndex;
@@ -125,23 +125,23 @@ void BladeArmEffect_Fire(Effect *self, LaserTrail *trail)
             StartVibration(motorSettings, largeMotorSettings);
         }
     }
-    trail->idx = (trail->idx + 1) & 7;
-    newest = trail->idx;
+    trail->head = (trail->head + 1) & 7;
+    newest = trail->head;
     previousIndex = (newest - 1) & 7;
-    trail->a[newest] = GetPitchToShort(&player->partPositions[4].x, &player->partPositions[3].x);
-    trail->b[newest] =
+    trail->pitch[newest] = GetPitchToShort(&player->partPositions[4].x, &player->partPositions[3].x);
+    trail->yaw[newest] =
         (uint16_t)GetHeadingToShort(&player->partPositions[4].x, &player->partPositions[3].x) + ANGLE_180;
-    aim.pitch = trail->a[newest];
-    aim.heading = trail->b[newest];
+    aim.pitch = trail->pitch[newest];
+    aim.heading = trail->yaw[newest];
     aim.roll = 0;
     beam = RotateVectorYXZ(&aim, 0, 0, -352);
-    trail->pts[newest].x = (player->partPositions[4].x + (beam.x >> 16)) >> g_mapScaleShift;
-    trail->pts[newest].y = (player->partPositions[4].y + (beam.y >> 16)) >> g_mapScaleShift;
-    trail->pts[newest].z = (player->partPositions[4].z + (beam.z >> 16)) >> g_mapScaleShift;
+    trail->points[newest].x = (player->partPositions[4].x + (beam.x >> 16)) >> g_mapScaleShift;
+    trail->points[newest].y = (player->partPositions[4].y + (beam.y >> 16)) >> g_mapScaleShift;
+    trail->points[newest].z = (player->partPositions[4].z + (beam.z >> 16)) >> g_mapScaleShift;
     if (player->specialWeaponFiring != 0) {
-        beam = RotateVectorYXZ(&aim, 0, 0, -trail->len * 2);
+        beam = RotateVectorYXZ(&aim, 0, 0, -trail->length * 2);
         i = 0;
-        start = trail->pts[newest++];
+        start = trail->points[newest++];
         minBound = -64;
         from.x.value = start.x << 16;
         from.y.value = start.y << 16;
@@ -155,7 +155,7 @@ void BladeArmEffect_Fire(Effect *self, LaserTrail *trail)
             self->collisionShape->maxX = self->collisionShape->maxY = self->collisionShape->maxZ = maxBound;
             mapHit = TestLineMapCollision(&to, &from, self->collisionShape, GetEntityCollisionGroup(self->index));
             if (mapHit < 0) {
-                QueueMapPieceHit(mapHit, trail->f2);
+                QueueMapPieceHit(mapHit, trail->attack);
             }
             from = to;
             minBound -= 8;
@@ -164,13 +164,13 @@ void BladeArmEffect_Fire(Effect *self, LaserTrail *trail)
         end.x = (beam.x >> 16) + start.x;
         end.y = (beam.y >> 16) + start.y;
         end.z = (beam.z >> 16) + start.z;
-        minBound = trail->len >> 7;
-        AddHitCapsule(&start.x, minBound, &end.x, (trail->len * 7) >> 9, &self->hit,
+        minBound = trail->length >> 7;
+        AddHitCapsule(&start.x, minBound, &end.x, (trail->length * 7) >> 9, &self->hit,
                       (uint32_t)self->index << 24 | (HIT_RECORD_ATTACKER_DIRECTION | 0x201000),
-                      trail->f2 | (HIT_HEAVY | HIT_FROM_PLAYER));
+                      trail->attack | (HIT_HEAVY | HIT_FROM_PLAYER));
         self->hit.flags = 0;
-        self->hit.x = trail->pts[previousIndex].x;
-        self->hit.z = trail->pts[previousIndex].z;
+        self->hit.x = trail->points[previousIndex].x;
+        self->hit.z = trail->points[previousIndex].z;
         if ((signed char)player->animationEvents == 1) {
             PlaySoundAtPlayer(SOUND_BLADE_ARM_SWING);
         }

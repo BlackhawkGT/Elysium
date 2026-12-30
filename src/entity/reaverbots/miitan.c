@@ -1,4 +1,5 @@
 #include "callbacks_entity.h"
+#include "collision_functions.h"
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
@@ -32,8 +33,6 @@
 #include "struct_copies.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
-#include "collision_functions.h"
-
 
 /* 0x800FB4CC */
 CollisionShape g_miitanCollisionShape = { -40, 40, -160, 0, -40, 40 };

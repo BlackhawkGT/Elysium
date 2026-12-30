@@ -2,6 +2,7 @@
 #include "callbacks.h"
 #include "callbacks_entity.h"
 #include "character_functions.h"
+#include "collision_angles.h"
 #include "common_unit_work.h"
 #include "dialogue_event.h"
 #include "effects_small.h"
@@ -28,8 +29,6 @@
 #include "struct_copies.h"
 #include "toy_duck_functions.h"
 #include "toy_duck_steps.h"
-#include "collision_angles.h"
-
 
 /* 0x800EEDF0 */
 int MoveToyDuckWithBounce(Model *self, unsigned heading)

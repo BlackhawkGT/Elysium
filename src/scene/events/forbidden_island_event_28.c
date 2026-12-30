@@ -106,7 +106,7 @@ void ForbiddenIslandEvent28_RunSkippableTimeline(EventScene *scene)
         if (TrySkipEventScene() != 0 && g_drawBufferIndex != 0) {
             if (scene->cueSubPhase == 0) {
                 PlaySoundPanned(SOUND_QUAKE_RUMBLE_END, 0, 0);
-                PlaySoundAlways(0x1f);
+                PlaySoundAlways(MUSIC_FORBIDDEN_ISLAND_BOSS_2);
             }
             StartScreenFade(FADE_DIM_TO_BLACK, 0);
             EVENT_START_STEP(scene, 2);
@@ -407,7 +407,7 @@ void ForbiddenIslandEvent28_BlowPlayerBack(EventScene *scene)
         case 2:
             if ((signed char)g_screenFadeDirection == 0) {
                 PlaySoundPanned(SOUND_QUAKE_RUMBLE_END, 0, 0);
-                PlaySoundAlways(0x1f);
+                PlaySoundAlways(MUSIC_FORBIDDEN_ISLAND_BOSS_2);
                 scene->cueSubPhase = 1;
                 StartCameraShake(CAMERA_SHAKE_FORCE, 0, 0);
                 scene->cuePhase = 0;

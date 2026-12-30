@@ -58,8 +58,8 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-int MandaRuinsBSpawner_SpawnFrongelPair(FrongelPairSpawn *pair);
 
+int MandaRuinsBSpawner_SpawnFrongelPair(FrongelPairSpawn *pair);
 
 extern SmallEntityFunc g_mandaRuinsBSpawnerVariant2Steps[];
 

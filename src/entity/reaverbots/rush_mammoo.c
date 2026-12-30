@@ -34,6 +34,7 @@
 #include "player_views.h"
 #include "position_math_functions.h"
 #include "quailbon.h"
+#include "quailbon_path.h"
 #include "quailbon_target_cells.h"
 #include "random.h"
 #include "reaverbot_functions.h"
@@ -56,8 +57,6 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "quailbon_path.h"
-
 
 /* 0x800F20B0 */
 void RushMammoo_CryAndCharge(Actor *self)

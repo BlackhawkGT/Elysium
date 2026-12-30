@@ -57,6 +57,7 @@
 #include "shop_menu.h"
 #include "ps1_libc.h"
 #include "sound_names.h"
+#include "spawn_track.h"
 #include "stage_data.h"
 #include "stage_spawn_record_views.h"
 #include "state_tables.h"
@@ -66,8 +67,6 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "wrapped_weapon_updates.h"
-#include "spawn_track.h"
-
 
 void Birdbot_Variant3_Update(Actor *self);
 void Birdbot_TurnAfterWallHit(Actor *self);

@@ -3,6 +3,7 @@
 #include "audio_functions.h"
 #include "audio_reverb.h"
 #include "background_layer_data.h"
+#include "background_layer_sources.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
 #include "cavern_stages.h"
@@ -12,6 +13,7 @@
 #include "effect_sprite.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "entity_descriptor_creation.h"
 #include "entity_spawn.h"
 #include "entity_variant_dispatch.h"
 #include "event_scene.h"
@@ -47,9 +49,6 @@
 #include "units.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "background_layer_sources.h"
-#include "entity_descriptor_creation.h"
-
 
 /* 0x800E742C */
 void PrepareKimotomaCavernsArea(void)

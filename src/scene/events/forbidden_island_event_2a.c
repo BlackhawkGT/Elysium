@@ -37,6 +37,7 @@
 #include "scene_data.h"
 #include "scene_event_control.h"
 #include "scene_functions.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
@@ -83,7 +84,7 @@ void ForbiddenIslandEvent2A_FlickerBarrierWithFlashes(EventScene *scene)
             break;
         case 1:
             if (TryEnterPlayerEventState() == 0) {
-                PlaySoundAlways(0x1e);
+                PlaySoundAlways(MUSIC_FORBIDDEN_ISLAND_BOSS_1);
                 scene->cuePhase = 1;
                 AdvanceEventSceneCue(1);
                 return;
@@ -119,7 +120,7 @@ void ForbiddenIslandEvent2A_RespawnEntitiesAndFinish(EventScene *scene)
             ControlEntityPools(0xefe, POOLS_REMOVE);
             SpawnStageEntities(g_forbiddenIslandEvent2AStageEntities, 3);
             if (scene->cuePhase == 0) {
-                PlaySoundAlways(0x1e);
+                PlaySoundAlways(MUSIC_FORBIDDEN_ISLAND_BOSS_1);
             }
             ReleasePlayerFromEvent();
             RestoreSceneControlLock();

@@ -15,7 +15,6 @@
 #include "struct_copies.h"
 #include "weapon_functions.h"
 
-
 /* 0x800FD88C */
 CollisionShape g_missileCollisionShape = { -8, 8, -8, 8, -8, 8 };
 

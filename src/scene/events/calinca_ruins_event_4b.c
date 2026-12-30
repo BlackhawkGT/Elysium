@@ -22,14 +22,13 @@
 #include "player_views.h"
 #include "runtime_startup.h"
 #include "scalar_types.h"
+#include "scene_functions.h"
 #include "stage_event_state.h"
 #include "state_tables.h"
 #include "townsperson.h"
 #include "units.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "scene_functions.h"
-
 
 /* 0x801013FC */
 void CalincaRuinsEvent4B_RunTimelineThenDim(EventScene *scene)

@@ -165,7 +165,7 @@ void SaulKadaRuinsEvent2E_SpawnEnemiesAndFinish(EventScene *scene)
             if (IsGameFlagSet(FLAG_SAUL_KADA_RUINS_B_HELPING_TRON) != 0) {
                 FIObjectPlaced(&g_player); /* frame interpolation */
                 player->position.components.z.value = 0x5000000;
-                PlaySoundAlways(0x3d);
+                PlaySoundAlways(MUSIC_SAUL_KADA_ROCK_BOSS);
             } else {
                 FIObjectPlaced(&g_player); /* frame interpolation */
                 player->position.components.z.value = 0xa000000;

@@ -47,7 +47,7 @@ void MandaRuinsEvent09_PlaySound(EventScene *scene)
 {
     switch (scene->cueTime) {
         case 64:
-            PlaySoundAlways(0x11);
+            PlaySoundAlways(MUSIC_BOLA_INTRO);
             break;
         case 279:
             EVENT_RESET_CUE_PHASES(scene);

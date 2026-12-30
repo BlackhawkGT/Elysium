@@ -17,6 +17,7 @@
 #include "game_player_status.h"
 #include "item_ids.h"
 #include "items.h"
+#include "message_functions.h"
 #include "player.h"
 #include "player_views.h"
 #include "scalar_types.h"
@@ -27,8 +28,6 @@
 #include "state_tables.h"
 #include "units.h"
 #include "world_units.h"
-#include "message_functions.h"
-
 
 /* 0x800EFE94 */
 void StartEventScene8(EventScene *scene)

@@ -1,5 +1,6 @@
 #include "angles.h"
 #include "area_transition.h"
+#include "background_layer_sources.h"
 #include "calbania_island_map.h"
 #include "calbania_plains_stage.h"
 #include "callbacks.h"
@@ -8,6 +9,7 @@
 #include "controller.h"
 #include "effect_sprite.h"
 #include "entity.h"
+#include "entity_descriptor_creation.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
 #include "fixed_point.h"
@@ -36,14 +38,11 @@
 #include "stage_functions.h"
 #include "stage_loading.h"
 #include "state_tables.h"
+#include "trigger_spawner.h"
 #include "units.h"
 #include "weapon.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "trigger_spawner.h"
-#include "background_layer_sources.h"
-#include "entity_descriptor_creation.h"
-
 
 /* 0x800E7460 */
 void PrepareCalbaniaPlainsC_Area(void)

@@ -186,7 +186,7 @@ void SetupKimotomaF(void)
     g_stageVoiceClipsHigh = g_kimotomaFVoiceClipsHigh;
     if (g_storyProgress < 13u) {
         SetupStageAudio(MUSIC_NONE, 0);
-        SetStageAudioParameters(0x31, 0xFE, 2, 2);
+        SetStageAudioParameters(MUSIC_KIMOTOMA_CRISIS, 0xFE, 2, 2);
     } else
         SetupStageAudio(MUSIC_KIMOTOMA, 0);
     g_minimapDrawer = DrawMinimapOutdoor;

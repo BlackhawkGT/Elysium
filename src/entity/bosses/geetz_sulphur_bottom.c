@@ -4,12 +4,11 @@
 #include "entity_allocators.h"
 #include "event_scene.h"
 #include "game_functions.h"
+#include "geetz_calls.h"
 #include "geetz_flight_points.h"
 #include "geetz_sulphur_update.h"
 #include "machine_functions.h"
 #include "random.h"
-void Geetz_SpawnPartSmoke();
-
 
 /* 0x800ECF1C */
 void Geetz_SulphurBottom_Variant1(Actor *self, struct EventScene *context)

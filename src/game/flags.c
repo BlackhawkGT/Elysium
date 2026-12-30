@@ -3,8 +3,6 @@
 #include "game_flag_load.h"
 #include "game_functions.h"
 #include "game_task_loop.h"
-#include "stage_event_reset.h"
-
 
 /* 0x800C0E78 */
 void ToggleSceneCommandPauseFlag(void)

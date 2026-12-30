@@ -26,6 +26,7 @@
 #include "items.h"
 #include "main_thread_images.h"
 #include "menu_data.h"
+#include "menu_functions.h"
 #include "menus.h"
 #include "message_data.h"
 #include "message_functions.h"
@@ -53,9 +54,6 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-void DrawVolumeBar();
-void PulseHighlightColor();
-
 
 /* 0x800504BC */
 void AnimateMenuBoxesInTurn(SubScreenMenu *menu)

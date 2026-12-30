@@ -1,7 +1,9 @@
 #include "area_transition.h"
 #include "background_layer_data.h"
+#include "background_layer_sources.h"
 #include "elysium_map.h"
 #include "elysium_masters_room.h"
+#include "entity_descriptor_creation.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
@@ -9,11 +11,8 @@
 #include "player.h"
 #include "scene_data.h"
 #include "sound_names.h"
-#include "yosyonke_city.h"
 #include "trigger_spawner.h"
-#include "background_layer_sources.h"
-#include "entity_descriptor_creation.h"
-
+#include "yosyonke_city.h"
 
 /* 0x800E7154 */
 void SetupElysiumMastersRoom(void)

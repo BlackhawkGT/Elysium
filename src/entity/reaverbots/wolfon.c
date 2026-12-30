@@ -53,8 +53,6 @@
 #include "world_functions.h"
 #include "wrapped_weapon_updates.h"
 #include "zimmerman_variant1_steps.h"
-void SpawnExplosionClusterAtEntity();
-
 
 /* 0x800F2E50 */
 CollisionShape g_wolfonCollisionShape = { -64, 64, -180, 0, -128, 128 };

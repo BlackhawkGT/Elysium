@@ -948,7 +948,7 @@ void ShowGameOverScreen(TitleScreen *screen)
             StartScreenFade(FADE_CLEAR, 0);
             FinishAudioResourceTransfers();
             ApplyReverbPreset(1);
-            PlaySoundAlways(MUSIC_GAME_OVER);
+            PlaySoundAlways(MUSIC_GAME_OVER_2);
             screen->fade = 0;
             ++screen->stateData.bytes.phase;
         case 3:

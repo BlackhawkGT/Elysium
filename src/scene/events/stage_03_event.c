@@ -814,7 +814,7 @@ void Stage03Event_GoToArea3(EventScene *scene)
             }
             RemoveEventEntity(&g_stage03EventPart1Spawns[0]);
             SpawnEventEntity(&g_stage03EventPart1Spawns[11]);
-            PlaySoundAlways(MUSIC_STAGE_03);
+            PlaySoundAlways(MUSIC_OPENING);
             BeginCurrentStreamFade(8);
             scene->flags |= EVENT_SKIP_LOCKED;
             scene->cuePhase++;

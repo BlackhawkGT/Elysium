@@ -87,7 +87,7 @@ void MandaRuinsEvent0B_KnockPlayerIntoAir(EventScene *scene)
             break;
         case 3:
             if (IsGameFlagSet(0x680) != 0) {
-                PlaySoundAlways(0x11);
+                PlaySoundAlways(MUSIC_BOLA_INTRO);
                 StartCameraShake(CAMERA_SHAKE_IF_STRONGER, 1536, 64);
                 RequestPlayerAnimation(0x26, 0, PLAYER_ANIMATION_KEEP_IF_PLAYING);
                 player->velocity.y = -768;

@@ -1,6 +1,7 @@
 #include "angles.h"
 #include "area_transition.h"
 #include "background_layer_data.h"
+#include "background_layer_sources.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
 #include "common_map.h"
@@ -8,6 +9,7 @@
 #include "draw_env.h"
 #include "effect_sprite.h"
 #include "entity.h"
+#include "entity_descriptor_creation.h"
 #include "entity_pool_allocation_views.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
@@ -44,9 +46,6 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "background_layer_sources.h"
-#include "entity_descriptor_creation.h"
-
 
 /* 0x800E72C0 */
 void UpdateStage55(void)

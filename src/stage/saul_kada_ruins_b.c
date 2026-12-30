@@ -1,6 +1,7 @@
 #include "angles.h"
 #include "area_transition.h"
 #include "audio_functions.h"
+#include "background_layer_sources.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
 #include "camera.h"
@@ -11,6 +12,7 @@
 #include "effects_small.h"
 #include "entity.h"
 #include "entity_allocators.h"
+#include "entity_descriptor_creation.h"
 #include "entity_spawn.h"
 #include "entity_variant_dispatch.h"
 #include "event_scene.h"
@@ -52,15 +54,12 @@
 #include "stage_functions.h"
 #include "state_tables.h"
 #include "title_screen.h"
+#include "trigger_spawner.h"
 #include "units.h"
 #include "weapon.h"
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-#include "trigger_spawner.h"
-#include "background_layer_sources.h"
-#include "entity_descriptor_creation.h"
-
 
 extern ActorFunc *g_saulKadaRuinsBActorTypes[];
 extern EventSceneStepFunc g_saulKadaRuinsAEventScenes[];

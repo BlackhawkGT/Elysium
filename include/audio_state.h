@@ -144,4 +144,7 @@ extern uint32_t g_audioFadeStatus;
 /* AudioState.playbackFlags: looping sounds also take the voice below the first looping voice. */
 #define AUDIO_EXTRA_LOOPING_VOICE 0x80
 
+/* The flags given to SetupStageAudio hold the number of the battle music in bits 8-15. */
+#define AUDIO_HAS_BATTLE_MUSIC 0x4
+
 #endif

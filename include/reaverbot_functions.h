@@ -138,6 +138,12 @@ uint32_t Golbesh_MoveAndCheckLedge(Actor *self);
 
 void Golbesh_SetFiringStance(Actor *self);
 
+uint32_t BalKacche_MoveWithCollision(Actor *self);
+void BalKacche_SpawnMothSporeCloudGroup(Actor *self);
+int Golbesh_CheckOutOfRange(Actor *self);
+void Golbesh_PickAnimation(Actor *self);
+void SpawnExplosionClusterAtEntity(Actor *self);
+
 uint32_t Golbesh_RaiseGuardIfShotAt(Actor *self);
 
 void Juraid_SetHitSpheres(Actor *self);
@@ -181,6 +187,7 @@ void Horokko_SpawnAttachedFlame(struct Actor *self, int part, int size);
 void Golbesh_RunDefeatStep(struct Actor *self);
 unsigned int Golbesh_TakeDamage(struct Actor *self);
 void Hangekal_MoveWithWallBounce(struct Actor *self, struct HangekalData *data);
+void Hangekal_CheckPlayerNear(struct Actor *self, struct HangekalData *unusedStateData);
 void Juraid_RemoveChildUnits(struct Actor *self);
 void Koni_FlyAfterThrow(struct Actor *self);
 int Kuruguru_MoveWithCollision(struct Actor *self);

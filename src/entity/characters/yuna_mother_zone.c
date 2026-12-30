@@ -52,8 +52,6 @@
 #include "yuna_opening.h"
 #include "yuna_sulphur_scene.h"
 #include "zimmerman_glyde_gun.h"
-void Yuna_PickMotionTracks();
-
 
 /* 0x800EA374 */
 void Yuna_AfterForbiddenIsland_Init(Actor *self)

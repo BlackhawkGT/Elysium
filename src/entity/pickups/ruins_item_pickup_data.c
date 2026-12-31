@@ -110,3 +110,12 @@ ModelFunc g_ninoRuinsCKeyPickupStates[] = {
     NinoRuinsCKeyPickup_CollectOnTouch,
     RemoveModelState,
 };
+
+void RuinsItemPickup_WaitToBeTaken(Model *self);
+
+/* 0x80106C4C in DAT/ST14T.BIN */
+ModelFunc g_ruinsItemPickupStates[] = {
+    RuinsItemPickup_State0,
+    RuinsItemPickup_WaitToBeTaken,
+    RemoveModelState,
+};

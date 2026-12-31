@@ -456,6 +456,33 @@ void Yuna_PickSceneMotion(Actor *self, EventScene *scene)
     }
 }
 
+/* 0x800E9814 */
+void Yuna_PickMotionTracks(Actor *self, FaceCue *primaryKeys, FaceCue *secondaryKeys)
+{
+    SceneActorData *motion = (SceneActorData *)&self->data;
+    FaceCue *primaryKey;
+    FaceCue *key;
+    int i;
+    FaceCue *nextKeys[2];
+    if (g_eventSceneFrame == 0) {
+        motion->shadowXData.keys = 0;
+    }
+    primaryKey = primaryKeys + motion->shadowXData.key.primaryKey;
+    nextKeys[0] = primaryKey;
+    nextKeys[1] = secondaryKeys + motion->shadowXData.key.secondaryKey;
+    for (i = 0; i < 2; i++) {
+        key = nextKeys[i];
+        if (key->frame != FACE_CUES_END && key->frame == g_eventSceneFrame) {
+            if (i != 0) {
+                SetMouthAnimation(motion, key->animation, key->step);
+            } else {
+                SetEyeAnimation(motion, nextKeys[0]->animation, nextKeys[0]->step);
+            }
+            motion->shadowXData.keyIndices[i]++;
+        }
+    }
+}
+
 /* 0x800E7F10 */
 void Yuna_MotherZone_PlayCue6Motion(Actor *self, EventScene *scene)
 {

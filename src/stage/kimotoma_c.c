@@ -33,6 +33,7 @@
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "scene_functions.h"
+#include "scene_resource_allocators.h"
 #include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
@@ -263,4 +264,55 @@ extern SmallEntityFunc g_kimotomaCSpawnerVariants[];
 void KimotomaC_RunSpawnerKind(SmallEntity *self)
 {
     ENTITY_HANDLER(self, g_kimotomaCSpawnerVariants, variant)(self);
+}
+
+/* 0x800F41C4 */
+/* Each spot is x, y, z and the explosion's spawn value. */
+int16_t g_kimotomaCExplosionSpot1[4] = {
+    4000,
+    -128,
+    576,
+    384,
+};
+
+/* 0x800F41CC */
+int16_t g_kimotomaCExplosionSpot2[4] = {
+    3952,
+    -96,
+    256,
+    128,
+};
+
+/* 0x800F41D4 */
+int16_t g_kimotomaCExplosionSpot3[4] = {
+    3920,
+    -144,
+    1040,
+    224,
+};
+
+/* 0x800F0F78 */
+void KimotomaC_ExplodeWhenPieceBroken(SmallEntity *spawner)
+{
+    unsigned cellIndex;
+    switch (spawner->step) {
+        case 0:
+            cellIndex = g_mapCellCountX * (64 - g_mapCellMinZ) + 72;
+            cellIndex -= g_mapCellMinX;
+            if ((short)GetMapPieceLife(g_mapCells[cellIndex].attribute) < 0) {
+                SetGameFlag(0x58A);
+                SpawnExplosionAtShortPosition(g_kimotomaCExplosionSpot1);
+                SpawnTriggerGroup(1);
+                ++spawner->step;
+            }
+            break;
+        case 1:
+            SpawnExplosionAtShortPosition(g_kimotomaCExplosionSpot2);
+            ++spawner->step;
+            return;
+        case 2:
+            SpawnExplosionAtShortPosition(g_kimotomaCExplosionSpot3);
+            RemoveSmallEntity(spawner);
+            return;
+    }
 }

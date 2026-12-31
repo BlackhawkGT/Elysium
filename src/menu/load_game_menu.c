@@ -29,26 +29,6 @@
 #include "world_functions.h"
 #include "wrapped_weapon_updates.h"
 
-/* 0x800E86C4 */
-void SaveGameMenu_Close(LoadGameMenu *menu)
-{
-    switch (menu->progress.bytes.step) {
-        case 0:
-            SetGameFlag(FLAG_PAUSE_AND_RESET_DISABLED);
-            menu->progress.steps = 4;
-            break;
-        case 1:
-            ResetMessageBox(1, 0);
-            ResetMessageBox(2, 0);
-            ResetMessageBox(3, 0);
-            ResetMessageBox(4, 0);
-            menu->progress.steps = 0;
-            ClearGameFlag(FLAG_SAVE_MENU_REQUESTED);
-            ClearGameFlag(FLAG_PAUSE_AND_RESET_DISABLED);
-            break;
-    }
-}
-
 /* 0x800B027C */
 void LoadGameMenu_ListSaves(LoadGameMenu *menu)
 {
@@ -539,4 +519,64 @@ void LoadGameMenu_HandleCardErrors(LoadGameMenu *menu, MainMemoryCardState *card
             }
             break;
     }
+}
+
+/* The card is read asynchronously before the save data is checked. */
+/* 0x800B0AE8 */
+void LoadGameMenu_LoadSave(LoadGameMenu *menu, MainMemoryCardState *card)
+{
+    SaveData *save = &g_saveBuffer;
+    uint32_t openResult;
+    switch (menu->progress.bytes.phase) {
+        case 0:
+            ResetMessageBox(2, 0);
+            menu->progress.bytes.phase = 2; break; /* save list */
+            menu->progress.bytes.phase++;
+        case 1:
+            openResult = OpenMessageBox(2, g_systemMessages, MESSAGE_SYSTEM_LOADING);
+            if (openResult == -1) {
+                break;
+            }
+            menu->progress.bytes.phase++;
+        case 2:
+            if (g_memoryCardStatus) {
+                menu->flagData.flagsLow |= 4;
+                menu->progress.bytes.phase++;
+            }
+            break;
+        case 3:
+            if (BeginSaveFileRead(card, menu->selection.cardAndSave.slot, save, 3072) != -1) {
+                menu->progress.bytes.phase++;
+            }
+            break;
+        case 4:
+            if (!FinishMemoryCardTransfer(card)) {
+                break;
+            }
+            ResetMessageBox(2, 0);
+            menu->progress.bytes.phase++;
+        case 5:
+            if (VerifySaveChecksum(save, 0) != 0) {
+                menu->progress.bytes.step = 2;
+                menu->progress.bytes.phase = 3;
+                menu->progress.bytes.subPhase = 0;
+                menu->progress.bytes.unusedErrorByte = 0;
+                break;
+            }
+            menu->progress.bytes.phase++;
+            break;
+        case 6:
+            openResult = OpenMessageBox(2, g_systemMessages, MESSAGE_SYSTEM_LOAD_DONE);
+            if (openResult != -1) {
+                menu->progress.bytes.phase++;
+            }
+            break;
+        case 7:
+            if ((GetMessageBoxStatus(2) & 4) != 0) {
+                menu->flagData.flagsLow |= LOAD_GAME_MENU_LOADED;
+                menu->progress.steps = 1;
+            }
+            break;
+    }
+    UpdateCardMenuStatus_Demo(menu, card);
 }

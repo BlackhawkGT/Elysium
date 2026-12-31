@@ -2,6 +2,7 @@
 #include "actor_part_flags.h"
 #include "angles.h"
 #include "boss_functions.h"
+#include "cached_player_position.h"
 #include "callbacks_entity.h"
 #include "character_functions.h"
 #include "collision_shape.h"
@@ -4361,5 +4362,20 @@ void Townsperson_StandIdleOnce(Actor *actor)
         data->behavior = 0;
         actor->animation = 0;
         ENTITY_START_PHASE(actor, 1);
+    }
+}
+
+/* 0x800E9AC8 */
+void IdleUntilPlayerMovesAway(Actor *self)
+{
+    TownspersonWandererData *data = TOWNSPERSON_WANDERER_DATA(self);
+    if (self->phase == 0) {
+        data->behavior = 0;
+        self->animation = 0;
+        ENTITY_START_PHASE(self, 1);
+    }
+    if (GetDistanceXZ(&g_cachedPlayerPosition, &self->position.coordinates) > 512) {
+        self->step = 1;
+        ENTITY_RESET_PHASE(self);
     }
 }

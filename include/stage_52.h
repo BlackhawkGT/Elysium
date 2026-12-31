@@ -16,6 +16,7 @@ extern UnitFunc g_stage52UnitTypes[];
 extern Handler g_stage52SmallTypes[];
 extern SpawnTrigger *g_stage52SpawnTriggers[];
 extern GroupSpawn *g_stage52SpawnGroups[];
+extern AreaDoor *g_stage52AreaDoors[5];
 extern StagePaletteFade g_stage52PaletteFades[];
 
 #endif

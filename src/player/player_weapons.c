@@ -597,3 +597,17 @@ int TryFirePlayerWeapons(Player *player, int mode)
     player->weaponFireFlags &= ~(PLAYER_SPECIAL_FIRE_QUEUED | PLAYER_MAIN_FIRE_QUEUED);
     return 0;
 }
+
+/* 0x800CBC34 */
+uint32_t IsFireButtonHeldForWeapon(Player *player)
+{
+    uint16_t buttonsHeld = player->buttonsHeld;
+    if (((buttonsHeld & player->specialWeaponButton) != 0 && player->currentSpecialWeapon != 0 &&
+         player->specialWeaponEnergy >= player->specialWeaponShotCost &&
+         g_weaponRecords[player->currentSpecialWeapon].firesWhileMoving == 0) ||
+        ((buttonsHeld & player->mainWeaponButton) != 0 &&
+         g_weaponRecords[player->currentMainWeapon].firesWhileMoving == 0)) {
+        return 1;
+    }
+    return 0;
+}

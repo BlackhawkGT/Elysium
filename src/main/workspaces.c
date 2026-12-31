@@ -8,15 +8,9 @@
 #include "position_math_functions.h"
 #include "ps1_libgte.h"
 
-uint32_t g_hitSphereCount;
 VibrationState g_vibrationState;
-VibrationFadeStep g_vibrationFadeStep;
 
-/* 0x800426F4 */
-void ClearHitSpheres(void)
-{
-    g_hitSphereCount = 0;
-}
+VibrationFadeStep g_vibrationFadeStep;
 
 /* 0x80046FF4 */
 void ResetVibration(void)

@@ -1798,3 +1798,80 @@ int GetDistanceToPlayerTarget(Actor *self, EntityBody **target)
     distanceXZ = GetDistanceXZ(&self->position.coordinates, &g_player.position.coordinates);
     return distanceXZ;
 }
+
+/* 0x800EF5D4 */
+int TurnAndMoveTowardHeading(Actor *self, int speed, int turnSpeed)
+{
+    BonneTankData *data = BONNE_TANK_DATA(self);
+    int turnLeft;
+    if (speed >= 0) {
+        if (ApproachHorizontalSpeed((struct EntityBody *)self, speed) != 0) {
+            self->velocity.z = -speed;
+        }
+    }
+    turnLeft = TurnEntityToward((struct EntityBody *)self, data->targetHeading, turnSpeed);
+    MoveEntityLocal((struct EntityBody *)self, self->velocity.x, self->velocity.y, self->velocity.z);
+    if ((uint32_t)(turnLeft + turnSpeed) <= (uint32_t)(turnSpeed * 2)) {
+        return -1;
+    }
+    return 0;
+}
+
+/* 0x800EF67C */
+void SpawnTankTreadEffectsAt(int x, int y, int z)
+{
+    uint32_t zone;
+    uint32_t seed;
+    Unit *effect;
+    EntityPosition point;
+    point.x.parts.units = x;
+    point.y.parts.units = y;
+    point.z.parts.units = z;
+    zone = GetMapCellZone(&point);
+    if ((int)zone < 0) {
+        zone = 1;
+    }
+    effect = CreateCommonUnit();
+    if (effect != 0) {
+        effect->flags = 3;
+        effect->type = 0;
+        effect->variant = 7;
+        effect->spawnFlags |= 2;
+        effect->position.x = x;
+        effect->position.y = y;
+        effect->position.z = z;
+        effect->spawn.values.spawnValue = 160;
+    }
+    switch (zone) {
+        case 0:
+            effect = CreateStageUnit();
+            if (effect != 0) {
+                effect->flags = 1;
+                effect->type = 1;
+                effect->variant = 1;
+                effect->spawnFlags |= 2;
+                effect->position.x = x;
+                effect->position.y = y;
+                effect->position.z = z;
+                seed = NEXT_RANDOM2();
+                effect->extra.heading = (seed & 0x1f) << 7;
+                *(uint32_t *)&effect->spawn.spawnSettings = 0xff409000;
+            }
+            break;
+        case 1:
+        case 4:
+            effect = CreateCommonUnit();
+            if (effect != 0) {
+                effect->flags = 3;
+                effect->type = 0;
+                effect->variant = 6;
+                effect->spawnFlags |= 2;
+                effect->position.x = x;
+                effect->position.y = y;
+                effect->position.z = z;
+                effect->spawn.values.spawnValue = 128;
+                return;
+            }
+            break;
+    }
+}

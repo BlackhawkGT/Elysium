@@ -2,7 +2,6 @@
 #include "door_scene_cues.h"
 #include "door_scene_walk.h"
 #include "door_scenes.h"
-#include "event_scene_14.h"
 #include "event_timeline.h"
 #include "game_functions.h"
 #include "scene_functions.h"
@@ -25,13 +24,6 @@ EventStep g_areaDoorSceneReverseTimeline[] = {
     EVENT_STEP(0, 0, 10, OpenBothDoors),
     EVENT_STEP(0, 1, 15, StopBothDoorsAndWalkPlayer),
     EVENT_STEP(0, 2, 9, CloseBothDoors),
-    EVENT_END,
-};
-
-/* 0x800F0BEC in DAT/ST58T.BIN */
-/* 0x80101504 in DAT/ST0FT.BIN */
-EventStep g_eventScene14SharedTimeline[] = {
-    EVENT_STEP(0, 0, EVENT_UNTIL_TOLD, EventScene14_MovePlayerToModel),
     EVENT_END,
 };
 

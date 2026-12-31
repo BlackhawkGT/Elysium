@@ -1630,3 +1630,12 @@ void Barrell_Ending_RunStep(Actor *self)
 {
     g_barrellEndingSteps[self->step](self, &g_eventScene);
 }
+
+/* 0x800E8E2C */
+void SetSceneMotionTrackIndices(PartSwapSequence *trackData, unsigned firstIndex, unsigned secondIndex)
+{
+    /* The opening scene uses these bytes for its part-swap sequence. */
+    *(uint32_t *)&trackData->set = 0;
+    trackData->set = (uint8_t)firstIndex;
+    trackData->step = (uint8_t)secondIndex;
+}

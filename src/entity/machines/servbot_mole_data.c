@@ -30,6 +30,11 @@ ActorFunc g_servbotMoleSteps[] = {
 /* 0x80101800 */
 ServbotMoleData *g_servbotMoleData = 0;
 
+/* 0x80101270 */
+uint32_t g_servbotMoleVoices[8] = {
+    0, 1, 2, 0, 1, 2, 0, 1,
+};
+
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_machines_servbot_mole_data[] = {
     {"DAT/ST3C01T.BIN", &g_servbotMoleData, sizeof(g_servbotMoleData)},

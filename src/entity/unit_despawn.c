@@ -13,3 +13,15 @@ void DespawnUnit2(struct Unit *unit)
 {
     RemoveUnit(unit);
 }
+
+/* 0x80052FFC */
+void DespawnSmallEntity(SmallEntity *self)
+{
+    RemoveSmallEntity(self);
+}
+
+/* 0x80100A14 */
+void DespawnSmallEntity2(SmallEntity *self)
+{
+    RemoveSmallEntity(self);
+}

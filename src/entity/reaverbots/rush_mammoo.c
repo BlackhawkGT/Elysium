@@ -35,7 +35,6 @@
 #include "position_math_functions.h"
 #include "quailbon.h"
 #include "quailbon_path.h"
-#include "quailbon_target_cells.h"
 #include "random.h"
 #include "reaverbot_functions.h"
 #include "rush_mammoo_charge.h"
@@ -991,123 +990,6 @@ void RushMammoo_SetHitCapsules(Actor *self, int defeated)
         }
         AddHitCapsule(&weakSpotStart->x, 16, &weakSpotEnd->x, 16, &data->weakSpotHits->hit,
                       (uint32_t)self->index << 24 | (HIT_NO_LOCK_ON | 0x401000), immuneClasses | hitKind | damage);
-    }
-}
-
-/* 0x800ED908 */
-void Quailbon_MoveToPatrolCell(Actor *self)
-{
-    int targetZIndex;
-    QuailbonData *data;
-    int result;
-    data = (QuailbonData *)&self->data;
-    result = (signed char)self->spawn.settings.spawnSetting4;
-    result *= 16;
-    if ((g_quailbonGridRow1Column3 & 1) == 0) {
-        result += 8;
-    }
-    result += (data->triedCells & 3) * 2;
-    targetZIndex = result + 1;
-    g_quailbonTargetCellX = ((uint8_t *)g_quailbonTargetCells)[result];
-    g_quailbonTargetCellZ = ((uint8_t *)g_quailbonTargetCells)[targetZIndex];
-    switch (self->phase) {
-        case 0:
-            data->status = 0;
-            Quailbon_AccelerateAndMove(self, 0, 0, 0);
-            ENTITY_START_PHASE(self, 1);
-            self->tint = ENTITY_TINT_NORMAL;
-            self->velocity.z = 0;
-            data->actionData.actionAndPhase = 2;
-            data->cellIndex = (signed char)data->cellRow * 7 + (signed char)data->cellColumn;
-        case 1:
-            result = Quailbon_AimTowardCell(self, (signed char)data->cellColumn, (signed char)data->cellRow);
-            if (result == 0) {
-                self->step = 0;
-                ENTITY_RESET_PHASE(self);
-                return;
-            }
-            if (result < 0) {
-                data->triedCells++;
-                return;
-            }
-            self->phase = 2;
-        case 2:
-            if (TurnEntityToward((struct EntityBody *)self, data->goalHeading, 64) != 0) {
-                self->velocity.z = 0;
-                return;
-            }
-            self->phase++;
-        case 3:
-            if (Quailbon_FindReachableTarget(self, data) != 0) {
-                break;
-            }
-            Quailbon_AccelerateAndMove(self, 0, 0, -512);
-            result = (signed char)data->cellColumn + (signed char)data->cellRow * 7;
-            if (data->cellIndex != result) {
-                if (g_quailbonGrid[result] != 0) {
-                    self->velocity.z = -self->velocity.z;
-                    Quailbon_MoveAndUpdateCell(self, 0, 0, self->velocity.z);
-                    ENTITY_START_PHASE(self, 2);
-                    data->goalHeading ^= ANGLE_180;
-                    data->cellIndex = result;
-                    return;
-                }
-                result = data->goalHeading;
-                if (Quailbon_AimTowardCell(self, (signed char)data->cellColumn, (signed char)data->cellRow) > 0) {
-                    if ((short)((data->goalHeading ^ self->rotation.heading) & 0x400) == 0) {
-                        break;
-                    }
-                    self->phase = 4;
-                    data->cellIndex = (signed char)data->cellRow * 7 + (signed char)data->cellColumn;
-                    return;
-                }
-                data->goalHeading = result;
-                data->cellIndex = (signed char)data->cellRow * 7 + (signed char)data->cellColumn;
-            }
-            if (Quailbon_IsAlignedToGrid(self) == 0) {
-                break;
-            }
-            {
-                EntityBody *player = &g_playerEntity;
-                result = GetClearGridDistance(self, self->rotation.heading, player->position.components.x.parts.units,
-                                              player->position.components.z.parts.units);
-            }
-            if (result > 0) {
-                self->step = 9;
-                ENTITY_RESET_PHASE(self);
-                data->stepTimer = result;
-                return;
-            }
-            result = Quailbon_AimTowardCell(self, (signed char)data->cellColumn, (signed char)data->cellRow);
-            if (result == 0) {
-                self->step = 0;
-                ENTITY_RESET_PHASE(self);
-                return;
-            }
-            if (result < 0) {
-                self->phase = 2;
-                data->triedCells++;
-                return;
-            }
-            self->phase = 2;
-            data->cellIndex = (signed char)data->cellRow * 7 + (signed char)data->cellColumn;
-            return;
-        case 4:
-            if (self->subPhase == 0) {
-                self->subPhase++;
-                self->velocity.z = -512;
-                data->stepTimer = 24;
-            }
-            Quailbon_AccelerateAndMove(self, 0, 0, -512);
-            TurnEntityToward((struct EntityBody *)self, data->goalHeading, 40);
-            if (--data->stepTimer == 0) {
-                self->phase = 3;
-                self->subPhase = 0;
-                self->rotation.heading = data->goalHeading;
-                Quailbon_AlignToGrid(self);
-            }
-            Quailbon_FindReachableTarget(self, data);
-            break;
     }
 }
 

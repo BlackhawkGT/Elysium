@@ -28,7 +28,6 @@
 #include "life_and_energy.h"
 #include "machine_functions.h"
 #include "main_resource_sound_dispatch.h"
-#include "math_macros.h"
 #include "menu_data.h"
 #include "message_ids.h"
 #include "model_part_transform_views.h"
@@ -45,7 +44,6 @@
 #include "scalar_types.h"
 #include "scene_actors.h"
 #include "scene_entity_functions.h"
-#include "servbot_mole.h"
 #include "sound_names.h"
 #include "stage_data.h"
 #include "state_tables.h"
@@ -61,79 +59,6 @@ extern ActorDataSceneFunc g_gemeinschaftTrainScenesStates[];
 extern ActorDataSceneFunc g_gemeinschaftTrainScenesActions[];
 
 typedef EntityFacing SavedRotation;
-
-/* 0x800F56EC */
-void ServbotMole_ChargeAtPlayer(Actor *self)
-{
-    EntityPosition target;
-    switch (self->phase) {
-        case 0: {
-            EntityPosition *position = &self->position.coordinates;
-            PlaySoundAt(SOUND_SERVBOT_MOLE_LUNGE, position);
-            PlaySoundAt(g_servbotMoleVoices[NEXT_RANDOM2() & 3] + 0x2ff, position);
-            self->turnSpeed = 48;
-            self->velocity.z = 0;
-            self->acceleration.x = 0;
-            self->acceleration.z = -20;
-            if ((self->engineFlags & ENGINE_OUT_OF_VIEW) != 0) {
-                NEXT_RANDOM2();
-                target.x.value = g_player.position.components.x.value + ((g_randomSeed & 0x1ff) - 256) * 0x10000;
-                target.y.value = g_player.position.components.y.value;
-                target.z.value = g_player.position.components.z.value + ((g_randomSeed >> 9 & 0x1ff) - 256) * 0x10000;
-            } else {
-                target.x.value = g_player.position.components.x.value;
-                target.y.value = g_player.position.components.y.value;
-                target.z.value = g_player.position.components.z.value;
-            }
-            self->rotation.heading = GetHeadingTo(&target, &self->position.coordinates);
-            self->phase++;
-        }
-        case 1:
-            self->velocity.z += self->acceleration.z;
-            if (self->velocity.z != 0 && self->velocity.z > -512) {
-                self->velocity.z = -512;
-            }
-            MoveEntityByRotation((struct EntityBody *)self, 0, 0, self->velocity.z);
-            if (ABS(ShortestAngleDelta12(self->rotation.heading, g_servbotMoleData->headingToPlayer)) > 1024) {
-                if (--g_servbotMoleData->timer == 0) {
-                    self->acceleration.z = 52;
-                    self->phase++;
-                }
-            } else {
-                g_servbotMoleData->timer = 15;
-            }
-            break;
-        case 2:
-            self->velocity.z += self->acceleration.z;
-            if (self->velocity.z != 0) {
-                if (self->velocity.z < 0) {
-                    self->velocity.z = 0;
-                    self->step = 2;
-                    ENTITY_RESET_PHASE(self);
-                }
-            }
-            MoveEntityByRotation((struct EntityBody *)self, 0, 0, self->velocity.z);
-            break;
-    }
-    if (ServbotMole_StickToFloor(self, 2) == 2) {
-        self->tint = ENTITY_TINT_FLASH;
-        PlaySoundAt(SOUND_ENEMY_HIT, &self->position.coordinates);
-        ReflectAnglesOnCollision(&self->rotation, self->mapCollision);
-        self->rotation.heading += ANGLE_180;
-        self->step = 8;
-        ENTITY_RESET_PHASE(self);
-        if ((g_servbotMoleData->statusData.status & 4) == 0 && AddEntityLife(self, -24) != 0) {
-            g_servbotMoleData->statusData.status |= 3;
-            self->step = 9;
-            ENTITY_RESET_PHASE(self);
-        }
-    } else if ((g_servbotMoleData->hit.flags & HIT_TOUCH) != 0) {
-        g_servbotMoleData->statusData.status |= 3;
-        self->step = 9;
-        ENTITY_RESET_PHASE(self);
-    }
-    SpawnAnimatedSpriteAtRandomGroundSpot(self);
-}
 
 /* 0x800F0084 */
 void Gemeinschaft_SpawnModelIfFewActors(Actor *self)

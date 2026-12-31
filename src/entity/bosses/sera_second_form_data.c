@@ -1,4 +1,3 @@
-#include "boss_master_tables.h"
 #include "game_functions.h"
 #include "handler_tables.h"
 #include "scalar_types.h"
@@ -11,9 +10,6 @@ void SeraSecondForm_Fight(Actor *self, SeraSecondFormData *data);
 void SeraSecondForm_Defeated(Actor *self);
 void SeraSecondForm_Variant3_DescendInScene(Actor *self, EventScene *scene);
 void SeraSecondForm_Variant3_TalkInScene(Actor *self, EventScene *scene);
-void ElysiumShuttle_Bob(Actor *self);
-void ElysiumShuttle_BobUntilTold(Actor *self);
-void ElysiumShuttle_StayTiltedUp(Actor *self);
 
 /* 0x801010B8 */
 Handler g_seraSecondFormStates[] = {
@@ -27,13 +23,6 @@ ActorSceneFunc g_seraSecondFormVariant3States[] = {
     SeraSecondForm_Variant3_DescendInScene,
     SeraSecondForm_Variant3_TalkInScene,
     DoNothing,
-};
-
-/* 0x80103874 in DAT/ST1F01T.BIN */
-ActorFunc g_elysiumShuttleKinds[] = {
-    ElysiumShuttle_Bob,
-    ElysiumShuttle_BobUntilTold,
-    ElysiumShuttle_StayTiltedUp,
 };
 
 void SeraSecondForm_ChooseAttack(Actor *self, SeraSecondFormData *data);

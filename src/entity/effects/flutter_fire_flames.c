@@ -1,25 +1,21 @@
 #include "callbacks.h"
 #include "callbacks_entity.h"
 #include "common_unit_work.h"
-#include "dialogue_event.h"
 #include "effect_functions.h"
 #include "entity.h"
 #include "entity_dispatch.h"
 #include "event_scene.h"
 #include "fixed_point.h"
-#include "flag_names.h"
 #include "flutter_flames.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
 #include "hit_record.h"
-#include "main_resource_updates.h"
 #include "map_piece.h"
 #include "models_props.h"
 #include "packet_tags.h"
 #include "player.h"
-#include "player_record.h"
 #include "random.h"
 #include "scalar_types.h"
 #include "state_tables.h"
@@ -259,43 +255,6 @@ void FlutterFireFlames_Init(Model *self)
     ENTITY_START_STATE(self, 1);
 }
 
-/* 0x800FC268 */
-void RuinsItemPickup_WaitToBeTaken(Model *self)
-{
-    RuinsKeyData *data = (RuinsKeyData *)&self->data;
-    ShortVector center;
-
-    if (self->variant == 0) {
-        if ((data->activity.collision.flags & HIT_TOUCH) != 0) {
-            FadeOutAudioChannels(AUDIO_CHANNELS_ALL_STREAMS, 546, 0);
-            BeginDialogueWithEntity((EntityBody *)self, 0x20022, 0,
-                                    (short)(signed char)self->spawn.settings.spawnSetting2);
-            SetGameFlag((uint16_t)self->spawn.values.spawnValue2);
-            RemoveModelState(self);
-            return;
-        }
-    } else {
-        if (IsPlayerExaminingEntity(self) != 0 && g_dialogueEvent.active == 0) {
-            FadeOutAudioChannels(AUDIO_CHANNELS_ALL_STREAMS, 546, 0);
-            BeginDialogueWithEntity((EntityBody *)self, 0x20022, 0,
-                                    (short)(signed char)self->spawn.settings.spawnSetting2);
-            SetGameFlag((uint16_t)self->spawn.values.spawnValue2);
-            RemoveModelState(self);
-            return;
-        }
-    }
-    if (*(signed char *)&self->spawn.settings.spawnSetting != 0) {
-        self->rotation.heading += 32;
-    }
-    data->activity.collision.x = self->previousPosition.x.parts.units;
-    data->activity.collision.z = self->previousPosition.z.parts.units;
-    data->activity.collision.flags = 0;
-    center.x = self->position.components.x.parts.units;
-    center.y = self->position.components.y.parts.units;
-    center.z = self->position.components.z.parts.units;
-    AddHitSphere(&center.x, &data->activity.collision, (uint32_t)(uint8_t)self->index << 24 | 0x600019, HIT_ATTACK);
-}
-
 /* 0x800EB784 */
 void FlutterFireFlames_DrawSprite(Model *self, FlutterFlameParticle *flame)
 {
@@ -431,14 +390,6 @@ extern ModelFunc g_flutterFireFlamesStates[];
 void UpdateFlutterFireFlames(Model *self)
 {
     ENTITY_HANDLER(self, g_flutterFireFlamesStates, state)(self);
-}
-
-extern ModelFunc g_ruinsItemPickupStates[];
-
-/* 0x800FC1B8 */
-void UpdateRuinsItemPickup(Model *self)
-{
-    ENTITY_HANDLER(self, g_ruinsItemPickupStates, state)(self);
 }
 
 /* 0x800EB400 */

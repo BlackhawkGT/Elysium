@@ -1,4 +1,5 @@
 #include "card_menu_status.h"
+#include "flag_names.h"
 #include "game_functions.h"
 #include "message_data.h"
 #include "message_ids.h"
@@ -75,6 +76,26 @@ void RunSaveGameCardPrompt(SaveGameMenu *menu, MainMemoryCardState *card)
                         menu->progress.steps = 4;
                     break;
             }
+            break;
+    }
+}
+
+/* 0x800E86C4 */
+void SaveGameMenu_Close(LoadGameMenu *menu)
+{
+    switch (menu->progress.bytes.step) {
+        case 0:
+            SetGameFlag(FLAG_PAUSE_AND_RESET_DISABLED);
+            menu->progress.steps = 4;
+            break;
+        case 1:
+            ResetMessageBox(1, 0);
+            ResetMessageBox(2, 0);
+            ResetMessageBox(3, 0);
+            ResetMessageBox(4, 0);
+            menu->progress.steps = 0;
+            ClearGameFlag(FLAG_SAVE_MENU_REQUESTED);
+            ClearGameFlag(FLAG_PAUSE_AND_RESET_DISABLED);
             break;
     }
 }

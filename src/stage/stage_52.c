@@ -1,12 +1,15 @@
+#include "area_camera.h"
 #include "area_transition.h"
 #include "background_layer_data.h"
+#include "background_layer_sources.h"
+#include "entity_descriptor_creation.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "scene_data.h"
 #include "sound_names.h"
-#include "stage_49.h"
 #include "stage_52.h"
+#include "stage_loading.h"
 
 /* 0x800E7038 */
 void SetupStage52(void)
@@ -60,6 +63,6 @@ void EnterStage52Area(int mode)
     ResetStageAreaEvents();
     SelectSpawnTriggers(g_gameplayState.location.bytes.area);
     g_areaZones = 0;
-    g_areaDoors = g_stage49AreaDoors[g_gameplayState.location.bytes.area];
+    g_areaDoors = g_stage52AreaDoors[g_gameplayState.location.bytes.area];
     SelectSpecialWeaponMode(0);
 }

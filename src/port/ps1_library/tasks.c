@@ -136,16 +136,3 @@ int EnterCriticalSection(void)
 void ExitCriticalSection(void)
 {
 }
-
-/* Only StopAudioTimer calls these, from ShutdownAudioHardware, which nothing calls */
-long StopRCnt(unsigned long counter)
-{
-    (void)counter;
-    return 1;
-}
-
-long DisableEvent(long event)
-{
-    (void)event;
-    return 1;
-}

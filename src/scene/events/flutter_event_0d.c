@@ -35,6 +35,7 @@
 #include "scene_data.h"
 #include "scene_functions.h"
 #include "scene_outer_callbacks.h"
+#include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
@@ -123,6 +124,92 @@ void FlutterEvent0D_B_Part0Cue1(EventScene *scene)
             result = GetMessageBoxStatus(0);
             if (result == 0) {
                 StartScreenFade(FADE_OUT_TO_BLACK, 0);
+                AdvanceEventSceneCue(1);
+                scene->cuePhase = 0;
+            }
+    }
+}
+
+/* 0x800EDE78 */
+void FlutterEvent0D_B_Part0Cue0(EventScene *scene)
+{
+    AreaTransition *transition = &g_areaTransition;
+    switch (scene->cuePhase) {
+        case 0:
+            OpenMessageBox(0, DIALOGUE_TEXT_TABLE, MESSAGE_FLUTTER_E_SPRINKLERS_FIXED);
+            AdjustUpgradeCostMeter(-5000);
+            scene->cuePhase++;
+            return;
+        case 1:
+            if (GetMessageBoxStatus(0) == 0) {
+                StartScreenFade(FADE_OUT_TO_BLACK_FAST, 0);
+                scene->cuePhase++;
+                return;
+            }
+            break;
+        case 2:
+            if (g_screenFadeDirection == 0) {
+                transition->state = -1;
+                transition->placement = 0;
+                transition->doorId = 0;
+                transition->doorParam = 0;
+                transition->stage = 0x1e;
+                transition->area = 2;
+                transition->posX = 312;
+                transition->posY = 0;
+                transition->posZ = 499;
+                transition->angle = 256;
+                transition->fadeIn = 0xff;
+                transition->fadeOut = 0xff;
+                ControlEntityPools(0xefe, POOLS_REMOVE);
+                PlaySound(SOUND_SWINGING_DOOR_OPEN);
+                *g_flutterEvent0DTimer = 64;
+                scene->cuePhase++;
+                return;
+            }
+            break;
+        case 3:
+            if (--*g_flutterEvent0DTimer == 0) {
+                PlaySound(SOUND_SWINGING_DOOR_SHUT);
+                *g_flutterEvent0DTimer = 48;
+                scene->cuePhase++;
+                return;
+            }
+            break;
+        case 4:
+            if (--*g_flutterEvent0DTimer == 0) {
+                PlaySound(SOUND_AQUA_BLASTER_SPRAY);
+                *g_flutterEvent0DTimer = 20;
+                scene->counter = 0;
+                scene->cuePhase++;
+                return;
+            }
+            break;
+        case 5:
+            if (--*g_flutterEvent0DTimer == 0) {
+                if (++scene->counter == 7) {
+                    PlaySound(SOUND_AQUA_BLASTER_STOP);
+                    PlaySound(SOUND_FIRE_PUT_OUT);
+                    *g_flutterEvent0DTimer = 50;
+                    scene->cuePhase++;
+                } else {
+                    PlaySound(SOUND_AQUA_BLASTER_SPRAY);
+                    *g_flutterEvent0DTimer = 20;
+                }
+                return;
+            }
+            break;
+        case 6:
+            if (--*g_flutterEvent0DTimer == 0) {
+                scene->counter = 0;
+                scene->cuePhase++;
+                return;
+            }
+            break;
+        case 7:
+            if (transition->state == 0) {
+                StartScreenFade(FADE_IN_FROM_BLACK, 0);
+                QueueVoiceClipSeek(0xff01);
                 AdvanceEventSceneCue(1);
                 scene->cuePhase = 0;
             }

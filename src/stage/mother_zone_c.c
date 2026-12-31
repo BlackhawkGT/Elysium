@@ -11,6 +11,7 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "gameplay_state.h"
+#include "main_video_task.h"
 #include "mother_zone.h"
 #include "mother_zone_map.h"
 #include "scalar_types.h"
@@ -155,4 +156,58 @@ extern SmallEntityFunc g_motherZoneCSpawnerVariants[];
 void MotherZoneC_RunSpawnerKind(SmallEntity *self)
 {
     ENTITY_HANDLER(self, g_motherZoneCSpawnerVariants, variant)(self);
+}
+
+/* 0x800EF3B8 */
+void MotherZoneC_WhiteOutAfterWojigairon(SmallEntity *self)
+{
+    uint16_t timer;
+    if (IsGameFlagSet(FLAG_MOTHER_ZONE_C_AREA1_CLEARED))
+        return;
+    switch (self->step) {
+        case 0:
+            if (IsGameFlagSet(FLAG_MOTHER_ZONE_WOJIGAIRON_DEFEATED)) {
+                self->spawn.values.spawnValue = 90;
+                ++self->step;
+            }
+            return;
+        case 1:
+            timer = (uint16_t)self->spawn.values.spawnValue;
+            if (!self->spawn.values.spawnValue) {
+                StartScreenFade(FADE_OUT_TO_WHITE, 0);
+                self->spawn.values.spawnValue = 10;
+                ++self->step;
+            } else
+                self->spawn.values.spawnValue = timer - 1;
+            return;
+        case 2:
+            if (g_screenFadeDirection)
+                return;
+            timer = (uint16_t)self->spawn.values.spawnValue;
+            if (!self->spawn.values.spawnValue) {
+                ControlEntityPools(POOLS_SPAWNED_UNITS | POOLS_SPAWNED_MODELS | POOLS_OBJECTS | POOLS_SPAWNED_ACTORS,
+                                   POOLS_REMOVE);
+                self->spawn.values.spawnValue = 20;
+                ++self->step;
+            } else
+                self->spawn.values.spawnValue = timer - 1;
+        case 3:
+            timer = (uint16_t)self->spawn.values.spawnValue;
+            if (!self->spawn.values.spawnValue) {
+                StartScreenFade(FADE_IN_FROM_WHITE, 0);
+                ++self->step;
+            } else {
+                self->spawn.values.spawnValue = timer - 1;
+            }
+            return;
+        case 4:
+            if (!g_screenFadeDirection) {
+                g_playerInvincible = 0;
+                SetGameFlag(FLAG_MOTHER_ZONE_C_AREA1_CLEARED);
+                ++self->step;
+            }
+            return;
+        case 5:
+            return;
+    }
 }

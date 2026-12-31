@@ -1,6 +1,8 @@
 #include "entity.h"
 #include "entity_views.h"
+#include "face_animation.h"
 #include "game_functions.h"
+#include "game_globals.h"
 
 /* 0x800ECAC8 */
 void ResetActorVelocityAndScale(Actor *self)
@@ -37,4 +39,26 @@ int TurnEntityPitchBySignedStep(EntityBody *self, int target, int step)
         }
     }
     return delta;
+}
+
+/* 0x800E9D80 */
+void AdvanceMotionScript(Actor *self, FaceCue *primaryCues, FaceCue *secondaryCues)
+{
+    SceneActorData *motion = SCENE_ACTOR_DATA(self);
+    FaceCue *cue;
+    int i;
+    FaceCue *cues[2];
+    cues[0] = primaryCues + motion->motionCueIndicesData.motionCueIndices[0];
+    cues[1] = secondaryCues + motion->motionCueIndicesData.motionCueIndices[1];
+    for (i = 0; i < 2; i++) {
+        cue = cues[i];
+        if (cue->frame != FACE_CUES_END && cue->frame == g_eventSceneFrame) {
+            if (i != 0) {
+                SetMouthAnimation(motion, cue->animation, cue->step);
+            } else {
+                SetEyeAnimation(motion, cues[0]->animation, cues[0]->step);
+            }
+            motion->motionCueIndicesData.motionCueIndices[i]++;
+        }
+    }
 }

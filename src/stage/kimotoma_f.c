@@ -253,15 +253,6 @@ void PrepareKimotomaF_Area(void)
     }
 }
 
-/* 0x800E7974 */
-void UnlockDoor1(StageEventState *state)
-{
-    if (state->step == 0) {
-        ClearGameFlag(FLAG_DOOR_LOCKED(1));
-        state->step++;
-    }
-}
-
 /* 0x800E87A0 */
 void KimotomaF_UnlockDoor1(StageEventState *state)
 {
@@ -426,5 +417,30 @@ void UpdateKimotomaMudPatch_KimotomaF(SmallEntity *self)
                 *(uint16_t *)&unit->spawn.values.spawnValue = NEXT_RANDOM2() & 0xfff;
             }
         }
+    }
+}
+
+/* 0x800E8420 */
+void UnlockAllDoors(StageEventState *state)
+{
+    if (state->step == 0) {
+        ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
+        state->step++;
+    }
+}
+
+/* 0x800E8768 */
+void UpdateAreaDefault2(StageEventState *state)
+{
+    if (state->step == 0) {
+        state->step = 1;
+    }
+}
+
+/* 0x800E8784 */
+void UpdateAreaDefault3(StageEventState *state)
+{
+    if (state->step == 0) {
+        state->step = 1;
     }
 }

@@ -48,38 +48,6 @@ void SmallAmistal_LaunchForward(Model *self)
     MoveEntityLocal((struct EntityBody *)self, 0, 0, -128);
 }
 
-/* 0x800E76AC */
-void WorldMapCursor_FollowCursor(Model *self)
-{
-    Model *owner;
-    if (self->state == 0) {
-        if (AttachEntityModelVariant(self, &self->variant) == 0) {
-            RemoveModel(self);
-            return;
-        }
-        self->airborne = 0;
-        self->onEntity = 0;
-        self->touchedEntity = 0;
-        self->rotation.roll = 0;
-        self->rotation.pitch = 0;
-        self->velocity.z = 0;
-        self->velocity.y = 0;
-        self->collisionShape = &g_worldMapCursorData.collisionShapes[self->variant];
-        self->velocity.x = 0;
-        self->extraCollisionShapes = 0;
-        self->extraCollisionShapeCount = 0;
-        self->scale.z = 32;
-        self->scale.y = 32;
-        self->scale.x = 32;
-        ENTITY_START_STATE(self, 1);
-    }
-    owner = GetEntityByHandle(((signed char)self->spawn.settings.spawnSetting));
-    self->position.coordinates = owner->position.coordinates;
-    *(EntityFacing *)&self->rotation = *(EntityFacing *)&owner->rotation;
-    self->position.components.y.parts.units -= (uint16_t)(*(uint16_t *)&EFFECT_MODEL_DATA(owner)->extra.timer) >> 1;
-    self->position.components.z.parts.units += EFFECT_MODEL_DATA(owner)->extra.timer;
-}
-
 /* 0x800F90B0 */
 void SmallAmistal_Explode(Model *self)
 {

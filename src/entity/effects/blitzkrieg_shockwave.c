@@ -21,7 +21,6 @@
 #include "sera_missile_glow_work.h"
 #include "ps1_libc.h"
 #include "state_tables.h"
-#include "struct_copies.h"
 #include <INLINE_C.H>
 
 /* 0x800F8B28 */
@@ -328,18 +327,6 @@ void BlitzkriegShockwave_InitLongWave(Model *self)
     ZeroWordRange(&self->data, &self->data.words[3]);
     ENTITY_START_STATE(self, 1);
     BlitzkriegShockwave_PlayLongWave(self);
-}
-
-/* The fourth halfword of the result is never set. */
-/* 0x800EDAE0 */
-ResidualVector GetOwnerPosition(void *unused, SeraMissileGlowWork *data)
-{
-    ResidualVector result;
-    (void)unused;
-    result.x = data->owner->position.components.x.parts.units;
-    result.y = data->owner->position.components.y.parts.units;
-    result.z = data->owner->position.components.z.parts.units;
-    return result;
 }
 
 /* The facing copy includes the movement heading next to it. */

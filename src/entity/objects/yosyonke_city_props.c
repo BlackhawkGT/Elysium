@@ -9,13 +9,11 @@
 #include "game_macros.h"
 #include "gpu_primitives.h"
 #include "libgpu.h"
-#include "map_piece.h"
 #include "map_render_state.h"
 #include "map_tile_work.h"
 #include "message_ids.h"
 #include "models_props.h"
 #include "packet_tags.h"
-#include "player.h"
 #include "random.h"
 #include "sky_effects.h"
 #include "sound_names.h"
@@ -26,6 +24,10 @@
 #include "yosyonke_prop_drawing.h"
 #include "yosyonke_prop_states.h"
 #include <INLINE_C.H>
+#include "stage_props_tables.h"
+#include "entity_dispatch.h"
+
+extern ModelFunc g_yosyonkeCityPropsStates[];
 
 /* 0x800EBDC0 */
 void YosyonkeCityProps_UpdateKickedObject(Model *self)
@@ -134,6 +136,7 @@ void YosyonkeCityProps_UpdateKickedObject(Model *self)
 }
 
 #define vertexBuffer (*(PaddedShortVector(*)[3])FAST_MEMORY(0x1F8000E8))
+
 #define screenPointBuffer (*(uint32_t(*)[12])FAST_MEMORY(0x1F800100))
 
 /* 0x800EC180 */
@@ -155,66 +158,6 @@ void YosyonkeCityProps_HoldWhileLifted(Model *self)
         SetEntityPrevPositionToPlayer((EntityBody *)self);
         data->liftFlagsData.propFlags = (data->liftFlagsData.propFlags & ~4) | 2;
         YosyonkeCityProps_UpdateKickedObject(self);
-    }
-}
-
-/* 0x800BFA24 */
-void SpawnMapPieceDebris(MapPiece *piece, MapPieceDef *point)
-{
-    Model *debris;
-    int count;
-    int countFromSize;
-    int width;
-    int height;
-    /* The position helper also clears the fourth halfword. */
-    short center[4];
-    GetMapPiecePointPosition(piece, point, center, &width, &height);
-    countFromSize = ((width + height) >> 7) + 1;
-    count = countFromSize + (piece->state & 3);
-    width++;
-    height = (height >> 1) + 1;
-    do {
-        debris = CreateCommonModel();
-        if (debris == 0) {
-            return;
-        }
-        debris->flags = 1;
-        debris->type = 9;
-        debris->variant = count & 3;
-        debris->spawnFlags |= 2;
-        debris->rotation.pitch = -(NEXT_RANDOM2() & 0x3ff);
-        debris->rotation.heading = NEXT_RANDOM2() & ANGLE_MASK;
-        debris->position.components.y.parts.units = center[1] + ((short)NEXT_RANDOM2() % (height * 2) - height);
-        debris->position.components.x.value =
-            -rcossin_tbl[(debris->rotation.heading & ANGLE_MASK) * 2] * (width - (NEXT_RANDOM2() & 0x1f)) * 16;
-        debris->position.components.z.value =
-            -*(rcossin_tbl + (debris->rotation.heading & ANGLE_MASK) * 2 + 1) * (width - (NEXT_RANDOM2() & 0x1f)) * 16;
-        debris->position.components.x.parts.units += center[0];
-        debris->position.components.z.parts.units += center[2];
-        debris->moveHeading = 1280 - (NEXT_RANDOM2() & 0xff);
-    } while (--count > 0);
-    debris = CreateCommonModel();
-    if (debris != 0) {
-        debris->flags = 1;
-        debris->type = 8;
-        debris->variant = 0;
-        debris->spawnFlags |= 2;
-        debris->position.components.x.parts.units = center[0];
-        debris->position.components.y.parts.units = center[1];
-        debris->position.components.z.parts.units = center[2];
-        debris->spawn.values.spawnValue = ((width + height * 2) >> 1) + 32;
-        debris->spawn.values.spawnValue2 = ((piece->state & 3) + 1) * 4;
-    }
-    debris = CreateCommonModel();
-    if (debris != 0) {
-        debris->flags |= ENTITY_ACTIVE;
-        debris->type = 0xc;
-        debris->variant = point->breakEffect & 0xf;
-        debris->spawnFlags |= SPAWN_LATE_UPDATE;
-        debris->position.components.x.parts.units = center[0];
-        debris->position.components.y.parts.units = center[1];
-        debris->position.components.z.parts.units = center[2];
-        debris->spawn.pieceDefinition = point;
     }
 }
 
@@ -405,6 +348,30 @@ void YosyonkeCityProps_RunLiftState(Model *self)
     YosyonkeCityProps_HoldWhileLifted(self);
 }
 
+/* 0x800EBB88 */
+void YosyonkeCityProps_RunVariant(Model *self)
+{
+    uint8_t kind;
+    kind = self->variant;
+    switch (kind) {
+        case 0:
+            YosyonkeCityProps_ReactToHit(self);
+            break;
+        case 1:
+            YosyonkeCityProps_RunLiftState(self);
+            break;
+        case 2:
+        case 3:
+            break;
+        case 4:
+            YosyonkeCityProps_Draw(self);
+            break;
+        case 5:
+            YosyonkeCityProps_Examine(self);
+            break;
+    }
+}
+
 /* 0x800ECB6C */
 void YosyonkeCityProps_SpawnPropBelow(Model *self)
 {
@@ -510,6 +477,55 @@ void YosyonkeCityProps_ReactToHit(Model *self)
             }
             break;
     }
+}
+
+/* 0x800EBA74 */
+void YosyonkeCityProps_Init(Model *self)
+{
+    uint8_t *kind = &self->variant;
+    PropData *data;
+    int k;
+    if (AttachEntityModelVariant(self, kind) == 0) {
+        RemoveModel(self);
+        return;
+    }
+    data = PROP_DATA(self);
+    ZeroWordRange(&self->velocity, &self->entityCollision);
+    ZeroWordRange(data, &data->unitData.unit.unit);
+    k = self->variant;
+    self->rotation.roll = 0;
+    self->rotation.pitch = 0;
+    switch (k) {
+        case 0:
+            break;
+        case 1:
+            self->collisionShape = &g_yosyonkeCityLiftablePropCollisionShape;
+            self->extraCollisionShapes = g_yosyonkeCityLiftablePropExtraCollisionShapes;
+            self->extraCollisionShapeCount = 2;
+            break;
+        case 2:
+        case 3:
+        case 4:
+            self->flags |= ENTITY_DRAWN_OFF_SCREEN;
+            self->spawnFlags |= SPAWN_LATE_UPDATE;
+            break;
+        case 5:
+            self->collisionShape = &g_yosyonkeCityExaminablePropCollisionShape;
+            self->extraCollisionShapes = g_yosyonkeCityExaminablePropExtraCollisionShapes;
+            self->extraCollisionShapeCount = 1;
+            self->airborne = 0;
+            self->onEntity = 0;
+            self->groundEntity = 0;
+            self->touchedEntity = 0;
+    }
+    self->state++;
+    self->step = 0;
+}
+
+/* 0x800EBA38 */
+void UpdateYosyonkeCityProps(Model *self)
+{
+    ENTITY_HANDLER(self, g_yosyonkeCityPropsStates, state)(self);
 }
 
 #undef vertexBuffer

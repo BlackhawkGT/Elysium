@@ -94,8 +94,14 @@
 #include "world_map_marker_data.h"
 #include "zimmerman_glyde_gun.h"
 #include <INLINE_C.H>
+#include "entity_animation_functions.h"
+#include "looping_model_collision.h"
 
 void RubbleChunk_FlyAfterThrow(Model *self);
+
+#define TS(a) rcossin_tbl[((a) & ANGLE_MASK) * 2]
+
+#define TC(a) *(rcossin_tbl + ((a) & ANGLE_MASK) * 2 + 1)
 
 /* 0x800D5400 */
 void DrawHitSparks(Model *self, uint8_t *rays)
@@ -534,28 +540,6 @@ void ExplosionCluster_Init(Model *self, ExplosionClusterWork *data)
     data->activeCount = 0;
     self->step = 0;
     ++self->state;
-}
-
-/* 0x8010AB24 */
-void DrawMachineGunShellCasing(Model *self, EffectModelData *data)
-{
-    int *packet = g_nextEffectPacket;
-    unsigned z;
-    int count, angle;
-    packet[1] = 0x2c808080;
-    packet[2] = (uint16_t)self->position.components.x.parts.units |
-                ((uint32_t)(int32_t)self->position.components.y.parts.units << 16);
-    z = (uint16_t)self->position.components.z.parts.units;
-    packet[4] = z;
-    packet[3] = 0x7d90a0c0;
-    packet[5] = 0x002fa0c8;
-    packet[7] = 0xa8c0;
-    packet[9] = 0xa8c8;
-    count = data->extra.rimblemenjiCore.targetX;
-    angle = data->extra.rimblemenjiCore.targetY;
-    packet[8] = 0;
-    packet[6] = ((uint32_t)(count * 1536 + angle) << 16) | 6;
-    g_nextEffectPacket += 10;
 }
 
 /* 0x800D4358 */
@@ -2420,4 +2404,208 @@ void SpreadBusterSpark_Init(Model *self, SparkSet *sparks)
     sparks->count = 8;
     DrawSpreadBusterSpark(self, (unsigned int *)sparks);
     self->state++;
+}
+
+/* 0x8010AA78 */
+void DrawSpreadBusterSpark(Model *self, uint32_t *sparks)
+{
+    PackedPoint position;
+    ScreenPoint screen;
+    short depth;
+    int screenScale;
+    int size;
+    uint32_t color;
+    SparkSet *data = (SparkSet *)sparks;
+    uint32_t centerColor;
+    uint32_t *packet;
+    uint32_t *polygon;
+    int j;
+    int radius;
+    int length;
+    int angle;
+    int sparkAngle;
+    int outerLength;
+    uint32_t *layer;
+
+    size = (9 - data->count) << 4;
+    position.coordinates.x = self->position.components.x.parts.units;
+    position.coordinates.y = self->position.components.y.parts.units;
+    position.coordinates.z = self->position.components.z.parts.units;
+    if (TransformPlayerRenderVector(&position.coordinates.x, &screen.x) < 0) {
+        return;
+    }
+    screenScale = ProjectRenderVector(&position.coordinates.x, size, &depth);
+    if (screenScale == 0) {
+        return;
+    }
+    color = data->count * 0x180814;
+    packet = g_nextEffectPacket;
+    packet[1] = color | 0xf0000000;
+    packet[3] = 0x22000000;
+    packet[2] = position.packed.xy;
+    packet[4] = position.packed.z | 0x20000;
+    packet[5] = (size * 3 >> 2) * 0x10000;
+    packet[0] = 0x4000;
+    packet += 6;
+    g_nextEffectPacket = packet;
+    if (self->variant != 0) {
+        return;
+    }
+    for (j = 0; j < 4; j++) {
+        sparkAngle = data->c[j] << 4;
+        radius = screenScale * (16 - data->d[j]) >> 5;
+        length = screenScale * data->d[j] >> 6;
+        packet[1] = color | 0xf4000000;
+        packet[3] = 0x22000000;
+        packet[2] = (uint16_t)(screen.x + (radius * TC(sparkAngle) >> 12)) |
+                    ((screen.y + (radius * TS(sparkAngle) >> 12)) << 16);
+        packet[4] = 0x20000 | (uint16_t)depth;
+        packet[5] = length << 16;
+        packet[0] = 0x4000;
+        HookScreenPointMadeFrom(&packet[2], &screen); /* frame interpolation */
+        packet += 6;
+    }
+    g_nextEffectPacket = packet;
+    polygon = g_nextPacket;
+    packet = polygon;
+    polygon[1] = 0xe1000220;
+    polygon[0] = PACKET_TAG(polygon + 2, 1);
+    polygon += 2;
+    color = data->count * 0xc040a;
+    centerColor = data->count * 0x140712;
+    for (j = 0; j < 8; j++) {
+        angle = data->a[j] << 4;
+        sparkAngle = (angle - 32) & ANGLE_MASK;
+        length = data->b[j] * screenScale >> 4;
+        radius = length - (length >> 1);
+        outerLength = length + (length >> 1);
+        polygon[1] = polygon[7] = polygon[10] = polygon[16] = 0x3a000000;
+        polygon[3] = polygon[12] = color;
+        polygon[5] = polygon[14] = centerColor;
+        polygon[2] = polygon[11] = (uint16_t)(screen.x + (length * TC(sparkAngle) >> 12)) |
+                                   ((screen.y + (length * TS(sparkAngle) >> 12)) << 16);
+        polygon[4] =
+            (uint16_t)(screen.x + (radius * TC(angle) >> 12)) | ((screen.y + (radius * TS(angle) >> 12)) << 16);
+        polygon[13] = (uint16_t)(screen.x + (outerLength * TC(angle) >> 12)) |
+                      ((screen.y + (outerLength * TS(angle) >> 12)) << 16);
+        polygon[6] = polygon[15] =
+            (uint16_t)(screen.x + (length * TC(angle) >> 12)) | ((screen.y + (length * TS(angle) >> 12)) << 16);
+        polygon[8] = polygon[17] = (uint16_t)(screen.x + (length * TC(angle + 32) >> 12)) |
+                                   ((screen.y + (length * TS(angle + 32) >> 12)) << 16);
+        polygon[0] = PACKET_TAG(polygon + 9, 8);
+        polygon[9] = PACKET_TAG(polygon + 18, 8);
+        HookCornersMadeFrom(polygon, 15, &screen); /* frame interpolation */
+        HookCornersMadeFrom(polygon + 9, 15, &screen); /* frame interpolation */
+        polygon += 18;
+    }
+    if (depth < 1) {
+        depth = 1;
+    }
+    layer = g_orderingTable + depth;
+    polygon[-9] = *layer | 0x8000000;
+    *layer = PACKET_ADDRESS(packet);
+    g_nextPacket = polygon;
+}
+
+/* 0x800E9DB0 */
+void UpdateLoopingAnimatedModel(Actor *self)
+{
+    uint8_t animation;
+    int attached;
+    self->previousPosition = self->position.coordinates;
+    SAVE_PREVIOUS_FACING(self);
+    self->previousAnimation = self->animation;
+    if (self->state == 0) {
+        attached = AttachEntityModelDefault(self);
+        if (attached == 0) {
+            RemoveActor(self);
+            return;
+        }
+        self->collisionShape = &g_loopingAnimatedModelCollisionShape;
+        ZeroWordRange(&self->data, &self->data.words[7]);
+        animation = self->spawn.settings.spawnSetting;
+        ENTITY_START_STATE(self, 1);
+        self->animation = animation;
+        self->previousAnimation = ANIMATION_NONE;
+        self->airborne = 1;
+    }
+    if ((self->flags & ENTITY_ACTIVE) != 0) {
+        if ((uint32_t)self->animation != (int)(signed char)self->spawn.settings.spawnSetting) {
+            self->animation = self->spawn.settings.spawnSetting;
+        }
+        if (self->animation != self->previousAnimation) {
+            SetPrimaryAnimationFrameAndUpdate(self, self->animation,
+                                              (int)(signed char)self->spawn.settings.spawnSetting2);
+            return;
+        }
+        StepPrimaryAnimation(self);
+    }
+}
+
+void UpdateLoopingAnimatedModel_FlutterA(Actor *self)
+{
+    uint8_t animation;
+    int attached;
+    self->previousPosition = self->position.coordinates;
+    SAVE_PREVIOUS_FACING(self);
+    self->previousAnimation = self->animation;
+    if (self->state == 0) {
+        attached = AttachEntityModelDefault(self);
+        if (attached == 0) {
+            RemoveActor(self);
+            return;
+        }
+        self->collisionShape = &g_flutterALoopingAnimatedModelCollisionShape;
+        ZeroWordRange(&self->data, &self->data.words[7]);
+        animation = self->spawn.settings.spawnSetting;
+        ENTITY_START_STATE(self, 1);
+        self->animation = animation;
+        self->previousAnimation = ANIMATION_NONE;
+        self->airborne = 1;
+    }
+    if ((self->flags & ENTITY_ACTIVE) != 0) {
+        if ((uint32_t)self->animation != (int)(signed char)self->spawn.settings.spawnSetting) {
+            self->animation = self->spawn.settings.spawnSetting;
+        }
+        if (self->animation != self->previousAnimation) {
+            SetPrimaryAnimationFrameAndUpdate(self, self->animation,
+                                              (int)(signed char)self->spawn.settings.spawnSetting2);
+            return;
+        }
+        StepPrimaryAnimation(self);
+    }
+}
+
+void UpdateLoopingAnimatedModel_Stage46(Actor *self)
+{
+    uint8_t animation;
+    int attached;
+    self->previousPosition = self->position.coordinates;
+    SAVE_PREVIOUS_FACING(self);
+    self->previousAnimation = self->animation;
+    if (self->state == 0) {
+        attached = AttachEntityModelDefault(self);
+        if (attached == 0) {
+            RemoveActor(self);
+            return;
+        }
+        self->collisionShape = &g_stage46LoopingAnimatedModelCollisionShape;
+        ZeroWordRange(&self->data, &self->data.words[7]);
+        animation = self->spawn.settings.spawnSetting;
+        ENTITY_START_STATE(self, 1);
+        self->animation = animation;
+        self->previousAnimation = ANIMATION_NONE;
+        self->airborne = 1;
+    }
+    if ((self->flags & ENTITY_ACTIVE) != 0) {
+        if ((uint32_t)self->animation != (int)(signed char)self->spawn.settings.spawnSetting) {
+            self->animation = self->spawn.settings.spawnSetting;
+        }
+        if (self->animation != self->previousAnimation) {
+            SetPrimaryAnimationFrameAndUpdate(self, self->animation,
+                                              (int)(signed char)self->spawn.settings.spawnSetting2);
+            return;
+        }
+        StepPrimaryAnimation(self);
+    }
 }

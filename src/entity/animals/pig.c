@@ -25,7 +25,6 @@
 #include "pig_behavior.h"
 #include "pig_movement.h"
 #include "pig_update.h"
-#include "pig_variant1_motion.h"
 #include "player.h"
 #include "player_position_words.h"
 #include "player_record.h"
@@ -54,16 +53,6 @@ signed char g_pigWanderTimes[16] = {
 /* 0x800F0608 */
 signed char g_pigIdleTimes[16] = {
     60, 30, 60, 90, 60, 30, 60, 90, 30, 60, 90, 60, 30, 60, 90, 60,
-};
-
-/* 0x800F93E4 */
-unsigned char g_pigWalkTimes[16] = {
-    60, 30, 60, 90, 60, 30, 60, 90, 30, 60, 90, 60, 30, 60, 90, 60,
-};
-
-/* 0x800F93F4 */
-unsigned char g_pigDazedTimes[16] = {
-    15, 30, 15, 30, 15, 15, 30, 15, 15, 30, 45, 15, 15, 30, 15, 30,
 };
 
 extern ActorFunc g_pigCarriedSteps[];
@@ -614,106 +603,5 @@ void Pig_Variant1_InitPosed(Actor *self)
         self->previousAnimation = ANIMATION_NONE;
         work->parentData.second.animationFrame = self->spawn.settings.spawnSetting;
         self->state++;
-    }
-}
-
-/* Plain char is unsigned here, so the countdowns and delay tables use signed char. */
-/* 0x800EBBB0 */
-void Servbot_Common_WalkAround(Actor *self)
-{
-    signed char value;
-    uint32_t heading;
-    CarryableActorData *data = PIG_DATA(self);
-    value = self->phase;
-    switch ((uint8_t)value) {
-        case 0:
-            self->animation = 4;
-            *(uint32_t *)&self->velocity = 0;
-            self->velocity.z = -192;
-            NEXT_RANDOM2();
-            data->moveHeadingData.stateTimer = (short)(signed char)g_pigWalkTimes[g_randomSeed & 0xf];
-            SetEyesFrame(self, 0);
-            data->animationStartFrameData.animation.animationStartFrame = 0;
-            data->moodData.behavior.mood = 1;
-            data->moodData.behavior.startled = 0;
-            ENTITY_START_PHASE(self, 1);
-        case 1:
-            if (data->timerData.contactAndTurn.contact != 0) {
-                self->rotation.heading += ANGLE_180;
-                data->animationStartFrameData.animation.walkTimer = 30;
-                ENTITY_START_PHASE(self, 2);
-            } else {
-                heading = GetHeadingTo(&g_player.position.coordinates, &self->position.coordinates);
-                if ((signed char)data->timerData.contactAndTurn.turnSide != 0) {
-                    heading += ANGLE_135;
-                } else {
-                    heading -= ANGLE_135;
-                }
-                TurnEntityTowardNoSnap((struct EntityBody *)self, heading, 32);
-            }
-            break;
-        case 2:
-            value = --data->animationStartFrameData.animation.walkTimer;
-            if (value == 0) {
-                ENTITY_START_PHASE(self, 1);
-                data->timerData.contactAndTurn.turnSide ^= 1;
-            }
-            if (data->timerData.contactAndTurn.contact != 0) {
-                self->step = 3;
-                ENTITY_RESET_PHASE(self);
-            }
-            break;
-    }
-    MoveEntityLocal((struct EntityBody *)self, 0, 0, self->velocity.z);
-    data->moveHeadingData.stateTimer -= 1;
-    if (data->moveHeadingData.stateTimer == 0) {
-        self->step = 1;
-        ENTITY_RESET_PHASE(self);
-    }
-}
-
-/* 0x800EBD84 */
-void Servbot_Common_Startle(Actor *self)
-{
-    CarryableActorData *data = PIG_DATA(self);
-    switch (self->phase) {
-        case 0:
-            self->animation = 5;
-            SetEyesFrame(self, 6);
-            PlaySoundAt(SOUND_BODY_THUD, &self->position.coordinates);
-            if (self->life >= 0) {
-                data->animationStartFrameData.animation.animationStartFrame = 0;
-            } else {
-                data->animationStartFrameData.animation.animationStartFrame = 7;
-            }
-            data->moodData.behavior.mood = 2;
-            data->moodData.behavior.startled = 1;
-            ENTITY_START_PHASE(self, 1);
-            return;
-        case 1:
-            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
-                self->animation = 6;
-                ENTITY_START_PHASE(self, 2);
-                return;
-            }
-            break;
-        case 2:
-            if (((signed char)self->animationStatus & ANIMATION_FINISHED) != 0) {
-                ENTITY_START_PHASE(self, 3);
-                NEXT_RANDOM2();
-                data->moveHeadingData.stateTimer = (short)(signed char)g_pigDazedTimes[g_randomSeed & 0xf];
-                return;
-            }
-            break;
-        case 3:
-            data->moveHeadingData.stateTimer -= 1;
-            if (data->moveHeadingData.stateTimer == 0) {
-                self->step = 5;
-                ENTITY_RESET_PHASE(self);
-            }
-            if (self->life < 0) {
-                self->step = 10;
-                ENTITY_RESET_PHASE(self);
-            }
     }
 }

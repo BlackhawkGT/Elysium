@@ -45,6 +45,7 @@
 #include "save_state_views.h"
 #include "scalar_types.h"
 #include "scene_data.h"
+#include "scene_departure_tables.h"
 #include "scene_functions.h"
 #include "scene_script.h"
 #include "ps1_libc.h"
@@ -242,6 +243,63 @@ void Stage46Event31_ChangeStageAndFinish(EventScene *scene)
                 player->airborne = 0;
                 player->flags |= ENTITY_VISIBLE;
                 FinishEventScene();
+            }
+    }
+}
+
+/* 0x800F2430 */
+EventStep g_stage46Event31Timeline[5] = {
+    EVENT_STEP(0, 0, 150, Stage46Event31_StandThenChangeToArea1),
+    EVENT_STEP(0, 1, 278, Stage46Event31_ChangeToArea2),
+    EVENT_STEP(0, 2, 180, Stage46Event31_LaunchMissilesThenChangeToArea1),
+    EVENT_STEP(0, 3, 250, Stage46Event31_DefenseGunsFireAndFadeOut),
+    EVENT_END,
+};
+
+/* 0x800E74F4 */
+void Stage46Event31_StartAndPlayVoice(EventScene *scene)
+{
+    Player *player = &g_player;
+    int result;
+    switch (scene->phase) {
+        case 0:
+            ControlEntityPools(POOLS_ALL_BUT_PLAYER, POOLS_REMOVE);
+            BeginEventSceneTimeline(g_stage46Event31CameraScript, g_stage46Event31Timeline);
+            ResetSceneViewState();
+            scene->flags |= EVENT_SKIP_LOCKED;
+            PLAYER_DATA(player)->scene.rotationOffset[0] = 0;
+            PLAYER_DATA(player)->scene.rotationOffset[1] = 0;
+            PLAYER_DATA(player)->scene.eyesHeld = 0;
+            PLAYER_DATA(player)->scene.mouthHeld = 0;
+            FIObjectPlaced(&g_player); /* frame interpolation */
+            player->position.components.x.value = 0;
+            player->position.components.y.value = WORLD_UNITS(-1);
+            player->position.components.z.value = 0;
+            player->rotation.heading = 0;
+            player->flags &= ~ENTITY_VISIBLE;
+            ZeroWordRange(&scene->actorTimeData.data.words[0], &scene->actorTimeData.data.words[3]);
+            QueueVoiceClipSeek(0xd);
+            AdvanceEventSceneTimeline();
+            scene->phase = 1;
+        case 1:
+            result = TryEnterPlayerEventState();
+            if (result == 0) {
+                RequestPlayerAnimation(PLAYER_ANIMATION_STAND, 0, PLAYER_ANIMATION_RESTART);
+                scene->phase++;
+                return;
+            }
+            break;
+        case 2:
+            QueueDiscVoiceClip(0xd);
+            scene->phase++;
+            return;
+        case 3:
+            result = IsCurrentStreamPlaying();
+            if (result != 0) {
+                scene->actorTimeData.data.voiceScene.voiceStarted = 1;
+                scene->flags &= ~EVENT_SKIP_LOCKED;
+                EVENT_START_STEP(scene, 1);
+                StartScreenFade(FADE_IN_FROM_BLACK, 0);
             }
     }
 }

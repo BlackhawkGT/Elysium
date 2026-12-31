@@ -24,7 +24,9 @@
 #include "game_macros.h"
 #include "gas_cloud_states.h"
 #include "geetz_wingtip_trail_work.h"
+#include "gray_particle_colors.h"
 #include "hit_record.h"
+#include "libgpu.h"
 #include "long_vector_views.h"
 #include "main_resource_sound_dispatch.h"
 #include "map_piece.h"
@@ -50,10 +52,9 @@
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "weapon_functions.h"
-#include "wojigairon_shot_collision.h"
-#include "wojigairon_trail_work.h"
 #include "world_functions.h"
 #include "world_units.h"
+#include <INLINE_C.H>
 
 /* 0x80104D30 */
 CollisionShape g_straightBulletCollisionShape = { -8, 8, -8, 8, -8, 8 };
@@ -65,8 +66,8 @@ extern SceneObjectFunc g_bolaShotStates[];
 /* 0x80106E74 */
 CollisionShape g_galgalfummiBubbleCollisionShape = { -8, 8, -8, 8, -8, 8 };
 
-/* 0x80100EE4 */
-CollisionShape g_wojigaironShotCollisionShape = { -64, 64, -64, 64, -64, 64 };
+void BolaShotSpinTrail_DrawAndFade(SmallEntity *self);
+extern SmallEntityFunc g_bolaShotSpinTrailStates[];
 
 /* 0x800FDBE0 */
 void UpdateGalgalfummiBubble(SceneObject *self)
@@ -339,6 +340,23 @@ void ReplaceObjectWithStageUnit(SceneObject *self, unsigned type)
         unit->position.y = self->position.components.y.parts.units;
         unit->position.z = self->position.components.z.parts.units;
         unit->spawn.values.spawnValue = ((self->variant & 3) << 6) + 128;
+    }
+    RemoveObject(self);
+}
+
+/* 0x800F6458 */
+void ReplaceObjectWithCommonUnit(SceneObject *self, uint8_t kind)
+{
+    Unit *unit = CreateCommonUnit();
+    if (unit) {
+        unit->flags = 3;
+        unit->type = 0;
+        unit->variant = kind;
+        unit->position.x = self->position.components.x.parts.units;
+        unit->position.y = self->position.components.y.parts.units;
+        unit->position.z = self->position.components.z.parts.units;
+        unit->spawn.values.spawnValue = 16 * (self->variant & 3) + 128;
+        unit->spawn.settings.spawnSetting3 = 1;
     }
     RemoveObject(self);
 }
@@ -750,6 +768,157 @@ void UpdateBolaShot(SceneObject *self)
     g_bolaShotStates[self->state](self);
 }
 
+/* 0x801012AC */
+void BolaShotSpinTrail_Init(SmallEntity *self)
+{
+    /* Dead code - this stack space is never used. */
+    uint8_t unused[16];
+
+    self->state = 1;
+    self->phase = 0;
+    BolaShotSpinTrail_DrawAndFade(self);
+}
+
+/* 0x801012D4 */
+void BolaShotSpinTrail_DrawAndFade(SmallEntity *self)
+{
+    PaddedShortVector point;
+    PaddedShortVector v1[3];
+    PaddedShortVector v2[3];
+    uint32_t startScreenPoints[3];
+    uint32_t endScreenPoints[3];
+    LongVector viewPosition;
+    uint32_t colors[2];
+    int depth;
+    TexturePageAndGouraudQuadBlock *packet;
+    uint32_t *ot;
+    SmallEffectData *data;
+    signed char i;
+    short cosine;
+    short spinSin;
+    int tiltSin;
+
+    data = SMALL_EFFECT_DATA(self);
+    switch (self->phase) {
+        case 0:
+            self->phase++;
+            data->extra.spinTrail.fade = 7;
+        case 1:
+            MakeFadeLevelColorPair(colors, data->extra.spinTrail.fade);
+            if (--data->extra.spinTrail.fade == 0)
+                self->phase++;
+            break;
+        case 2:
+            RemoveSmallEntity(self);
+            return;
+    }
+    gte_SetRotMatrix(&g_viewMatrix);
+    gte_SetTransMatrix(&g_viewMatrix);
+    packet = (TexturePageAndGouraudQuadBlock *)g_nextPacket;
+    cosine = g_cosTable64[(signed char)self->spawn.settings.spawnSetting];
+    spinSin = g_sinTable64[(signed char)self->spawn.settings.spawnSetting];
+    v1[0].x = 0;
+    v1[0].y = 0;
+    v1[1].x = -(cosine * 64) >> 12;
+    v1[1].y = -(spinSin * 64) >> 12;
+    v1[2].x = cosine * 64 >> 12;
+    v1[2].y = spinSin * 64 >> 12;
+    cosine = g_cosTable64[(signed char)self->spawn.settings.spawnSetting2];
+    tiltSin = g_sinTable64[(signed char)self->spawn.settings.spawnSetting2];
+    v1[0].z = v1[0].x * tiltSin >> 12;
+    v1[0].x = v1[0].x * cosine >> 12;
+    v1[1].z = v1[1].x * tiltSin >> 12;
+    v1[1].x = v1[1].x * cosine >> 12;
+    v1[2].z = v1[2].x * tiltSin >> 12;
+    v1[2].x = v1[2].x * cosine >> 12;
+    cosine = g_cosTable64[(signed char)self->spawn.settings.spawnSetting3];
+    spinSin = g_sinTable64[(signed char)self->spawn.settings.spawnSetting3];
+    v2[0].x = 0;
+    v2[0].y = 0;
+    v2[1].x = -(cosine * 64) >> 12;
+    v2[1].y = -(spinSin * 64) >> 12;
+    v2[2].x = cosine * 64 >> 12;
+    v2[2].y = spinSin * 64 >> 12;
+    cosine = g_cosTable64[(signed char)self->spawn.settings.spawnSetting4];
+    tiltSin = g_sinTable64[(signed char)self->spawn.settings.spawnSetting4];
+    v2[0].z = v2[0].x * tiltSin >> 12;
+    v2[0].x = v2[0].x * cosine >> 12;
+    v2[1].z = v2[1].x * tiltSin >> 12;
+    v2[1].x = v2[1].x * cosine >> 12;
+    v2[2].z = v2[2].x * tiltSin >> 12;
+    v2[2].x = v2[2].x * cosine >> 12;
+    i = 2;
+    point.x = self->position.x + v1[i].x;
+    point.y = self->position.y + v1[i].y;
+    point.z = self->position.z + v1[i].z;
+    gte_ldv0(&point);
+    gte_rt();
+    gte_stlvnl(&viewPosition);
+    if (viewPosition.z > (int)(g_pointDrawDistance * 4))
+        return;
+    if (viewPosition.z < 48)
+        return;
+    gte_rtps();
+    gte_stsxy(&startScreenPoints[2]);
+    point.x = data->extra.spinTrail.x + v2[i].x;
+    point.y = data->extra.spinTrail.y + v2[i].y;
+    point.z = data->extra.spinTrail.z + v2[i].z;
+    gte_ldv0(&point);
+    gte_rtps();
+    gte_stsxy(&endScreenPoints[2]);
+    do {
+        i--;
+        point.x = self->position.x + v1[i].x;
+        point.y = self->position.y + v1[i].y;
+        point.z = self->position.z + v1[i].z;
+        gte_ldv0(&point);
+        gte_rtps();
+        gte_stsxy(&startScreenPoints[i]);
+        point.x = data->extra.spinTrail.x + v2[i].x;
+        point.y = data->extra.spinTrail.y + v2[i].y;
+        point.z = data->extra.spinTrail.z + v2[i].z;
+        gte_ldv0(&point);
+        gte_rtps();
+        gte_stsxy(&endScreenPoints[i]);
+    } while (i != 0);
+    gte_avsz4();
+    gte_stszotz(&depth);
+    ot = &g_orderingTable[depth];
+    packet->page.code[0] = 0xe1000220;
+    *(uint32_t *)&packet->page = PACKET_TAG(&packet->gouraudQuad, 1);
+    PRIM_VERTEX_COLOR(&packet->gouraudQuad, 0) = 0x3a000000;
+    CopyScreenPoint(&PRIM_XY(&packet->gouraudQuad, 0), &startScreenPoints[1]); /* frame interpolation */
+    PRIM_VERTEX_COLOR(&packet->gouraudQuad, 1) = colors[0];
+    CopyScreenPoint(&PRIM_XY(&packet->gouraudQuad, 1), &startScreenPoints[0]); /* frame interpolation */
+    PRIM_VERTEX_COLOR(&packet->gouraudQuad, 2) = 0;
+    CopyScreenPoint(&PRIM_XY(&packet->gouraudQuad, 2), &endScreenPoints[1]); /* frame interpolation */
+    PRIM_VERTEX_COLOR(&packet->gouraudQuad, 3) = colors[1];
+    CopyScreenPoint(&PRIM_XY(&packet->gouraudQuad, 3), &endScreenPoints[0]); /* frame interpolation */
+    packet->gouraudQuad.tag = *ot | 0x8000000;
+    *ot = PACKET_ADDRESS(packet);
+    packet++;
+    packet->page.code[0] = 0xe1000220;
+    *(uint32_t *)&packet->page = PACKET_TAG(&packet->gouraudQuad, 1);
+    PRIM_VERTEX_COLOR(&packet->gouraudQuad, 0) = 0x3a000000;
+    CopyScreenPoint(&PRIM_XY(&packet->gouraudQuad, 0), &startScreenPoints[2]); /* frame interpolation */
+    PRIM_VERTEX_COLOR(&packet->gouraudQuad, 1) = colors[0];
+    CopyScreenPoint(&PRIM_XY(&packet->gouraudQuad, 1), &startScreenPoints[0]); /* frame interpolation */
+    PRIM_VERTEX_COLOR(&packet->gouraudQuad, 2) = 0;
+    CopyScreenPoint(&PRIM_XY(&packet->gouraudQuad, 2), &endScreenPoints[2]); /* frame interpolation */
+    PRIM_VERTEX_COLOR(&packet->gouraudQuad, 3) = colors[1];
+    CopyScreenPoint(&PRIM_XY(&packet->gouraudQuad, 3), &endScreenPoints[0]); /* frame interpolation */
+    packet->gouraudQuad.tag = *ot | 0x8000000;
+    *ot = PACKET_ADDRESS(packet);
+    packet++;
+    g_nextPacket = (uint32_t *)packet;
+}
+
+/* 0x80101270 */
+void UpdateBolaShotSpinTrail(SmallEntity *self)
+{
+    g_bolaShotSpinTrailStates[self->state](self);
+}
+
 /* 0x800FDC54 */
 void GalgalfummiBubble_Init(SceneObject *self)
 {
@@ -771,31 +940,6 @@ void GalgalfummiBubble_Init(SceneObject *self)
     *collisionShape = &g_galgalfummiBubbleCollisionShape;
     QueueFadingSpriteAtObject(self);
     self->state = 1;
-}
-
-/* 0x800F7F90 */
-void WojigaironShot_InitImpactTrail(SceneObject *self)
-{
-    WojigaironTrailWork *work = WOJIGAIRON_TRAIL_WORK(self);
-    signed char i;
-    self->collisionShape = &g_wojigaironShotCollisionShape;
-    work->initialTextureOffset = NEXT_RANDOM2() & 0x1f;
-    work->width = (NEXT_RANDOM2() & 0x1f) + 32;
-    i = 0;
-    work->textureOffset = 0;
-    self->acceleration.y = 192;
-    work->age = 0;
-    work->timeLeft = 60;
-    do {
-        work->points[i].position.x = self->position.coordinates.x.parts.units;
-        work->points[i].position.y = self->position.coordinates.y.parts.units;
-        work->points[i].position.z = self->position.coordinates.z.parts.units;
-        work->points[i].heading = (short)i << 9;
-        work->verticalSpeeds[i] = -768;
-        work->forwardSpeeds[i] = -768;
-        i++;
-    } while (i < 8);
-    self->state++;
 }
 
 /* 0x800F6584 */
@@ -842,4 +986,19 @@ void QueueFadingSpriteAtObject(SceneObject *self)
     packet[9] = (data->spin + 0x1f) | 0xdf00;
     packet += 10;
     g_nextEffectPacket = packet;
+}
+
+/* The target is not used. */
+/* 0x800FDF84 */
+void TurnTowardStoredAngles(SceneObject *self, EntityPosition *target)
+{
+    GalgalfummiBubbleData *data = GALGALFUMMI_BUBBLE_DATA(self);
+    int16_t angle;
+    TurnEntityTowardNoSnap((EntityBody *)self, data->heading, 16);
+    angle = self->rotation.pitch;
+    if (data->pitch - (int)angle > 0) {
+        self->rotation.pitch = angle + 16;
+        return;
+    }
+    self->rotation.pitch = angle - 16;
 }

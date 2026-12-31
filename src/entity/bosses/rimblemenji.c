@@ -40,7 +40,6 @@
 #include "struct_copies.h"
 #include "sukaritt.h"
 #include "weapon_functions.h"
-#include "weapon_records.h"
 #include "world_functions.h"
 #include "world_units.h"
 #include "zimmerman_glyde_gun.h"
@@ -2010,26 +2009,6 @@ void Rimblemenji_RunShrinkAwayAndExplode(Actor *self)
     StepPrimaryAnimation(self);
     data->core->position.coordinates = self->position.coordinates;
     data->core->position.coordinates.y.parts.units -= extra->coreHeight;
-}
-
-/* 0x8010A8B4 */
-void DestroyUnitEffect(struct Effect *self, struct PlayerWeaponData *unusedState)
-{
-    RemoveEffect(self);
-}
-
-/* 0x800CBC34 */
-uint32_t IsFireButtonHeldForWeapon(Player *player)
-{
-    uint16_t buttonsHeld = player->buttonsHeld;
-    if (((buttonsHeld & player->specialWeaponButton) != 0 && player->currentSpecialWeapon != 0 &&
-         player->specialWeaponEnergy >= player->specialWeaponShotCost &&
-         g_weaponRecords[player->currentSpecialWeapon].firesWhileMoving == 0) ||
-        ((buttonsHeld & player->mainWeaponButton) != 0 &&
-         g_weaponRecords[player->currentMainWeapon].firesWhileMoving == 0)) {
-        return 1;
-    }
-    return 0;
 }
 
 /* 0x800F73B8 */

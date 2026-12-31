@@ -1,7 +1,9 @@
 #include "callback_adapters.h"
 #include "entity.h"
+#include "entity_helpers.h"
 #include "game_functions.h"
 #include "quailbon.h"
+#include "quailbon_target_cells.h"
 #include "scalar_types.h"
 #include "state_tables.h"
 
@@ -71,6 +73,12 @@ int32_t g_quailbonTargetCellZ = 0;
 
 /* 0x800FAAC8 */
 int16_t g_quailbonPathDepth = 0;
+
+/* 0x800FA07C */
+QuailbonTargetCell g_quailbonTargetCells[16] = {
+    { 0, 4 }, { 1, 4 }, { 2, 6 }, { 2, 5 }, { 0, 4 }, { 1, 4 }, { 2, 6 }, { 2, 5 },
+    { 3, 2 }, { 2, 0 }, { 2, 1 }, { 6, 2 }, { 4, 2 }, { 3, 0 }, { 3, 1 }, { 6, 2 },
+};
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_machines_quailbon_data[] = {

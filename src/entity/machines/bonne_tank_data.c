@@ -51,8 +51,3 @@ ActorSceneFunc g_bonneTankVariant3SceneSteps[] = {
 ActorSceneFunc g_bonneTankVariant5SceneSteps[] = {
     DoNothing,
 };
-
-/* 0x800F9424 in DAT/ST2901T.BIN */
-uint8_t g_leopordoTurnDelays[16] = {
-    60, 45, 60, 75, 60, 45, 60, 75, 45, 60, 30, 60, 75, 60, 30, 60,
-};

@@ -1,6 +1,7 @@
 #include "boss_functions.h"
 #include "controller_views.h"
 #include "entity.h"
+#include "entity_dispatch.h"
 #include "fixed_point.h"
 #include "frame_counter.h"
 #include "game_functions.h"
@@ -9,6 +10,9 @@
 #include "scalar_types.h"
 #include "state_tables.h"
 #include "units.h"
+
+extern UnitFunc g_gemeinschaftGlydeCarGlowCalincaTundraBSteadyGlowStates[];
+extern UnitFunc g_gemeinschaftGlydeCarGlowCalincaTundraBVariants[];
 
 /* 0x800FB00C */
 void GemeinschaftGlydeCarGlow_CalincaTundraB_PulseSteadyGlow(Unit *self)
@@ -97,4 +101,16 @@ extern UnitFunc g_gemeinschaftGlydeCarGlowCalincaTundraBFlashStates[];
 void GemeinschaftGlydeCarGlow_CalincaTundraB_RunFlash(Unit *self)
 {
     g_gemeinschaftGlydeCarGlowCalincaTundraBFlashStates[self->state](self);
+}
+
+/* 0x800FAFB0 */
+void GemeinschaftGlydeCarGlow_CalincaTundraB_RunSteadyGlow(Unit *self)
+{
+    g_gemeinschaftGlydeCarGlowCalincaTundraBSteadyGlowStates[self->state](self);
+}
+
+/* 0x800FAF74 */
+void UpdateGemeinschaftGlydeCarGlow_CalincaTundraB(Unit *self)
+{
+    ENTITY_HANDLER(self, g_gemeinschaftGlydeCarGlowCalincaTundraBVariants, variant)(self);
 }

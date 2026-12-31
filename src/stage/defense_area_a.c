@@ -347,3 +347,31 @@ void DefenseAreaA_CheckEventSceneRequest4(StageEventState *state)
     if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
         StartEventScene(EVENT_SCENE_STAGE_SCENE);
 }
+
+/* 0x800E7710 */
+void CheckEventSceneRequest2(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E7830 */
+void CheckEventSceneRequest3(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E78DC */
+void CheckEventSceneRequest4(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}
+
+/* 0x800E790C */
+void CheckEventSceneRequest5(StageEventState *state)
+{
+    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
+        StartEventScene(EVENT_SCENE_STAGE_SCENE);
+}

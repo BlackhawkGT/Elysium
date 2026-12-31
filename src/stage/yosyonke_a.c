@@ -241,3 +241,39 @@ void EnterYosyonkeA_Area(int mode)
     SelectSpecialWeaponMode(0);
     g_minimapDrawer = g_gameplayState.location.bytes.area != 0 ? 0 : DrawMinimapOutdoor;
 }
+
+/* 0x800EEBD4 */
+uint32_t PlaceActorAtYosyonkeEntrance(EntityBody *actor)
+{
+    uint32_t entrance;
+    if (g_player.position.components.x.parts.units == 0 && g_player.position.components.z.parts.units == 2560) {
+        entrance = 1;
+        actor->position.components.x.parts.units = 0;
+        actor->position.components.z.parts.units = 2432;
+        actor->rotation.heading = 2048;
+    } else if (g_player.position.components.x.parts.units == 2080 &&
+               g_player.position.components.z.parts.units == 1536) {
+        entrance = 2;
+        actor->position.components.x.parts.units = 2224;
+        actor->position.components.z.parts.units = 1536;
+        actor->rotation.heading = 1024;
+    } else if (g_player.position.components.x.parts.units == -1408 &&
+               g_player.position.components.z.parts.units == 16) {
+        entrance = 3;
+        actor->position.components.x.parts.units = -1280;
+        actor->position.components.z.parts.units = 16;
+        actor->rotation.heading = 1024;
+    } else if (g_player.position.components.x.parts.units == 1536 &&
+               g_player.position.components.z.parts.units == -2736) {
+        entrance = 4;
+        actor->position.components.x.parts.units = 1536;
+        actor->position.components.z.parts.units = -2560;
+        actor->rotation.heading = 0;
+    } else {
+        entrance = 5;
+        actor->position.components.x.parts.units = 144;
+        actor->position.components.z.parts.units = -112;
+        actor->rotation.heading = 1744;
+    }
+    return entrance;
+}

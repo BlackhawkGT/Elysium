@@ -446,3 +446,14 @@ void TutorialHints_StartDialogueIfPlayerNear3D(SmallEntity *self)
     else
         RemoveSmallEntity(self);
 }
+
+/* 0x800ED900 */
+void StartDialogueAndSetFlag(SmallEntity *trigger)
+{
+    short flag;
+    BeginDialogueAtPosition(0, 0, 0, 0, trigger->spawn.values.spawnValue);
+    trigger->state = 2;
+    flag = trigger->extra.gameFlag;
+    if (flag != -1)
+        SetGameFlag(flag);
+}

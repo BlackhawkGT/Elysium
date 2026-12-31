@@ -1,5 +1,4 @@
 #include "angles.h"
-#include "area_door.h"
 #include "area_transition.h"
 #include "camera.h"
 #include "door_scene_cues.h"
@@ -15,7 +14,6 @@
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_bin_functions.h"
-#include "game_dialogue_files.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
@@ -25,7 +23,6 @@
 #include "item_ids.h"
 #include "items.h"
 #include "map_piece.h"
-#include "math_macros.h"
 #include "message_functions.h"
 #include "models_misc.h"
 #include "player.h"
@@ -34,7 +31,6 @@
 #include "player_views.h"
 #include "random.h"
 #include "scalar_types.h"
-#include "scene_data.h"
 #include "scene_event_control.h"
 #include "sound_names.h"
 #include "stage_event_state.h"
@@ -379,93 +375,6 @@ void WalkPlayerThroughDoor(EventScene *scene)
         }
     }
     MoveEntityLocalWithoutExtraTurn(player, 0, 0, -14);
-}
-
-/* 0x800ED0C4 */
-void StartEventScene14(EventScene *scene)
-{
-    Model *model;
-    AreaDoor *door;
-    PlayerValues *player;
-    uint32_t(*rotationOffset)[2];
-    unsigned i;
-    int angle;
-    switch (scene->phase) {
-        case 0:
-            ResetSceneViewState();
-            scene->actorTimeData.data.scene14.lift = 0;
-            for (i = 0, model = g_models; i < 64; model++, i++) {
-                if ((model->flags & ENTITY_ACTIVE) && model->type == 0x19 &&
-                    ABSDIFF(g_player.position.components.x.parts.units, model->position.components.x.parts.units) <
-                        512 &&
-                    ABSDIFF(g_player.position.components.z.parts.units, model->position.components.z.parts.units) <
-                        512) {
-                    door = g_areaDoors;
-                    scene->actorTimeData.data.scene14.door = 0;
-                    for (; door->id != -1; door++, scene->actorTimeData.data.scene14.door++) {
-                        if (model->position.components.x.parts.units == door->trigger.x &&
-                            model->position.components.y.parts.units == door->trigger.y &&
-                            model->position.components.z.parts.units == door->trigger.z) {
-                            scene->actorTimeData.data.scene14.lift = model->index;
-                            goto selectedDoor;
-                        }
-                    }
-                }
-            }
-            if (!scene->actorTimeData.data.scene14.lift) {
-                ClearGameFlag(FLAG_STAGE_SCENE_REQUESTED);
-                RestoreSceneControlLock();
-                FinishEventScene();
-                return;
-            }
-        selectedDoor:
-            scene->flags |= EVENT_SKIP_LOCKED;
-            scene->phase++;
-            break;
-        case 1:
-            if (!TryEnterPlayerEventState()) {
-                ControlEntityPools(POOLS_ALL_SPAWNED, POOLS_REMOVE);
-                ResetAllMessageBoxes(1);
-                EVENT_START_STEP(scene, 1);
-                model = GetEntityByHandle(scene->actorTimeData.data.scene14.lift);
-                angle = model->rotation.heading;
-                switch (angle) {
-                    case 0:
-                        i = 0;
-                        break;
-                    case ANGLE_90:
-                        i = 1;
-                        break;
-                    case ANGLE_180:
-                        i = 2;
-                        break;
-                    default:
-                        i = 3;
-                        break;
-                }
-                BeginEventSceneTimeline(g_eventScene14Timelines[i], g_eventScene14SharedTimeline);
-                g_playerRotOffsetXY = 0;
-                rotationOffset = (uint32_t(*)[2]) & g_playerRotOffsetXY;
-                (*rotationOffset)[1] = 0;
-                player = PLAYER_DATA(&g_player);
-                player->scene.eyesHeld = 0;
-                player->scene.mouthHeld = 0;
-                door = &g_areaDoors[scene->actorTimeData.data.scene14.door];
-                g_areaTransition.state = 1;
-                g_areaTransition.placement = 0;
-                g_areaTransition.doorId = door->id;
-                g_areaTransition.doorParam = door->param;
-                g_areaTransition.doorStyle = door->style;
-                g_areaTransition.stage = door->stage;
-                g_areaTransition.area = door->area;
-                *(AreaDoorSpot *)&g_areaTransition.doorX = door->trigger;
-                *(AreaDoorSpot *)&g_areaTransition.posX = door->destination;
-                g_areaTransition.fadeIn = 16;
-                g_areaTransition.fadeOut = 2;
-                QueueStageDiscSeek(0);
-            }
-            break;
-    }
 }
 
 /* 0x800FEA74 */

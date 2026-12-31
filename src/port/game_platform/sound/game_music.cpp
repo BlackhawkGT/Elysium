@@ -30,6 +30,7 @@ extern "C" {
 #include "audio_state.h"
 #include "game_globals.h"
 #include "gameplay_state.h"
+#include "main_hardware.h"
 #include "main_resource_release.h"
 #include "main_tables.h"
 }
@@ -235,10 +236,9 @@ StreamCommandVoice* StartStreamWithFadeIn(int channel, void* bank, int source, i
     return start(channel, bank, source, mode, fadeTrackMask, fadeChannel);
 }
 
-// The PS1 starts the music's timer here (US 0x8001D714); AdvanceMusic keeps its time
-void InitializeAudioTimer(void)
-{
-}
+// The PS1's timer for the music (US 0x8001D714 and 0x8001D798). AdvanceMusic keeps the time here.
+void InitializeAudioTimer(void) {}
+void StopAudioTimer(void) {}
 
 void AdvanceMusic(int refreshes)
 {

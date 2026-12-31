@@ -1,7 +1,6 @@
 #include "actor_animation_status.h"
 #include "angles.h"
 #include "barrell_opening_work.h"
-#include "barrell_scene.h"
 #include "bola_attack_tables.h"
 #include "bola_calls.h"
 #include "bola_fade_delays.h"
@@ -50,7 +49,6 @@
 #include "model_part_transform_views.h"
 #include "model_state_views.h"
 #include "models_misc.h"
-#include "part_swap_sequence.h"
 #include "player.h"
 #include "player_hit_views.h"
 #include "player_position_words.h"
@@ -1572,15 +1570,6 @@ void Bola_SceneCueAnimation23To27(Actor *self)
 void BolaShared_RunDefeatUpdate(Actor *self)
 {
     ENTITY_HANDLER(self, g_bolaDefeatUpdates, variant)(self);
-}
-
-/* 0x800E8E2C */
-void SetSceneMotionTrackIndices(PartSwapSequence *trackData, unsigned firstIndex, unsigned secondIndex)
-{
-    /* The opening scene uses these bytes for its part-swap sequence. */
-    *(uint32_t *)&trackData->set = 0;
-    trackData->set = (uint8_t)firstIndex;
-    trackData->step = (uint8_t)secondIndex;
 }
 
 /* 0x800F2180 */

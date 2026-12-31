@@ -35,7 +35,6 @@
 #include "main_draw_commands.h"
 #include "map_drawing.h"
 #include "map_tile_work.h"
-#include "math_macros.h"
 #include "model_part_transform_views.h"
 #include "packet_tags.h"
 #include "player.h"
@@ -44,9 +43,7 @@
 #include "quad_drawing.h"
 #include "random.h"
 #include "render_functions.h"
-#include "rising_sprite_stream.h"
 #include "scalar_types.h"
-#include "scene_objects.h"
 #include "scene_packed_projection.h"
 #include "scene_packet_rendering.h"
 #include "shoebafun_sparkle.h"
@@ -68,8 +65,11 @@ extern signed char g_mandaRuinsRibbonSwaySteps[];
 
 /* Fast memory used while drawing the ribbon. */
 #define previousScreen (*(PaddedShortVector *)FAST_MEMORY(0x1F800120))
+
 #define segmentScreen (*(PaddedShortVector *)FAST_MEMORY(0x1F800128))
+
 #define segmentPoint (*(SVECTOR *)FAST_MEMORY(0x1F800130))
+
 #define rotatedCenter (*(VECTOR *)FAST_MEMORY(0x1F800160))
 
 typedef struct SnowstormOverlayData {
@@ -77,25 +77,6 @@ typedef struct SnowstormOverlayData {
 } SnowstormOverlayData;
 
 #define TS(a) rcossin_tbl[((a) & ANGLE_MASK) * 2]
-
-/* 0x800F6E30 */
-void AttachedGlow_FadeOut(Unit *self)
-{
-    switch (self->step) {
-        case 0:
-            ATTACHED_GLOW_DATA(self)->brightness = 12;
-            break;
-        case 1:
-            ATTACHED_GLOW_DATA(self)->brightness = 11 - (ATTACHED_GLOW_DATA(self)->timer >> 3);
-            ATTACHED_GLOW_DATA(self)->timer++;
-            if (ATTACHED_GLOW_DATA(self)->brightness < 0) {
-                self->state = 2;
-                return;
-            }
-            break;
-    }
-    DrawAttachedGlowPair(self);
-}
 
 /* 0x800FA1D0 */
 void SpawnRisingSprite(Unit *parent, PaddedShortVector position, int parentSpawnValue, int streamLength)
@@ -192,20 +173,6 @@ void SaulKadaRuinsBFlame_Init(Unit *self)
     self->step = 0;
 }
 
-/* 0x800FF558 */
-void SpawnDrillBonBombTether(SceneObject *spawner)
-{
-    Unit *unit;
-    DrillBonLaunchedArmData *settings = DRILL_BON_LAUNCHED_ARM_DATA(spawner);
-    unit = CreateStageUnit();
-    if (unit) {
-        unit->flags = 1;
-        unit->type = 0x15;
-        BEAM_UNIT_DATA(unit)->endpoints[0] = (EntityBody *)settings->sidePieces[0];
-        BEAM_UNIT_DATA(unit)->endpoints[1] = (EntityBody *)settings->sidePieces[1];
-    }
-}
-
 /* 0x800F9C10 */
 void SaulKadaRuinsBFlame_Animate(Unit *self)
 {
@@ -231,22 +198,6 @@ void SaulKadaRuinsBFlame_Animate(Unit *self)
     packet->uv3 = rightU | 0x5f00;
     packet->sizeAngle = 48;
     packet->x3y3 = 0;
-}
-
-/* 0x800FA070 */
-void RisingSpriteStream_Init(Unit *self, StreamUnitData *data)
-{
-    if ((self->variant & 0x80) != 0) {
-        data->speed = 208;
-        data->brightness = 128;
-        data->timer = ((signed char)self->spawn.settings.spawnSetting3 << 3) / ABS(data->speed);
-    } else {
-        data->speed = 208;
-        data->timer = (signed char)self->spawn.settings.spawnSetting4;
-        data->streamModel = 0;
-    }
-    self->state = 1;
-    RisingSpriteStream_Update(self, data);
 }
 
 /* 0x800F4334 */
@@ -1526,102 +1477,6 @@ void UpdateSnowstormOverlay(Unit *self)
     EndFISnowstorm(); /* frame interpolation */
 }
 
-/* 0x800F4130 */
-void AttachedGlow_DrawTrail(Unit *self)
-{
-    short depth;
-    AttachedEntityWork *attachment = &((AttachedEntityData *)self)->attachment.work;
-    unsigned int i;
-    uint32_t *slot;
-    TrailScreenPair screen;
-    ScenePackedCoordinates position;
-    uint32_t size;
-    uint32_t *packet;
-    unsigned color;
-    unsigned tailColor;
-    int scale;
-    short normalY;
-    short normalX;
-    depth = 0;
-    if (self->step <= 3) {
-        self->step++;
-    }
-    position = GetAttachedEntityPosition(self);
-    size = ProjectRenderVector(&position.x, self->phase, &depth);
-    TransformPlayerRenderVector(&position.x, screen.coordinates);
-    attachment->trail[3] = attachment->trail[2];
-    attachment->trail[2] = attachment->trail[1];
-    attachment->trail[1] = attachment->trail[0];
-    CopyScreenPoint(&attachment->trail[0], &screen.points[0]); /* frame interpolation */
-    if (size == 0 || depth < 96) {
-        return;
-    }
-    packet = g_nextEffectPacket;
-    color = g_unitGlowColors[self->subPhase] * 36;
-    packet[1] = color | 0xf1000000;
-    packet[3] = color * 2 | 0x22000000;
-    CopyScreenPoint(&packet[2], &attachment->trail[0]); /* frame interpolation */
-    packet[4] = depth & 0xffff | 0x30000;
-    packet[5] = size & 0xffff;
-    packet[0] = 0x4000;
-    packet += 6;
-    g_nextEffectPacket = packet;
-    packet = g_nextPacket;
-    slot = g_orderingTable + depth;
-    packet[0] = PACKET_TAG(packet + 2, 1);
-    packet[1] = 0xe1000220;
-    packet += 2;
-    i = self->step - 1;
-    while (i-- > 0) {
-        color = g_unitGlowColors[self->subPhase] * ((3 - i) << 2) * 4;
-        tailColor = g_unitGlowColors[self->subPhase] * ((2 - i) << 2) * 4;
-        screen.coordinates[0] = attachment->trail[i].x - attachment->trail[i + 1].x;
-        screen.coordinates[1] = attachment->trail[i].y - attachment->trail[i + 1].y;
-        scale =
-            SquareRoot0(screen.coordinates[0] * screen.coordinates[0] + screen.coordinates[1] * screen.coordinates[1]);
-        if (scale == 0) {
-            scale = 1;
-        }
-        scale = (int)(size << 10) / scale;
-        normalX = (short)(screen.coordinates[1] * scale + 0x600 >> 10) - 1;
-        normalY = (short)(screen.coordinates[0] * scale + 0x600 >> 10) - 1;
-        screen.coordinates[0] = attachment->trail[i].x - normalX;
-        screen.coordinates[1] = attachment->trail[i].y - normalY;
-        screen.coordinates[2] = attachment->trail[i + 1].x - normalX;
-        screen.coordinates[3] = attachment->trail[i + 1].y - normalY;
-        packet[0] = PACKET_TAG(packet + 9, 8);
-        packet[1] = color | 0x3a000000;
-        packet[3] = color * 2;
-        packet[5] = tailColor;
-        packet[7] = tailColor * 2;
-        packet[2] = screen.xy[0];
-        packet[4] = *(uint32_t *)&attachment->trail[i];
-        packet[6] = screen.xy[1];
-        packet[8] = *(uint32_t *)&attachment->trail[i + 1];
-        packet += 9;
-        screen.coordinates[0] = attachment->trail[i].x + normalX;
-        screen.coordinates[1] = attachment->trail[i].y + normalY;
-        screen.coordinates[2] = attachment->trail[i + 1].x + normalX;
-        screen.coordinates[3] = attachment->trail[i + 1].y + normalY;
-        packet[0] = PACKET_TAG(packet + 9, 8);
-        packet[1] = color * 2 | 0x3a000000;
-        packet[3] = color;
-        packet[5] = tailColor * 2;
-        packet[7] = tailColor;
-        packet[2] = *(uint32_t *)&attachment->trail[i];
-        packet[4] = screen.xy[0];
-        packet[6] = *(uint32_t *)&attachment->trail[i + 1];
-        packet[8] = screen.xy[1];
-        packet += 9;
-    }
-    FIGlowTrail(self, &position.x, self->phase, size, attachment->trail, self->step, g_unitGlowColors[self->subPhase], packet); /* frame interpolation */
-    if (g_nextPacket != packet - 2) {
-        packet[-9] = *slot | 0x8000000;
-        *slot = PACKET_LINK(g_nextPacket);
-        g_nextPacket = packet;
-    }
-}
-
 /* 0x800FBB0C */
 void DrawThreeFadingSprites(Unit *self, void *argument)
 {
@@ -1826,8 +1681,11 @@ void UpdateFallingDebris_KimotomaE(Unit *self)
 }
 
 extern UnitFunc g_elysiumLightEffectVariants[];
+
 extern UnitFunc g_mandaRuinsRibbonVariants[];
+
 extern CounterUnitFunc g_shoebafunSparkleStates[];
+
 extern UnitFunc g_saulKadaRuinsBFlameStates[];
 
 /* 0x800F9BB4 */

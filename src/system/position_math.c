@@ -2,18 +2,12 @@
 #include "entity.h"
 #include "entity_allocators.h"
 #include "entity_model_parts.h"
-#include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
-#include "gameplay_state.h"
-#include "main_resource_slots.h"
-#include "player_struct.h"
 #include "position_math_functions.h"
 #include "scalar_types.h"
 #include "ps1_libc.h"
 #include "ps1_libgte.h"
-#include "spawn_group_queries.h"
-#include "spawner_operations.h"
 #include "struct_copies.h"
 #include "world_functions.h"
 
@@ -325,29 +319,6 @@ int GetEntityPartPosition(uint32_t handle, uint32_t part, uint16_t *position)
     return 0;
 }
 
-/* 0x8004406C */
-uint32_t AdjustEntityLife(Player *player, int amount)
-{
-    short life;
-    if (amount < 0) {
-        if (g_gameplayPhase != 2 || IsGameFlagSet(FLAG_DAMAGE_OFF) != 0) {
-            return 0;
-        }
-        g_lastDamage = -amount;
-        g_lastDamageCopy = g_lastDamage;
-    }
-    if (player->life > 0 && amount < 0) {
-        life = player->life + (short)amount;
-        player->life = life;
-        if (life < 0) {
-            player->life = 0;
-            return 1;
-        }
-        return 0;
-    }
-    return AddEntityLife(player, amount);
-}
-
 /* 0x80041ED0 */
 int GetHeadingTo(const EntityPosition *target, const EntityPosition *from)
 {
@@ -413,101 +384,6 @@ void MoveShortPositionAtHeading(short *position, uint32_t heading, int localX, i
     position[2] += (short)(shift.z >> 16);
 }
 
-/* 0x80043E74 */
-uint32_t AddZenny(int amount)
-{
-    GameplayState *gameplay = &g_gameplayState;
-    if (gameplay->zenny < -amount) {
-        return 0xffffffff;
-    }
-    gameplay->zenny += amount;
-    if (gameplay->zenny > 9999999) {
-        gameplay->zenny = 9999999;
-    }
-    return 0;
-}
-
-/* 0x80043EBC */
-int AdjustReputation(int delta)
-{
-    GameplayState *gameplay = &g_gameplayState;
-    int reputation;
-    reputation = gameplay->reputation + delta;
-    if (delta > 0) {
-        if (reputation > 32767) {
-            reputation = 32767;
-        }
-    } else if (reputation < -32767) {
-        reputation = -32767;
-    }
-    gameplay->reputation = (short)reputation;
-    switch (gameplay->reputationLevel) {
-        case 0:
-            if (reputation < 12288) {
-                gameplay->reputationLevel = 1;
-            }
-            break;
-        case 2:
-            if (reputation > -12288) {
-                gameplay->reputationLevel = 1;
-            }
-            break;
-    }
-    if (reputation > 16384) {
-        gameplay->reputationLevel = 0;
-    }
-    if (reputation < -16384) {
-        gameplay->reputationLevel = 2;
-    }
-    return gameplay->reputationLevel;
-}
-
-/* 0x80043F6C */
-int AdjustUpgradeCostMeter(int delta)
-{
-    GameplayState *gameplay = &g_gameplayState;
-    int meter;
-    meter = gameplay->upgradeCostMeter + delta;
-    if (delta > 0) {
-        if (meter > 32767) {
-            meter = 32767;
-        }
-    } else if (meter < -32767) {
-        meter = -32767;
-    }
-    gameplay->upgradeCostMeter = (short)meter;
-    switch (gameplay->upgradeCostLevel) {
-        case 0:
-            if (meter < 12288) {
-                gameplay->upgradeCostLevel = 1;
-            }
-            break;
-        case 2:
-            if (meter > -12288) {
-                gameplay->upgradeCostLevel = 1;
-            }
-            break;
-    }
-    if (meter > 16384) {
-        gameplay->upgradeCostLevel = 0;
-    }
-    if (meter < -16384) {
-        gameplay->upgradeCostLevel = 2;
-    }
-    return gameplay->upgradeCostLevel;
-}
-
-/* 0x800460BC */
-int GetHeadingToSpawner(Actor *entity, PaddedShortVector *spawnerSpot)
-{
-    Spawner *spawners = g_spawners.groups;
-    uint32_t index = g_spawnerByKind.kind.encounter;
-    *spawnerSpot = spawners[index].position;
-    return ratan2(entity->position.components.x.parts.units - spawnerSpot->x,
-                  entity->position.components.z.parts.units - spawnerSpot->z) &
-           ANGLE_MASK;
-}
-
 /* 0x80044180 */
 Unit *AllocateAuxRuntimeRecord(uint32_t spawnFlags, int spawnX, int spawnY, int spawnZ)
 {
@@ -524,89 +400,6 @@ Unit *AllocateAuxRuntimeRecord(uint32_t spawnFlags, int spawnX, int spawnY, int 
         puff->spawnFlags |= spawnFlags;
     }
     return puff;
-}
-
-/* 0x800464B0 */
-uint32_t SpawnTriggerGroup(int group)
-{
-    if ((signed char)g_triggerSpawner < 0) {
-        return 0;
-    }
-    return StartSpawnerGroup(&g_spawners.groups[g_spawnerByKind.kind.trigger], group);
-}
-
-/* 0x800466E8 */
-int GetTriggerGroup(void)
-{
-    Spawner *spawner;
-    if ((signed char)g_triggerSpawner >= 0) {
-        spawner = g_spawners.groups;
-        spawner += g_spawnerByKind.kind.trigger;
-        if ((spawner->flagData.bytes.flags & SPAWNER_GROUP_OUT) != 0)
-            goto found;
-    }
-    return -1;
-found:
-    return spawner->population.group.group;
-}
-
-/* 0x80046788 */
-int GetTriggerGroupAlive(void)
-{
-    Spawner *spawner;
-    if ((signed char)g_triggerSpawner < 0)
-        return -1;
-    spawner = g_spawners.groups;
-    spawner += g_spawnerByKind.kind.trigger;
-    if ((spawner->flagData.bytes.flags & SPAWNER_GROUP_OUT) != 0)
-        return spawner->population.group.liveCount;
-    return 0;
-}
-
-/* 0x80046738 */
-int GetCountingGroup(void)
-{
-    Spawner *spawner;
-    if (g_countingSpawner >= 0) {
-        spawner = g_spawners.groups;
-        spawner += g_spawnerByKind.kind.counting;
-        if ((spawner->flagData.bytes.flags & SPAWNER_GROUP_OUT) != 0)
-            goto found;
-    }
-    return -1;
-found:
-    return spawner->population.group.group;
-}
-
-/* 0x800465C0 */
-uint32_t RestartTriggerGroup(int group)
-{
-    if ((signed char)g_triggerSpawner < 0) {
-        return 0;
-    }
-    return RestartSpawnerGroup(&g_spawners.groups[g_spawnerByKind.kind.trigger], group);
-}
-
-/* 0x80046128 */
-uint8_t *TrackSpawnFromActiveSpawner(uint8_t *entity, int stageFlag)
-{
-    Spawner *spawner;
-    uint8_t *result;
-    if ((signed char)g_triggerSpawner < 0) {
-        return 0;
-    }
-    result = 0;
-    {
-        Spawner *spawners = g_spawners.groups;
-        spawner = spawners + g_spawnerByKind.kind.trigger;
-    }
-    if ((spawner->flagData.bytes.flags & SPAWNER_GROUP_OUT) != 0) {
-        result = TrackSpawnedEntity(spawner->flagData.bytes.kind, (EntityHeader *)entity, stageFlag);
-        if (result != 0) {
-            spawner->population.group.liveCount++;
-        }
-    }
-    return result;
 }
 
 /* 0x80041978 */

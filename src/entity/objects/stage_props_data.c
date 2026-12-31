@@ -236,16 +236,6 @@ uint8_t g_kimotomaFPropsUnusedModels[4] = {
     3,
 };
 
-void YosyonkeCityProps_Init(Model *self);
-void YosyonkeCityProps_RunVariant(Model *self);
-
-/* 0x800F2C34 */
-ModelFunc g_yosyonkeCityPropsStates[] = {
-    YosyonkeCityProps_Init,
-    YosyonkeCityProps_RunVariant,
-    RemoveModelState,
-};
-
 void FlutterLivingAreaProps_Init(Model *self);
 void DoNothingForModel(Model *self);
 void DoNothingForModel2(Model *self);
@@ -283,22 +273,6 @@ CollisionCylinder g_flutterBedroomKind2CollisionShapes = { 0, 0, -40, 88, -48, 0
 uint8_t g_flutterBedroomPropMessages[8] = {
     MESSAGE_FLUTTER_B_ROLLS_DOLL, MESSAGE_FLUTTER_B_PRESENT_IN_USE, 0, MESSAGE_FLUTTER_B_PLANT, 0, 0, 0,
     MESSAGE_FLUTTER_B_JAR,
-};
-
-/* 0x800F2C04 */
-CollisionShape g_yosyonkeCityLiftablePropCollisionShape = { -24, 24, -24, 24, -24, 24 };
-
-/* 0x800F2C10 */
-CollisionCylinder g_yosyonkeCityLiftablePropExtraCollisionShapes[1] = {
-    { 0, 0, 0, 128, -256, -16 },
-};
-
-/* 0x800F2C1C */
-CollisionShape g_yosyonkeCityExaminablePropCollisionShape = { -16, 16, -16, 0, -16, 16 };
-
-/* 0x800F2C28 */
-CollisionCylinder g_yosyonkeCityExaminablePropExtraCollisionShapes[1] = {
-    { 0, 0, 0, 16, -64, 64 },
 };
 
 /* 0x800F49F8 */

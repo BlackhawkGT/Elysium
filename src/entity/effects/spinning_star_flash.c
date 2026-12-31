@@ -1,8 +1,10 @@
 #include "draw_env.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_helpers.h"
 #include "entity_views.h"
 #include "event_scene_views.h"
+#include "flares_and_glows.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
@@ -10,6 +12,7 @@
 #include "libgpu.h"
 #include "packet_tags.h"
 #include "player.h"
+#include "pulse_glow_work.h"
 #include "random.h"
 #include "screen_fade_tasks.h"
 #include "spinning_star_flash_work.h"
@@ -131,5 +134,32 @@ void UpdateSpinningStarFlash(Unit *self)
     EndFIStarFlash(); /* frame interpolation */
     if (g_starFlashData->fields.sceneCue != g_eventScene.cue) {
         ENTITY_START_STATE(self, 2);
+    }
+}
+
+/* 0x800EF480 */
+void SpawnSpinningStarFlash(Unit *source)
+{
+    Unit *unit;
+    uint32_t seed;
+    uint16_t size;
+    unit = CreateStageUnit();
+    if (unit != 0) {
+        unit->flags = 1;
+        unit->type = 0x19;
+        unit->subtype = 4;
+        unit->spawnFlags |= SPAWN_LATE_UPDATE;
+        unit->spawn.owner = source->spawn.owner;
+        unit->position.x = source->position.x;
+        unit->position.y = source->position.y;
+        unit->position.z = source->position.z;
+        size = g_sparkingGlowData->size;
+        seed = NEXT_RANDOM2();
+        unit->extra.size = size + 32 + (seed & 0x1f);
+        if ((source->variant & 0x80) != 0) {
+            ENTITY_START_PHASE(unit, ((seed >> 5) & 0x3ff) + 2048);
+            return;
+        }
+        ENTITY_START_PHASE(unit, (seed >> 5) & 0xfff);
     }
 }

@@ -397,3 +397,29 @@ void SeraSceneSparks_SpiralScatteredSparks(Model *self)
     }
     g_nextEffectPacket = packet;
 }
+
+/* The scale bytes hold this effect's timer and particle count. */
+/* 0x800EF3D4 */
+void SeraSceneSparks_ChooseSceneEffect(Model *self)
+{
+    SeraFirstFormSparkWork *work = SERA_FIRST_FORM_SPARK_WORK(self);
+    self->flags &= ~ENTITY_VISIBLE;
+    work->sparkCount = 0;
+    work->timer = 0;
+    switch (self->statsRow) {
+        case 0:
+            ENTITY_START_STATE(self, 1);
+            return;
+        case 1:
+            ENTITY_START_STATE(self, 2);
+            return;
+        case 2:
+            ENTITY_START_STATE(self, 3);
+            return;
+        case 3:
+            ENTITY_START_STATE(self, 4);
+            return;
+        case 4:
+            ENTITY_START_STATE(self, 5);
+    }
+}

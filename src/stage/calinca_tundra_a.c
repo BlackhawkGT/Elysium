@@ -1,3 +1,4 @@
+#include "angles.h"
 #include "area_camera.h"
 #include "area_spawn_scripts.h"
 #include "area_transition.h"
@@ -17,10 +18,14 @@
 #include "game_macros.h"
 #include "gameplay_state.h"
 #include "main_resource_slots.h"
+#include "map_piece.h"
+#include "message_ids.h"
 #include "player.h"
+#include "random.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "sound_names.h"
+#include "stage_data.h"
 #include "stage_event_state.h"
 #include "stage_functions.h"
 #include "stage_loading.h"
@@ -167,4 +172,60 @@ void UpdateCalincaTundraA_Area0_Story17To20(StageEventState *state)
 /* 0x800E7448 */
 void CalincaTundraA_DoNothing(StageEventState *state)
 {
+}
+
+/* 0x800EEA1C */
+void SpawnRollInCalincaTundra(SmallEntity *spawner)
+{
+    Actor *roll;
+    ZeroWordRange(&spawner->data, &spawner->data.words[1]);
+    if (g_storyProgress != 0 || IsGameFlagSet(0x5e2) != 0) {
+        int cellIndex = g_mapCellCountX * (59 - g_mapCellMinZ) + 89;
+        SetMapPieceState(g_mapCells[cellIndex - g_mapCellMinX].attribute, 1);
+    } else if (IsGameFlagSet(0x5e1) != 0) {
+        int cellIndex = g_mapCellCountX * (59 - g_mapCellMinZ) + 89;
+        SetMapPieceState(g_mapCells[cellIndex - g_mapCellMinX].attribute, 1);
+        SpawnAndPlaceActor(&g_calincaRollSettings, &g_calincaRollSettings.x, &roll);
+        if (g_player.position.components.x.parts.units == 13824 &&
+            g_player.position.components.z.parts.units == -4864) {
+            if (IsGameFlagSet(FLAG_ROLL_KNOCKED_OUT_IN_THIS_STORY_PART) != 0) {
+                NEXT_RANDOM2();
+                switch (g_randomSeed & 3) {
+                    case 0:
+                        roll->position.components.x.parts.units = -512;
+                        roll->position.components.z.parts.units = -3328;
+                        roll->rotation.heading = 3328;
+                        break;
+                    case 1:
+                        roll->position.components.x.parts.units = 5735;
+                        roll->position.components.z.parts.units = -4867;
+                        roll->rotation.heading = 1328;
+                        break;
+                    case 2:
+                        roll->position.components.x.parts.units = 6912;
+                        roll->position.components.z.parts.units = -1792;
+                        roll->rotation.heading = 0;
+                        break;
+                    case 3:
+                        roll->position.components.x.parts.units = -7680;
+                        roll->position.components.z.parts.units = -6912;
+                        roll->rotation.heading = ANGLE_225;
+                        break;
+                }
+            } else {
+                roll->position.components.x.parts.units = 13680;
+                roll->position.components.z.parts.units = -4864;
+                roll->rotation.heading = ANGLE_270;
+                BeginDialogueWithEntity((EntityBody *)roll, 0, 0, MESSAGE_CALINCA_TUNDRA_A_LETS_HURRY);
+            }
+        } else if (g_player.position.components.x.parts.units == 12288 &&
+                   g_player.position.components.z.parts.units == -2304) {
+            roll->position.components.x.parts.units = 12160;
+            roll->position.components.z.parts.units = -2304;
+            roll->rotation.heading = ANGLE_270;
+        }
+    }
+    ENTITY_START_STATE(spawner, 1);
+    SetSpawnerKindsEnabled(2, 0);
+    SwitchEncountersByPlayerX(spawner);
 }

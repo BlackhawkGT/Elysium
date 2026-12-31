@@ -15,3 +15,10 @@ void InitializeAudioTimer(void)
     EnableEvent(g_audioState.timerEventHandle);
     StartRCnt(ROOT_COUNTER_2);
 }
+
+/* 0x8001D798 */
+void StopAudioTimer(void)
+{
+    StopRCnt(ROOT_COUNTER_2);
+    DisableEvent(g_audioTimerEvent);
+}

@@ -18,6 +18,7 @@
 #include "hit_record.h"
 #include "machine_functions.h"
 #include "machines_small.h"
+#include "math_macros.h"
 #include "models_misc.h"
 #include "player.h"
 #include "player_struct.h"
@@ -589,4 +590,109 @@ void ServbotMole_SetHitSphere(Actor *self, int harmless)
     g_workPoint.parts.y = self->position.components.y.parts.units - 64;
     g_workPoint.parts.z = self->position.components.z.parts.units;
     AddHitSphere(&g_workPoint.parts.x, &g_servbotMoleData->hit, (uint32_t)self->index << 24 | 0x400014, hi | mid | lo);
+}
+
+/* 0x800F56EC */
+void ServbotMole_ChargeAtPlayer(Actor *self)
+{
+    EntityPosition target;
+    switch (self->phase) {
+        case 0: {
+            EntityPosition *position = &self->position.coordinates;
+            PlaySoundAt(SOUND_SERVBOT_MOLE_LUNGE, position);
+            PlaySoundAt(g_servbotMoleVoices[NEXT_RANDOM2() & 3] + 0x2ff, position);
+            self->turnSpeed = 48;
+            self->velocity.z = 0;
+            self->acceleration.x = 0;
+            self->acceleration.z = -20;
+            if ((self->engineFlags & ENGINE_OUT_OF_VIEW) != 0) {
+                NEXT_RANDOM2();
+                target.x.value = g_player.position.components.x.value + ((g_randomSeed & 0x1ff) - 256) * 0x10000;
+                target.y.value = g_player.position.components.y.value;
+                target.z.value = g_player.position.components.z.value + ((g_randomSeed >> 9 & 0x1ff) - 256) * 0x10000;
+            } else {
+                target.x.value = g_player.position.components.x.value;
+                target.y.value = g_player.position.components.y.value;
+                target.z.value = g_player.position.components.z.value;
+            }
+            self->rotation.heading = GetHeadingTo(&target, &self->position.coordinates);
+            self->phase++;
+        }
+        case 1:
+            self->velocity.z += self->acceleration.z;
+            if (self->velocity.z != 0 && self->velocity.z > -512) {
+                self->velocity.z = -512;
+            }
+            MoveEntityByRotation((struct EntityBody *)self, 0, 0, self->velocity.z);
+            if (ABS(ShortestAngleDelta12(self->rotation.heading, g_servbotMoleData->headingToPlayer)) > 1024) {
+                if (--g_servbotMoleData->timer == 0) {
+                    self->acceleration.z = 52;
+                    self->phase++;
+                }
+            } else {
+                g_servbotMoleData->timer = 15;
+            }
+            break;
+        case 2:
+            self->velocity.z += self->acceleration.z;
+            if (self->velocity.z != 0) {
+                if (self->velocity.z < 0) {
+                    self->velocity.z = 0;
+                    self->step = 2;
+                    ENTITY_RESET_PHASE(self);
+                }
+            }
+            MoveEntityByRotation((struct EntityBody *)self, 0, 0, self->velocity.z);
+            break;
+    }
+    if (ServbotMole_StickToFloor(self, 2) == 2) {
+        self->tint = ENTITY_TINT_FLASH;
+        PlaySoundAt(SOUND_ENEMY_HIT, &self->position.coordinates);
+        ReflectAnglesOnCollision(&self->rotation, self->mapCollision);
+        self->rotation.heading += ANGLE_180;
+        self->step = 8;
+        ENTITY_RESET_PHASE(self);
+        if ((g_servbotMoleData->statusData.status & 4) == 0 && AddEntityLife(self, -24) != 0) {
+            g_servbotMoleData->statusData.status |= 3;
+            self->step = 9;
+            ENTITY_RESET_PHASE(self);
+        }
+    } else if ((g_servbotMoleData->hit.flags & HIT_TOUCH) != 0) {
+        g_servbotMoleData->statusData.status |= 3;
+        self->step = 9;
+        ENTITY_RESET_PHASE(self);
+    }
+    SpawnAnimatedSpriteAtRandomGroundSpot(self);
+}
+
+/* 0x800F5598 */
+void ServbotMole_ShakeAndTurnToPlayer(Actor *self)
+{
+    int d;
+    switch (self->phase) {
+        case 0:
+            self->turnSpeed = 48;
+            g_servbotMoleData->timer = 20;
+            self->subPhase = 0;
+            self->phase++;
+        case 1:
+            self->position.components.y.value = GetEntityFloorHeight(self) << 16;
+            if (++self->subPhase & 1)
+                self->position.components.y.value += 0x40000;
+            d = ABS(TurnEntityToward((struct EntityBody *)self, g_servbotMoleData->headingToPlayer, self->turnSpeed) <=
+                    self->turnSpeed);
+            if (g_servbotMoleData->timer != 0)
+                g_servbotMoleData->timer--;
+            if (d <= self->turnSpeed && g_servbotMoleData->timer == 0) {
+                self->position.components.y.value = GetEntityFloorHeight(self) << 16;
+                if (GetEntityFloorHeight((EntityBody *)&g_player) < 0) {
+                    self->step = 7;
+                } else {
+                    self->step = 6;
+                }
+                ENTITY_RESET_PHASE(self);
+            }
+            break;
+    }
+    SpawnAnimatedSpriteAtRandomGroundSpot(self);
 }

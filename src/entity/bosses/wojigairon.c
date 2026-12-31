@@ -11,7 +11,6 @@
 #include "effects_small.h"
 #include "entity.h"
 #include "entity_allocators.h"
-#include "entity_animation_functions.h"
 #include "entity_dispatch.h"
 #include "entity_helpers.h"
 #include "entity_stats.h"
@@ -25,13 +24,11 @@
 #include "game_macros.h"
 #include "hit_record.h"
 #include "life_and_energy.h"
-#include "looping_model_collision.h"
 #include "map_piece.h"
 #include "map_streams.h"
 #include "menu_data.h"
 #include "minimap_runtime_state.h"
 #include "model_part_transform_views.h"
-#include "player.h"
 #include "player_data.h"
 #include "player_position_words.h"
 #include "player_struct.h"
@@ -475,109 +472,6 @@ void UpdateWojigairon_Variant2(Actor *self)
                                  (uint32_t)data->headHitData.partEffects.animationStartFrame);
     }
     UpdateAnimationRootTransform(self);
-}
-
-/* 0x800E9DB0 */
-void UpdateLoopingAnimatedModel(Actor *self)
-{
-    uint8_t animation;
-    int attached;
-    self->previousPosition = self->position.coordinates;
-    SAVE_PREVIOUS_FACING(self);
-    self->previousAnimation = self->animation;
-    if (self->state == 0) {
-        attached = AttachEntityModelDefault(self);
-        if (attached == 0) {
-            RemoveActor(self);
-            return;
-        }
-        self->collisionShape = &g_loopingAnimatedModelCollisionShape;
-        ZeroWordRange(&self->data, &self->data.words[7]);
-        animation = self->spawn.settings.spawnSetting;
-        ENTITY_START_STATE(self, 1);
-        self->animation = animation;
-        self->previousAnimation = ANIMATION_NONE;
-        self->airborne = 1;
-    }
-    if ((self->flags & ENTITY_ACTIVE) != 0) {
-        if ((uint32_t)self->animation != (int)(signed char)self->spawn.settings.spawnSetting) {
-            self->animation = self->spawn.settings.spawnSetting;
-        }
-        if (self->animation != self->previousAnimation) {
-            SetPrimaryAnimationFrameAndUpdate(self, self->animation,
-                                              (int)(signed char)self->spawn.settings.spawnSetting2);
-            return;
-        }
-        StepPrimaryAnimation(self);
-    }
-}
-
-void UpdateLoopingAnimatedModel_FlutterA(Actor *self)
-{
-    uint8_t animation;
-    int attached;
-    self->previousPosition = self->position.coordinates;
-    SAVE_PREVIOUS_FACING(self);
-    self->previousAnimation = self->animation;
-    if (self->state == 0) {
-        attached = AttachEntityModelDefault(self);
-        if (attached == 0) {
-            RemoveActor(self);
-            return;
-        }
-        self->collisionShape = &g_flutterALoopingAnimatedModelCollisionShape;
-        ZeroWordRange(&self->data, &self->data.words[7]);
-        animation = self->spawn.settings.spawnSetting;
-        ENTITY_START_STATE(self, 1);
-        self->animation = animation;
-        self->previousAnimation = ANIMATION_NONE;
-        self->airborne = 1;
-    }
-    if ((self->flags & ENTITY_ACTIVE) != 0) {
-        if ((uint32_t)self->animation != (int)(signed char)self->spawn.settings.spawnSetting) {
-            self->animation = self->spawn.settings.spawnSetting;
-        }
-        if (self->animation != self->previousAnimation) {
-            SetPrimaryAnimationFrameAndUpdate(self, self->animation,
-                                              (int)(signed char)self->spawn.settings.spawnSetting2);
-            return;
-        }
-        StepPrimaryAnimation(self);
-    }
-}
-
-void UpdateLoopingAnimatedModel_Stage46(Actor *self)
-{
-    uint8_t animation;
-    int attached;
-    self->previousPosition = self->position.coordinates;
-    SAVE_PREVIOUS_FACING(self);
-    self->previousAnimation = self->animation;
-    if (self->state == 0) {
-        attached = AttachEntityModelDefault(self);
-        if (attached == 0) {
-            RemoveActor(self);
-            return;
-        }
-        self->collisionShape = &g_stage46LoopingAnimatedModelCollisionShape;
-        ZeroWordRange(&self->data, &self->data.words[7]);
-        animation = self->spawn.settings.spawnSetting;
-        ENTITY_START_STATE(self, 1);
-        self->animation = animation;
-        self->previousAnimation = ANIMATION_NONE;
-        self->airborne = 1;
-    }
-    if ((self->flags & ENTITY_ACTIVE) != 0) {
-        if ((uint32_t)self->animation != (int)(signed char)self->spawn.settings.spawnSetting) {
-            self->animation = self->spawn.settings.spawnSetting;
-        }
-        if (self->animation != self->previousAnimation) {
-            SetPrimaryAnimationFrameAndUpdate(self, self->animation,
-                                              (int)(signed char)self->spawn.settings.spawnSetting2);
-            return;
-        }
-        StepPrimaryAnimation(self);
-    }
 }
 
 /* 0x800E77BC */

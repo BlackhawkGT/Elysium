@@ -23,9 +23,7 @@
 #include "handler_tables.h"
 #include "item_ids.h"
 #include "items.h"
-#include "kimotoma_e_stage_flags.h"
 #include "main_disc.h"
-#include "main_resource_bits.h"
 #include "main_resource_slots.h"
 #include "main_resource_update_values.h"
 #include "main_resource_updates.h"
@@ -139,21 +137,6 @@ void EnterCalincaRuinsC_Area(int mode)
     g_areaZones = 0;
     g_areaDoors = g_calincaRuinsCAreaDoors[g_gameplayState.location.bytes.area];
     SelectSpecialWeaponMode(1);
-}
-
-/* 0x800E7A28 */
-void CopyKimotomaEStageFlags(void)
-{
-    uint16_t *flagPair;
-    uint32_t remaining;
-    flagPair = g_kimotomaEDefeatFlags;
-    remaining = 17;
-    do {
-        if (IsStageFlagSet(flagPair[0]) != 0) {
-            SetGameFlag(flagPair[1]);
-        }
-        flagPair += 2;
-    } while (remaining-- > 0);
 }
 
 /* 0x800E771C */

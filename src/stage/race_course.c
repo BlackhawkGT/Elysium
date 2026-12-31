@@ -569,3 +569,45 @@ void RaceCourse_StartRace(SmallEntity *race)
             break;
     }
 }
+
+/* On stages 0x59 to 0x5B the stage's shared values hold the race state. */
+/* 0x800E7284 */
+void UpdateStage59To5B(void)
+{
+    SmallEntity *smallEntity;
+    RaceSharedStorage *storage = (RaceSharedStorage *)&g_gameplayMemory.stage;
+
+    switch (g_stageEventEntityTable.event.step) {
+        case 0:
+            ClearLastRace();
+            storage->race.course = g_gameplayState.location.bytes.stage - 0x59;
+            ResetSceneViewState();
+            storage->race.speedDisplay = CreateSmallEntity();
+            if (storage->race.speedDisplay != 0) {
+                storage->race.speedDisplay->flags = ENTITY_ACTIVE;
+                storage->race.speedDisplay->type = 0x29;
+                storage->race.speedDisplay->subtype = 1;
+                storage->race.speedDisplay->variant = 0;
+                storage->race.speedDisplay->statsRow = 0;
+                storage->race.speedDisplay->spawnFlags |= 4;
+                storage->race.speedDisplay->position.x = 192;
+                storage->race.speedDisplay->position.y = 184;
+            }
+            g_stageEventEntityTable.event.step++;
+            break;
+        case 1:
+            if (TryStartPlayerEvent() != 0) {
+                return;
+            }
+            smallEntity = CreateSmallEntity();
+            if (smallEntity != 0) {
+                smallEntity->flags = ENTITY_ACTIVE;
+                smallEntity->type = 0x29;
+                smallEntity->subtype = 0;
+                smallEntity->variant = 0;
+                smallEntity->statsRow = 0;
+            }
+            g_stageEventEntityTable.event.step++;
+            break;
+    }
+}

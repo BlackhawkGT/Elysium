@@ -60,6 +60,8 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 
+extern Handler g_dataEndingSteps[];
+
 /* 0x800E7CF0 */
 void Data_FlutterFire_Init(Actor *self)
 {
@@ -413,40 +415,6 @@ void Data_FlutterFire_JumpToPathPoint(Actor *self)
             }
             break;
     }
-}
-
-/* 0x800F1B24 */
-void Glyde_FlyingShipDock_Init(Actor *self)
-{
-    uint8_t oldFlags;
-    SceneActorData *motion = SCENE_ACTOR_DATA(self);
-    int attached;
-    attached = AttachEntityModelDefault(self);
-    if (attached == 0) {
-        RemoveActor(self);
-        return;
-    }
-    self->previousAnimation = ANIMATION_NONE;
-    self->maxLife = 1;
-    self->life = 1;
-    oldFlags = self->flags;
-    self->animation = 0;
-    *(uint32_t *)&self->velocity = 0;
-    *(uint32_t *)&self->velocity.z = 0;
-    *(uint32_t *)&self->pitchSpeed = 0;
-    self->rotation.roll = 0;
-    self->rotation.pitch = 0;
-    self->collisionShape = &g_dataAndGlydeCollisionShape;
-    self->extraCollisionShapes = 0;
-    self->extraCollisionShapeCount = 0;
-    self->airborne = 0;
-    self->onEntity = 0;
-    self->flags = oldFlags | ENTITY_VISIBLE;
-    ZeroWordRange(motion, &self->data.words[7]);
-    InitializeDualMotionTrack(motion, g_glydeFlyingShipDockEyeAnimations, g_glydeFlyingShipDockMouthAnimations);
-    SetEyeAnimation(motion, 0, 0);
-    SetMouthAnimation(motion, 0, 0);
-    ENTITY_START_STATE(self, 1);
 }
 
 /* 0x800E9464 */
@@ -896,6 +864,12 @@ void Data_Ending_RunInCircle(Actor *self)
     }
 }
 
+/* 0x800E92C0 */
+void Data_Ending_RunStep(Actor *self, void *scene)
+{
+    g_dataEndingSteps[self->step](self, &g_eventScene);
+}
+
 /* 0x800E86D8 */
 void Data_NinoArrival_WalkInWithTurn(Actor *self)
 {
@@ -1194,6 +1168,29 @@ void Data_Ending_WalkToDestination(Actor *self)
     Data_Ending_PlayScriptedMotion(self, g_dataEndingMotionCues);
 }
 
+/* 0x800E909C */
+void UpdateData_Ending(Actor *self)
+{
+    DataSceneData *data = DATA_DATA(self);
+    self->previousAnimation = self->animation;
+    self->previousPosition = self->position.coordinates;
+    SAVE_PREVIOUS_FACING(self);
+    self->wasAirborne = self->airborne;
+    self->wasOnEntity = self->onEntity;
+    self->tint = ENTITY_TINT_NORMAL;
+    g_dataEndingStates[self->state](self, &g_eventScene);
+    if (self->animation == self->previousAnimation) {
+        AdvancePrimaryAnimationFrame(self);
+    } else {
+        SetPrimaryAnimationFrame(self, self->animation, data->animationFrame);
+    }
+    UpdateAnimationRootTransform(self);
+    if ((self->flags & ENTITY_VISIBLE) != 0) {
+        AddShadow((EntityBody *)self, 48, 192, 0);
+    }
+    AdvanceFaceAnimation(self, &data->face);
+}
+
 /* 0x800E8548 */
 void UpdateData_NinoArrival(Actor *self)
 {
@@ -1216,6 +1213,7 @@ void UpdateData_NinoArrival(Actor *self)
 }
 
 extern ActorFunc g_dataFlutterFireVariant1States[];
+
 extern uint8_t *g_dataFlutterFireVariant1Data;
 
 /* 0x800E9958 */

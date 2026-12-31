@@ -1,4 +1,3 @@
-#include "cached_player_position.h"
 #include "callbacks_entity.h"
 #include "character_functions.h"
 #include "dialogue_event.h"
@@ -192,21 +191,6 @@ TownspersonMotion g_pokteTownspersonMotions[74] = {
     /* 72 */ { 64, 64, 24, 96 },
     /* 73 */ { 64, 64, 24, 96 },
 };
-
-/* 0x800E9AC8 */
-void IdleUntilPlayerMovesAway(Actor *self)
-{
-    TownspersonWandererData *data = TOWNSPERSON_WANDERER_DATA(self);
-    if (self->phase == 0) {
-        data->behavior = 0;
-        self->animation = 0;
-        ENTITY_START_PHASE(self, 1);
-    }
-    if (GetDistanceXZ(&g_cachedPlayerPosition, &self->position.coordinates) > 512) {
-        self->step = 1;
-        ENTITY_RESET_PHASE(self);
-    }
-}
 
 extern ActorFunc g_townspersonNinoHangarSteps[];
 

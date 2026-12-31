@@ -13,6 +13,7 @@
 #include "game_globals.h"
 #include "game_macros.h"
 #include "geetz_wingtip_trail_work.h"
+#include "harin_chase.h"
 #include "harin_shot.h"
 #include "hit_record.h"
 #include "items.h"
@@ -178,4 +179,139 @@ void HarinShot_QueueOpaqueQuad(SceneObject *self)
         data[8] = 0;
     }
     g_nextEffectPacket += 10;
+}
+
+/* 0x800F62E4 */
+void DropToPlayerHeightAndChase(SceneObject *object)
+{
+    int collision;
+    uint32_t mapHit;
+    uint32_t heading;
+    ShortVector center;
+    ChaseShotData *data = CHASE_SHOT_DATA(object);
+    switch (object->step) {
+        case 0:
+            object->step++;
+            object->rotation.heading = (short)((rand() & 0xff) << 4);
+            object->velocity.y = 64;
+            data->targetHeight = ((short *)&g_playerPosY)[1] - 100;
+            data->lifetime = 240;
+            data->chaseDelay = 60;
+            data->clut = 0x7dd1;
+            break;
+        case 1:
+            object->position.components.y.value += object->velocity.y * 4096;
+            if (object->position.components.y.parts.units >= data->targetHeight) {
+                object->step++;
+                object->position.components.y.parts.units = *(volatile uint16_t *)&data->targetHeight;
+                object->turnSpeed = 32;
+                object->turnAcceleration = 0;
+                data->bobAmplitude = 40;
+            }
+            break;
+        case 2:
+            object->position.components.y.parts.units =
+                (short)(data->bobAmplitude * rcossin_tbl[(object->turnAcceleration & 0xFFF) * 2] >> 12) +
+                data->targetHeight;
+            object->turnAcceleration += object->turnSpeed;
+            break;
+    }
+    if (data->chaseDelay == 0) {
+        heading = GetHeadingTo(&g_player.position.coordinates, &object->position.coordinates);
+        TurnEntityToward((struct EntityBody *)object, heading, 128);
+    } else {
+        data->chaseDelay--;
+    }
+    MoveEntityLocal((struct EntityBody *)object, 0, 0, -240);
+    data->lifetime--;
+    if (data->lifetime == 0) {
+        ENTITY_START_STATE(object, 2);
+    }
+    collision = TestEntityMapCollision((EntityBody *)object);
+    if (collision < 0) {
+        mapHit = MoveEntityWithMapCollision((struct EntityBody *)object);
+        if (mapHit & 0x3F00) {
+            ENTITY_START_STATE(object, 2);
+        }
+    }
+    if ((data->hit.flags & (HIT_TOUCH | HIT_FROM_PLAYER)) != 0) {
+        ENTITY_START_STATE(object, 2);
+    } else {
+        center.x = object->position.components.x.parts.units;
+        center.y = object->position.components.y.parts.units;
+        center.z = object->position.components.z.parts.units;
+        AddHitSphere(&center.x, &data->hit, (uint32_t)object->index << 24 | (HIT_NO_LOCK_ON | 0x40000c),
+                     g_entityStats[0x7f]->reputationCost | (HIT_ATTACK | HIT_KNOCKDOWN | HIT_ELECTRIC));
+    }
+    QueueTexturedQuadAtObject(object);
+}
+
+/* 0x800F6544 */
+void RiseToPlayerHeightAndChase(SceneObject *object)
+{
+    int collision;
+    uint32_t mapHit;
+    uint32_t heading;
+    ShortVector center;
+    ChaseShotData *data = CHASE_SHOT_DATA(object);
+    switch (object->step) {
+        case 0:
+            object->step++;
+            object->rotation.heading = (short)((rand() & 0xff) << 4);
+            object->velocity.y = -64;
+            object->acceleration.y = 2;
+            data->targetHeight = ((short *)&g_playerPosY)[1] - 100;
+            data->lifetime = 240;
+            data->chaseDelay = 60;
+            data->clut = 0x3c38;
+            break;
+        case 1:
+            object->position.components.y.value += object->velocity.y * 4096;
+            object->velocity.y += object->acceleration.y;
+            if (object->velocity.y > 0 && object->position.components.y.parts.units >= data->targetHeight) {
+                object->step++;
+                object->position.components.y.parts.units = *(volatile uint16_t *)&data->targetHeight;
+                object->turnSpeed = 32;
+                object->turnAcceleration = 0;
+                data->bobAmplitude = 40;
+            }
+            if (object->velocity.y > 64) {
+                object->velocity.y = 64;
+            }
+            break;
+        case 2:
+            object->position.components.y.parts.units =
+                (short)(data->bobAmplitude * rcossin_tbl[(object->turnAcceleration & 0xFFF) * 2] >> 12) +
+                data->targetHeight;
+            object->turnAcceleration += object->turnSpeed;
+            break;
+    }
+    if (data->chaseDelay == 0) {
+        heading = GetHeadingTo(&g_player.position.coordinates, &object->position.coordinates);
+        TurnEntityToward((struct EntityBody *)object, heading, 128);
+    } else {
+        data->chaseDelay--;
+    }
+    MoveEntityLocal((struct EntityBody *)object, 0, 0, -240);
+    data->lifetime--;
+    if (data->lifetime == 0) {
+        ENTITY_START_STATE(object, 2);
+    }
+    collision = TestEntityMapCollision((EntityBody *)object);
+    if (collision < 0) {
+        mapHit = MoveEntityWithMapCollision((struct EntityBody *)object);
+        if (mapHit & 0x3F00) {
+            ENTITY_START_STATE(object, 2);
+        }
+    }
+    if ((data->hit.flags & (HIT_TOUCH | HIT_FROM_PLAYER)) != 0) {
+        ENTITY_START_STATE(object, 2);
+    } else {
+        center.x = object->position.components.x.parts.units;
+        center.y = object->position.components.y.parts.units;
+        center.z = object->position.components.z.parts.units;
+        AddHitSphere(&center.x, &data->hit, (uint32_t)object->index << 24 | (HIT_NO_LOCK_ON | 0x40000c),
+                     g_entityStats[0x7f]->reputationCost | (HIT_ATTACK | HIT_KNOCKDOWN | HIT_FIRE));
+    }
+    QueueTexturedQuadAtObject(object);
 }

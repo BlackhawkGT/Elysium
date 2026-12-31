@@ -124,3 +124,32 @@ SpriteKeyframe g_animatedSprite9Frames[6] = {
     { 0x2C503C28, 64, 0, 95, 31, 0, 0, 16, 0 },   { 0x2C503C28, 96, 0, 127, 31, 0, 0, 24, 0 },
     { 0x2C503C28, 128, 0, 159, 31, 0, 0, 32, 0 }, { 0x2C503C28, 160, 0, 191, 31, 0, 255, 40, 0 },
 };
+
+/* 0x80100F50 */
+uint8_t g_risingPuffStartTimers[4] = {
+    0,
+    11,
+    18,
+    7,
+};
+
+/* 0x80100F54 */
+signed char g_risingPuffStartHeights[4] = {
+    0,
+    58,
+    90,
+    38,
+};
+
+/* 0x80100F58 */
+uint8_t g_risingPuffStartFramesLeft[4] = {
+    64,
+    53,
+    46,
+    57,
+};
+
+/* 0x80100F5C */
+uint8_t g_risingPuffTextureU[8] = {
+    0, 48, 96, 144, 0, 48, 96, 144,
+};

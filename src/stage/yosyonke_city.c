@@ -475,3 +475,21 @@ void UpdateYosyonkeCityArea0_Story15(StageEventState *state)
         state->step++;
     }
 }
+
+/* 0x800E7664 */
+void UpdateYosyonkeCityArea0_Story17To20(StageEventState *state)
+{
+    if (state->step == 0) {
+        SpawnStageEntities(g_yosyonkeCityArea0Actors, 2);
+        state->step++;
+    }
+}
+
+/* 0x800E755C */
+void UpdateYosyonkeCityArea0_Story2To14(StageEventState *state)
+{
+    if (state->step == 0) {
+        SpawnStageEntities(g_yosyonkeCityArea0Actors, 2);
+        state->step++;
+    }
+}

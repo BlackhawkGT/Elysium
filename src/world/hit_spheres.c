@@ -8,6 +8,7 @@
 #include "hit_sphere.h"
 #include "hit_sphere_pairs.h"
 #include "hit_spheres.h"
+#include "main_workspaces.h"
 #include "position_math_functions.h"
 #include "scalar_types.h"
 #include "ps1_libgte.h"
@@ -244,4 +245,12 @@ uint32_t TestHitPair(int *firstIndex, int *secondIndex)
         } while (i < points);
     }
     return firstShape;
+}
+
+uint32_t g_hitSphereCount;
+
+/* 0x800426F4 */
+void ClearHitSpheres(void)
+{
+    g_hitSphereCount = 0;
 }

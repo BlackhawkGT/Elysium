@@ -648,6 +648,221 @@ void Bluecher_ApplySecondSceneCues(Actor *self, SceneActorData *motion, EventSce
     }
 }
 
+/* 0x800E75F4 */
+void Bluecher_ApplySceneCues(Actor *self, SceneActorData *motion, EventScene *ev)
+{
+    motion->motionCueIndicesData.animation.animationFlags &= ~1;
+    switch (ev->actorTimeData.actor.actorCue) {
+        case 1:
+            switch (ev->actorTimeData.actor.actorTime) {
+                case 1:
+                    self->animation = 1;
+                    self->velocity.z = 80;
+                    break;
+                case 71:
+                    self->animation = 2;
+                    self->velocity.z = 32;
+                    break;
+                case 93:
+                    self->velocity.z = 0;
+                    break;
+            }
+            break;
+        case 2:
+            switch (ev->actorTimeData.actor.actorTime) {
+                case 0:
+                    SetEyeAnimation(motion, 0, 0);
+                    SetMouthAnimation(motion, 0, 0);
+                    break;
+                case 15:
+                    SetEyeAnimation(motion, 1, 0);
+                    break;
+                case 40:
+                    self->animation = 3;
+                    break;
+                case 44:
+                    SetEyeAnimation(motion, 1, 0);
+                    break;
+                case 64:
+                    SetMouthAnimation(motion, 1, 0);
+                    break;
+                case 84:
+                    SetMouthAnimation(motion, 0, 0);
+                    break;
+                case 94:
+                    SetMouthAnimation(motion, 1, 0);
+                    break;
+                case 135:
+                    SetMouthAnimation(motion, 0, 0);
+                    break;
+                case 144:
+                    SetEyeAnimation(motion, 3, 0);
+                    self->animation = 4;
+                    break;
+            }
+            break;
+        case 4:
+            switch (ev->actorTimeData.actor.actorTime) {
+                case 5:
+                    self->animation = 5;
+                    break;
+                case 10:
+                    SetEyeAnimation(motion, 4, 0);
+                    break;
+                case 40:
+                    SetMouthAnimation(motion, 3, 0);
+                    break;
+                case 81:
+                    SetMouthAnimation(motion, 0, 0);
+                    break;
+                case 101:
+                    SetMouthAnimation(motion, 3, 0);
+                    break;
+                case 141:
+                    self->animation = 6;
+                    break;
+                case 177:
+                    SetMouthAnimation(motion, 0, 0);
+                    break;
+            }
+            break;
+        case 5:
+            break;
+        case 7:
+            switch (ev->actorTimeData.actor.actorTime) {
+                case 200:
+                    SetEyeAnimation(motion, 5, 0);
+                    SetMouthAnimation(motion, 3, 0);
+                    self->animation = 7;
+                    break;
+                case 239:
+                    SetMouthAnimation(motion, 0, 0);
+                    break;
+                case 274:
+                    SetMouthAnimation(motion, 3, 0);
+                    break;
+                case 339:
+                    SetMouthAnimation(motion, 0, 0);
+                    break;
+                case 367:
+                    SetMouthAnimation(motion, 3, 0);
+                    break;
+                case 386:
+                    SetEyeAnimation(motion, 6, 0);
+                    self->animation = 8;
+                    break;
+                case 405:
+                    SetMouthAnimation(motion, 0, 0);
+                    break;
+                case 479:
+                    SetEyeAnimation(motion, 3, 0);
+                    SetMouthAnimation(motion, 2, 0);
+                    self->animation = 9;
+                    break;
+            }
+            break;
+        case 8:
+            switch (ev->actorTimeData.actor.actorTime) {
+                case 5:
+                    self->animation = 10;
+                    self->velocity.z = 0;
+                    break;
+                case 12:
+                    HoldMouth(self, motion, 2);
+                    break;
+                case 18:
+                    SetMouthAnimation(motion, 1, 0);
+                    break;
+                case 40:
+                    SetEyeAnimation(motion, 7, 0);
+                    SetMouthAnimation(motion, 1, 0);
+                    break;
+                case 47:
+                    SetMouthAnimation(motion, 0, 0);
+                    break;
+                case 54:
+                    SetMouthAnimation(motion, 1, 0);
+                    break;
+                case 78:
+                    SetMouthAnimation(motion, 0, 0);
+                    self->animation = 11;
+                    break;
+                case 90:
+                    self->velocity.z = -72;
+                    break;
+                case 103:
+                    self->animation = 12;
+                    self->rotation.heading = (self->rotation.heading + ANGLE_180) & ANGLE_MASK;
+                    self->velocity.z = 76;
+                    break;
+                case 175:
+                    self->animation = 13;
+                    self->velocity.z = 29;
+                    break;
+                case 199:
+                    self->velocity.z = 0;
+                    break;
+                case 255:
+                    SetMouthAnimation(motion, 3, 0);
+                    break;
+                case 275:
+                    SetMouthAnimation(motion, 0, 0);
+                    break;
+                case 284:
+                    SetMouthAnimation(motion, 3, 0);
+                    break;
+                case 324:
+                    SetMouthAnimation(motion, 0, 0);
+                    break;
+            }
+            break;
+        case 9:
+            switch (ev->actorTimeData.actor.actorTime) {
+                case 5:
+                    SetEyeAnimation(motion, 8, 0);
+                    SetMouthAnimation(motion, 1, 0);
+                    self->animation = 14;
+                    break;
+                case 65:
+                    SetMouthAnimation(motion, 0, 0);
+                    break;
+                case 75:
+                    SetMouthAnimation(motion, 1, 0);
+                    break;
+                case 122:
+                    SetMouthAnimation(motion, 0, 0);
+                    break;
+                case 126:
+                    SetEyeAnimation(motion, 10, 0);
+                    break;
+                case 133:
+                    SetEyeAnimation(motion, 13, 0);
+                    SetMouthAnimation(motion, 4, 0);
+                    break;
+                case 150:
+                    self->animation = 15;
+                    self->velocity.z = 32;
+                    break;
+                case 160:
+                    SetEyeAnimation(motion, 1, 0);
+                    break;
+                case 165:
+                    self->velocity.z = 76;
+                    break;
+                case 179:
+                    self->animation = 12;
+                    break;
+            }
+            break;
+        default:
+            motion->motionCueIndicesData.animation.animationFlags |= SCENE_ACTOR_HOLD_ANIMATION;
+            break;
+    }
+    if (self->velocity.z != 0) {
+        MoveEntityLocal((struct EntityBody *)self, 0, 0, -self->velocity.z);
+    }
+}
+
 /* 0x800E74F4 */
 void UpdateBluecher_OpeningPart2(Actor *self)
 {
@@ -957,28 +1172,6 @@ void Bluecher_Ending_PlayMotion1(Actor *self, EventScene *scene)
         self->phase++;
         SetEyeAnimation(motion, 0, 0);
         SetMouthAnimation(motion, 0, 0);
-    }
-}
-
-/* 0x800E9D80 */
-void AdvanceMotionScript(Actor *self, FaceCue *primaryCues, FaceCue *secondaryCues)
-{
-    SceneActorData *motion = SCENE_ACTOR_DATA(self);
-    FaceCue *cue;
-    int i;
-    FaceCue *cues[2];
-    cues[0] = primaryCues + motion->motionCueIndicesData.motionCueIndices[0];
-    cues[1] = secondaryCues + motion->motionCueIndicesData.motionCueIndices[1];
-    for (i = 0; i < 2; i++) {
-        cue = cues[i];
-        if (cue->frame != FACE_CUES_END && cue->frame == g_eventSceneFrame) {
-            if (i != 0) {
-                SetMouthAnimation(motion, cue->animation, cue->step);
-            } else {
-                SetEyeAnimation(motion, cues[0]->animation, cues[0]->step);
-            }
-            motion->motionCueIndicesData.motionCueIndices[i]++;
-        }
     }
 }
 

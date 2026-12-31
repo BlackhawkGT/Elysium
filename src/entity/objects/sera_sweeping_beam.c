@@ -31,7 +31,6 @@
 #include "menu_data.h"
 #include "model_part_transform_views.h"
 #include "model_state_views.h"
-#include "object_removed_at_floor.h"
 #include "packet_tags.h"
 #include "player.h"
 #include "player_hit_views.h"
@@ -56,30 +55,7 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 
-SpinningMissileStateFunc g_spinningMissileStates[2] = {
-    SpinningMissile_AimFromModelPart,
-    SpinningMissile_FlySpinning,
-};
-
 extern SceneObjectFunc g_seraSweepingBeamCalincaTundraStates[];
-
-/* 0x800F2C74 */
-void UpdateSpinningMissile(SceneObject *object)
-{
-    int result;
-    result = g_spinningMissileStates[object->state](object, &object->data.spinningMissile);
-    switch (result) {
-        case 0:
-            result = GetEntityFloorHeight((EntityBody *)object);
-            if (result > 0) {
-                RemoveObject(object);
-            }
-            break;
-        case 1:
-            RemoveObject(object);
-            return;
-    }
-}
 
 /* 0x800F5600 */
 void SeraSweepingBeam_DebugRotateAndDraw(SceneObject *self)

@@ -1,7 +1,14 @@
 #include "collision_shape.h"
+#include "drill_bon_bomb_tether.h"
 #include "effect_sprite.h"
+#include "entity_helpers.h"
+#include "flares_and_glows.h"
+#include "flutter_scene_effect_functions.h"
+#include "game_functions.h"
+#include "game_globals.h"
 #include "scalar_types.h"
 #include "state_tables.h"
+#include "units.h"
 
 /* 0x800F078C */
 uint8_t g_arcAndSpawnKeyframeSettings[8] = {
@@ -111,4 +118,55 @@ SpriteKeyframe g_arcAndSpawnKeyframes[1][16] = {
 uint16_t g_arcAndSpawnStartValues[2] = {
     96,
     0,
+};
+
+void FlutterSceneEffects_FlickerOrangeTint(Unit *self);
+void FlutterSceneEffects_StartRisingSprite(Unit *self);
+void FlutterSceneEffects_StartArcAndSpawn(Unit *self);
+void ArcAndSpawnUnitOnImpact(Unit *self);
+void FlutterSceneEffects_StartWhiteFlash(Unit *self);
+void FlutterSceneEffects_StartArcUntilCollision(Unit *self);
+void ArcUntilMapCollision(Unit *self);
+void LeaveFlutterSceneEffectsTrailEveryOtherFrame(Unit *self);
+
+/* 0x800F031C */
+UnitFunc g_flutterSceneEffectOrangeTintStates[] = {
+    FlutterSceneEffects_StartOrangeTint,
+    FlutterSceneEffects_FlickerOrangeTint,
+    DespawnUnit,
+};
+
+/* 0x800F0328 */
+UnitFunc g_flutterSceneEffectRisingSpriteStates[] = {
+    FlutterSceneEffects_StartRisingSprite,
+    FlutterSceneEffects_RiseAndAnimate,
+    DespawnUnit,
+};
+
+/* 0x800F0334 */
+UnitFunc g_flutterSceneEffectArcAndSpawnStates[] = {
+    FlutterSceneEffects_StartArcAndSpawn,
+    ArcAndSpawnUnitOnImpact,
+    DespawnUnit,
+};
+
+/* 0x800F0340 */
+UnitFunc g_flutterSceneEffectWhiteFlashStates[] = {
+    FlutterSceneEffects_StartWhiteFlash,
+    FlutterSceneEffects_FadeWhiteFlash,
+    DespawnUnit,
+};
+
+/* 0x800F034C */
+UnitFunc g_flutterSceneEffectArcUntilCollisionStates[] = {
+    FlutterSceneEffects_StartArcUntilCollision,
+    ArcUntilMapCollision,
+    DespawnUnit,
+};
+
+/* 0x800F0364 */
+UnitFunc g_flutterSceneEffectTrailStates[] = {
+    FlutterSceneEffects_StartTrail,
+    LeaveFlutterSceneEffectsTrailEveryOtherFrame,
+    DespawnUnit,
 };

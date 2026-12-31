@@ -847,6 +847,77 @@ void UpdatePlayerWeaponTrailHits(Effect *self, struct AquaBlasterSprayData *data
     g_nextEffectPacket = packet;
 }
 
+/* 0x8010A274 */
+void UpdatePlayerWeaponHitCapsule(Effect *self, BladeArmBeamData *data)
+{
+    Player *player = &g_player;
+    EntityRotation *aim;
+    LongVector step;
+    EntityPosition from;
+    EntityPosition to;
+    CapsulePoint capsuleStart;
+    CapsulePoint capsuleEnd;
+    uint32_t i;
+    int collisionGroup, mapHit, radius;
+    Unit *spark;
+
+    aim = &data->angles;
+    aim->pitch = player->rotation.pitch;
+    data->angles.heading = player->rotation.heading;
+    data->angles.roll = 0;
+    step = RotateVectorYXZ(aim, 0, 0, -1280);
+    data->end.x = (step.x >> 16) + player->partPositions[4].x;
+    data->end.y = (step.y >> 16) + player->partPositions[4].y;
+    data->end.z = (step.z >> 16) + player->partPositions[4].z;
+    if (data->enabled != 0) {
+        from.x.value = player->partPositions[4].x * 65536;
+        from.y.value = player->partPositions[4].y * 65536;
+        from.z.value = player->partPositions[4].z * 65536;
+        step = RotateVectorYXZ(aim, 0, 0, -4096);
+        collisionGroup = GetEntityCollisionGroup(self->index);
+        for (i = 0; i < data->count; i++) {
+            to.x.value = from.x.value + step.x;
+            to.y.value = from.y.value + step.y;
+            to.z.value = from.z.value + step.z;
+            mapHit = TestLineMapCollision(&to, &from, self->collisionShape, collisionGroup);
+            if (mapHit < 0) {
+                QueueMapPieceHit(mapHit, data->damageFlags);
+                spark = CreateCommonUnit();
+                if (spark != 0) {
+                    spark->flags = 1;
+                    spark->type = 9;
+                    spark->spawnFlags |= 5;
+                    spark->variant = 0;
+                    spark->position.x = to.x.parts.units;
+                    spark->position.y = to.y.parts.units;
+                    spark->position.z = to.z.parts.units;
+                    spark->spawn.settings.spawnSetting = ((uint8_t)data->size + 4) * 4;
+                    FINewestFlash(self, spark); /* frame interpolation */
+                }
+                break;
+            }
+            from = to;
+        }
+        data->segments = i + 1;
+        capsuleStart = data->end;
+        for (i = 0; i < data->segments; i++) {
+            capsuleEnd.x = capsuleStart.x + ((step.x >> 16) * 4) / 5;
+            capsuleEnd.y = capsuleStart.y + ((step.y >> 16) * 4) / 5;
+            capsuleEnd.z = capsuleStart.z + ((step.z >> 16) * 4) / 5;
+            radius = (data->size * 8 + 32) >> 2;
+            AddHitCapsule(&capsuleStart.x, radius, &capsuleEnd.x, radius, &self->hit,
+                          ((uint32_t)self->index << 24) | (HIT_RECORD_CONTACT_POINT | 0x201000),
+                          data->damageFlags | (HIT_HEAVY | HIT_FROM_PLAYER));
+            capsuleStart.x += step.x >> 16;
+            capsuleStart.y += step.y >> 16;
+            capsuleStart.z += step.z >> 16;
+        }
+        self->hit.flags = 0;
+        self->hit.x = data->end.x;
+        self->hit.z = data->end.z;
+    }
+}
+
 /* 0x8010A278 */
 uint32_t HunterSeekerMissile_SeekLockedTarget(Effect *self, PlayerWeaponData *data)
 {
@@ -1095,4 +1166,10 @@ void ShiningLaserEffect_FireWhileHeld(Effect *self, BladeArmBeamData *data)
         self->state++;
     }
     UpdatePlayerWeaponHitCapsule(self, data);
+}
+
+/* 0x8010A8B4 */
+void DestroyUnitEffect(struct Effect *self, struct PlayerWeaponData *unusedState)
+{
+    RemoveEffect(self);
 }

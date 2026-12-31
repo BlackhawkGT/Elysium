@@ -1,11 +1,7 @@
-#include "collision_shape.h"
 #include "game_functions.h"
 #include "scalar_types.h"
 #include "scene_objects.h"
 #include "state_tables.h"
-
-/* 0x800FB8B4 in DAT/ST36T.BIN */
-CollisionShape g_golbeshSprayShotCollisionShape = { -16, 16, -16, 0, -16, 16 };
 
 /* 0x80101810 */
 BlitzkriegMissileData *g_blitzkriegMissileData = 0;

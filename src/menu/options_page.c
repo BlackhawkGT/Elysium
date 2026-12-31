@@ -1,10 +1,13 @@
 #include "area_signal.h"
+#include "audio_data.h"
+#include "audio_voice_parameters.h"
 #include "colors.h"
 #include "controller.h"
 #include "controller_button_layout.h"
 #include "draw_env.h"
 #include "effects_small.h"
 #include "entity.h"
+#include "equipment_page.h"
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "game_functions.h"
@@ -16,7 +19,10 @@
 #include "libgpu.h"
 #include "main_video_task.h"
 #include "menu_drawing.h"
+#include "menu_functions.h"
 #include "menus.h"
+#include "message_flags.h"
+#include "message_ids.h"
 #include "options_menu.h"
 #include "packet_tags.h"
 #include "player_struct.h"
@@ -26,6 +32,8 @@
 #include "zimmerman_variant1_steps.h"
 
 extern void (*g_optionsPageSteps[])(SubScreenMenu *menu);
+
+extern uint32_t g_buttonAssignmentMessages[];
 
 /* 0x801DE974 */
 void ShowOptionsPage(SubScreenMenu *menu)
@@ -537,4 +545,231 @@ void DrawVolumeBar(SubScreenMenu *menu, uint32_t screenX, short screenY)
     *(next - GPU_PACKET_WORDS(SPRT)) = *ot | 0x4000000;
     *ot = PACKET_ADDRESS(g_nextPacket);
     g_nextPacket = next;
+}
+
+/* 0x801DFB28 */
+void AdjustVolume(SubScreenMenu *menu)
+{
+    short volume;
+    /* The US volume bar sits six pixels higher. */
+#if MML2_REGION_US
+    enum { volumeBarY = 128 };
+#else
+    enum { volumeBarY = 134 };
+#endif
+    switch (menu->navigation.menu.subStep) {
+        case 0:
+            ResetMenuCursor(menu);
+            menu->navigation.menu.subStep = 1;
+            if (menu->navigation.menu.step == 3) {
+                volume = g_musicVolume;
+            } else {
+                volume = g_effectsVolume;
+            }
+            menu->cursor = menu->savedCursor = (signed char)((volume + 7) >> 3);
+            break;
+        case 1:
+            MoveMenuCursor(menu, 3);
+            OpenMessageBox(0, g_volumeMessages, MESSAGE_VOLUME_HELP);
+            volume = (short)((uint32_t)menu->cursor << 3);
+            if (volume > AUDIO_MAX_VOLUME) {
+                volume = AUDIO_MAX_VOLUME;
+            }
+            if (volume < 0) {
+                volume = 0;
+            }
+            if (menu->navigation.menu.step == 3) {
+                g_musicVolume = (signed char)volume;
+            } else {
+                g_effectsVolume = (signed char)volume;
+            }
+            if ((g_controller0Pressed & CONFIRM_BUTTON) != 0) {
+                menu->navigation.menu.step = 2;
+                menu->navigation.menu.subStep = 0;
+            }
+            break;
+        case 2:
+            ReturnToPreviousMenu(menu, 3);
+            break;
+    }
+    if (menu->navigation.menu.step == 3) {
+        DrawVolumeBar(menu, 120, volumeBarY);
+        menu->cursor = menu->savedCursor;
+    } else {
+        DrawVolumeBar(menu, 216, volumeBarY);
+        menu->cursor = menu->savedCursor;
+    }
+}
+
+/* 0x801DEF84 */
+void ChangeButtonAssignment(SubScreenMenu *menu)
+{
+    /* Picks one of the preset button layouts through messages. */
+    signed char nextMessage = 0;
+    signed char layoutBase = 0;
+    if (g_controller0.type == CONTROLLER_TYPE_ANALOG) {
+        layoutBase = 3;
+    }
+    switch (menu->navigation.menu.subStep) {
+        case 0:
+            menu->navigation.menu.subStep++;
+            break;
+        case 1:
+            OpenMessageBox(2, g_buttonAssignmentMessages, MESSAGE_BUTTON_ASSIGNMENT_OFFER_HELP);
+            menu->navigation.menu.subStep = 3;
+            break;
+        case 2:
+            ReturnToPreviousMenu(menu, 3);
+            if (g_messageGlobalFlags & MESSAGE_CHOICE_MASK(3)) {
+                menu->savedCursor = menu->openingChoice;
+            } else {
+                ReturnToPreviousMenu(menu, 2);
+                menu->cursor = menu->savedCursor;
+            }
+            break;
+        case 3:
+            if (GetMessageBoxStatus(2) == 0) {
+                OpenMessageBox(2, g_buttonAssignmentMessages, MESSAGE_BUTTON_ASSIGNMENT_PLAYED_LEGENDS_ASK);
+                menu->navigation.menu.subStep = 10;
+            }
+            break;
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+            if (GetMessageBoxStatus(2) == 0) {
+                if ((g_messageGlobalFlags & MESSAGE_CHOICE_MASK(3)) == 0) {
+                    nextMessage = menu->navigation.menu.subStep - 6;
+                    if (layoutBase != 0) {
+                        g_gameplayState.buttonSettings.values.analogButtonLayout = nextMessage;
+                    } else {
+                        if (nextMessage == 3) {
+                            nextMessage = 0;
+                        }
+                        g_gameplayState.buttonSettings.values.buttonLayout = nextMessage;
+                    }
+                    CopyDefaultButtonLayout(&g_player, nextMessage + layoutBase);
+                }
+                menu->navigation.menu.subStep = 2;
+            }
+            break;
+        case 10:
+            if (GetMessageBoxStatus(2) == 0) {
+                nextMessage = MESSAGE_BUTTON_ASSIGNMENT_PLAYED_RESIDENT_EVIL_ASK;
+                if ((g_messageGlobalFlags & MESSAGE_CHOICE_MASK(3)) == 0) {
+                    nextMessage = MESSAGE_BUTTON_ASSIGNMENT_MOVED_WELL_ASK;
+                }
+            }
+            break;
+        case 11:
+            if (GetMessageBoxStatus(2) == 0) {
+                nextMessage = MESSAGE_BUTTON_ASSIGNMENT_SUGGEST_TYPE_C;
+                if ((g_messageGlobalFlags & MESSAGE_CHOICE_MASK(3)) == 0) {
+                    nextMessage = MESSAGE_BUTTON_ASSIGNMENT_PREFER_DPAD_ASK;
+                }
+            }
+            break;
+        case 12:
+            if (GetMessageBoxStatus(2) == 0) {
+                nextMessage = MESSAGE_BUTTON_ASSIGNMENT_SUGGEST_TYPE_B;
+                if ((g_messageGlobalFlags & MESSAGE_CHOICE_MASK(3)) == 0) {
+                    nextMessage = MESSAGE_BUTTON_ASSIGNMENT_SUGGEST_TYPE_A;
+                }
+            }
+            break;
+        case 13:
+            if (GetMessageBoxStatus(2) == 0) {
+                nextMessage = MESSAGE_BUTTON_ASSIGNMENT_MOTION_SICKNESS_ASK;
+                if ((g_messageGlobalFlags & MESSAGE_CHOICE_MASK(3)) == 0) {
+                    nextMessage = MESSAGE_BUTTON_ASSIGNMENT_SUGGEST_TYPE_C;
+                }
+            }
+            break;
+        case 14:
+            if (GetMessageBoxStatus(2) == 0) {
+                nextMessage = MESSAGE_BUTTON_ASSIGNMENT_LIKE_CHALLENGES_ASK;
+                if ((g_messageGlobalFlags & MESSAGE_CHOICE_MASK(3)) == 0) {
+                    nextMessage = MESSAGE_BUTTON_ASSIGNMENT_SUGGEST_TYPE_A;
+                }
+            }
+            break;
+        case 15:
+            if (GetMessageBoxStatus(2) == 0) {
+                if (g_messageGlobalFlags & MESSAGE_CHOICE_MASK(3)) {
+                    nextMessage = MESSAGE_BUTTON_ASSIGNMENT_SUGGEST_TYPE_C;
+                } else if (layoutBase != 0) {
+                    nextMessage = MESSAGE_BUTTON_ASSIGNMENT_LIKE_ME_ASK;
+                } else {
+                    nextMessage = MESSAGE_BUTTON_ASSIGNMENT_SUGGEST_TYPE_B;
+                }
+            }
+            break;
+        case 16:
+            if (GetMessageBoxStatus(2) == 0) {
+                nextMessage = MESSAGE_BUTTON_ASSIGNMENT_SUGGEST_TYPE_B;
+                if ((g_messageGlobalFlags & MESSAGE_CHOICE_MASK(3)) && layoutBase != 0) {
+                    nextMessage = MESSAGE_BUTTON_ASSIGNMENT_SUGGEST_TYPE_D;
+                }
+            }
+            break;
+    }
+    if ((uint8_t)(nextMessage - 6) < 11) {
+        OpenMessageBox(2, g_buttonAssignmentMessages, nextMessage);
+        menu->navigation.menu.subStep = nextMessage;
+    }
+    menu->cursor = menu->savedCursor;
+}
+
+/* 0x801DF4F4 */
+void ChangeAutoLockOn(SubScreenMenu *menu)
+{
+    signed char special;
+    signed char setting;
+
+    special = menu->navigation.menu.step - 3;
+    if (special != 0) {
+        setting = g_gameplayState.autoLockSettings.values.specialWeaponAutoLockOn;
+    } else {
+        setting = g_gameplayState.autoLockSettings.values.mainWeaponAutoLockOn;
+    }
+    switch (menu->navigation.menu.subStep) {
+        case 0:
+            ResetMenuCursor(menu);
+            menu->navigation.menu.subStep = 1;
+            /* Both arms are the same in the original. */
+            if (special != 0) {
+                menu->savedCursor = setting;
+            } else {
+                menu->savedCursor = setting;
+            }
+            menu->cursor = menu->savedCursor;
+            break;
+        case 1:
+            MoveMenuCursor(menu, 3);
+            setting = g_weaponAimChoiceValues[menu->cursor];
+            if (setting < 5) {
+                if (setting >= 3) {
+                    setting -= 3;
+                    if (special != 0) {
+                        g_gameplayState.autoLockSettings.values.specialWeaponAutoLockOn = setting;
+                    } else {
+                        g_gameplayState.autoLockSettings.values.mainWeaponAutoLockOn = setting;
+                    }
+                }
+            }
+            if ((g_controller0Pressed & CONFIRM_BUTTON) != 0) {
+                menu->navigation.menu.step = 2;
+                menu->navigation.menu.subStep = 0;
+            }
+            break;
+        case 2:
+            ReturnToPreviousMenu(menu, 3);
+            break;
+    }
+    if (special != 0) {
+        DrawMenuChoices(menu, g_specialWeaponAimChoices, -1);
+    } else {
+        DrawMenuChoices(menu, g_mainWeaponAimChoices, -1);
+    }
+    menu->cursor = menu->savedCursor;
 }

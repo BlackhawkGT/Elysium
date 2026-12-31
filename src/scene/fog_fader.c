@@ -10,6 +10,8 @@
 #include "scalar_types.h"
 #include "ps1_libgte.h"
 
+extern void (*g_fogFaderStates[])(Unit *self, FogFaderWork *data);
+
 /* 0x800F6904 */
 void FadeInFogColor(Unit *self, FogFaderWork *data)
 {
@@ -45,4 +47,10 @@ void InitFogFader(Unit *self, FogFaderWork *data)
     data->source = (Actor *)self->spawn.owner;
     data->level = 0;
     ++self->state;
+}
+
+/* 0x800F68A8 */
+void UpdateFogFader(Unit *self)
+{
+    g_fogFaderStates[self->state](self, (FogFaderWork *)&self->data);
 }

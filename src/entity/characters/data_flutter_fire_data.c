@@ -1,4 +1,3 @@
-#include "callback_adapters.h"
 #include "collision_shape.h"
 #include "data_flutter_fire.h"
 #include "data_nino_arrival.h"
@@ -55,29 +54,6 @@ ActorFunc g_dataFlutterFireSteps[] = {
     Data_FlutterFire_ReturnHomeAndSpin,
     Data_FlutterFire_JumpAtPlayer,
     Data_FlutterFire_WalkHomeAndStand,
-};
-
-void Data_Ending_RunInCircle(Actor *self);
-void Data_Ending_StartAnimation2(Actor *self);
-void Data_Ending_HoldAnimation2ThenPlay3(Actor *self);
-void Data_Ending_StartAnimation4(Actor *self);
-void Data_Ending_StartAnimation5(Actor *self);
-void Data_Ending_WalkToDestination(Actor *self);
-
-/* 0x800F2084 */
-Handler g_dataEndingSteps[] = {
-    Data_Ending_RunInCircle,     Data_Ending_StartAnimation2, Data_Ending_HoldAnimation2ThenPlay3,
-    Data_Ending_StartAnimation4, Data_Ending_StartAnimation5, Data_Ending_WalkToDestination,
-};
-
-void Data_Ending_Init(Actor *self, void *scene);
-void Data_Ending_RunStep(struct Actor *self, void *scene);
-
-/* 0x800F2078 */
-ActorDataFunc g_dataEndingStates[3] = {
-    Data_Ending_Init,
-    Data_Ending_RunStep,
-    RemoveActorState,
 };
 
 void Data_FlutterFire_HopAroundPlayer(Actor *self);

@@ -4,14 +4,11 @@
 #include "effect_light.h"
 #include "effect_sprite.h"
 #include "entity.h"
-#include "entity_allocators.h"
 #include "entity_spawn.h"
 #include "event_scene.h"
 #include "fixed_point.h"
 #include "flag_names.h"
-#include "frame_counter.h"
 #include "game_functions.h"
-#include "game_globals.h"
 #include "game_macros.h"
 #include "gpu_primitives.h"
 #include "item_ids.h"
@@ -19,7 +16,6 @@
 #include "libgpu.h"
 #include "packet_tags.h"
 #include "player.h"
-#include "position_spot.h"
 #include "render_functions.h"
 #include "scalar_types.h"
 #include "scene_packet_rendering.h"
@@ -27,34 +23,6 @@
 #include "state_tables.h"
 #include "units.h"
 #include "world_units.h"
-
-/* 0x800ECCF0 */
-void LeaveFlutterSceneEffectsTrailEveryOtherFrame(Unit *self)
-{
-    Unit *trail;
-    unsigned variant;
-    ((SceneSpriteKeyframeWork *)&self->data)->size = self->spawn.values.spawnValue;
-    variant = self->variant;
-    AdvanceSceneKeyframe(self, g_arcAndBounceKeyframes + variant * 16, &g_arcAndBounceKeyframeSettings[variant]);
-    if (!(g_frameCounter & 1)) {
-        trail = CreateStageUnit();
-        if (trail) {
-            trail->flags = 1;
-            trail->type = 0x12;
-            trail->subtype = 1;
-            trail->variant = 3;
-            *(PositionSpot *)&trail->position = *(PositionSpot *)&self->position;
-        }
-    }
-    trail = CreateStageUnit();
-    if (trail) {
-        trail->flags = 1;
-        trail->type = 0x12;
-        trail->subtype = 1;
-        trail->variant = 4;
-        *(PositionSpot *)&trail->position = *(PositionSpot *)&self->position;
-    }
-}
 
 /* 0x800ECEFC */
 void AdvanceSceneKeyframe(Unit *unit, SpriteKeyframe *keyframes, void *params)

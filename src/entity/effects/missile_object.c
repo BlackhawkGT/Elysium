@@ -230,6 +230,29 @@ uint32_t SpinningMissile_FlySpinning(SceneObject *missile, struct SpinningMissil
     return 1;
 }
 
+SpinningMissileStateFunc g_spinningMissileStates[2] = {
+    SpinningMissile_AimFromModelPart,
+    SpinningMissile_FlySpinning,
+};
+
+/* 0x800F2C74 */
+void UpdateSpinningMissile(SceneObject *object)
+{
+    int result;
+    result = g_spinningMissileStates[object->state](object, &object->data.spinningMissile);
+    switch (result) {
+        case 0:
+            result = GetEntityFloorHeight((EntityBody *)object);
+            if (result > 0) {
+                RemoveObject(object);
+            }
+            break;
+        case 1:
+            RemoveObject(object);
+            return;
+    }
+}
+
 /* 0x800F3040 */
 void *GetModelPartXZ(void *out, SceneObject *object, struct SpinningMissileData *work)
 {

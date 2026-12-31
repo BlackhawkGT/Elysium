@@ -105,6 +105,18 @@ uint32_t NinoDefenseGunShell_FlyMissile(SceneObject *self, HitRecord *hit)
     return 2;
 }
 
+/* 0x800F23C4 */
+void NinoDefenseGunShell_RemoveAfterFlight(SceneObject *self, int mode)
+{
+    RemoveObject(self);
+}
+
+/* 0x800F23A4 */
+void NinoDefenseGunShell_RemoveOnHit(SceneObject *self, int mode)
+{
+    RemoveObject(self);
+}
+
 /* Object type 0x11 is the Nino defense gun's shell. */
 /* 0x800F1FB0 */
 void UpdateNinoDefenseGunShell(SceneObject *self)

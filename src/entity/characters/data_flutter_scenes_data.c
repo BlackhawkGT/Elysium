@@ -1,6 +1,10 @@
+#include "callback_adapters.h"
+#include "collision_shape.h"
 #include "data_nino_arrival.h"
 #include "entity_helpers.h"
+#include "face_animation.h"
 #include "scene_entity_functions.h"
+#include "state_tables.h"
 
 void UpdateData_FlutterScenes_ActOnCues1To4(Actor *self, EventScene *scene);
 void UpdateData_FlutterScenes_TurnAndWalkAwayOnCue6(Actor *self, EventScene *scene);
@@ -29,47 +33,6 @@ ActorFunc g_dataFlutterFireVariant1States[] = {
     RemoveActorState,
 };
 
-/* 0x8010723C */
-FaceStep g_glydeFlyingShipDockEyeAnimation0[1] = {
-    FACE_SHOW_STOP(1, 3),
-};
-
-/* 0x80107240 */
-FaceStep g_glydeFlyingShipDockMouthAnimation0[1] = {
-    FACE_SHOW_STOP(0, 3),
-};
-
-/* 0x80107244 */
-FaceStep g_glydeFlyingShipDockMouthAnimation1[8] = {
-    FACE_SHOW(2, 3), FACE_SHOW(0, 3), FACE_SHOW(1, 3), FACE_SHOW(0, 3),
-    FACE_SHOW(2, 3), FACE_SHOW(1, 3), FACE_SHOW(2, 3), FACE_SHOW_LOOP(0, 3),
-};
-
-/* 0x80107264 */
-FaceStep g_glydeFlyingShipDockEyeAnimation1[2] = {
-    FACE_SHOW(2, 3),
-    FACE_SHOW_STOP(3, 3),
-};
-
-/* 0x8010726C */
-FaceStep g_glydeFlyingShipDockMouthAnimation2[8] = {
-    FACE_SHOW(5, 3), FACE_SHOW(3, 3), FACE_SHOW(4, 3), FACE_SHOW(3, 3),
-    FACE_SHOW(5, 3), FACE_SHOW(4, 3), FACE_SHOW(5, 3), FACE_SHOW_LOOP(3, 3),
-};
-
-/* 0x8010728C */
-FaceAnimation g_glydeFlyingShipDockEyeAnimations[2] = {
-    g_glydeFlyingShipDockEyeAnimation0,
-    g_glydeFlyingShipDockEyeAnimation1,
-};
-
-/* 0x80107294 */
-FaceAnimation g_glydeFlyingShipDockMouthAnimations[3] = {
-    g_glydeFlyingShipDockMouthAnimation0,
-    g_glydeFlyingShipDockMouthAnimation1,
-    g_glydeFlyingShipDockMouthAnimation2,
-};
-
 /* 0x800EDB80 */
 CollisionShape g_dataFlutterScenesCollisionShape = { -32, 32, -160, 0, -32, 32 };
 
@@ -94,6 +57,78 @@ ShortVector g_dataEndingDestination = { 3, 0, -928 };
 
 /* 0x800F2014 */
 CollisionShape g_dataEndingCollisionShape = { 0, 0, 0, 0, 0, 0 };
+
+void Data_Ending_RunInCircle(Actor *self);
+void Data_Ending_StartAnimation2(Actor *self);
+void Data_Ending_HoldAnimation2ThenPlay3(Actor *self);
+void Data_Ending_StartAnimation4(Actor *self);
+void Data_Ending_StartAnimation5(Actor *self);
+void Data_Ending_WalkToDestination(Actor *self);
+void Data_Ending_Init(Actor *self, void *scene);
+void Data_Ending_RunStep(struct Actor *self, void *scene);
+
+/* 0x800F2084 */
+Handler g_dataEndingSteps[] = {
+    Data_Ending_RunInCircle,     Data_Ending_StartAnimation2, Data_Ending_HoldAnimation2ThenPlay3,
+    Data_Ending_StartAnimation4, Data_Ending_StartAnimation5, Data_Ending_WalkToDestination,
+};
+
+/* 0x800F2078 */
+ActorDataFunc g_dataEndingStates[3] = {
+    Data_Ending_Init,
+    Data_Ending_RunStep,
+    RemoveActorState,
+};
+
+/* 0x800EDB8C */
+FaceStep g_dataFlutterScenesFace0[1] = {
+    FACE_SHOW_STOP(0, 1),
+};
+
+/* 0x800EDB90 */
+FaceStep g_dataFlutterScenesFace1[1] = {
+    FACE_SHOW_STOP(1, 1),
+};
+
+/* 0x800EDB94 */
+FaceStep g_dataFlutterScenesFace2[4] = {
+    FACE_SHOW(1, 1),
+    FACE_SHOW(2, 1),
+    FACE_SHOW(3, 1),
+    FACE_SHOW_LOOP(2, 1),
+};
+
+/* 0x800EDBA4 */
+FaceAnimation g_dataFlutterScenesMotionScript[3] = {
+    /* 0 */ g_dataFlutterScenesFace0,
+    /* 1 */ g_dataFlutterScenesFace1,
+    /* 2 */ g_dataFlutterScenesFace2,
+};
+
+/* 0x800F202C */
+FaceStep g_dataEndingEyeAnimation0[] = {
+    FACE_SHOW_STOP(0, 1),
+};
+
+/* 0x800F2030 */
+FaceStep g_dataEndingEyeAnimation1[] = {
+    FACE_SHOW(3, 3),
+    FACE_SHOW(4, 3),
+    FACE_SHOW_STOP(0, 3),
+};
+
+/* 0x800F203C */
+FaceStep g_dataEndingEyeAnimation2[] = {
+    FACE_SHOW(2, 3), FACE_SHOW(0, 3), FACE_SHOW(1, 3), FACE_SHOW(0, 3),
+    FACE_SHOW(2, 3), FACE_SHOW(1, 3), FACE_SHOW(2, 3), FACE_SHOW_LOOP(0, 3),
+};
+
+/* 0x800F205C */
+FaceAnimation g_dataEndingEyeAnimations[] = {
+    /* 0 */ g_dataEndingEyeAnimation0,
+    /* 1 */ g_dataEndingEyeAnimation1,
+    /* 2 */ g_dataEndingEyeAnimation2,
+};
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_characters_data_flutter_scenes_data[] = {

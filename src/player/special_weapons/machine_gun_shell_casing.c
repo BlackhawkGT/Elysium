@@ -84,3 +84,25 @@ void UpdateMachineGunShellCasing(Model *self)
 {
     g_machineGunShellCasingStates[self->state](self, EFFECT_MODEL_DATA(self));
 }
+
+/* 0x8010AB24 */
+void DrawMachineGunShellCasing(Model *self, EffectModelData *data)
+{
+    int *packet = g_nextEffectPacket;
+    unsigned z;
+    int count, angle;
+    packet[1] = 0x2c808080;
+    packet[2] = (uint16_t)self->position.components.x.parts.units |
+                ((uint32_t)(int32_t)self->position.components.y.parts.units << 16);
+    z = (uint16_t)self->position.components.z.parts.units;
+    packet[4] = z;
+    packet[3] = 0x7d90a0c0;
+    packet[5] = 0x002fa0c8;
+    packet[7] = 0xa8c0;
+    packet[9] = 0xa8c8;
+    count = data->extra.rimblemenjiCore.targetX;
+    angle = data->extra.rimblemenjiCore.targetY;
+    packet[8] = 0;
+    packet[6] = ((uint32_t)(count * 1536 + angle) << 16) | 6;
+    g_nextEffectPacket += 10;
+}

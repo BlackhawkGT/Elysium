@@ -2,7 +2,6 @@
 #include "callbacks_entity.h"
 #include "common_model_work_views.h"
 #include "common_unit_work.h"
-#include "dialogue_event.h"
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
@@ -38,7 +37,6 @@
 #include "puurian_harin_miroc.h"
 #include "random.h"
 #include "reaverbot_functions.h"
-#include "roll.h"
 #include "save_state_views.h"
 #include "scalar_types.h"
 #include "scene_data.h"
@@ -785,46 +783,4 @@ void Miroc_FollowRoute(Actor *self)
     MoveEntityLocal(
         (struct EntityBody *)self,
         ((*(rcossin_tbl + (self->headTurnData.wavePhase & ANGLE_MASK) * 2 + 1) * 3 >> 9) - previousSway) * 16, 0, -640);
-}
-
-/* JP 0x800F1538; US 0x800F1560 */
-void Roll_AbandonedMine_TurnAlongPath(Actor *self, RollTalkerData *data)
-{
-    RollPathPoint *path;
-    int turnLeft;
-    switch (self->phase) {
-        case 0:
-            self->spawn.settings.spawnSetting2 = 0;
-            self->velocity.z = 0;
-            self->phase++;
-        case 1:
-            if (self->spawn.settings.spawnSetting == 1) {
-                path = g_rollAbandonedMineArea0Path;
-            } else {
-                path = g_rollAbandonedMineArea1Path;
-            }
-            if (path[data->pathPoint].command >= 0) {
-                self->step = 2;
-                self->phase = 0;
-                break;
-            }
-            turnLeft = TurnEntityToward((struct EntityBody *)self, path[data->pathPoint].heading, 128);
-            if (turnLeft < 0) {
-                turnLeft = -turnLeft;
-            }
-            if (turnLeft < 56) {
-                self->phase++;
-            }
-            break;
-        case 2:
-            break;
-    }
-    if ((data->behavior & ROLL_IGNORES_EXAMINE) == 0) {
-        if ((IsPlayerExaminingEntity(self) != 0) && (g_dialogueEvent.active == 0)) {
-            BeginDialogueWithEntity((EntityBody *)self, self->spawn.settings.spawnSetting3 & 0x80 ? 0x12 : 2, 0,
-                                    self->spawn.settings.spawnSetting4);
-            self->step = 1;
-            ENTITY_RESET_PHASE(self);
-        }
-    }
 }

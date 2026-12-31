@@ -6,6 +6,7 @@
 #include "entity_allocators.h"
 #include "entity_helpers.h"
 #include "entity_state_dispatch.h"
+#include "fireball_render.h"
 #include "fixed_point.h"
 #include "frame_counter.h"
 #include "game_functions.h"
@@ -24,6 +25,8 @@
 #include "weapon_functions.h"
 
 extern SceneObjectFunc g_seraMissileBlastStates[];
+
+extern uint32_t g_pulseColors[6];
 
 /* 0x800F15C0 */
 void UpdateSeraMissileBlast(SceneObject *self)
@@ -126,4 +129,64 @@ void SeraMissileBlast_ExpandAndPushPlayer(SceneObject *self)
         player->pullStrength = 512;
         player->pullRadius = data->size << 2;
     }
+}
+
+/* 0x800F1940 */
+void DrawPulsingColumn(SceneObject *self, int height)
+{
+    uint32_t previousY;
+    uint32_t y;
+    uint32_t i;
+    uint32_t fade;
+
+    y = (uint32_t)height / 7;
+    AddColoredSprite(self, 0, y, 0xf0ffffff, GetPulsingColor(0, 32) | 0x42000000);
+    for (i = 0; i < 4; i++) {
+        previousY = y;
+        y = (uint32_t)height * (i + 2) / 7;
+        fade = i << 2;
+        AddColoredSprite(self, previousY, y, GetPulsingColor(i, 32 - fade) | 0xf0000000,
+                         GetPulsingColor(i + 1, 28 - fade) | 0x42000000);
+    }
+    previousY = y;
+    y = (uint32_t)height + 64;
+    AddColoredSprite(self, previousY, y, GetPulsingColor(4, 16) | 0xf0000000, 0x42000000);
+}
+
+/* 0x800F1AAC */
+void AddColoredSprite(SceneObject *self, unsigned x, unsigned y, unsigned color, unsigned command)
+{
+    uint32_t *packet = g_nextEffectPacket;
+    unsigned z;
+    packet[1] = color;
+    packet[3] = command;
+    packet[2] = (unsigned)(uint16_t)self->position.components.x.parts.units |
+                ((unsigned)self->position.components.y.parts.units << 16);
+    z = (uint16_t)self->position.components.z.parts.units;
+    packet[4] = 0x1010000 | z;
+    packet[0] = 0x4000;
+    packet[5] = x | (y << 16);
+    g_nextEffectPacket = packet + 6;
+}
+
+/* 0x800F1B08 */
+uint32_t GetPulsingColor(uint32_t phase, int brightness)
+{
+    uint32_t blend;
+    int from;
+    int to;
+    uint32_t step;
+    uint32_t colorIndex;
+    uint32_t red;
+    uint32_t green;
+    uint32_t blue;
+    step = g_frameCounter >> 4;
+    blend = (g_frameCounter * 2) & 0x1f;
+    colorIndex = step + phase;
+    from = (colorIndex & 1) * 3;
+    to = ((colorIndex + 1) & 1) * 3;
+    red = (g_pulseColors[from] + ((g_pulseColors[to] - g_pulseColors[from]) * blend >> 5)) * brightness;
+    green = (g_pulseColors[from + 1] + ((g_pulseColors[to + 1] - g_pulseColors[from + 1]) * blend >> 5)) * brightness;
+    blue = (g_pulseColors[from + 2] + ((g_pulseColors[to + 2] - g_pulseColors[from + 2]) * blend >> 5)) * brightness;
+    return ((red >> 4) & 0xff) | ((green << 4) & 0xff00) | (((blue >> 4) & 0xff) << 16);
 }

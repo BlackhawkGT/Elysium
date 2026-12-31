@@ -8,6 +8,7 @@
 #include "scalar_types.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
+#include "stage_loading.h"
 
 /* The first time, spawns only the first entity and starts the scene; after that, spawns the area's entities. */
 #define DEFINE_FIRST_SCENE_AREA_SCRIPT(fn, sceneSeenFlag, entities, count, scene) \
@@ -62,6 +63,13 @@ void UpdateNinoShipDock_FlyingShipDock_Story10To20(StageEventState *state)
         SpawnStageEntities(g_flyingShipDockExtraEntities, 1);
         STAGE_EVENT_SET_STEP(state, 1);
     }
+}
+
+/* 0x800E78CC */
+void ResetStageAreaEvents(void)
+{
+    STAGE_EVENT_SET_STEP(&g_stageEventState, 0);
+    SetAreaAutoNav(255, 0, 0);
 }
 
 /* clang-format off */

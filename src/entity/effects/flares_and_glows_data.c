@@ -1,9 +1,13 @@
 #include "drill_bon_bomb_tether.h"
+#include "entity_helpers.h"
 #include "fading_flicker_burst.h"
 #include "flares_and_glows.h"
+#include "game_functions.h"
+#include "game_globals.h"
 #include "scalar_types.h"
 #include "state_tables.h"
 #include "traveling_pulse_glow.h"
+#include "units.h"
 
 /* 0x800FCF40 in DAT/ST1D01T.BIN */
 UnitFunc g_fadingFlickerBurstStates[] = {
@@ -50,6 +54,46 @@ FlareLayoutEntry g_lensFlareLayouts[32] = {
 
 /* 0x800F62E8 in DAT/ST1CT.BIN */
 TravelingPulseGlowData *g_travelingPulseGlowData = 0;
+
+void StartAtRandomPosition(Unit *self);
+void UpdateTravelingPulseGlow(Unit *self);
+void StartSparkingGlow(Unit *self);
+void StartAnimatedQuadAtFrame4(Unit *self);
+
+/* 0x800F48D8 in DAT/ST1CT.BIN */
+UnitFunc g_cutsceneLightEffectLensFlareStates[] = {
+    StartLensFlare,
+    UpdateLensFlare,
+    DespawnUnit,
+};
+
+/* 0x800F48E4 in DAT/ST1CT.BIN */
+UnitFunc g_cutsceneLightEffectTravelingPulseGlowStates[] = {
+    StartAtRandomPosition,
+    UpdateTravelingPulseGlow,
+    DespawnUnit,
+};
+
+/* 0x800F48FC in DAT/ST1CT.BIN */
+UnitFunc g_cutsceneLightEffectSparkingGlowStates[] = {
+    StartSparkingGlow,
+    UpdateSparkingGlow,
+    DespawnUnit,
+};
+
+/* 0x800F4908 in DAT/ST1CT.BIN */
+UnitFunc g_cutsceneLightEffectSpinningStarFlashStates[] = {
+    StartWithRandomDrift,
+    UpdateSpinningStarFlash,
+    DespawnUnit,
+};
+
+/* 0x800F4920 in DAT/ST1CT.BIN */
+UnitFunc g_cutsceneLightEffectAnimatedQuadStates[] = {
+    StartAnimatedQuadAtFrame4,
+    DrawAnimatedQuadFrame,
+    DespawnUnit,
+};
 
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_entity_effects_flares_and_glows_data[] = {

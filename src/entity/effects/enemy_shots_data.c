@@ -143,3 +143,12 @@ signed char g_particleDriftDirections[4] = {
     0,
     -1,
 };
+
+void BolaShotSpinTrail_Init(SmallEntity *self);
+void BolaShotSpinTrail_DrawAndFade(SmallEntity *self);
+
+/* 0x80108354 in DAT/ST12T.BIN and DAT/ST13T.BIN */
+SmallEntityFunc g_bolaShotSpinTrailStates[] = {
+    BolaShotSpinTrail_Init,
+    BolaShotSpinTrail_DrawAndFade,
+};

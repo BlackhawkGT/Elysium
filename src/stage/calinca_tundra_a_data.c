@@ -582,6 +582,11 @@ uint8_t g_calincaTundraAEncounterPicks[64] = {
     2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
 };
 
+/* 0x800F0FD8 */
+EntitySpawn g_calincaRollSettings = {
+    ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_ACTOR, 0x02, 0x60, 0, 0, 0, { 0, 0, 0, 0 }, -11008, -1078, -4400, 0
+};
+
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_calinca_tundra_a_data[] = {
     {"DAT/ST0DT.BIN", &g_calincaTundraAAreaSignals, sizeof(g_calincaTundraAAreaSignals)},

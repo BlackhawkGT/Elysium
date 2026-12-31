@@ -7,7 +7,6 @@
 #include "effect_sprite.h"
 #include "electric_ball.h"
 #include "entity.h"
-#include "entity_allocators.h"
 #include "event_scene_views.h"
 #include "fading_flicker_burst.h"
 #include "fixed_point.h"
@@ -28,6 +27,7 @@
 #include "pulse_glow_work.h"
 #include "random.h"
 #include "scalar_types.h"
+#include "scene_effect_state_runners.h"
 #include "screen_fade_tasks.h"
 #include "sine_cosine_table.h"
 #include "ps1_libc.h"
@@ -42,33 +42,6 @@ void FadingFlickerBurst_Init(Unit *self)
 {
     self->state = 1;
     self->flags &= ~ENTITY_VISIBLE;
-}
-
-/* 0x800EF480 */
-void SpawnSpinningStarFlash(Unit *source)
-{
-    Unit *unit;
-    uint32_t seed;
-    uint16_t size;
-    unit = CreateStageUnit();
-    if (unit != 0) {
-        unit->flags = 1;
-        unit->type = 0x19;
-        unit->subtype = 4;
-        unit->spawnFlags |= SPAWN_LATE_UPDATE;
-        unit->spawn.owner = source->spawn.owner;
-        unit->position.x = source->position.x;
-        unit->position.y = source->position.y;
-        unit->position.z = source->position.z;
-        size = g_sparkingGlowData->size;
-        seed = NEXT_RANDOM2();
-        unit->extra.size = size + 32 + (seed & 0x1f);
-        if ((source->variant & 0x80) != 0) {
-            ENTITY_START_PHASE(unit, ((seed >> 5) & 0x3ff) + 2048);
-            return;
-        }
-        ENTITY_START_PHASE(unit, (seed >> 5) & 0xfff);
-    }
 }
 
 /* 0x800EEA58 */
@@ -444,4 +417,15 @@ void DrawFadingFlickerBurst(Unit *self)
         addPrims(head, packet, packet);
         g_nextPacket = packet + GPU_PACKET_WORDS(DR_TPAGE);
     }
+}
+
+/* 0x800EE960 */
+void UpdateCutsceneLightEffect(Unit *self)
+{
+    g_cutsceneLightEffectStates[self->subtype][self->state](self);
+}
+
+void UpdateCutsceneLightEffect_FlutterE(Unit *self)
+{
+    g_flutterECutsceneLightEffectStates[self->subtype][self->state](self);
 }

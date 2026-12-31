@@ -249,3 +249,56 @@ void CalbaniaEvent24_TurnAroundAndLeaveWithShu(EventScene *scene)
             return;
     }
 }
+
+/* 0x800F8BAC */
+void CalbaniaEvent24_StartAndPlayVoice(EventScene *scene)
+{
+    Player *player = &g_player;
+    uint8_t sceneFlags;
+    unsigned result;
+    FaceMotion *track;
+    switch (scene->phase) {
+        case 0:
+            scene->phase = 1;
+            scene->flags |= EVENT_SKIP_LOCKED;
+        case 1:
+            scene->phase++;
+            ControlEntityPools(0xefe, POOLS_REMOVE);
+            ResetSceneViewState();
+            BeginEventSceneTimeline(g_calbaniaEvent24CameraScript, g_calbaniaEvent24Timeline);
+            AdvanceEventSceneTimeline();
+            PLAYER_DATA(player)->scene.rotationOffset[0] = 0;
+            PLAYER_DATA(player)->scene.rotationOffset[1] = 0;
+            PLAYER_DATA(player)->scene.eyesHeld = 0;
+            PLAYER_DATA(player)->scene.mouthHeld = 0;
+            FIObjectPlaced(&g_player); /* frame interpolation */
+            player->position.components.x.value = WORLD_UNITS(-316);
+            player->position.components.y.value = 0;
+            player->position.components.z.value = 0;
+            player->rotation.heading = 3072;
+        case 2:
+            result = TryEnterPlayerEventState();
+            if (result == 0) {
+                scene->phase++;
+                track = &scene->playerFace;
+                InitializeDualMotionTrack(track, g_calbaniaEvent24PlayerEyeAnimations,
+                                          g_calbaniaEvent24PlayerMouthAnimations);
+                SetEyeAnimation(track, 0, 0);
+                SetMouthAnimation(track, 0, 0);
+                RequestPlayerAnimation(0x83, 0, PLAYER_ANIMATION_RESTART);
+                return;
+            }
+            break;
+        case 3:
+            PlayVoiceClip(0xc);
+            scene->phase++;
+            return;
+        case 4:
+            result = IsCurrentStreamPlaying();
+            if (result != 0) {
+                sceneFlags = scene->flags;
+                scene->flags = sceneFlags & ~EVENT_SKIP_LOCKED;
+                EVENT_START_STEP(scene, 1);
+            }
+    }
+}

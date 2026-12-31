@@ -332,18 +332,6 @@ void UpdateDrillBonChasingBomb_SaulKadaRuins(SceneObject *self)
     ENTITY_HANDLER(self, g_drillBonLaunchedArmSaulKadaRuinsVariants, variant)(self);
 }
 
-/* 0x800F23C4 */
-void NinoDefenseGunShell_RemoveAfterFlight(SceneObject *self)
-{
-    RemoveObject(self);
-}
-
-/* 0x800F23A4 */
-void NinoDefenseGunShell_RemoveOnHit(SceneObject *self)
-{
-    RemoveObject(self);
-}
-
 /* 0x800FA0F8 */
 uint32_t DrillBonLaunchedArm_MoveWithCollision(SceneObject *self)
 {

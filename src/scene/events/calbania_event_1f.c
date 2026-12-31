@@ -23,6 +23,7 @@
 #include "item_ids.h"
 #include "items.h"
 #include "main_disc.h"
+#include "main_resource_updates.h"
 #include "main_state_words.h"
 #include "main_video_task.h"
 #include "map_piece.h"
@@ -230,4 +231,68 @@ void CalbaniaEvent1F_RemovePairAndFinish(EventScene *scene)
             SetPendingVoiceClipSeek(7);
             FinishEventScene();
     }
+}
+
+/* 0x800FDBF0 */
+void CalbaniaEvent1F_StartAndPlayVoice(EventScene *scene)
+{
+    Player *player;
+    FaceMotion *track;
+    uint8_t sceneFlags;
+    int result;
+    switch (scene->phase) {
+        case 0:
+            BeginEventSceneTimeline(g_calbaniaEvent1FCameraScript, g_calbaniaEvent1FTimeline);
+            ResetSceneViewState();
+            ControlEntityPools(POOLS_SPAWNED_UNITS | POOLS_SPAWNED_MODELS | POOLS_OBJECTS | POOLS_SPAWNED_ACTORS |
+                                   POOLS_AREA_ACTORS,
+                               POOLS_TOGGLE_DRAW | POOLS_TOGGLE_UPDATE);
+            result = IsGameFlagSet(FLAG_CALBANIA_BASE_FRONT_DAH_ARRIVED_FIRST);
+            if (result == 0) {
+                SpawnEventEntity(&g_calbaniaEvent1FFirstPair[0]);
+                SpawnEventEntity(&g_calbaniaEvent1FFirstPair[1]);
+            } else {
+                SpawnEventEntity(&g_calbaniaEvent1FSecondPair[0]);
+                SpawnEventEntity(&g_calbaniaEvent1FSecondPair[1]);
+            }
+            ZeroWordRange(&scene->actorTimeData.actor.actorTime, &scene->actorTimeData.data.words[3]);
+            scene->phase = 1;
+            player = &g_player;
+            player->previousTurnQuarter = 0;
+            player->turnQuarter = 0;
+            PLAYER_DATA(player)->scene.rotationOffset[0] = 0;
+            PLAYER_DATA(player)->scene.rotationOffset[1] = 0;
+            FIObjectPlaced(&g_player); /* frame interpolation */
+            player->position.components.x.parts.units = 5329;
+            player->position.components.y.parts.units = -512;
+            player->position.components.z.parts.units = 160;
+            PLAYER_DATA(player)->rotation.words.pitchAndHeading = 0;
+            PLAYER_DATA(player)->rotation.words.rollAndMoveHeading = 0;
+            FadeOutAudioChannels(AUDIO_CHANNELS_ALL_STREAMS, 273, 0);
+            AdvanceEventSceneTimeline();
+            scene->flags |= EVENT_SKIP_LOCKED;
+        case 1:
+            result = TryEnterPlayerEventState();
+            if (result == 0) {
+                track = &scene->playerFace;
+                InitializeDualMotionTrack(track, g_calbaniaEvent1FPlayerEyeAnimations,
+                                          g_calbaniaEvent1FPlayerMouthAnimations);
+                SetEyeAnimation(track, 0, 0);
+                SetMouthAnimation(track, 0, 0);
+                scene->phase++;
+            }
+            break;
+        case 2:
+            PlayVoiceClip(6);
+            scene->phase++;
+            break;
+        case 3:
+            result = IsCurrentStreamPlaying();
+            if (result != 0) {
+                sceneFlags = scene->flags;
+                EVENT_START_STEP(scene, 1);
+                scene->flags = sceneFlags & ~EVENT_SKIP_LOCKED;
+            }
+    }
+    RequestPlayerAnimation(0x86, 0, PLAYER_ANIMATION_RESTART);
 }

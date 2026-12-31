@@ -3284,10 +3284,31 @@ extern MainDiscSegment g_stageVoiceClipList[30];
 /* 0x800F1CB0 */
 extern MainDiscSegment g_emptyVoiceClipsHigh[1];
 
-/* 0x800F16C0 in DAT/ST52T.BIN */
-AreaDoor g_stage52NoDoors[1] = {
+/* 0x800F1660 */
+AreaDoor g_stage52Area0Doors[1] = {
     { LIST_END },
 };
 
-/* 0x800F16E8 in DAT/ST52T.BIN */
-AreaDoor *g_stage52AreaDoors[1] = { g_stage52NoDoors };
+/* 0x800F1678 */
+AreaDoor g_stage52Area1Doors[1] = {
+    { LIST_END },
+};
+
+/* 0x800F1690 */
+AreaDoor g_stage52Area2Doors[1] = {
+    { LIST_END },
+};
+
+/* 0x800F16A8 */
+AreaDoor g_stage52Area3Doors[1] = {
+    { LIST_END },
+};
+
+/* 0x800F16C0 */
+AreaDoor g_stage52Area4Doors[1] = {
+    { LIST_END },
+};
+
+/* 0x800F16D8 */
+AreaDoor *g_stage52AreaDoors[5] = { g_stage52Area0Doors, g_stage52Area1Doors, g_stage52Area2Doors, g_stage52Area3Doors,
+                                    g_stage52Area4Doors };

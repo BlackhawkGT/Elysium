@@ -17,3 +17,8 @@ SceneObjectFunc g_seraMissileBlastStates[] = {
     SeraMissileBlast_Init,
     SeraMissileBlast_ExpandAndPushPlayer,
 };
+
+/* 0x801012DC */
+uint32_t g_pulseColors[6] = {
+    0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0,
+};

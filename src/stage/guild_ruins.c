@@ -42,12 +42,19 @@
 #include "world_units.h"
 
 extern MapTileTextures g_guildRuinsMapTileTextures;
+
 extern uint32_t g_guildRuinsFogLevels[];
+
 extern MapRenderSettings g_guildRuinsAreaDrawSettings[];
+
 extern BackgroundLayerSettings **g_guildRuinsBackgroundLayers[];
+
 extern uint32_t *g_guildRuinsBackdrops[];
+
 extern EntitySpawn *g_guildRuinsAreaEntities[];
+
 extern AreaCamera g_guildRuinsAreaCameras[];
+
 extern AreaDoor *g_guildRuinsAreaDoors[];
 
 /* 0x800E76A8 */
@@ -152,12 +159,6 @@ void UpdateGuildRuinsArea0(StageEventState *state)
     ClearGameFlag(FLAG_DOOR_LOCKED(1));
 }
 
-/* 0x800E7524 */
-void KeepDoorsUnlocked(StageEventState *state)
-{
-    ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
-}
-
 /* 0x800E750C */
 void GuildRuins_KeepDoorsUnlocked(StageEventState *state)
 {
@@ -180,15 +181,6 @@ void GuildRuins_KeepDoorsUnlocked3(StageEventState *state)
 void GuildRuins_KeepDoorsUnlocked4(StageEventState *state)
 {
     ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
-}
-
-/* 0x800E8420 */
-void UnlockAllDoors(StageEventState *state)
-{
-    if (state->step == 0) {
-        ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
-        state->step++;
-    }
 }
 
 /* 0x800E788C */

@@ -88,34 +88,6 @@ void CheckEventSceneRequest(StageEventState *state)
         StartEventScene(EVENT_SCENE_STAGE_SCENE);
 }
 
-/* 0x800E7710 */
-void CheckEventSceneRequest2(StageEventState *state)
-{
-    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
-        StartEventScene(EVENT_SCENE_STAGE_SCENE);
-}
-
-/* 0x800E7830 */
-void CheckEventSceneRequest3(StageEventState *state)
-{
-    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
-        StartEventScene(EVENT_SCENE_STAGE_SCENE);
-}
-
-/* 0x800E78DC */
-void CheckEventSceneRequest4(StageEventState *state)
-{
-    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
-        StartEventScene(EVENT_SCENE_STAGE_SCENE);
-}
-
-/* 0x800E790C */
-void CheckEventSceneRequest5(StageEventState *state)
-{
-    if (IsGameFlagSet(FLAG_STAGE_SCENE_REQUESTED))
-        StartEventScene(EVENT_SCENE_STAGE_SCENE);
-}
-
 /* 0x800E7734 */
 void SaulKadaRuins_CheckEventSceneRequest(StageEventState *state)
 {
@@ -468,6 +440,7 @@ void UpdateSaulKadaRuinsAGroupTrigger(SmallEntity *self)
 }
 
 extern SmallEntityFunc g_saulKadaRuinsASpawnSteps[];
+
 extern SmallEntityFunc g_saulKadaRuinsASpawnerVariants[];
 
 /* 0x800F69E4 */
@@ -488,4 +461,13 @@ extern SmallEntityFunc g_saulKadaRuinsAGroupTriggerVariants[];
 void RunSaulKadaRuinsAGroupTrigger(SmallEntity *self)
 {
     ENTITY_HANDLER(self, g_saulKadaRuinsAGroupTriggerVariants, variant)(self);
+}
+
+/* 0x800E7974 */
+void UnlockDoor1(StageEventState *state)
+{
+    if (state->step == 0) {
+        ClearGameFlag(FLAG_DOOR_LOCKED(1));
+        state->step++;
+    }
 }

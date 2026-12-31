@@ -4,36 +4,38 @@
 #include "background_layer_sources.h"
 #include "background_layers.h"
 #include "callbacks.h"
-#include "entity.h"
 #include "entity_descriptor_creation.h"
 #include "entity_spawn.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
-#include "gameplay_runtime_state.h"
 #include "gameplay_state.h"
 #include "mother_zone.h"
 #include "mother_zone_map.h"
 #include "nino_roof_spawners.h"
-#include "player_functions.h"
-#include "race_state.h"
 #include "scalar_types.h"
 #include "scene_data.h"
 #include "sound_names.h"
-#include "stage_event_reset.h"
 #include "stage_loading.h"
 #include "trigger_spawner.h"
 
 extern StageAreaUpdate g_motherZoneEAreaUpdates[];
 
 extern MapTileTextures g_motherZoneEMapTileTextures;
+
 extern uint32_t g_motherZoneEFogLevels[];
+
 extern MapRenderSettings g_motherZoneEAreaDrawSettings[];
+
 extern BackgroundLayerSettings **g_motherZoneEBackgroundLayers[];
+
 extern uint32_t *g_motherZoneEBackdrops[];
+
 extern EntitySpawn *g_motherZoneEAreaEntities[];
+
 extern AreaCamera g_motherZoneEAreaCameras[];
+
 extern AreaDoor *g_motherZoneEAreaDoors[];
 
 /* 0x800E7424 */
@@ -80,48 +82,6 @@ void SetupMotherZoneE(void)
     SetupStageAudio(MUSIC_MOTHER_ZONE, 1);
     g_stageMapDrawer = DrawMapMotherZone;
     g_minimapDrawer = DrawMinimapMotherZone;
-}
-
-/* On stages 0x59 to 0x5B the stage's shared values hold the race state. */
-/* 0x800E7284 */
-void UpdateStage59To5B(void)
-{
-    SmallEntity *smallEntity;
-    RaceSharedStorage *storage = (RaceSharedStorage *)&g_gameplayMemory.stage;
-
-    switch (g_stageEventEntityTable.event.step) {
-        case 0:
-            ClearLastRace();
-            storage->race.course = g_gameplayState.location.bytes.stage - 0x59;
-            ResetSceneViewState();
-            storage->race.speedDisplay = CreateSmallEntity();
-            if (storage->race.speedDisplay != 0) {
-                storage->race.speedDisplay->flags = ENTITY_ACTIVE;
-                storage->race.speedDisplay->type = 0x29;
-                storage->race.speedDisplay->subtype = 1;
-                storage->race.speedDisplay->variant = 0;
-                storage->race.speedDisplay->statsRow = 0;
-                storage->race.speedDisplay->spawnFlags |= 4;
-                storage->race.speedDisplay->position.x = 192;
-                storage->race.speedDisplay->position.y = 184;
-            }
-            g_stageEventEntityTable.event.step++;
-            break;
-        case 1:
-            if (TryStartPlayerEvent() != 0) {
-                return;
-            }
-            smallEntity = CreateSmallEntity();
-            if (smallEntity != 0) {
-                smallEntity->flags = ENTITY_ACTIVE;
-                smallEntity->type = 0x29;
-                smallEntity->subtype = 0;
-                smallEntity->variant = 0;
-                smallEntity->statsRow = 0;
-            }
-            g_stageEventEntityTable.event.step++;
-            break;
-    }
 }
 
 /* 0x800E73B0 */

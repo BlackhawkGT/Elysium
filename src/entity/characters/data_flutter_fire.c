@@ -2,20 +2,17 @@
 #include "callbacks_entity.h"
 #include "character_functions.h"
 #include "damaged_ship_smoke_work.h"
-#include "data_ending_scene.h"
 #include "data_flutter_fire.h"
 #include "data_flutter_fire_arena.h"
 #include "data_flutter_fire_data.h"
 #include "data_flutter_fire_motion.h"
 #include "data_flutter_fire_steps.h"
 #include "data_flutter_work.h"
-#include "data_scene_data.h"
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
 #include "entity_allocators.h"
 #include "entity_animation_functions.h"
-#include "event_scene.h"
 #include "event_scene_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
@@ -47,8 +44,6 @@
 uint32_t g_dataFlutterFireEyeFrames[6] = {
     0, 0, 1, 1, 2, 2,
 };
-
-extern Handler g_dataEndingSteps[];
 
 /* 0x800E87BC */
 void Data_FlutterFire_RunAlongRandomPath(Actor *self)
@@ -405,33 +400,4 @@ void Data_FlutterFire_SetHitSphere(Actor *self)
     }
     AddHitSphere(&dataHitSpherePosition.x, &g_dataFlutterFireData->hit,
                  (uint32_t)self->index << 24 | hitClass | noLockOn | 8, attackKind | HIT_NO_DANGER_WARNING | damage);
-}
-
-/* 0x800E909C */
-void UpdateData_Ending(Actor *self)
-{
-    DataSceneData *data = DATA_DATA(self);
-    self->previousAnimation = self->animation;
-    self->previousPosition = self->position.coordinates;
-    SAVE_PREVIOUS_FACING(self);
-    self->wasAirborne = self->airborne;
-    self->wasOnEntity = self->onEntity;
-    self->tint = ENTITY_TINT_NORMAL;
-    g_dataEndingStates[self->state](self, &g_eventScene);
-    if (self->animation == self->previousAnimation) {
-        AdvancePrimaryAnimationFrame(self);
-    } else {
-        SetPrimaryAnimationFrame(self, self->animation, data->animationFrame);
-    }
-    UpdateAnimationRootTransform(self);
-    if ((self->flags & ENTITY_VISIBLE) != 0) {
-        AddShadow((EntityBody *)self, 48, 192, 0);
-    }
-    AdvanceFaceAnimation(self, &data->face);
-}
-
-/* 0x800E92C0 */
-void Data_Ending_RunStep(Actor *self, void *scene)
-{
-    g_dataEndingSteps[self->step](self, &g_eventScene);
 }

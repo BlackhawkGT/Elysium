@@ -231,3 +231,56 @@ void PlanAutoNavRoute(AutoNav *autoNav, uint32_t start, uint32_t target)
     autoNav->routeState.bytes.area = 0xff;
     autoNav->nextMarker = 0xff;
 }
+
+/* 0x800C2524 */
+void SetAreaAutoNav(unsigned id, uint32_t *records, void *data)
+{
+    AutoNav *autoNav = &g_autoNav;
+    uint32_t *area;
+    int replan;
+    id &= 0xFF;
+    replan = 0;
+    autoNav->routeState.bytes.flags &= ~(AUTO_NAV_ARRIVED | AUTO_NAV_NO_AREA_ROUTE);
+    if ((autoNav->routeState.bytes.flags & AUTO_NAV_ROUTE_SET) != 0) {
+        if (autoNav->routeState.bytes.stage == g_gameplayState.location.bytes.stage &&
+            autoNav->routeState.bytes.area == g_gameplayState.location.bytes.area) {
+            autoNav->routeState.bytes.flags = 2;
+            autoNav->routeState.bytes.route = id;
+            autoNav->routeState.bytes.stage = 0xFF;
+            autoNav->routeState.bytes.area = 0xFF;
+            autoNav->nextMarker = 0xFF;
+        } else if (id == 0xFF) {
+            autoNav->routeState.bytes.flags |= AUTO_NAV_NO_AREA_ROUTE;
+        } else if (autoNav->routeState.bytes.route != id) {
+            autoNav->routeState.bytes.flags = 0;
+            autoNav->routeState.bytes.route = id;
+            autoNav->routeState.bytes.stage = 0xFF;
+            autoNav->routeState.bytes.area = 0xFF;
+            autoNav->nextMarker = 0xFF;
+        } else {
+            replan = 1;
+        }
+    } else {
+        autoNav->routeState.bytes.flags = 0;
+        autoNav->routeState.bytes.route = id;
+        autoNav->routeState.bytes.stage = 0xFF;
+        autoNav->routeState.bytes.area = 0xFF;
+        autoNav->nextMarker = 0xFF;
+    }
+    autoNav->areaCount = 0;
+    autoNav->markerCount = 0;
+    autoNav->firstVisitedFlag = FLAG_AREA_VISITED_BASE;
+    autoNav->areas = records;
+    autoNav->markers = data;
+    if (id != 0xFF) {
+        area = autoNav->areas;
+        while ((*area & 0xFFFF) != 0xFFFF) {
+            autoNav->areaCount++;
+            autoNav->markerCount += (*area++ & 0xFF000000) >> 24;
+        }
+        autoNav->firstVisitedFlag = *area >> 16;
+        MarkAreaVisited(g_gameplayState.location.bytes.stage, g_gameplayState.location.bytes.area);
+        if (replan)
+            SetAutoNavDestination(autoNav->routeState.bytes.stage, autoNav->routeState.bytes.area);
+    }
+}

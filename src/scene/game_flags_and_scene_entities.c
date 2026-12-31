@@ -3,6 +3,7 @@
 #include "entity_spawn.h"
 #include "event_scene_views.h"
 #include "flag_names.h"
+#include "game_flag_storage.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
@@ -150,4 +151,34 @@ unsigned SpawnStageEntities(const EntitySpawn *descriptors, unsigned count)
         stage->used |= 1u << i;
     }
     return i;
+}
+
+/* 0x800C02B4 */
+void ClearGameFlagGroup(uint32_t firstFlag)
+{
+    int flag;
+    uint32_t *start;
+    uint32_t *end;
+    switch (firstFlag) {
+        case 0:
+            start = &g_gameFlagStorage.words[0];
+            end = start + 71;
+            break;
+        case FLAG_GROUP_STORY_PART:
+            start = &g_gameFlagStorage.words[0x2C];
+            end = start + 7;
+            break;
+        case FLAG_GROUP_STAGE:
+            start = &g_gameFlagStorage.words[0x34];
+            end = start + 3;
+            break;
+        case FLAG_GROUP_DOORS:
+            for (flag = 0x710; flag < 0x750; flag++) {
+                ClearGameFlag(flag);
+            }
+            return;
+        default:
+            return;
+    }
+    ZeroWordRange(start, end);
 }

@@ -152,3 +152,80 @@ void Gatz_SulphurBottomScene_SpawnSidePointUnits(Actor *self)
         g_nextEffectPacket = packet;
     }
 }
+
+/* 0x800EA7EC */
+void Gatz_SulphurBottomScene_FlyInOnCue5(Actor *self, EventScene *scene)
+{
+    GatzSceneData *data = (GatzSceneData *)&self->data;
+    switch (self->state) {
+        case 0:
+            if (AttachEntityModelDefault(self) == 0) {
+                RemoveActor(self);
+                return;
+            }
+            self->collisionShape = &g_gatzSulphurBottomSceneCollisionShape;
+            ZeroWordRange(data, &self->data.words[7]);
+            ENTITY_START_STATE(self, 1);
+            self->animation = 1;
+            self->previousAnimation = ANIMATION_NONE;
+            self->velocity.z = 0;
+            self->velocity.y = 0;
+            self->velocity.x = 0;
+            self->acceleration.z = 0;
+            self->acceleration.y = 0;
+            self->acceleration.x = 0;
+            data->animationFrame = 0;
+            Gatz_SulphurBottomScene_SpawnYuna(self);
+            self->position.components.x.parts.units = -1024;
+            self->position.components.y.parts.units = -512;
+            self->rotation.roll = 128;
+            data->frameCount = 0;
+            break;
+        case 1:
+            if (scene->cue == 5) {
+                switch (self->step) {
+                    case 0:
+                        self->velocity.x = -1024;
+                        self->acceleration.x = 32;
+                        self->velocity.y = -512;
+                        self->acceleration.y = 16;
+                        self->step = 1;
+                    case 1:
+                        if (self->velocity.x == -64) {
+                            self->velocity.x = -64;
+                            self->acceleration.x = 0;
+                            self->velocity.y = -32;
+                            self->acceleration.y = 0;
+                            self->step = 2;
+                        }
+                    case 2:
+                        if (self->position.components.x.parts.units >= 0) {
+                            self->position.components.x.value = 0;
+                            self->position.components.y.value = -0x4000000;
+                            self->velocity.x = 0;
+                            self->velocity.y = 0;
+                            self->acceleration.x = 0;
+                            self->acceleration.y = 0;
+                            self->step = 3;
+                        }
+                        break;
+                }
+            } else {
+                ENTITY_START_STATE(self, 2);
+            }
+            break;
+        case 2:
+            if (scene->cue != 6) {
+                ENTITY_START_STATE(self, 3);
+            }
+            break;
+        case 3:
+            if (scene->cue == 7 && self->step == 0) {
+                self->acceleration.x = 16;
+                self->acceleration.y = 12;
+                self->acceleration.z = -8;
+                self->step++;
+            }
+            break;
+    }
+}

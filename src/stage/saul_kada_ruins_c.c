@@ -33,7 +33,6 @@
 #include "saul_kada_ruins_map.h"
 #include "scalar_types.h"
 #include "scene_functions.h"
-#include "scene_resource_allocators.h"
 #include "sound_names.h"
 #include "stage_data.h"
 #include "stage_event_state.h"
@@ -46,6 +45,9 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
+
+extern SmallEntityFunc g_saulKadaRuinsFlameJetPairSaulKadaRuinsCStates[];
+extern SmallEntityFunc g_saulKadaRuinsKeyMoverSaulKadaRuinsCStates[];
 
 /* 0x800E7944 */
 void UpdateSaulKadaRuinsC_Area3(StageEventState *state)
@@ -308,6 +310,7 @@ void AdvanceToStateOne(SmallEntity *self)
 EntitySpawn g_saulKadaRuinsCArea0DrillBon[1] = {
     { ENTITY_ACTIVE, 0, SPAWN_ACTOR, SPAWN_STAGE_TYPE | 0x02, 0x48, 0, 0, 0, { 0, 0, 0, 0 }, -5120, -64, 4864, 0 },
 };
+
 /* clang-format on */
 
 /* 0x80100698 */
@@ -377,32 +380,6 @@ void SaulKadaRuinsC_PickSpotAwayFromPlayer(SmallEntity *spawner)
     }
 }
 
-/* 0x800F0F78 */
-void KimotomaC_ExplodeWhenPieceBroken(SmallEntity *spawner)
-{
-    unsigned cellIndex;
-    switch (spawner->step) {
-        case 0:
-            cellIndex = g_mapCellCountX * (64 - g_mapCellMinZ) + 72;
-            cellIndex -= g_mapCellMinX;
-            if ((short)GetMapPieceLife(g_mapCells[cellIndex].attribute) < 0) {
-                SetGameFlag(0x58A);
-                SpawnExplosionAtShortPosition(g_kimotomaCExplosionSpot1);
-                SpawnTriggerGroup(1);
-                ++spawner->step;
-            }
-            break;
-        case 1:
-            SpawnExplosionAtShortPosition(g_kimotomaCExplosionSpot2);
-            ++spawner->step;
-            return;
-        case 2:
-            SpawnExplosionAtShortPosition(g_kimotomaCExplosionSpot3);
-            RemoveSmallEntity(spawner);
-            return;
-    }
-}
-
 /* 0x80100800 */
 void SaulKadaRuinsC_SpawnMotherZoneKey(SmallEntity *self)
 {
@@ -443,27 +420,14 @@ void RunSaulKadaRuinsCGroupTrigger(SmallEntity *self)
     ENTITY_HANDLER(self, g_saulKadaRuinsCGroupTriggerVariants, variant)(self);
 }
 
-/* 0x800F41C4 */
-/* Each spot is x, y, z and the explosion's spawn value. */
-int16_t g_kimotomaCExplosionSpot1[4] = {
-    4000,
-    -128,
-    576,
-    384,
-};
+/* 0x8010064C */
+void UpdateSaulKadaRuinsFlameJetPair_SaulKadaRuinsC(SmallEntity *self)
+{
+    g_saulKadaRuinsFlameJetPairSaulKadaRuinsCStates[self->state](self);
+}
 
-/* 0x800F41CC */
-int16_t g_kimotomaCExplosionSpot2[4] = {
-    3952,
-    -96,
-    256,
-    128,
-};
-
-/* 0x800F41D4 */
-int16_t g_kimotomaCExplosionSpot3[4] = {
-    3920,
-    -144,
-    1040,
-    224,
-};
+/* 0x801007C4 */
+void UpdateSaulKadaRuinsKeyMover_SaulKadaRuinsC(SmallEntity *self)
+{
+    g_saulKadaRuinsKeyMoverSaulKadaRuinsCStates[self->state](self);
+}

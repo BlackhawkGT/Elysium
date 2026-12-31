@@ -5,6 +5,7 @@
 #include "game_globals.h"
 #include "game_macros.h"
 #include "gpu_primitives.h"
+#include "math_macros.h"
 #include "rising_sprite_stream.h"
 
 /* 0x800FA14C */
@@ -98,6 +99,22 @@ void RisingSpriteStream_EmitSprites(Unit *self, StreamUnitData *data)
     } else {
         data->timer--;
     }
+}
+
+/* 0x800FA070 */
+void RisingSpriteStream_Init(Unit *self, StreamUnitData *data)
+{
+    if ((self->variant & 0x80) != 0) {
+        data->speed = 208;
+        data->brightness = 128;
+        data->timer = ((signed char)self->spawn.settings.spawnSetting3 << 3) / ABS(data->speed);
+    } else {
+        data->speed = 208;
+        data->timer = (signed char)self->spawn.settings.spawnSetting4;
+        data->streamModel = 0;
+    }
+    self->state = 1;
+    RisingSpriteStream_Update(self, data);
 }
 
 extern StreamUnitFunc g_risingSpriteStreamStates[];

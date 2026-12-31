@@ -1,4 +1,5 @@
 #include "collision_cell_tests.h"
+#include "collision_state.h"
 #include "entity.h"
 #include "fixed_point.h"
 #include "game_functions.h"
@@ -76,4 +77,14 @@ MapCell *GetMapCellAtPoint(short *point)
         return 0;
     }
     return g_mapCells + (columnCount * z + x);
+}
+
+/* 0x800BB028 */
+void LoadVisitedMapCells(int useTemplate)
+{
+    if (useTemplate == 0) {
+        ZeroWordRange(g_collisionWorkspace, g_visitedMapCellsEnd);
+    } else {
+        Copy32ByteUnits(g_savedVisitedMapCells, g_collisionWorkspace, 48);
+    }
 }

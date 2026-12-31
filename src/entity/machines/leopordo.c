@@ -226,65 +226,6 @@ void UpdateLeopordo(Actor *self)
     }
 }
 
-/* 0x800EF67C */
-void SpawnTankTreadEffectsAt(int x, int y, int z)
-{
-    uint32_t zone;
-    uint32_t seed;
-    Unit *effect;
-    EntityPosition point;
-    point.x.parts.units = x;
-    point.y.parts.units = y;
-    point.z.parts.units = z;
-    zone = GetMapCellZone(&point);
-    if ((int)zone < 0) {
-        zone = 1;
-    }
-    effect = CreateCommonUnit();
-    if (effect != 0) {
-        effect->flags = 3;
-        effect->type = 0;
-        effect->variant = 7;
-        effect->spawnFlags |= 2;
-        effect->position.x = x;
-        effect->position.y = y;
-        effect->position.z = z;
-        effect->spawn.values.spawnValue = 160;
-    }
-    switch (zone) {
-        case 0:
-            effect = CreateStageUnit();
-            if (effect != 0) {
-                effect->flags = 1;
-                effect->type = 1;
-                effect->variant = 1;
-                effect->spawnFlags |= 2;
-                effect->position.x = x;
-                effect->position.y = y;
-                effect->position.z = z;
-                seed = NEXT_RANDOM2();
-                effect->extra.heading = (seed & 0x1f) << 7;
-                *(uint32_t *)&effect->spawn.spawnSettings = 0xff409000;
-            }
-            break;
-        case 1:
-        case 4:
-            effect = CreateCommonUnit();
-            if (effect != 0) {
-                effect->flags = 3;
-                effect->type = 0;
-                effect->variant = 6;
-                effect->spawnFlags |= 2;
-                effect->position.x = x;
-                effect->position.y = y;
-                effect->position.z = z;
-                effect->spawn.values.spawnValue = 128;
-                return;
-            }
-            break;
-    }
-}
-
 extern uint8_t g_leopordoShotPauses[4];
 
 /* 0x800EDE38 */
@@ -1009,6 +950,48 @@ void Leopordo_TurnTowardPlayerByMode(Actor *self)
     if (self->moveHeading < -ANGLE_135) {
         self->moveHeading = -ANGLE_135;
         data->moveEvents |= BONNE_TANK_TURRET_AT_LIMIT;
+    }
+}
+
+uint8_t g_leopordoTurnSpeeds[16] = {
+    16, 24, 16, 32, 16, 24, 16, 32, 16, 24, 16, 32, 16, 24, 16, 32,
+};
+
+/* 0x800ED900 */
+void Leopordo_TurnToPlayerAfterDelay(Actor *self)
+{
+    int result;
+    uint32_t headingToPlayer;
+    BonneTankData *data = BONNE_TANK_DATA(self);
+    switch (self->phase) {
+        case 0:
+            self->animation = 0;
+            data->moveFlags = data->moveFlags & 0x3e | 1;
+            self->velocity.z = 0;
+            data->actionFlags = 0;
+            data->turretMode = 0;
+            ENTITY_START_PHASE(self, 1);
+        case 1:
+            headingToPlayer = GetHeadingTo(&g_player.position.coordinates, &self->position.coordinates);
+            result = ShortestAngleDelta12(self->rotation.heading, headingToPlayer);
+            if (result + 768U >= 1536) {
+                if (--data->turnDelay == 0) {
+                    data->targetHeading = headingToPlayer;
+                    NEXT_RANDOM2();
+                    data->turnSpeed = g_leopordoTurnSpeeds[g_randomSeed & 0xf];
+                    ENTITY_START_PHASE(self, 2);
+                }
+            } else {
+                NEXT_RANDOM2();
+                data->turnDelay = g_leopordoTurnDelays[g_randomSeed & 0xf];
+            }
+            break;
+        case 2:
+            result = TurnAndMoveTowardHeading(self, 0, data->turnSpeed);
+            if (result != 0) {
+                ENTITY_START_PHASE(self, 1);
+            }
+            break;
     }
 }
 

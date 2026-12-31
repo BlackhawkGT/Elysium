@@ -92,42 +92,8 @@ void UpdateSulphurBottomDock_FlyingShipDock(StageEventState *state)
     }
 }
 
-/* 0x800E7664 */
-void UpdateYosyonkeCityArea0_Story17To20(StageEventState *state)
-{
-    if (state->step == 0) {
-        SpawnStageEntities(g_yosyonkeCityArea0Actors, 2);
-        state->step++;
-    }
-}
-
-/* 0x800E755C */
-void UpdateYosyonkeCityArea0_Story2To14(StageEventState *state)
-{
-    if (state->step == 0) {
-        SpawnStageEntities(g_yosyonkeCityArea0Actors, 2);
-        state->step++;
-    }
-}
-
 /* 0x800E76EC */
 void UpdateAreaDefault(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E8768 */
-void UpdateAreaDefault2(StageEventState *state)
-{
-    if (state->step == 0) {
-        state->step = 1;
-    }
-}
-
-/* 0x800E8784 */
-void UpdateAreaDefault3(StageEventState *state)
 {
     if (state->step == 0) {
         state->step = 1;

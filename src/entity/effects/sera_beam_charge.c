@@ -27,12 +27,9 @@
 #include "scalar_types.h"
 #include "screen_fade_tasks.h"
 #include "sera_beam_charge.h"
-#include "sera_light_trail_work.h"
-#include "sera_missile_glow_callbacks.h"
 #include "sera_missile_glow_work.h"
 #include "sera_particle_work.h"
 #include "sera_ray_drawing.h"
-#include "ps1_libc.h"
 #include "ps1_libgte.h"
 #include "sound_names.h"
 #include "state_tables.h"
@@ -116,150 +113,6 @@ void SeraBeamCharge_FadeOut(Model *self, SeraParticleWork *data)
 void UpdateSeraBeamFloorSparks(Model *self)
 {
     g_seraBeamFloorSparksStates[self->state](self, (SeraParticleWork *)&self->rotation);
-}
-
-/* 0x800EEBC0 */
-void DrawSeraLightTrail(Model *self, SeraLightTrailWork *trail)
-{
-    int matrix[8];
-    VECTOR viewPosition;
-    SVECTOR point, spot;
-    ScreenPoint center;
-    ScreenPoint left;
-    ScreenPoint right;
-    uint32_t idx;
-    int remaining;
-    int heading;
-    int width;
-    int halfWidth;
-    int age;
-    int16_t depth;
-    uint32_t *packet;
-    uint32_t color0;
-    uint32_t *depthList;
-    uint32_t color1;
-    matrix[0] = 4096;
-    matrix[1] = 0;
-    matrix[2] = 4096;
-    matrix[3] = 0;
-    matrix[4] = 4096;
-    matrix[5] = 0;
-    matrix[6] = 0;
-    matrix[7] = 0;
-    gte_SetRotMatrix(&g_viewMatrix);
-    gte_SetTransMatrix(&g_viewMatrix);
-    idx = trail->head;
-    point.x = trail->x[idx];
-    point.y = trail->y[idx];
-    point.z = trail->z[idx];
-    gte_ldv0(&point);
-    gte_rt();
-    gte_stlvnl(&viewPosition);
-    if (viewPosition.z > (int)(g_pointDrawDistance * 4))
-        return;
-    if (viewPosition.z < 48)
-        return;
-    gte_rtps();
-    gte_stsxy(&center);
-    if (!IN_WIDE_RANGE(center.x, 352, 1024)) /* widescreen */
-        return;
-    if ((uint16_t)(center.y + 136) > 1024)
-        return;
-    gte_SetRotMatrix(matrix);
-    gte_SetTransMatrix(matrix);
-    spot.x = viewPosition.x;
-    spot.y = viewPosition.y;
-    spot.z = viewPosition.z;
-    gte_ldv0(&spot);
-    gte_rtps();
-    width = (uint16_t)trail->width << 4;
-    spot.x = width + viewPosition.x;
-    gte_stsxy(&center);
-    gte_ldv0(&spot);
-    gte_rtps();
-    gte_stsxy(&left);
-    halfWidth = (left.x - center.x < 0 ? center.x - left.x : left.x - center.x) << g_mapScaleShift;
-    left.x = center.x - halfWidth;
-    right.x = center.x + halfWidth;
-    right.y = center.y;
-    left.y = center.y;
-    color0 = trail->colorStep * trail->count | 0x3a000000;
-    packet = g_nextPacket;
-    color1 = color0 - trail->colorStep;
-    remaining = trail->count;
-    while (remaining > 1) {
-        idx = idx - 1 & 0xf;
-        packet[1] = trail->drawMode;
-        packet[2] = 0;
-        packet[0] = PACKET_TAG(packet + 3, 2);
-        packet[4] = packet[8] = packet[0xf] = packet[0x13] = 0x3a000000;
-        packet[0xd] = color0;
-        packet[6] = color0;
-        packet[0x11] = color1;
-        packet[10] = color1;
-        memcpy(&packet[5], &left, sizeof(left));
-        memcpy(&packet[0x10], &right, sizeof(right));
-        CopyScreenPoint(&packet[0xe], &center); /* frame interpolation */
-        CopyScreenPoint(&packet[7], &center); /* frame interpolation */
-        gte_SetRotMatrix(&g_viewMatrix);
-        gte_SetTransMatrix(&g_viewMatrix);
-        heading = (uint16_t)trail->heading;
-        age = trail->count - remaining;
-        if ((signed char)self->spawn.settings.spawnSetting2 >= 9)
-            age *= 4;
-        spot.x = (age * SERA_COS(heading) >> 8) + trail->x[idx];
-        spot.y = trail->y[idx] - age * trail->riseSpeed;
-        spot.z = (age * SERA_SIN(heading) >> 8) + trail->z[idx];
-        gte_ldv0(&spot);
-        gte_rt();
-        gte_stlvnl(&viewPosition);
-        if (viewPosition.z > (int)(g_pointDrawDistance * 4))
-            break;
-        if (viewPosition.z < 48)
-            break;
-        gte_rtps();
-        gte_stsxy(&center);
-        if (!IN_WIDE_RANGE(center.x, 352, 1024)) /* widescreen */
-            break;
-        if ((uint16_t)(center.y + 136) > 1024)
-            break;
-        gte_SetRotMatrix(matrix);
-        gte_SetTransMatrix(matrix);
-        spot.x = viewPosition.x;
-        spot.y = viewPosition.y;
-        spot.z = viewPosition.z;
-        gte_ldv0(&spot);
-        gte_rtps();
-        spot.x = width + viewPosition.x;
-        gte_stsxy(&center);
-        gte_ldv0(&spot);
-        gte_rtps();
-        depth = viewPosition.z >> 2;
-        gte_stsxy(&left);
-        halfWidth = (left.x - center.x < 0 ? center.x - left.x : left.x - center.x) << g_mapScaleShift;
-        left.x = center.x - halfWidth;
-        left.y = center.y;
-        right.x = center.x + halfWidth;
-        right.y = center.y;
-        memcpy(&packet[9], &left, sizeof(left));
-        memcpy(&packet[0x14], &right, sizeof(right));
-        CopyScreenPoint(&packet[0x12], &center); /* frame interpolation */
-        CopyScreenPoint(&packet[0xb], &center); /* frame interpolation */
-        packet[3] = PACKET_TAG(packet + 0xc, 8);
-        HOOK_QUAD_MADE_FROM(packet + 3, &packet[7], &packet[0xb]); /* frame interpolation */
-        HOOK_QUAD_MADE_FROM(packet + 0xc, &packet[0xe], &packet[0x12]); /* frame interpolation */
-        if (depth < 1)
-            depth = 1;
-        depthList = &g_orderingTable[depth];
-        packet[0xc] = *depthList | 0x8000000;
-        *depthList = PACKET_ADDRESS(packet);
-        packet += 0x15;
-        remaining--;
-        width += (uint16_t)trail->width;
-        color0 -= trail->colorStep;
-        color1 -= trail->colorStep;
-    }
-    g_nextPacket = packet;
 }
 
 /* 0x800EF0A0 */
@@ -633,74 +486,6 @@ void SeraBeamCharge_DrawSparkRing(Model *self, SeraParticleWork *data)
     g_nextEffectPacket = packet;
 }
 
-/* 0x800ED820 */
-void SeraMissileGlow_DrawRays(Model *self, SeraMissileGlowWork *data)
-{
-    ResidualVector center;
-    uint16_t depth;
-    ElectricBallScreenPoint screen;
-    ElectricBallScreenPoint point;
-    uint32_t *firstPacket;
-    uint32_t *packet;
-    uint32_t *orderingTable;
-    int i;
-    uint32_t brightness;
-    uint32_t angle;
-    uint32_t leftAngle;
-    uint32_t rightAngle;
-    int size;
-    int halfWidth;
-    int radius;
-    center = GetOwnerPosition(self, data);
-    if (TransformPlayerRenderVector(&center.x, &screen.x) >= 0) {
-        size = ProjectRenderVector(&center.x, 1024, (short *)&depth);
-        if (size != 0) {
-            depth -= 8;
-            if ((int16_t)depth <= 0) {
-                depth = 1;
-            }
-            firstPacket = g_nextPacket;
-            packet = firstPacket;
-            GPU_PACKET_FIELD(firstPacket, DR_TPAGE, code[0]) = 0xe1000240;
-            GPU_PACKET_FIELD(firstPacket, DR_TPAGE, tag) = PACKET_TAG(packet + GPU_PACKET_WORDS(DR_TPAGE), 1);
-            packet += GPU_PACKET_WORDS(DR_TPAGE);
-            i = 0;
-            do {
-                if (--data->lifetimes[i] == 0) {
-                    data->lifetimes[i] = (NEXT_RANDOM2() & 0xf) + 16;
-                }
-                brightness = (256 - (data->lifetimes[i] << 3)) >> 1;
-                data->angles[i] += data->sizes[i] << 1;
-                angle = data->angles[i] & ANGLE_MASK;
-                halfWidth = (160 - data->radii[i]) * 3 >> 1;
-                leftAngle = (angle - halfWidth) & ANGLE_MASK;
-                rightAngle = (angle + halfWidth) & ANGLE_MASK;
-                radius = size * data->radii[i] * data->lifetimes[i] >> 13;
-                GPU_PACKET_FIELD(packet, POLY_G3, r0) =
-                    brightness | 0x32000000 | (brightness << 8) | (brightness << 16);
-                GPU_PACKET_FIELD(packet, POLY_G3, r2) = 0;
-                GPU_PACKET_FIELD(packet, POLY_G3, r1) = 0;
-                GPU_PACKET_FIELD(packet, POLY_G3, x0) = *(uint32_t *)&screen;
-                point.x = (radius * *(rcossin_tbl + leftAngle * 2 + 1) >> 12) + screen.x;
-                point.y = (radius * rcossin_tbl[leftAngle * 2] >> 12) + screen.y;
-                GPU_PACKET_FIELD(packet, POLY_G3, x1) = *(uint32_t *)&point;
-                point.x = (radius * *(rcossin_tbl + rightAngle * 2 + 1) >> 12) + screen.x;
-                point.y = (radius * rcossin_tbl[rightAngle * 2] >> 12) + screen.y;
-                GPU_PACKET_FIELD(packet, POLY_G3, x2) = *(uint32_t *)&point;
-                HookCornersMadeFrom(packet, 7, &screen); /* frame interpolation */
-                GPU_PACKET_FIELD(packet, POLY_G3, tag) =
-                    PACKET_TAG(packet + GPU_PACKET_WORDS(POLY_G3), GPU_PACKET_WORDS(POLY_G3) - 1);
-                i++;
-                packet += GPU_PACKET_WORDS(POLY_G3);
-            } while (i < 24);
-            g_nextPacket = packet;
-            orderingTable = g_orderingTable + (int16_t)depth;
-            GPU_PACKET_FIELD(packet - GPU_PACKET_WORDS(POLY_G3), POLY_G3, tag) = *orderingTable | 0x6000000;
-            *orderingTable = PACKET_ADDRESS(firstPacket);
-        }
-    }
-}
-
 /* 0x800EE92C */
 void SeraBeamCharge_DrawLayeredGlow(Model *self, SeraParticleWork *data)
 {
@@ -818,79 +603,26 @@ void SeraBeamCharge_DrawLayeredGlow(Model *self, SeraParticleWork *data)
     *orderingTable = PACKET_ADDRESS(effectPacket);
 }
 
-/* 0x800ED510 */
-void SeraMissileGlow_DrawParticles(Model *self, SeraMissileGlowWork *data)
-{
-    ResidualVector center;
-    ElectricBallScreenPoint screen;
-    ElectricBallScreenPoint point;
-    uint16_t depth;
-    int scale;
-    uint32_t *packet;
-    uint32_t brightness;
-    int size;
-    int life;
-    int i;
+/* 0x8010124C */
+SeraParticleFunc g_seraBeamChargeStates[5] = {
+    SeraBeamCharge_Init,    SeraBeamCharge_GatherSparks, SeraBeamCharge_GrowGlow, SeraBeamCharge_FlickerUntilFired,
+    SeraBeamCharge_FadeOut,
+};
 
-    center = GetOwnerPosition(self, data);
-    if (TransformPlayerRenderVector(&center.x, &screen.x) < 0) {
-        return;
-    }
-    scale = ProjectRenderVector(&center.x, 1024, (short *)&depth);
-    if (scale == 0) {
-        return;
-    }
-    depth -= 8;
-    if ((short)depth <= 0) {
-        depth = 1;
-    }
-    packet = g_nextEffectPacket;
-    for (i = 0; i < 24; i++) {
-        if (--data->lifetimes[i] == 0) {
-            data->lifetimes[i] = (NEXT_RANDOM2() & 0xf) + 16;
-        }
-        life = data->lifetimes[i];
-        size = scale * data->radii[i] * life >> 13;
-        data->angles[i] = (data->angles[i] + (data->sizes[i] >> 2)) & ANGLE_MASK;
-        point.x = (size * *(rcossin_tbl + (data->angles[i] & ANGLE_MASK) * 2 + 1) >> 12) + screen.x;
-        point.y = (size * rcossin_tbl[(data->angles[i] & ANGLE_MASK) * 2] >> 12) + screen.y;
-        brightness = (256 - (life << 3)) >> 1;
-        size = scale * data->sizes[i] * (32 - data->lifetimes[i]) >> 17;
-        GPU_PACKET_FIELD(packet, EffectPacket, c) = brightness | 0xf4000000 | (brightness << 8);
-        GPU_PACKET_FIELD(packet, EffectPacket, mode) = 0x22000000;
-        GPU_PACKET_FIELD(packet, EffectPacket, xy) = *(uint32_t *)&point;
-        HookScreenPointMadeFrom(&GPU_PACKET_FIELD(packet, EffectPacket, xy), &screen); /* frame interpolation */
-        GPU_PACKET_FIELD(packet, EffectPacket, z) = depth | 0x30000;
-        GPU_PACKET_FIELD(packet, EffectPacket, tex) = size << 16;
-        GPU_PACKET_FIELD(packet, EffectPacket, tag) = 0x4000;
-        packet += GPU_PACKET_WORDS(EffectPacket);
-        brightness >>= 1;
-        size >>= 1;
-        GPU_PACKET_FIELD(packet, EffectPacket, c) = brightness | 0xf4000000 | (brightness << 8);
-        GPU_PACKET_FIELD(packet, EffectPacket, mode) = 0x22000000;
-        GPU_PACKET_FIELD(packet, EffectPacket, xy) = *(uint32_t *)&point;
-        HookScreenPointMadeFrom(&GPU_PACKET_FIELD(packet, EffectPacket, xy), &screen); /* frame interpolation */
-        GPU_PACKET_FIELD(packet, EffectPacket, z) = depth | 0x30000;
-        GPU_PACKET_FIELD(packet, EffectPacket, tex) = size << 16;
-        GPU_PACKET_FIELD(packet, EffectPacket, tag) = 0x4000;
-        packet += GPU_PACKET_WORDS(EffectPacket);
-    }
-    if (self->variant == 0) {
-        size = scale >> 4;
-        GPU_PACKET_FIELD(packet, EffectPacket, c) = 0xf4ffff00;
-        GPU_PACKET_FIELD(packet, EffectPacket, mode) = 0x42ffffff;
-        CopyScreenPoint(&GPU_PACKET_FIELD(packet, EffectPacket, xy), &screen); /* frame interpolation */
-        GPU_PACKET_FIELD(packet, EffectPacket, z) = depth | 0x10000;
-        GPU_PACKET_FIELD(packet, EffectPacket, tex) = size << 16;
-        GPU_PACKET_FIELD(packet, EffectPacket, tag) = 0x4000;
-        packet += GPU_PACKET_WORDS(EffectPacket);
-        GPU_PACKET_FIELD(packet, EffectPacket, c) = 0xf4ffffff;
-        GPU_PACKET_FIELD(packet, EffectPacket, mode) = 0x42000000;
-        CopyScreenPoint(&GPU_PACKET_FIELD(packet, EffectPacket, xy), &screen); /* frame interpolation */
-        GPU_PACKET_FIELD(packet, EffectPacket, z) = depth | 0x10000;
-        GPU_PACKET_FIELD(packet, EffectPacket, tex) = size << 17 | size;
-        GPU_PACKET_FIELD(packet, EffectPacket, tag) = 0x4000;
-        packet += GPU_PACKET_WORDS(EffectPacket);
-    }
-    g_nextEffectPacket = packet;
+/* 0x800EDB44 */
+void UpdateSeraBeamCharge(Model *self)
+{
+    g_seraBeamChargeStates[self->state](self, &((SeraBeamChargeModel *)self)->charge.particles);
+}
+
+/* The fourth halfword of the result is never set. */
+/* 0x800EDAE0 */
+ResidualVector GetOwnerPosition(void *unused, SeraMissileGlowWork *data)
+{
+    ResidualVector result;
+    (void)unused;
+    result.x = data->owner->position.components.x.parts.units;
+    result.y = data->owner->position.components.y.parts.units;
+    result.z = data->owner->position.components.z.parts.units;
+    return result;
 }

@@ -143,6 +143,7 @@ extern uint8_t *g_stage46AreaDoors[];
 extern uint8_t *g_stage46AreaEntities[];
 extern uint8_t *g_stage49AreaDoors[];
 extern uint8_t *g_stage49AreaEntities[];
+extern uint8_t *g_stage52AreaDoors[];
 extern uint8_t *g_stage52AreaEntities[];
 extern uint8_t *g_stage53AreaDoors[];
 extern uint8_t *g_stage53AreaEntities[];
@@ -2719,7 +2720,7 @@ const StageAreas g_stageAreas[93] = {
     {g_kitoCavernsAreaEntities, 14, g_kitoCavernsAreaDoors, 14, {{k_types_384, 8}, {k_types_385, 4}, {k_types_386, 1}, {k_types_387, 3}, {k_types_388, 0}}, 1},
     {g_kimotomaCavernsAreaEntities, 11, g_kimotomaCavernsAreaDoors, 11, {{k_types_389, 9}, {k_types_390, 5}, {k_types_391, 4}, {k_types_392, 4}, {k_types_393, 3}}, 1},
     {g_pokteCavernsBAreaEntities, 3, g_pokteCavernsBAreaDoors, 3, {{k_types_394, 2}, {k_types_395, 2}, {k_types_396, 1}, {k_types_397, 2}, {k_types_398, 1}}, 1},
-    {g_stage52AreaEntities, 5, g_stage49AreaDoors, 4, {{k_types_399, 9}, {k_types_400, 0}, {k_types_401, 0}, {k_types_402, 2}, {k_types_403, 0}}, 0},
+    {g_stage52AreaEntities, 5, g_stage52AreaDoors, 5, {{k_types_399, 9}, {k_types_400, 0}, {k_types_401, 0}, {k_types_402, 2}, {k_types_403, 0}}, 0},
     {g_stage53AreaEntities, 3, g_stage53AreaDoors, 3, {{k_types_404, 13}, {k_types_405, 3}, {k_types_406, 0}, {k_types_407, 0}, {k_types_408, 0}}, 0},
     {g_stage54AreaEntities, 3, g_stage54AreaDoors, 3, {{k_types_409, 9}, {k_types_410, 3}, {k_types_411, 0}, {k_types_412, 1}, {k_types_413, 0}}, 0},
     {g_stage55AreaEntities, 7, g_stage55AreaDoors, 7, {{k_types_414, 6}, {k_types_415, 4}, {k_types_416, 1}, {k_types_417, 1}, {k_types_418, 4}}, 1},

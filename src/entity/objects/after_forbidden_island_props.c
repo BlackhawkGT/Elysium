@@ -7,7 +7,6 @@
 #include "callbacks_entity.h"
 #include "common_unit_work.h"
 #include "damaged_ship_smoke_work.h"
-#include "dialogue_event.h"
 #include "drache_ships.h"
 #include "effects_small.h"
 #include "entity.h"
@@ -40,24 +39,6 @@
 #include "state_tables.h"
 #include "struct_copies.h"
 #include "townsperson.h"
-#include "weapon_functions.h"
-#include "world_functions.h"
-
-/* 0x800E8C2C */
-void StartDialogueWhenExamined(Model *self, uint16_t message)
-{
-    int examined;
-    if (self->phase == 0) {
-        examined = IsPlayerExaminingEntity(self);
-        if (examined != 0 && g_dialogueEvent.active == 0) {
-            BeginDialogueWithEntity((EntityBody *)self, 0x12, 0, message & 0xff);
-            self->phase++;
-            return;
-        }
-    } else if (g_dialogueEvent.active == 0) {
-        self->phase = 0;
-    }
-}
 
 /* 0x800ED344 */
 void AfterForbiddenIslandProps_SpinDown(Model *self)

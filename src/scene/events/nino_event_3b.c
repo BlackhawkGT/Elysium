@@ -20,6 +20,7 @@
 #include "item_ids.h"
 #include "items.h"
 #include "main_disc.h"
+#include "main_resource_updates.h"
 #include "main_state_words.h"
 #include "main_video_task.h"
 #include "menu_functions.h"
@@ -327,5 +328,120 @@ void NinoEvent3B_ShowPlayer(EventScene *scene)
             SetEyeAnimation(&scene->playerFace, 2, 0);
             SetMouthAnimation(&scene->playerFace, 2, 0);
             break;
+    }
+}
+
+/* 0x800FD6B0 */
+void NinoEvent3B_ShowPlayerTalkingAndFadeOut(EventScene *scene)
+{
+    int frame;
+    uint32_t motion;
+    frame = scene->cueTime;
+    switch (frame) {
+        case 0:
+            g_player.flags |= ENTITY_VISIBLE;
+            g_player.rotation.heading = 3072;
+            SetEyeAnimation(&scene->playerFace, 1, 0);
+            SetMouthAnimation(&scene->playerFace, 1, 0);
+            break;
+        case 250:
+        case 280:
+            motion = 3;
+            SetMouthAnimation(&scene->playerFace, motion, 0);
+            break;
+        case 251:
+        case 300:
+            motion = 1;
+            SetMouthAnimation(&scene->playerFace, motion, 0);
+            break;
+        case 349:
+            StartScreenFade(FADE_OUT_TO_BLACK, 0);
+            break;
+    }
+    if (scene->cueTime < 250) {
+        RequestPlayerAnimation(0x89, 0, PLAYER_ANIMATION_RESTART);
+    }
+}
+
+/* 0x800FD298 */
+void NinoEvent3B_RunRoofEffectsAndChangeArea(EventScene *scene)
+{
+    AreaTransition *transition = &g_areaTransition;
+    NinoEvent3BSpawnTiming *spawnTiming = (NinoEvent3BSpawnTiming *)&scene->actorTimeData.actor.actorTime;
+    switch (scene->cueTime) {
+        case 0:
+            RequestPlayerAnimation(0x87, 0, PLAYER_ANIMATION_RESTART);
+            break;
+        case 325:
+            RequestPlayerAnimation(0x88, 0, PLAYER_ANIMATION_RESTART);
+            break;
+        case 459:
+            transition->state = -1;
+            transition->placement = 0;
+            transition->doorId = 0;
+            transition->doorParam = 0;
+            transition->stage = 0x18;
+            transition->area = 3;
+            transition->posX = 0;
+            transition->posY = 0;
+            transition->posZ = 0;
+            transition->angle = 0;
+            g_player.flags &= ~ENTITY_VISIBLE;
+            transition->fadeIn = 0xff;
+            transition->fadeOut = 0xff;
+            break;
+    }
+    switch (scene->cuePhase) {
+        case 0:
+            spawnTiming->interval = 30;
+            spawnTiming->unit = 4;
+            scene->cuePhase++;
+        case 1:
+            if (scene->cueTime == 40) {
+                spawnTiming->countdown = 1;
+                scene->cuePhase++;
+                FadeOutAudioChannels(AUDIO_CHANNELS_ALL_STREAMS, 819, 0);
+                return;
+            }
+            break;
+        case 2:
+            spawnTiming->countdown--;
+            if (spawnTiming->countdown == 0) {
+                NinoEvent3B_SpawnNinoRoofEffect(spawnTiming->unit);
+                spawnTiming->unit++;
+                spawnTiming->interval -= 6;
+                spawnTiming->countdown = spawnTiming->interval;
+                if (spawnTiming->interval < 4) {
+                    spawnTiming->interval = 4;
+                    spawnTiming->countdown = 4;
+                    scene->cuePhase++;
+                    return;
+                }
+            }
+            break;
+        case 3:
+            spawnTiming->countdown--;
+            if (spawnTiming->countdown == 0) {
+                NinoEvent3B_SpawnNinoRoofEffect(spawnTiming->unit);
+                spawnTiming->countdown = spawnTiming->interval;
+            }
+            if (scene->cueTime == 165) {
+                scene->cuePhase++;
+                return;
+            }
+            break;
+        case 4:
+            spawnTiming->countdown--;
+            if (spawnTiming->countdown == 0) {
+                NinoEvent3B_SpawnNinoRoofEffect(spawnTiming->unit);
+                if (--spawnTiming->unit < 4) {
+                    spawnTiming->unit = 4;
+                }
+                spawnTiming->interval += 6;
+                spawnTiming->countdown = spawnTiming->interval;
+                if (spawnTiming->interval > 18) {
+                    scene->cuePhase++;
+                }
+            }
     }
 }

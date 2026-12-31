@@ -45,7 +45,6 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "yosyonke_lift_functions.h"
-#include "yosyonke_prop_states.h"
 #include <INLINE_C.H>
 
 /* 0x80105AEC */
@@ -94,8 +93,6 @@ extern void (*g_flutterBedroomPropsStates[])(Model *self);
 extern void (*g_flutterLivingAreaPropsStates[])(Model *self);
 
 extern ModelFunc g_flutterBridgePropsStates[];
-
-extern ModelFunc g_yosyonkeCityPropsStates[];
 
 extern ModelFunc g_ninoRuinsPressurePlateStates[];
 
@@ -874,49 +871,6 @@ void UpdateOpeningPart2Props_MoveAndTurnOnCue6(Model *self)
     }
 }
 
-/* 0x800EBA74 */
-void YosyonkeCityProps_Init(Model *self)
-{
-    uint8_t *kind = &self->variant;
-    PropData *data;
-    int k;
-    if (AttachEntityModelVariant(self, kind) == 0) {
-        RemoveModel(self);
-        return;
-    }
-    data = PROP_DATA(self);
-    ZeroWordRange(&self->velocity, &self->entityCollision);
-    ZeroWordRange(data, &data->unitData.unit.unit);
-    k = self->variant;
-    self->rotation.roll = 0;
-    self->rotation.pitch = 0;
-    switch (k) {
-        case 0:
-            break;
-        case 1:
-            self->collisionShape = &g_yosyonkeCityLiftablePropCollisionShape;
-            self->extraCollisionShapes = g_yosyonkeCityLiftablePropExtraCollisionShapes;
-            self->extraCollisionShapeCount = 2;
-            break;
-        case 2:
-        case 3:
-        case 4:
-            self->flags |= ENTITY_DRAWN_OFF_SCREEN;
-            self->spawnFlags |= SPAWN_LATE_UPDATE;
-            break;
-        case 5:
-            self->collisionShape = &g_yosyonkeCityExaminablePropCollisionShape;
-            self->extraCollisionShapes = g_yosyonkeCityExaminablePropExtraCollisionShapes;
-            self->extraCollisionShapeCount = 1;
-            self->airborne = 0;
-            self->onEntity = 0;
-            self->groundEntity = 0;
-            self->touchedEntity = 0;
-    }
-    self->state++;
-    self->step = 0;
-}
-
 /* 0x800F54AC */
 void DefensePlatformBProps_Init(Model *self)
 {
@@ -1244,30 +1198,6 @@ void UpdatePokteMayorsHomeProps(Model *self)
     g_pokteMayorsHomePropsStates[self->state](self);
 }
 
-/* 0x800EBB88 */
-void YosyonkeCityProps_RunVariant(Model *self)
-{
-    uint8_t kind;
-    kind = self->variant;
-    switch (kind) {
-        case 0:
-            YosyonkeCityProps_ReactToHit(self);
-            break;
-        case 1:
-            YosyonkeCityProps_RunLiftState(self);
-            break;
-        case 2:
-        case 3:
-            break;
-        case 4:
-            YosyonkeCityProps_Draw(self);
-            break;
-        case 5:
-            YosyonkeCityProps_Examine(self);
-            break;
-    }
-}
-
 /* 0x800ED63C */
 void YosyonkeLandingPadProps_Init(Model *self)
 {
@@ -1530,12 +1460,6 @@ void UpdateFlutterBridgeProps(Model *self)
     ENTITY_HANDLER(self, g_flutterBridgePropsStates, state)(self);
 }
 
-/* 0x800EBA38 */
-void UpdateYosyonkeCityProps(Model *self)
-{
-    ENTITY_HANDLER(self, g_yosyonkeCityPropsStates, state)(self);
-}
-
 /* 0x800EF630 */
 void UpdateNinoRuinsPressurePlate(Model *self)
 {
@@ -1693,4 +1617,20 @@ void IcefieldProps_SpinAndBob(Model *self)
     center->z = self->position.components.z.parts.units;
     AddHitSphere(&center->x, &data->hit, (uint32_t)self->index << 24 | (HIT_NO_LOCK_ON | 0x400067),
                  HIT_NO_DANGER_WARNING | HIT_ARMOR | HIT_KNOCKDOWN | 0xff000000);
+}
+
+/* 0x800E8C2C */
+void StartDialogueWhenExamined(Model *self, uint16_t message)
+{
+    int examined;
+    if (self->phase == 0) {
+        examined = IsPlayerExaminingEntity(self);
+        if (examined != 0 && g_dialogueEvent.active == 0) {
+            BeginDialogueWithEntity((EntityBody *)self, 0x12, 0, message & 0xff);
+            self->phase++;
+            return;
+        }
+    } else if (g_dialogueEvent.active == 0) {
+        self->phase = 0;
+    }
 }

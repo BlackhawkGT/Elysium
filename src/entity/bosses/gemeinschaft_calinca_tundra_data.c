@@ -60,11 +60,6 @@ ActorDataSceneFunc g_gemeinschaftTrainScenesActions[] = {
 /* 0x800EEC38 */
 CollisionShape g_gemeinschaftTrainScenesCollisionShape = { -32, 32, -192, 0, -32, 32 };
 
-/* 0x80101270 */
-uint32_t g_servbotMoleVoices[8] = {
-    0, 1, 2, 0, 1, 2, 0, 1,
-};
-
 /* 0x800FD698 */
 PaddedShortVector g_gemeinschaftBreakSpots[2] = {
     { 204, -495, 8, 0 },

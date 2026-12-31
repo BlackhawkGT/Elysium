@@ -4,23 +4,13 @@
 #include "game_globals.h"
 #include "game_task_loop.h"
 #include "gameplay_state.h"
-#include "main_state_words.h"
 #include "main_workspaces.h"
 #include "message_progress.h"
 #include "minimap_runtime_state.h"
 #include "player_struct.h"
-#include "scene_audio_listener.h"
 #include "scene_dat_tables.h"
 #include "scene_equipment_files.h"
 #include "scene_map_setup.h"
-
-/* 0x80020E24 */
-void SetAudioListener(void *position, void *rotation, unsigned char format)
-{
-    g_audioListenerPos = position;
-    g_audioListenerRot = rotation;
-    g_audioState.listenerFormat = format;
-}
 
 /* 0x800BA358 */
 void AdvanceRegionChangeCounters(void)

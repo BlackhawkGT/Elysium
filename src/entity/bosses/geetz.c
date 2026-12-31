@@ -56,8 +56,6 @@
 #include "tanks.h"
 #include "tron_story.h"
 #include "weapon_functions.h"
-#include "wolfon.h"
-#include "wolfon_lunge.h"
 #include "world_functions.h"
 #include "world_units.h"
 #include "wrapped_weapon_updates.h"
@@ -937,100 +935,6 @@ void Geetz_SulphurBottom_Init(Actor *self, EventScene *scene)
     self->step = 0;
     ENTITY_RESET_PHASE(self);
     Geetz_SulphurBottom_RunVariant(self, scene);
-}
-
-/* 0x800EC1D0 */
-void Wolfon_ZigzagAndPounce(Actor *self)
-{
-    EntityPosition *position;
-    int moveDone;
-    uint32_t headingToPlayer;
-    uint32_t arcSpeedY;
-    WolfonData *data = WOLFON_DATA(self);
-    switch (self->phase) {
-        case 0:
-            headingToPlayer = GetHeadingTo(&g_player.position.coordinates, &self->position.coordinates);
-            self->rotation.heading = (short)headingToPlayer - 288;
-            self->velocity.x = 0;
-            self->velocity.y = -160;
-            self->velocity.z = -1024;
-            self->acceleration.y = 256;
-            self->phase++;
-            data->sequenceStep = 0;
-            Wolfon_RunMoveSequence(self, 0);
-            return;
-        case 1:
-            moveDone = Wolfon_RunMoveSequence(self, 0);
-            if (moveDone != 0) {
-                headingToPlayer = GetHeadingTo(&g_player.position.coordinates, &self->position.coordinates);
-                self->rotation.heading = (short)headingToPlayer + 288;
-                self->velocity.x = 0;
-                self->velocity.y = -160;
-                self->velocity.z = -1024;
-                self->acceleration.y = 256;
-                self->phase++;
-                data->sequenceStep = 0;
-                return;
-            }
-            break;
-        case 2:
-            moveDone = Wolfon_RunMoveSequence(self, 0);
-            if (moveDone != 0) {
-                position = &self->position.coordinates;
-                PlaySoundAt(SOUND_WOLFON_CHARGE, position);
-                headingToPlayer = GetHeadingTo(&g_player.position.coordinates, position);
-                self->rotation.heading = (short)headingToPlayer;
-                self->velocity.x = 0;
-                self->velocity.z = -2048;
-                self->acceleration.y = 256;
-                arcSpeedY = CalcArcSpeedY(position, &g_player.position.coordinates, 2048, 256, 1024);
-                self->velocity.y = (uint16_t)arcSpeedY;
-                if ((uint16_t)arcSpeedY < 64000) {
-                    self->velocity.y = -256;
-                }
-                self->phase++;
-                data->sequenceStep = 0;
-                return;
-            }
-            break;
-        case 3:
-            moveDone = Wolfon_RunMoveSequence(self, 1);
-            if (moveDone != 0) {
-                self->animation = 32;
-                self->velocity.z = -1024;
-                self->phase++;
-                data->timer = 30;
-                data->sequenceStep = 0;
-                return;
-            }
-            break;
-        case 4:
-            MovePositionAtHeading(&self->position.coordinates, (int)self->rotation.heading, 0, 0,
-                                  (int)self->velocity.z);
-            data->timer--;
-            if (data->timer == 0) {
-                self->step = 2;
-                ENTITY_RESET_PHASE(self);
-            }
-    }
-}
-
-/* 0x800EF5D4 */
-int TurnAndMoveTowardHeading(Actor *self, int speed, int turnSpeed)
-{
-    BonneTankData *data = BONNE_TANK_DATA(self);
-    int turnLeft;
-    if (speed >= 0) {
-        if (ApproachHorizontalSpeed((struct EntityBody *)self, speed) != 0) {
-            self->velocity.z = -speed;
-        }
-    }
-    turnLeft = TurnEntityToward((struct EntityBody *)self, data->targetHeading, turnSpeed);
-    MoveEntityLocal((struct EntityBody *)self, self->velocity.x, self->velocity.y, self->velocity.z);
-    if ((uint32_t)(turnLeft + turnSpeed) <= (uint32_t)(turnSpeed * 2)) {
-        return -1;
-    }
-    return 0;
 }
 
 /* 0x800ECAEC */

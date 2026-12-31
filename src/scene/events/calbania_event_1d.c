@@ -65,6 +65,69 @@ void CalbaniaEvent1D_PosePlayerAndWait(EventScene *scene)
     }
 }
 
+/* 0x800FCFA0 */
+void CalbaniaEvent1D_PosePlayerAndTalk(EventScene *scene)
+{
+    switch (scene->phase) {
+        case 0:
+            if (scene->cueTime == 66) {
+                RequestPlayerAnimation(0x83, 0, PLAYER_ANIMATION_RESTART);
+                scene->phase = 1;
+            }
+            break;
+        case 1:
+            if (scene->cueTime == 271) {
+                scene->phase = 0;
+                EVENT_RESET_CUE_PHASES(scene);
+                AdvanceEventSceneCue(1);
+                return;
+            }
+            break;
+    }
+    switch (scene->cueSubPhase) {
+        case 0:
+            SetEyeAnimation(&scene->playerFace, 0, 0);
+            SetMouthAnimation(&scene->playerFace, 0, 0);
+            scene->cueSubPhase++;
+        case 1:
+            if (scene->cueTime == 100) {
+                SetEyeAnimation(&scene->playerFace, 1, 0);
+                scene->cueSubPhase++;
+            }
+            break;
+        case 2:
+            if (scene->cueTime == 142) {
+                SetMouthAnimation(&scene->playerFace, 1, 0);
+                scene->cueSubPhase++;
+            }
+            break;
+        case 3:
+            if (scene->cueTime == 180) {
+                SetMouthAnimation(&scene->playerFace, 0, 0);
+                scene->cueSubPhase++;
+            }
+            break;
+        case 4:
+            if (scene->cueTime == 190) {
+                SetMouthAnimation(&scene->playerFace, 1, 0);
+                scene->cueSubPhase++;
+            }
+            break;
+        case 5:
+            if (scene->cueTime == 270) {
+                SetMouthAnimation(&scene->playerFace, 0, 0);
+                scene->cueSubPhase++;
+            }
+            break;
+        case 6:
+            if (scene->cueTime == 271) {
+                SetEyeAnimation(&scene->playerFace, 0, 0);
+                SetMouthAnimation(&scene->playerFace, 0, 0);
+            }
+            break;
+    }
+}
+
 /* 0x800FD1DC */
 void CalbaniaEvent1D_PlayerTalks(EventScene *scene)
 {

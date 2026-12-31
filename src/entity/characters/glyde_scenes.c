@@ -443,6 +443,40 @@ void Glyde_FlyingShipDock_RunVariant(Actor *self)
     ENTITY_HANDLER(self, g_glydeFlyingShipDockVariants, variant)(self);
 }
 
+/* 0x800F1B24 */
+void Glyde_FlyingShipDock_Init(Actor *self)
+{
+    uint8_t oldFlags;
+    SceneActorData *motion = SCENE_ACTOR_DATA(self);
+    int attached;
+    attached = AttachEntityModelDefault(self);
+    if (attached == 0) {
+        RemoveActor(self);
+        return;
+    }
+    self->previousAnimation = ANIMATION_NONE;
+    self->maxLife = 1;
+    self->life = 1;
+    oldFlags = self->flags;
+    self->animation = 0;
+    *(uint32_t *)&self->velocity = 0;
+    *(uint32_t *)&self->velocity.z = 0;
+    *(uint32_t *)&self->pitchSpeed = 0;
+    self->rotation.roll = 0;
+    self->rotation.pitch = 0;
+    self->collisionShape = &g_dataAndGlydeCollisionShape;
+    self->extraCollisionShapes = 0;
+    self->extraCollisionShapeCount = 0;
+    self->airborne = 0;
+    self->onEntity = 0;
+    self->flags = oldFlags | ENTITY_VISIBLE;
+    ZeroWordRange(motion, &self->data.words[7]);
+    InitializeDualMotionTrack(motion, g_glydeFlyingShipDockEyeAnimations, g_glydeFlyingShipDockMouthAnimations);
+    SetEyeAnimation(motion, 0, 0);
+    SetMouthAnimation(motion, 0, 0);
+    ENTITY_START_STATE(self, 1);
+}
+
 /* 0x80107740 */
 ActorFunc g_glydeNinoRoofStates[2] = {
     Glyde_NinoRoof_Init,

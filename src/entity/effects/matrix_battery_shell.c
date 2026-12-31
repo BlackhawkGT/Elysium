@@ -97,20 +97,6 @@ void MatrixBatteryShell_Init(SceneObject *self)
     ENTITY_START_STATE(self, 1);
 }
 
-/* 0x800F2254 */
-void AddFlameSprite(SceneObject *self, uint32_t width, int height, uint32_t color, uint32_t command)
-{
-    uint32_t *packet = g_nextEffectPacket;
-    packet[1] = color;
-    packet[3] = command;
-    packet[2] =
-        *(uint16_t *)&self->position.components.x.parts.units | (uint32_t)self->position.components.y.parts.units << 16;
-    packet[4] = *(uint16_t *)&self->position.components.z.parts.units | 0x10000;
-    packet[0] = 0x4000;
-    packet[5] = width | (uint32_t)height << 16;
-    g_nextEffectPacket = packet + 6;
-}
-
 /* 0x800EE200 */
 void MatrixBatteryShell_ExplodeAlongPath(SceneObject *self)
 {

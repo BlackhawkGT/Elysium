@@ -1,3 +1,4 @@
+#include "angles.h"
 #include "callbacks.h"
 #include "callbacks_entity.h"
 #include "collision_cell_tests.h"
@@ -19,6 +20,7 @@
 #include "map_streams.h"
 #include "player.h"
 #include "player_record.h"
+#include "random.h"
 #include "runtime_stage_records.h"
 #include "scalar_types.h"
 #include "state_tables.h"
@@ -85,6 +87,66 @@ void SpawnMapPieceBrokenMapPiece(MapPiece *piece, MapPieceDef *definition)
             model->position.components.z.parts.units = z;
             model->spawn.values.spawnValue2 = ((piece->state & 3) + 1) * 4;
         }
+    }
+}
+
+/* 0x800BFA24 */
+void SpawnMapPieceDebris(MapPiece *piece, MapPieceDef *point)
+{
+    Model *debris;
+    int count;
+    int countFromSize;
+    int width;
+    int height;
+    /* The position helper also clears the fourth halfword. */
+    short center[4];
+    GetMapPiecePointPosition(piece, point, center, &width, &height);
+    countFromSize = ((width + height) >> 7) + 1;
+    count = countFromSize + (piece->state & 3);
+    width++;
+    height = (height >> 1) + 1;
+    do {
+        debris = CreateCommonModel();
+        if (debris == 0) {
+            return;
+        }
+        debris->flags = 1;
+        debris->type = 9;
+        debris->variant = count & 3;
+        debris->spawnFlags |= 2;
+        debris->rotation.pitch = -(NEXT_RANDOM2() & 0x3ff);
+        debris->rotation.heading = NEXT_RANDOM2() & ANGLE_MASK;
+        debris->position.components.y.parts.units = center[1] + ((short)NEXT_RANDOM2() % (height * 2) - height);
+        debris->position.components.x.value =
+            -rcossin_tbl[(debris->rotation.heading & ANGLE_MASK) * 2] * (width - (NEXT_RANDOM2() & 0x1f)) * 16;
+        debris->position.components.z.value =
+            -*(rcossin_tbl + (debris->rotation.heading & ANGLE_MASK) * 2 + 1) * (width - (NEXT_RANDOM2() & 0x1f)) * 16;
+        debris->position.components.x.parts.units += center[0];
+        debris->position.components.z.parts.units += center[2];
+        debris->moveHeading = 1280 - (NEXT_RANDOM2() & 0xff);
+    } while (--count > 0);
+    debris = CreateCommonModel();
+    if (debris != 0) {
+        debris->flags = 1;
+        debris->type = 8;
+        debris->variant = 0;
+        debris->spawnFlags |= 2;
+        debris->position.components.x.parts.units = center[0];
+        debris->position.components.y.parts.units = center[1];
+        debris->position.components.z.parts.units = center[2];
+        debris->spawn.values.spawnValue = ((width + height * 2) >> 1) + 32;
+        debris->spawn.values.spawnValue2 = ((piece->state & 3) + 1) * 4;
+    }
+    debris = CreateCommonModel();
+    if (debris != 0) {
+        debris->flags |= ENTITY_ACTIVE;
+        debris->type = 0xc;
+        debris->variant = point->breakEffect & 0xf;
+        debris->spawnFlags |= SPAWN_LATE_UPDATE;
+        debris->position.components.x.parts.units = center[0];
+        debris->position.components.y.parts.units = center[1];
+        debris->position.components.z.parts.units = center[2];
+        debris->spawn.pieceDefinition = point;
     }
 }
 

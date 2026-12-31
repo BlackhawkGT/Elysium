@@ -1,12 +1,12 @@
 #include "effect_functions.h"
 #include "effect_sprite.h"
 #include "entity.h"
-#include "entity_allocators.h"
 #include "entity_views.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "gemeinschaft_glyde_car_shot.h"
 #include "hit_record.h"
+#include "missile_calinca_states.h"
 #include "packet_tags.h"
 #include "player.h"
 #include "position_math_functions.h"
@@ -34,23 +34,6 @@ uint32_t GemeinschaftGlydeCarShot_LaunchMissile(SceneObject *self, HitRecord *hi
     ++self->state;
     QueueSpriteAtObject(self);
     return 0;
-}
-
-/* 0x800F6458 */
-void ReplaceObjectWithCommonUnit(SceneObject *self, uint8_t kind)
-{
-    Unit *unit = CreateCommonUnit();
-    if (unit) {
-        unit->flags = 3;
-        unit->type = 0;
-        unit->variant = kind;
-        unit->position.x = self->position.components.x.parts.units;
-        unit->position.y = self->position.components.y.parts.units;
-        unit->position.z = self->position.components.z.parts.units;
-        unit->spawn.values.spawnValue = 16 * (self->variant & 3) + 128;
-        unit->spawn.settings.spawnSetting3 = 1;
-    }
-    RemoveObject(self);
 }
 
 /* 0x800F6254 */
@@ -112,4 +95,35 @@ uint32_t GemeinschaftGlydeCarShot_FlyMissile(SceneObject *self, HitRecord *hit)
         return 0;
     }
     return 2;
+}
+
+/* 0x800F609C */
+void UpdateGemeinschaftGlydeCarShot(SceneObject *self)
+{
+    uint32_t result;
+    uint32_t mapHit;
+    result = g_gemeinschaftGlydeCarShotStates[self->state](self, HIT_RECORD_DATA(self));
+    switch (result) {
+        case 0:
+            mapHit = TestEntityMapCollision(self);
+            if ((int)mapHit < 0) {
+                QueueMapPieceHit(mapHit, (uint16_t)self->spawn.values.spawnValue2 << 4);
+                MoveEntityWithMapCollision((struct EntityBody *)self);
+                ReplaceObjectWithStageUnit(self, 0);
+                return;
+            }
+            if ((self->variant & 0x80) == 0) {
+                QueueCollisionBody(self);
+                return;
+            }
+            break;
+        case 2:
+            ReplaceObjectWithStageUnit(self, 1);
+            return;
+        case 3:
+            RemoveObject(self);
+        case 1:
+        case 4:
+            ReplaceObjectWithCommonUnit(self, 0);
+    }
 }

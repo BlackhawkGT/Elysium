@@ -1,7 +1,5 @@
-#include "effect_sprite.h"
 #include "entity.h"
 #include "flares_and_glows.h"
-#include "flutter_scene_effect_functions.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
@@ -9,16 +7,6 @@
 #include "pulse_glow_work.h"
 #include "scalar_types.h"
 #include "units.h"
-
-/* 0x800ECC7C */
-void FlutterSceneEffects_StartTrail(Unit *self)
-{
-    FlutterSceneEffectData *data = FLUTTER_SCENE_EFFECT_DATA(self);
-    self->flags &= ~ENTITY_VISIBLE;
-    ZeroWordRange(data, &self->data.words[3]);
-    data->framesLeft = g_arcAndBounceKeyframes[self->variant * 16].frames;
-    ENTITY_START_STATE(self, 1);
-}
 
 /* 0x800EE9AC */
 void StartLensFlare(Unit *self)

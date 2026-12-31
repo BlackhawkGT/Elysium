@@ -1123,6 +1123,26 @@ SmallEntityFunc g_saulKadaRuinsCGroupTriggerStates[] = {
     RunSaulKadaRuinsCGroupTrigger,
 };
 
+void DespawnSmallEntity2(SmallEntity *self);
+void AdvanceToStateOne(SmallEntity *self);
+void SaulKadaRuinsC_SpawnFlameJetPair(SmallEntity *self);
+void SaulKadaRuinsC_SpawnMotherZoneKey(SmallEntity *self);
+void SaulKadaRuinsC_PickSpotAwayFromPlayer(SmallEntity *spawner);
+
+/* 0x801072A0 */
+SmallEntityFunc g_saulKadaRuinsFlameJetPairSaulKadaRuinsCStates[] = {
+    AdvanceToStateOne,
+    SaulKadaRuinsC_SpawnFlameJetPair,
+    DespawnSmallEntity,
+};
+
+/* 0x801072AC */
+SmallEntityFunc g_saulKadaRuinsKeyMoverSaulKadaRuinsCStates[] = {
+    SaulKadaRuinsC_SpawnMotherZoneKey,
+    SaulKadaRuinsC_PickSpotAwayFromPlayer,
+    DespawnSmallEntity2,
+};
+
 /* The tables a load of their file puts back */
 const FileTable g_fileTables_stage_saul_kada_ruins_c_data[] = {
     {"DAT/ST28T.BIN", &g_saulKadaRuinsCAreaSignals, sizeof(g_saulKadaRuinsCAreaSignals)},

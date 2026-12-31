@@ -1082,3 +1082,125 @@ void RunSubScreenMenu(SubScreenMenu *menu)
     }
     DrawSubScreenMenu(menu);
 }
+
+/* 0x80050F64 */
+void MoveMenuCursor(SubScreenMenu *menu, unsigned int depth)
+{
+    signed char *choice;
+    MenuTreeNode *node;
+    MenuTreeNode *nodes;
+    void *helpText;
+    signed char clampCursor;
+    int cursor;
+    unsigned int i;
+    node = 0;
+    helpText = 0;
+    clampCursor = 0;
+    menu->confirmed = 0;
+    cursor = menu->cursor;
+    nodes = g_subScreenMenuTree;
+    i = depth;
+    choice = menu->navigation.levels;
+    while (i-- > 0) {
+        if (*choice <= 2) {
+            break;
+        }
+        node = &nodes[*choice - 2];
+        if (node->flags != 0) {
+            nodes = node->ptr;
+        } else {
+            helpText = node->ptr;
+        }
+        if (helpText != 0) {
+            nodes = node;
+            break;
+        }
+        choice++;
+    }
+    if (helpText == 0) {
+        if (node != 0 && (node->flags & 2)) {
+            nodes = node;
+            if (!(node->flags & 1)) {
+                clampCursor = 1;
+            }
+        } else {
+            helpText = nodes->ptr;
+        }
+    }
+    if (menu->cursorSlide != 0) {
+        if (menu->cursorSlide > 0) {
+            menu->cursorSlide--;
+        } else {
+            menu->cursorSlide++;
+        }
+        if (helpText != 0) {
+            OpenMessageBox(0, helpText, cursor);
+        }
+    } else {
+        { /* native UI */
+            int level = 0, pointed;
+            while (level < (int)depth && menu->navigation.levels[level] > 2) {
+                level++;
+            }
+            pointed = SubScreenUIPointedChoice(level);
+            if (pointed >= nodes->first && pointed < nodes->end) {
+                cursor = pointed;
+            }
+        } /* end of native UI */
+        if (nodes->horizontal != 0) {
+            if (g_controller0.repeat & PAD_LEFT) {
+                cursor--;
+            }
+            if (g_controller0.repeat & PAD_RIGHT) {
+                cursor++;
+            }
+        } else {
+            if (g_controller0.repeat & PAD_UP) {
+                cursor--;
+            }
+            if (g_controller0.repeat & PAD_DOWN) {
+                cursor++;
+            }
+        }
+        if (clampCursor) {
+            if (cursor < nodes->first) {
+                cursor = nodes->first;
+            }
+            if (cursor > nodes->end - 1) {
+                cursor = nodes->end - 1;
+            }
+        } else {
+            if (cursor < nodes->first) {
+                cursor = nodes->end - 1;
+            }
+            if (cursor > nodes->end - 1) {
+                cursor = nodes->first;
+            }
+        }
+        if (cursor != menu->cursor) {
+            if (cursor > menu->cursor) {
+                menu->cursorSlide = -4;
+            } else {
+                menu->cursorSlide = 4;
+            }
+            PlaySound(SOUND_MENU_CURSOR);
+        }
+        menu->cursor = menu->savedCursor = cursor;
+        if (helpText != 0) {
+            OpenMessageBox(0, helpText, cursor);
+        }
+        if (g_controller0.pressed & CONFIRM_BUTTON) {
+            PlaySoundAlways(SOUND_MENU_CONFIRM);
+            menu->confirmed = 1;
+        }
+        if (g_controller0.pressed & CANCEL_BUTTON) {
+            PlaySoundAlways(SOUND_MENU_CANCEL);
+            choice = menu->navigation.levels;
+            while (depth-- > 0) {
+                choice++;
+            }
+            *choice = 2;
+            menu->confirmed = -1;
+        }
+    }
+}

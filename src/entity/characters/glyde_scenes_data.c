@@ -68,3 +68,44 @@ CollisionShape g_glydeTrainScenesCollisionShape = { -32, 32, -192, 0, -32, 32 };
 
 /* 0x800EE9F0 */
 CollisionShape g_glydeTrainScenesVariant1CollisionShape = { -32, 32, -192, 0, -32, 32 };
+
+/* 0x8010723C */
+FaceStep g_glydeFlyingShipDockEyeAnimation0[1] = {
+    FACE_SHOW_STOP(1, 3),
+};
+
+/* 0x80107240 */
+FaceStep g_glydeFlyingShipDockMouthAnimation0[1] = {
+    FACE_SHOW_STOP(0, 3),
+};
+
+/* 0x80107244 */
+FaceStep g_glydeFlyingShipDockMouthAnimation1[8] = {
+    FACE_SHOW(2, 3), FACE_SHOW(0, 3), FACE_SHOW(1, 3), FACE_SHOW(0, 3),
+    FACE_SHOW(2, 3), FACE_SHOW(1, 3), FACE_SHOW(2, 3), FACE_SHOW_LOOP(0, 3),
+};
+
+/* 0x80107264 */
+FaceStep g_glydeFlyingShipDockEyeAnimation1[2] = {
+    FACE_SHOW(2, 3),
+    FACE_SHOW_STOP(3, 3),
+};
+
+/* 0x8010726C */
+FaceStep g_glydeFlyingShipDockMouthAnimation2[8] = {
+    FACE_SHOW(5, 3), FACE_SHOW(3, 3), FACE_SHOW(4, 3), FACE_SHOW(3, 3),
+    FACE_SHOW(5, 3), FACE_SHOW(4, 3), FACE_SHOW(5, 3), FACE_SHOW_LOOP(3, 3),
+};
+
+/* 0x8010728C */
+FaceAnimation g_glydeFlyingShipDockEyeAnimations[2] = {
+    g_glydeFlyingShipDockEyeAnimation0,
+    g_glydeFlyingShipDockEyeAnimation1,
+};
+
+/* 0x80107294 */
+FaceAnimation g_glydeFlyingShipDockMouthAnimations[3] = {
+    g_glydeFlyingShipDockMouthAnimation0,
+    g_glydeFlyingShipDockMouthAnimation1,
+    g_glydeFlyingShipDockMouthAnimation2,
+};

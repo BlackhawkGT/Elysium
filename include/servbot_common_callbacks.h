@@ -20,7 +20,8 @@ void Servbot_Common_WalkAround(struct Actor *self);
 void Servbot_Common_KnockedBack(struct Actor *self);
 
 extern unsigned char g_servbotLyingTimes[16];
-extern unsigned char g_pigDazedTimes[16];
+extern unsigned char g_servbotDazedTimes[16];
+extern unsigned char g_servbotWalkTimes[16];
 
 void Servbot_Common_ChooseWalkOrStartle(struct Actor *self);
 void Servbot_Common_FallBackward(struct Actor *self);

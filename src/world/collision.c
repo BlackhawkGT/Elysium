@@ -3,7 +3,6 @@
 #include "collision_functions.h"
 #include "collision_probe.h"
 #include "collision_resolution.h"
-#include "collision_state.h"
 #include "collision_test.h"
 #include "entity.h"
 #include "entity_pair_collision.h"
@@ -45,26 +44,6 @@ void QueueCollisionBody(void *object)
         g_collisionBodyWrite = write + 1;
     }
     ((EntityBody *)object)->entityCollision = 0;
-}
-
-/* 0x800BB028 */
-void LoadVisitedMapCells(int useTemplate)
-{
-    if (useTemplate == 0) {
-        ZeroWordRange(g_collisionWorkspace, g_visitedMapCellsEnd);
-    } else {
-        Copy32ByteUnits(g_savedVisitedMapCells, g_collisionWorkspace, 48);
-    }
-}
-
-/* 0x800BB074 */
-void ResetHud(void)
-{
-    g_hudState.unused[0] = 0;
-    g_hudState.unused[1] = 0;
-    g_lifeGaugeFrame = 0;
-    ResetGauges();
-    g_dangerWarning = 0;
 }
 
 /* 0x800B8A38 */

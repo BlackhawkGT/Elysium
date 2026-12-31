@@ -10,6 +10,7 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
 #include "game_player_status.h"
 #include "item_ids.h"
 #include "items.h"
@@ -167,6 +168,48 @@ void SaulKadaRuinsEvent2D_StartAndPlayVoice(EventScene *scene)
             if (IsCurrentStreamPlaying() != 0) {
                 EVENT_START_STEP(scene, 1);
             }
+    }
+}
+
+/* 0x800F41F0 */
+void SaulKadaRuinsEvent2D_HopAsideFromWojigairon(EventScene *scene)
+{
+    Player *player = &g_player;
+    int result;
+    switch (scene->cueTime) {
+        case 10:
+            g_eventController.held = (uint16_t)(player->jumpButton | player->turnLeftButton | player->stepLeftButton);
+            player->rotation.heading = 2304;
+            g_eventController.pressed = g_eventController.held;
+            break;
+        case 12:
+            g_eventController.held = 0;
+            g_eventController.pressed = 0;
+            break;
+        case 77:
+            scene->entitiesData.actors[0]->phase = 2;
+            break;
+        case 155:
+            scene->entitiesData.actors[0]->phase = 4;
+    }
+    if (scene->cueTime > 29 && scene->cueTime < 34) {
+        player->rotation.heading = (player->rotation.heading + 256) & ANGLE_MASK;
+    }
+    if (scene->cueTime > 38 && scene->cueSubPhase == 0) {
+        result = TryEnterPlayerEventState();
+        if (result == 0) {
+            scene->cueSubPhase = 1;
+        }
+    } else if (scene->cueSubPhase != 0) {
+        if (scene->cueSubPhase == 1) {
+            RequestPlayerAnimation(4, 0, PLAYER_ANIMATION_RESTART);
+            scene->cueSubPhase = 2;
+        } else if ((signed char)player->animationPose == 1) {
+            player->holdAnimation = 1;
+        }
+    }
+    if ((signed char)scene->entitiesData.actors[0]->spawn.settings.spawnSetting != 0) {
+        AdvanceEventSceneCue(1);
     }
 }
 

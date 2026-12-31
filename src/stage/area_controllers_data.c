@@ -215,3 +215,13 @@ SmallEntityFunc g_drillBonBattleSetupStates[] = {
     KeepSixActorsSpawned,
     DespawnSmallEntity,
 };
+
+void BalKaccheAreaTrigger_Init(SmallEntity *self);
+void BalKaccheAreaTrigger_WatchCellArea(SmallEntity *self);
+
+/* 0x8010736C in DAT/ST28T.BIN and DAT/ST55T.BIN */
+SmallEntityFunc g_stageSmallEntityStates[] = {
+    BalKaccheAreaTrigger_Init,
+    BalKaccheAreaTrigger_WatchCellArea,
+    DespawnSmallEntity,
+};

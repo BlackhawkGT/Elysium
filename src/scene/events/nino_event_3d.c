@@ -14,6 +14,7 @@
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "game_player_animation.h"
 #include "game_player_status.h"
 #include "item_ids.h"
 #include "items.h"
@@ -33,6 +34,7 @@
 #include "save_state_views.h"
 #include "scalar_types.h"
 #include "scene_data.h"
+#include "scene_departure_tables.h"
 #include "scene_functions.h"
 #include "scene_script.h"
 #include "staff_roll.h"
@@ -72,6 +74,37 @@ void NinoEvent3D_RespawnEntitiesAndFinish(EventScene *scene)
             player->airborne = 0;
             player->flags |= ENTITY_VISIBLE;
             FinishEventScene();
+            break;
+    }
+}
+
+/* 0x800FC7B8 */
+void NinoEvent3D_StartAndHidePlayer(EventScene *scene)
+{
+    Player *player = &g_player;
+    int result;
+    switch (scene->phase) {
+        case 0:
+            ControlEntityPools(POOLS_ALL_BUT_PLAYER, POOLS_REMOVE);
+            BeginEventSceneTimeline(g_ninoEvent3DCameraScript, g_ninoEvent3DTimeline);
+            ResetSceneViewState();
+            PLAYER_DATA(player)->scene.rotationOffset[0] = 0;
+            PLAYER_DATA(player)->scene.rotationOffset[1] = 0;
+            PLAYER_DATA(player)->scene.eyesHeld = 0;
+            PLAYER_DATA(player)->scene.mouthHeld = 0;
+            FIObjectPlaced(&g_player); /* frame interpolation */
+            player->position.components.x.value = WORLD_UNITS(-2448);
+            player->position.components.y.value = WORLD_UNITS(-2049);
+            player->position.components.z.value = WORLD_UNITS(2752);
+            player->rotation.heading = 0;
+            player->flags &= ~ENTITY_VISIBLE;
+            scene->phase = 1;
+        case 1:
+            result = TryEnterPlayerEventState();
+            if (result == 0) {
+                EVENT_START_STEP(scene, 1);
+                RequestPlayerAnimation(PLAYER_ANIMATION_STAND, 0, PLAYER_ANIMATION_RESTART);
+            }
             break;
     }
 }

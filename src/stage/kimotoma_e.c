@@ -496,3 +496,18 @@ void KimotomaE_RunSpawnerKind(SmallEntity *self)
 {
     ENTITY_HANDLER(self, g_kimotomaESpawnerVariants, variant)(self);
 }
+
+/* 0x800E7A28 */
+void CopyKimotomaEStageFlags(void)
+{
+    uint16_t *flagPair;
+    uint32_t remaining;
+    flagPair = g_kimotomaEDefeatFlags;
+    remaining = 17;
+    do {
+        if (IsStageFlagSet(flagPair[0]) != 0) {
+            SetGameFlag(flagPair[1]);
+        }
+        flagPair += 2;
+    } while (remaining-- > 0);
+}

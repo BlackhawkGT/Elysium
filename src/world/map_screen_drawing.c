@@ -16,6 +16,7 @@
 #include "fixed_point.h"
 #include "flag_names.h"
 #include "flutter_map.h"
+#include "forbidden_island_map.h"
 #include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
@@ -363,23 +364,6 @@ MapScreenRoom g_mandaIslandMapRooms[11] = {
     /* 9 */ { 0, 0, 0, 0, 97, 142 },
     /* 10 */ { 0, 0, 1, 0, 125, 81 },
 };
-
-/* 0x800F71F0 */
-void DrawMinimapElysium(void)
-{
-    Minimap *minimap = &g_minimapRuntimeState;
-    if (minimap->startup.bytes.state != 0) {
-        if (minimap->startup.bytes.initialized == 0) {
-            minimap->flags.bytes.room = g_currentArea;
-            minimap->startup.bytes.initialized++;
-        }
-        if (minimap->flags.bytes.room != 1) {
-            DrawElysiumMinimapByCell(minimap);
-        } else {
-            DrawElysiumMinimapByPosition(minimap);
-        }
-    }
-}
 
 /* 0x800F790C */
 void DrawMapElysium(void)
@@ -1013,59 +997,6 @@ void DrawElysiumMapByPosition(MapScreen *mapScreen)
     packet += 3;
     *ot = PACKET_ADDRESS(g_nextPacket);
     g_nextPacket = packet;
-}
-
-/* 0x800C2524 */
-void SetAreaAutoNav(unsigned id, uint32_t *records, void *data)
-{
-    AutoNav *autoNav = &g_autoNav;
-    uint32_t *area;
-    int replan;
-    id &= 0xFF;
-    replan = 0;
-    autoNav->routeState.bytes.flags &= ~(AUTO_NAV_ARRIVED | AUTO_NAV_NO_AREA_ROUTE);
-    if ((autoNav->routeState.bytes.flags & AUTO_NAV_ROUTE_SET) != 0) {
-        if (autoNav->routeState.bytes.stage == g_gameplayState.location.bytes.stage &&
-            autoNav->routeState.bytes.area == g_gameplayState.location.bytes.area) {
-            autoNav->routeState.bytes.flags = 2;
-            autoNav->routeState.bytes.route = id;
-            autoNav->routeState.bytes.stage = 0xFF;
-            autoNav->routeState.bytes.area = 0xFF;
-            autoNav->nextMarker = 0xFF;
-        } else if (id == 0xFF) {
-            autoNav->routeState.bytes.flags |= AUTO_NAV_NO_AREA_ROUTE;
-        } else if (autoNav->routeState.bytes.route != id) {
-            autoNav->routeState.bytes.flags = 0;
-            autoNav->routeState.bytes.route = id;
-            autoNav->routeState.bytes.stage = 0xFF;
-            autoNav->routeState.bytes.area = 0xFF;
-            autoNav->nextMarker = 0xFF;
-        } else {
-            replan = 1;
-        }
-    } else {
-        autoNav->routeState.bytes.flags = 0;
-        autoNav->routeState.bytes.route = id;
-        autoNav->routeState.bytes.stage = 0xFF;
-        autoNav->routeState.bytes.area = 0xFF;
-        autoNav->nextMarker = 0xFF;
-    }
-    autoNav->areaCount = 0;
-    autoNav->markerCount = 0;
-    autoNav->firstVisitedFlag = FLAG_AREA_VISITED_BASE;
-    autoNav->areas = records;
-    autoNav->markers = data;
-    if (id != 0xFF) {
-        area = autoNav->areas;
-        while ((*area & 0xFFFF) != 0xFFFF) {
-            autoNav->areaCount++;
-            autoNav->markerCount += (*area++ & 0xFF000000) >> 24;
-        }
-        autoNav->firstVisitedFlag = *area >> 16;
-        MarkAreaVisited(g_gameplayState.location.bytes.stage, g_gameplayState.location.bytes.area);
-        if (replan)
-            SetAutoNavDestination(autoNav->routeState.bytes.stage, autoNav->routeState.bytes.area);
-    }
 }
 
 /* 0x800FC58C */
@@ -2861,236 +2792,6 @@ uint32_t *AddSulphurBottomMapSprites(uint32_t *packet, MapSpriteEntry *sprites, 
     return packet;
 }
 
-/* 0x800F23F4 */
-void DrawMinimapMotherZone(void)
-{
-    ScreenRect mapArea;
-    uint16_t origin[2];
-    Minimap *minimap = &g_minimapRuntimeState;
-    uint16_t bits;
-    uint32_t *ot;
-    ScreenRect *screenArea;
-    uint8_t *visited;
-    MapScreenRoom *room;
-    uint8_t *tiles;
-    int cellIndex;
-    int roomX;
-    int roomZ;
-    int minX;
-    int minY;
-    int w;
-    int h;
-    int row;
-    int col;
-    int tile;
-    uint32_t *packet;
-
-    if (minimap->startup.bytes.initialized == 0) {
-        switch (g_gameplayState.location.bytes.stage) {
-            case 0x43:
-                minimap->flags.bytes.layoutNumber = 5;
-                minimap->flags.bytes.room = g_gameplayState.location.bytes.area;
-                break;
-            case 0x58:
-                minimap->flags.bytes.layoutNumber = 5;
-                minimap->flags.bytes.room = g_gameplayState.location.bytes.area + 5;
-                break;
-            case 0x44:
-                minimap->flags.bytes.layoutNumber = 5;
-                minimap->flags.bytes.room = g_gameplayState.location.bytes.area + 10;
-                break;
-            case 0x45:
-                minimap->flags.bytes.layoutNumber = 6;
-                minimap->flags.bytes.room = g_gameplayState.location.bytes.area + 15;
-                break;
-            default:
-                minimap->flags.bytes.layoutNumber = 5;
-                minimap->flags.bytes.room = g_gameplayState.location.bytes.area + 21;
-                break;
-        }
-        minimap->position.halves.visitStart = g_motherZoneRoomCells[minimap->flags.bytes.room];
-        minimap->startup.bytes.initialized++;
-    }
-    room = &g_motherZoneMinimapRooms[minimap->flags.bytes.room];
-    bits = minimap->position.halves.visitStart;
-    cellIndex =
-        ((((g_playerEntity.position.components.z.parts.units + 0x8000) >> 9) - (room->cellZ + 1)) >> 1) * room->width +
-        ((((g_playerEntity.position.components.x.parts.units + 0x8000) >> 9) - (room->cellX + 1)) >> 1);
-    visited = &g_collisionWorkspace[bits];
-    visited[cellIndex >> 3] |= 1 << (cellIndex & 7);
-    switch (minimap->flags.bytes.room) {
-        case 0:
-            switch (cellIndex) {
-                case 7:
-                    for (col = 5; col <= 9; col++) {
-                        visited[col >> 3] |= 1 << (col & 7);
-                    }
-                    break;
-                case 12:
-                    for (col = 10; col <= 14; col++) {
-                        visited[col >> 3] |= 1 << (col & 7);
-                    }
-                    break;
-                case 17:
-                    for (col = 15; col <= 29; col++) {
-                        visited[col >> 3] |= 1 << (col & 7);
-                    }
-                    break;
-            }
-            break;
-        case 8:
-        case 11:
-        case 17:
-            switch (cellIndex) {
-                case 15:
-                    visited[0] |= 2;
-                    visited[1] |= 1;
-                    visited[2] |= 0x40;
-                    visited[3] |= 0x20;
-                    break;
-                case 16:
-                    visited[0] |= 4;
-                    visited[1] |= 2;
-                    visited[2] |= 0x80;
-                    visited[3] |= 0x40;
-                    break;
-                case 17:
-                    visited[0] |= 8;
-                    visited[1] |= 4;
-                    visited[3] |= 0x81;
-                    break;
-                case 18:
-                    visited[0] |= 0x10;
-                    visited[1] |= 8;
-                    visited[3] |= 2;
-                    visited[4] |= 1;
-                    break;
-                case 19:
-                    visited[0] |= 0x20;
-                    visited[1] |= 0x10;
-                    visited[3] |= 4;
-                    visited[4] |= 2;
-                    break;
-            }
-            break;
-        case 22:
-            switch (cellIndex) {
-                case 9:
-                    visited[1] |= 0xc;
-                    break;
-                case 15:
-                    visited[2] |= 3;
-                    break;
-                case 19:
-                    visited[0] |= 0x80;
-                    visited[1] |= 0x20;
-                    visited[3] |= 0x82;
-                    break;
-                case 20:
-                    visited[1] |= 0x41;
-                    visited[3] |= 4;
-                    visited[4] |= 1;
-                    break;
-                case 21:
-                    visited[2] |= 0xc0;
-                    visited[3] |= 0x38;
-                    visited[4] |= 0xe;
-                    break;
-            }
-            break;
-    }
-    if (minimap->startup.bytes.state == 0) {
-        return;
-    }
-    ot = &g_currentDrawBuffer->orderingTable[2];
-    packet = g_nextPacket;
-    screenArea = &g_screenModeDrawAreas[g_screenMode][g_drawBufferIndex].rectangle;
-    mapArea.x = minimap->position.halves.x;
-    mapArea.y = screenArea->y + 24;
-    mapArea.w = mapArea.h = 72;
-    SetDrawArea((DR_AREA *)packet, &mapArea);
-    *packet = PACKET_TAG(packet + 3, 2);
-    packet += 3;
-    SetDrawMode((DR_MODE *)packet, 1, 1, 0xc, 0);
-    *packet = PACKET_TAG(packet + 3, 2);
-    packet += 3;
-    packet[1] = 0x62808080;
-    packet[2] = (uint16_t)minimap->position.halves.x | 0x180000;
-    packet[3] = 0x480048;
-    *packet = PACKET_TAG(packet + 4, 3);
-    packet += 4;
-    roomX = ((room->cellX + 1 + room->width) * 512 - 32768) >> 6;
-    roomZ = ((room->cellZ + 1 + room->height) * 512 - 32768) >> 6;
-    g_mapOriginX = (g_playerEntity.position.components.x.parts.units >> 6) - roomX;
-    g_mapOriginY = roomZ - (g_playerEntity.position.components.z.parts.units >> 6);
-    w = minX = ((room->width * 16 - 72) >> 1) + 32;
-    w += roomX;
-    minX = roomX - minX;
-    h = minY = ((room->height * 16 - 72) >> 1) + 32;
-    h += roomZ;
-    minY = roomZ - minY;
-    if (g_mapOriginX > w) {
-        g_mapOriginX = w;
-    } else if (g_mapOriginX < minX) {
-        g_mapOriginX = minX;
-    }
-    if (g_mapOriginY > h) {
-        g_mapOriginY = h;
-    } else if (g_mapOriginY < minY) {
-        g_mapOriginY = minY;
-    }
-    MinimapScroll(6, -roomX, roomZ, minX, w, minY, h); /* frame interpolation */
-    origin[0] = -g_mapOriginX + minimap->position.halves.x + 36;
-    origin[1] = -g_mapOriginY + 60 + screenArea->y;
-    SetDrawOffset((DR_OFFSET *)packet, origin);
-    *packet = PACKET_TAG(packet + 3, 2);
-    packet += 3;
-    BeginMinimapPart(packet, 0); /* frame interpolation */
-    bits = (bits - 0x431) << 3;
-    g_mapSpriteTexture.components.clut = 0x7fc0;
-    w = room->width;
-    h = room->height;
-    tiles = (uint8_t *)(g_mapData + g_mapData[2 + minimap->flags.bytes.layoutNumber]);
-    g_mapOriginX = minimap->flags.bytes.room == 2 ? roomX - w * 8 - 8 : roomX - w * 8;
-    g_mapOriginY = roomZ + (h * 8 - 16);
-    for (row = 0; row < h; row++) {
-        for (col = 0; col < w; col++) {
-            cellIndex = row * w + col;
-            tile = *(tiles + bits + cellIndex);
-            if (tile >= 0x70 && tile <= 0x72) {
-                tile = 0xff;
-            }
-            if (tile != 0xff && ((visited[cellIndex >> 3] >> (cellIndex & 7)) & 1)) {
-                g_mapSpriteX = g_mapOriginX + col * 16;
-                g_mapSpriteY = g_mapOriginY - row * 16;
-                g_mapSpriteTexture.components.u = (tile & 0xf) << 4;
-                g_mapSpriteV = tile & 0xf0;
-                packet[1] = 0x7e808080;
-                packet[3] = g_mapSpriteTexture.word;
-                packet[2] = g_mapSpritePositionWord;
-                *packet = PACKET_TAG(packet + 4, 3);
-                packet += 4;
-            }
-        }
-    }
-    packet = DrawEntranceMarker(packet, (minimap->entrance.halves.x >> 6) - roomX,
-                                roomZ - (minimap->entrance.halves.z >> 6));
-    BeginMinimapPart(packet, 1); /* frame interpolation */
-    packet = DrawMapPlayerArrow(packet, (g_playerEntity.position.components.x.parts.units >> 6) - roomX,
-                                roomZ - (g_playerEntity.position.components.z.parts.units >> 6));
-    EndMinimapPart(packet); /* frame interpolation */
-    SetDrawArea((DR_AREA *)packet, screenArea);
-    *packet = PACKET_TAG(packet + 3, 2);
-    packet += 3;
-    origin[0] = screenArea->x;
-    origin[1] = screenArea->y;
-    SetDrawOffset((DR_OFFSET *)packet, origin);
-    *packet = *ot | 0x2000000;
-    *ot = PACKET_ADDRESS(g_nextPacket);
-    packet += 3;
-    g_nextPacket = packet;
-}
-
 /* 0x800FB008 */
 MapScreenRoom g_saulKadaMapRooms[21] = {
     /* 0 */ { 0, 0, 0, 0, 153, 203 },
@@ -3239,349 +2940,6 @@ void DrawMapSaulKadaIsland(void)
     origin.x = screenArea->x;
     origin.y = screenArea->y;
     SetDrawOffset((DR_OFFSET *)packet, &origin.x);
-    *packet = *ot | 0x2000000;
-    *ot = PACKET_ADDRESS(g_nextPacket);
-    packet += 3;
-    g_nextPacket = packet;
-}
-
-/* 0x800F881C */
-void DrawMinimapNinoRuins(void)
-{
-    ScreenRect mapArea;
-    uint16_t origin[2];
-    Minimap *minimap = &g_minimapRuntimeState;
-    ScreenRect *screenArea;
-    uint32_t *ot;
-    int unvisitedColor;
-    uint8_t *visited;
-    MapScreenRoom *room;
-    uint8_t *tiles;
-    MapItemMarker *markers;
-    int bits;
-    int cellIndex;
-    int roomX;
-    int roomZ;
-    int minX;
-    int minY;
-    int w;
-    int h;
-    int row;
-    int col;
-    int tile;
-    int markerColor;
-    uint32_t color;
-    uint32_t *packet;
-
-    if (minimap->startup.bytes.initialized == 0) {
-        switch (g_gameplayState.location.bytes.stage) {
-            case 0x35:
-                minimap->flags.bytes.layoutNumber = 6;
-                minimap->flags.bytes.room = g_gameplayState.location.bytes.area;
-                break;
-            case 0x36:
-                minimap->flags.bytes.layoutNumber = 14;
-                minimap->flags.bytes.room = g_gameplayState.location.bytes.area + 6;
-                break;
-            case 0x37:
-                minimap->flags.bytes.layoutNumber = 16;
-                minimap->flags.bytes.room = g_gameplayState.location.bytes.area + 20;
-                break;
-            default:
-                minimap->flags.bytes.layoutNumber = 13;
-                minimap->flags.bytes.room = g_gameplayState.location.bytes.area + 36;
-                break;
-        }
-        minimap->position.halves.visitStart = g_ninoRuinsRoomCells[minimap->flags.bytes.room];
-        minimap->startup.bytes.initialized++;
-    }
-    room = &g_ninoRuinsMapRooms[minimap->flags.bytes.room];
-    bits = minimap->position.halves.visitStart;
-    cellIndex =
-        ((((g_playerEntity.position.components.z.parts.units + 0x8000) >> 9) - (room->cellZ + 1)) >> 1) * room->width +
-        ((((g_playerEntity.position.components.x.parts.units + 0x8000) >> 9) - (room->cellX + 1)) >> 1);
-    visited = &g_collisionWorkspace[bits];
-    visited[cellIndex >> 3] |= 1 << (cellIndex & 7);
-    if (minimap->startup.bytes.state == 0) {
-        return;
-    }
-    unvisitedColor = IsGameFlagSet(FLAG_NINO_RUINS_FULL_MAP) != 0 ? 0x303030 : 0;
-    packet = g_nextPacket;
-    screenArea = &g_screenModeDrawAreas[g_screenMode][g_drawBufferIndex].rectangle;
-    mapArea.x = minimap->position.halves.x;
-    mapArea.y = screenArea->y + 24;
-    mapArea.w = mapArea.h = 72;
-    ot = &g_currentDrawBuffer->orderingTable[2];
-    SetDrawArea((DR_AREA *)packet, &mapArea);
-    *packet = PACKET_TAG(packet + 3, 2);
-    packet += 3;
-    SetDrawMode((DR_MODE *)packet, 1, 1, 0x1d, 0);
-    *packet = PACKET_TAG(packet + 3, 2);
-    packet += 3;
-    packet[1] = 0x62808080;
-    packet[2] = (uint16_t)minimap->position.halves.x | 0x180000;
-    packet[3] = 0x480048;
-    *packet = PACKET_TAG(packet + 4, 3);
-    packet += 4;
-    roomX = ((room->cellX + 1 + room->width) * 512 - 32768) >> 6;
-    roomZ = ((room->cellZ + 1 + room->height) * 512 - 32768) >> 6;
-    g_mapOriginX = (g_playerEntity.position.components.x.parts.units >> 6) - roomX;
-    g_mapOriginY = roomZ - (g_playerEntity.position.components.z.parts.units >> 6);
-    w = minX = ((room->width * 16 - 72) >> 1) + 32;
-    w += roomX;
-    minX = roomX - minX;
-    h = minY = ((room->height * 16 - 72) >> 1) + 32;
-    h += roomZ;
-    minY = roomZ - minY;
-    if (g_mapOriginX > w) {
-        g_mapOriginX = w;
-    } else if (g_mapOriginX < minX) {
-        g_mapOriginX = minX;
-    }
-    if (g_mapOriginY > h) {
-        g_mapOriginY = h;
-    } else if (g_mapOriginY < minY) {
-        g_mapOriginY = minY;
-    }
-    MinimapScroll(6, -roomX, roomZ, minX, w, minY, h); /* frame interpolation */
-    origin[0] = -g_mapOriginX + minimap->position.halves.x + 36;
-    origin[1] = -g_mapOriginY + 60 + screenArea->y;
-    SetDrawOffset((DR_OFFSET *)packet, origin);
-    *packet = PACKET_TAG(packet + 3, 2);
-    packet += 3;
-    BeginMinimapPart(packet, 0); /* frame interpolation */
-    bits = (bits - 0x2f1) * 8;
-    g_mapSpriteTexture.components.clut = 0x7dc8;
-    w = room->width;
-    h = room->height;
-    g_mapOriginX = roomX - w * 8;
-    tiles = (uint8_t *)(g_mapData + g_mapData[2 + minimap->flags.bytes.layoutNumber]);
-    g_mapOriginY = roomZ + (h * 8 - 16);
-    for (row = 0; row < h; row++) {
-        for (col = 0; col < w; col++) {
-            cellIndex = row * w + col;
-            tile = *(tiles + (uint16_t)bits + cellIndex);
-            if (tile >= 0x70 && tile <= 0x77) {
-                tile = 0xff;
-            }
-            if (tile != 0xff) {
-                color = ((visited[cellIndex >> 3] >> (cellIndex & 7)) & 1) ? COLOR_NEUTRAL : unvisitedColor;
-                if (color != 0) {
-                    g_mapSpriteX = g_mapOriginX + col * 16;
-                    g_mapSpriteY = g_mapOriginY - row * 16;
-                    g_mapSpriteTexture.components.u = (tile & 0xf) << 4;
-                    g_mapSpriteV = tile & 0xf0;
-                    packet[1] = color | 0x7e000000;
-                    packet[3] = g_mapSpriteTexture.word;
-                    packet[2] = g_mapSpritePositionWord;
-                    *packet = PACKET_TAG(packet + 4, 3);
-                    packet += 4;
-                }
-            }
-        }
-    }
-    if (IsGameFlagSet(FLAG_NINO_RUINS_MAP_ITEM_MARKERS) != 0) {
-        color = (g_ticksPerFrame == 3 ? g_frameCounter * 2 : g_frameCounter) & 0x1f;
-        color = color <= 16 ? color * 8 + 0x7f : 0xff - (color - 16) * 8;
-        markers = g_ninoRuinsMapMarkers[minimap->flags.bytes.room];
-        color |= (color << 8) & 0xff00;
-        while (markers->flag != MAP_MARKERS_END) {
-            if (IsGameFlagSet(markers->flag) == 0) {
-                markerColor = color | 0x62000000;
-            } else {
-                markerColor = 0x62008080;
-            }
-            packet[1] = markerColor;
-            packet[2] = (((markers->x >> 6) - roomX - 2) & 0xffff) | ((roomZ - (markers->z >> 6) - 2) << 16);
-            packet[3] = 0x40004;
-            *packet = PACKET_TAG(packet + 4, 3);
-            packet += 4;
-            markers++;
-        }
-    }
-    packet = DrawEntranceMarker(packet, (minimap->entrance.halves.x >> 6) - roomX,
-                                roomZ - (minimap->entrance.halves.z >> 6));
-    BeginMinimapPart(packet, 1); /* frame interpolation */
-    packet = DrawMapPlayerArrow(packet, (g_playerEntity.position.components.x.parts.units >> 6) - roomX,
-                                roomZ - (g_playerEntity.position.components.z.parts.units >> 6));
-    EndMinimapPart(packet); /* frame interpolation */
-    SetDrawArea((DR_AREA *)packet, screenArea);
-    *packet = PACKET_TAG(packet + 3, 2);
-    packet += 3;
-    origin[0] = screenArea->x;
-    origin[1] = screenArea->y;
-    SetDrawOffset((DR_OFFSET *)packet, origin);
-    *packet = *ot | 0x2000000;
-    *ot = PACKET_ADDRESS(g_nextPacket);
-    packet += 3;
-    g_nextPacket = packet;
-}
-
-void DrawMinimapNinoRuins_NinoRuinsB(void)
-{
-    ScreenRect mapArea;
-    uint16_t origin[2];
-    Minimap *minimap = &g_minimapRuntimeState;
-    ScreenRect *screenArea;
-    uint32_t *ot;
-    int unvisitedColor;
-    uint8_t *visited;
-    MapScreenRoom *room;
-    uint8_t *tiles;
-    MapItemMarker *markers;
-    int bits;
-    int cellIndex;
-    int roomX;
-    int roomZ;
-    int minX;
-    int minY;
-    int w;
-    int h;
-    int row;
-    int col;
-    int tile;
-    int markerColor;
-    uint32_t color;
-    uint32_t *packet;
-
-    if (minimap->startup.bytes.initialized == 0) {
-        switch (g_gameplayState.location.bytes.stage) {
-            case 0x35:
-                minimap->flags.bytes.layoutNumber = 6;
-                minimap->flags.bytes.room = g_gameplayState.location.bytes.area;
-                break;
-            case 0x36:
-                minimap->flags.bytes.layoutNumber = 14;
-                minimap->flags.bytes.room = g_gameplayState.location.bytes.area + 6;
-                break;
-            case 0x37:
-                minimap->flags.bytes.layoutNumber = 16;
-                minimap->flags.bytes.room = g_gameplayState.location.bytes.area + 20;
-                break;
-            default:
-                minimap->flags.bytes.layoutNumber = 13;
-                minimap->flags.bytes.room = g_gameplayState.location.bytes.area + 36;
-                break;
-        }
-        minimap->position.halves.visitStart = g_ninoRuinsRoomCells[minimap->flags.bytes.room];
-        minimap->startup.bytes.initialized++;
-    }
-    room = &g_ninoRuinsMapRooms[minimap->flags.bytes.room];
-    bits = minimap->position.halves.visitStart;
-    cellIndex =
-        ((((g_playerEntity.position.components.z.parts.units + 0x8000) >> 9) - (room->cellZ + 1)) >> 1) * room->width +
-        ((((g_playerEntity.position.components.x.parts.units + 0x8000) >> 9) - (room->cellX + 1)) >> 1);
-    visited = &g_collisionWorkspace[bits];
-    visited[cellIndex >> 3] |= 1 << (cellIndex & 7);
-    if (minimap->startup.bytes.state == 0) {
-        return;
-    }
-    unvisitedColor = IsGameFlagSet(FLAG_NINO_RUINS_FULL_MAP) != 0 ? 0x303030 : 0;
-    packet = g_nextPacket;
-    screenArea = &g_screenModeDrawAreas[g_screenMode][g_drawBufferIndex].rectangle;
-    mapArea.x = minimap->position.halves.x;
-    mapArea.y = screenArea->y + 24;
-    mapArea.w = mapArea.h = 72;
-    ot = &g_currentDrawBuffer->orderingTable[2];
-    SetDrawArea((DR_AREA *)packet, &mapArea);
-    *packet = PACKET_TAG(packet + 3, 2);
-    packet += 3;
-    SetDrawMode((DR_MODE *)packet, 1, 1, 0x1d, 0);
-    *packet = PACKET_TAG(packet + 3, 2);
-    packet += 3;
-    packet[1] = 0x62808080;
-    packet[2] = (uint16_t)minimap->position.halves.x | 0x180000;
-    packet[3] = 0x480048;
-    *packet = PACKET_TAG(packet + 4, 3);
-    packet += 4;
-    roomX = ((room->cellX + 1 + room->width) * 512 - 32768) >> 6;
-    roomZ = ((room->cellZ + 1 + room->height) * 512 - 32768) >> 6;
-    g_mapOriginX = (g_playerEntity.position.components.x.parts.units >> 6) - roomX;
-    g_mapOriginY = roomZ - (g_playerEntity.position.components.z.parts.units >> 6);
-    w = minX = ((room->width * 16 - 72) >> 1) + 32;
-    w += roomX;
-    minX = roomX - minX;
-    h = minY = ((room->height * 16 - 72) >> 1) + 32;
-    h += roomZ;
-    minY = roomZ - minY;
-    if (g_mapOriginX > w) {
-        g_mapOriginX = w;
-    } else if (g_mapOriginX < minX) {
-        g_mapOriginX = minX;
-    }
-    if (g_mapOriginY > h) {
-        g_mapOriginY = h;
-    } else if (g_mapOriginY < minY) {
-        g_mapOriginY = minY;
-    }
-    MinimapScroll(6, -roomX, roomZ, minX, w, minY, h); /* frame interpolation */
-    origin[0] = -g_mapOriginX + minimap->position.halves.x + 36;
-    origin[1] = -g_mapOriginY + 60 + screenArea->y;
-    SetDrawOffset((DR_OFFSET *)packet, origin);
-    *packet = PACKET_TAG(packet + 3, 2);
-    packet += 3;
-    BeginMinimapPart(packet, 0); /* frame interpolation */
-    bits = (bits - 0x2f1) * 8;
-    g_mapSpriteTexture.components.clut = 0x7dc8;
-    w = room->width;
-    h = room->height;
-    g_mapOriginX = roomX - w * 8;
-    tiles = (uint8_t *)(g_mapData + g_mapData[2 + minimap->flags.bytes.layoutNumber]);
-    g_mapOriginY = roomZ + (h * 8 - 16);
-    for (row = 0; row < h; row++) {
-        for (col = 0; col < w; col++) {
-            cellIndex = row * w + col;
-            tile = *(tiles + (uint16_t)bits + cellIndex);
-            if (tile >= 0x70 && tile <= 0x77) {
-                tile = 0xff;
-            }
-            if (tile != 0xff) {
-                color = ((visited[cellIndex >> 3] >> (cellIndex & 7)) & 1) ? COLOR_NEUTRAL : unvisitedColor;
-                if (color != 0) {
-                    g_mapSpriteX = g_mapOriginX + col * 16;
-                    g_mapSpriteY = g_mapOriginY - row * 16;
-                    g_mapSpriteTexture.components.u = (tile & 0xf) << 4;
-                    g_mapSpriteV = tile & 0xf0;
-                    packet[1] = color | 0x7e000000;
-                    packet[3] = g_mapSpriteTexture.word;
-                    packet[2] = g_mapSpritePositionWord;
-                    *packet = PACKET_TAG(packet + 4, 3);
-                    packet += 4;
-                }
-            }
-        }
-    }
-    if (IsGameFlagSet(FLAG_NINO_RUINS_MAP_ITEM_MARKERS) != 0) {
-        color = (g_ticksPerFrame == 3 ? g_frameCounter * 2 : g_frameCounter) & 0x1f;
-        color = color <= 16 ? color * 8 + 0x7f : 0xff - (color - 16) * 8;
-        markers = g_ninoRuinsBNinoRuinsMapMarkers[minimap->flags.bytes.room];
-        color |= (color << 8) & 0xff00;
-        while (markers->flag != MAP_MARKERS_END) {
-            if (IsGameFlagSet(markers->flag) == 0) {
-                markerColor = color | 0x62000000;
-            } else {
-                markerColor = 0x62008080;
-            }
-            packet[1] = markerColor;
-            packet[2] = (((markers->x >> 6) - roomX - 2) & 0xffff) | ((roomZ - (markers->z >> 6) - 2) << 16);
-            packet[3] = 0x40004;
-            *packet = PACKET_TAG(packet + 4, 3);
-            packet += 4;
-            markers++;
-        }
-    }
-    packet = DrawEntranceMarker(packet, (minimap->entrance.halves.x >> 6) - roomX,
-                                roomZ - (minimap->entrance.halves.z >> 6));
-    BeginMinimapPart(packet, 1); /* frame interpolation */
-    packet = DrawMapPlayerArrow(packet, (g_playerEntity.position.components.x.parts.units >> 6) - roomX,
-                                roomZ - (g_playerEntity.position.components.z.parts.units >> 6));
-    EndMinimapPart(packet); /* frame interpolation */
-    SetDrawArea((DR_AREA *)packet, screenArea);
-    *packet = PACKET_TAG(packet + 3, 2);
-    packet += 3;
-    origin[0] = screenArea->x;
-    origin[1] = screenArea->y;
-    SetDrawOffset((DR_OFFSET *)packet, origin);
     *packet = *ot | 0x2000000;
     *ot = PACKET_ADDRESS(g_nextPacket);
     packet += 3;
@@ -3882,167 +3240,6 @@ void DrawMapDefenseArea(void)
     g_nextPacket = packet;
 }
 
-/* 0x800FE278 */
-void DrawMinimapDefenseArea(void)
-{
-    ScreenRect mapArea;
-    uint16_t origin[2];
-    Minimap *minimap = &g_minimapRuntimeState;
-    ScreenRect *screenArea;
-    uint32_t *ot;
-    int unvisitedColor;
-    uint8_t *visited;
-    MapScreenRoom *room;
-    uint8_t *tiles;
-    MapItemMarker *markers;
-    int bits;
-    int cellIndex;
-    int roomX;
-    int roomZ;
-    int minX;
-    int minY;
-    int w;
-    int h;
-    int row;
-    int col;
-    uint8_t tile;
-    int markerColor;
-    uint32_t color;
-    uint32_t *packet;
-
-    if (minimap->startup.bytes.initialized == 0) {
-        if (g_gameplayState.location.bytes.stage == 0x41) {
-            minimap->flags.bytes.layoutNumber = 15;
-            minimap->flags.bytes.room = g_gameplayState.location.bytes.area;
-        } else {
-            minimap->flags.bytes.layoutNumber = 16;
-            minimap->flags.bytes.room = g_gameplayState.location.bytes.area + 15;
-        }
-        minimap->position.halves.visitStart = g_defenseAreaRoomCells[minimap->flags.bytes.room];
-        minimap->startup.bytes.initialized++;
-    }
-    room = &g_defenseAreaMapRooms[minimap->flags.bytes.room];
-    bits = minimap->position.halves.visitStart;
-    cellIndex =
-        ((((g_playerEntity.position.components.z.parts.units + 0x8000) >> 9) - (room->cellZ + 1)) >> 1) * room->width +
-        ((((g_playerEntity.position.components.x.parts.units + 0x8000) >> 9) - (room->cellX + 1)) >> 1);
-    visited = &g_collisionWorkspace[bits];
-    visited[cellIndex >> 3] |= 1 << (cellIndex & 7);
-    if (minimap->startup.bytes.state == 0) {
-        return;
-    }
-    unvisitedColor = IsGameFlagSet(FLAG_DEFENSE_AREA_FULL_MAP) != 0 ? 0x303030 : 0;
-    packet = g_nextPacket;
-    screenArea = &g_screenModeDrawAreas[g_screenMode][g_drawBufferIndex].rectangle;
-    mapArea.x = minimap->position.halves.x;
-    mapArea.y = screenArea->y + 24;
-    mapArea.w = mapArea.h = 72;
-    ot = &g_currentDrawBuffer->orderingTable[2];
-    SetDrawArea((DR_AREA *)packet, &mapArea);
-    *packet = PACKET_TAG(packet + 3, 2);
-    packet += 3;
-    SetDrawMode((DR_MODE *)packet, 1, 1, 0x1d, 0);
-    *packet = PACKET_TAG(packet + 3, 2);
-    packet += 3;
-    packet[1] = 0x62808080;
-    packet[2] = (uint16_t)minimap->position.halves.x | 0x180000;
-    packet[3] = 0x480048;
-    *packet = PACKET_TAG(packet + 4, 3);
-    packet += 4;
-    roomX = ((room->cellX + 1 + room->width) * 512 - 32768) >> 6;
-    roomZ = ((room->cellZ + 1 + room->height) * 512 - 32768) >> 6;
-    g_mapOriginX = (g_playerEntity.position.components.x.parts.units >> 6) - roomX;
-    g_mapOriginY = roomZ - (g_playerEntity.position.components.z.parts.units >> 6);
-    w = minX = ((room->width * 16 - 72) >> 1) + 32;
-    w += roomX;
-    minX = roomX - minX;
-    h = minY = ((room->height * 16 - 72) >> 1) + 32;
-    h += roomZ;
-    minY = roomZ - minY;
-    if (g_mapOriginX > w) {
-        g_mapOriginX = w;
-    } else if (g_mapOriginX < minX) {
-        g_mapOriginX = minX;
-    }
-    if (g_mapOriginY > h) {
-        g_mapOriginY = h;
-    } else if (g_mapOriginY < minY) {
-        g_mapOriginY = minY;
-    }
-    MinimapScroll(6, -roomX, roomZ, minX, w, minY, h); /* frame interpolation */
-    origin[0] = -g_mapOriginX + minimap->position.halves.x + 36;
-    origin[1] = -g_mapOriginY + 60 + screenArea->y;
-    SetDrawOffset((DR_OFFSET *)packet, origin);
-    *packet = PACKET_TAG(packet + 3, 2);
-    packet += 3;
-    BeginMinimapPart(packet, 0); /* frame interpolation */
-    bits = (bits - 0x3a7) * 8;
-    g_mapSpriteTexture.components.clut = 0x7fc0;
-    w = room->width;
-    h = room->height;
-    g_mapOriginX = roomX - w * 8;
-    tiles = (uint8_t *)(g_mapData + g_mapData[2 + minimap->flags.bytes.layoutNumber]);
-    g_mapOriginY = roomZ + (h * 8 - 16);
-    for (row = 0; row < h; row++) {
-        for (col = 0; col < w; col++) {
-            cellIndex = row * w + col;
-            tile = *(tiles + (uint16_t)bits + cellIndex);
-            if (tile >= 0x60) {
-                tile = 0xff;
-            }
-            if (tile != 0xff) {
-                color = ((visited[cellIndex >> 3] >> (cellIndex & 7)) & 1) ? COLOR_NEUTRAL : unvisitedColor;
-                if (color != 0) {
-                    g_mapSpriteX = g_mapOriginX + col * 16;
-                    g_mapSpriteY = g_mapOriginY - row * 16;
-                    g_mapSpriteTexture.components.u = (tile & 0xf) << 4;
-                    g_mapSpriteV = tile & 0xf0;
-                    packet[1] = color | 0x7e000000;
-                    packet[3] = g_mapSpriteTexture.word;
-                    packet[2] = g_mapSpritePositionWord;
-                    *packet = PACKET_TAG(packet + 4, 3);
-                    packet += 4;
-                }
-            }
-        }
-    }
-    if (IsGameFlagSet(FLAG_DEFENSE_AREA_MAP_ITEM_MARKERS) != 0) {
-        color = g_frameCounter & 0x1f;
-        color = color <= 16 ? color * 8 + 0x7f : 0xff - (color - 16) * 8;
-        markers = g_defenseAreaMapMarkers[minimap->flags.bytes.room];
-        color |= (color << 8) & 0xff00;
-        while (markers->flag != MAP_MARKERS_END) {
-            if (IsGameFlagSet(markers->flag) == 0) {
-                markerColor = color | 0x62000000;
-            } else {
-                markerColor = 0x62008080;
-            }
-            packet[1] = markerColor;
-            packet[2] = (((markers->x >> 6) - roomX - 2) & 0xffff) | ((roomZ - (markers->z >> 6) - 2) << 16);
-            packet[3] = 0x40004;
-            *packet = PACKET_TAG(packet + 4, 3);
-            packet += 4;
-            markers++;
-        }
-    }
-    packet = DrawEntranceMarker(packet, (minimap->entrance.halves.x >> 6) - roomX,
-                                roomZ - (minimap->entrance.halves.z >> 6));
-    BeginMinimapPart(packet, 1); /* frame interpolation */
-    packet = DrawMapPlayerArrow(packet, (g_playerEntity.position.components.x.parts.units >> 6) - roomX,
-                                roomZ - (g_playerEntity.position.components.z.parts.units >> 6));
-    EndMinimapPart(packet); /* frame interpolation */
-    SetDrawArea((DR_AREA *)packet, screenArea);
-    *packet = PACKET_TAG(packet + 3, 2);
-    packet += 3;
-    origin[0] = screenArea->x;
-    origin[1] = screenArea->y;
-    SetDrawOffset((DR_OFFSET *)packet, origin);
-    *packet = *ot | 0x2000000;
-    *ot = PACKET_ADDRESS(g_nextPacket);
-    packet += 3;
-    g_nextPacket = packet;
-}
-
 /* 0x800F7614 */
 void DrawElysiumMinimapByPosition(Minimap *minimap)
 {
@@ -4273,5 +3470,261 @@ void DrawMapMotherZone(void)
     packet[0] = *ot | 0x2000000;
     *ot = PACKET_ADDRESS(g_nextPacket);
     packet += 3;
+    g_nextPacket = packet;
+}
+
+/* 0x800FA1E4 */
+MapScreenRoom g_forbiddenIslandMapRooms[5] = {
+    /* 0 */ { 0, 0, 0, 0, 68, 227 },
+    /* 1 */ { 0, 0, 0, 0, 84, 189 },
+    /* 2 */ { 0, 0, 0, 0, 67, 158 },
+    /* 3 */ { 0, 0, 0, 0, 96, 99 },
+    /* 4 */ { 0, 0, 0, 0, 154, 66 },
+};
+
+/* Setting and restoring the draw offset keeps the sprite and marker positions local to the map. */
+/* 0x800F6568 */
+void DrawMapForbiddenIsland(void)
+{
+    int x;
+    int y;
+    int roomNumber;
+    MapScreenRoom *room;
+    DrawArea *drawArea;
+    uint32_t *ot;
+    uint32_t *packet;
+    ScreenRect clipRect;
+    struct {
+        uint16_t x, y;
+    } origin;
+    MapMenuData *map = (MapMenuData *)&g_mapScreenRuntimeState;
+
+    if (map->screen.initialized == 0) {
+        switch (g_gameplayState.location.bytes.stage) {
+            case 0x10:
+                map->screen.room = g_gameplayState.location.bytes.area;
+                break;
+            case 0x11:
+                map->screen.room = 2;
+                break;
+            default:
+                roomNumber = 4;
+                if (g_gameplayState.location.bytes.area == 0) {
+                    roomNumber = 3;
+                }
+                map->screen.room = roomNumber;
+                break;
+        }
+        map->screen.floorCount = 1;
+        map->screen.lastFloor = 0xff;
+        map->screen.scrollMaxY = 256;
+        map->screen.scrollMaxX = 256;
+        map->screen.floor = 0;
+        map->screen.scrollMinY = 0;
+        map->screen.scrollMinX = 0;
+        room = &g_forbiddenIslandMapRooms[map->screen.room];
+        x = room->mapX + (((g_player.position.components.x.parts.units + 0x8000) >> 9) - g_mapCellMinX);
+        y = room->mapY - (((g_player.position.components.z.parts.units + 0x8000) >> 9) - g_mapCellMinZ);
+        map->screen.scrollX = x;
+        map->screen.scrollY = y;
+        map->screen.initialized++;
+    } else {
+        room = &g_forbiddenIslandMapRooms[map->screen.room];
+        x = room->mapX + (((g_player.position.components.x.parts.units + 0x8000) >> 9) - g_mapCellMinX);
+        y = room->mapY - (((g_player.position.components.z.parts.units + 0x8000) >> 9) - g_mapCellMinZ);
+    }
+    if (map->runtime.selectedMarker != 0) {
+        map->screen.scrollX = map->runtime.selectedMarker[2];
+        map->screen.scrollY = map->runtime.selectedMarker[3];
+    }
+    ClampMapScroll();
+    map->screen.lastFloor = map->screen.floor;
+    ot = &g_currentDrawBuffer->orderingTable[2];
+    packet = g_nextPacket;
+    drawArea = &g_screenModeDrawAreas[g_screenMode][g_drawBufferIndex];
+    clipRect.x = map->screen.windowX;
+    clipRect.y = map->screen.windowY + drawArea->rectangle.y;
+    clipRect.w = map->screen.windowW;
+    clipRect.h = map->screen.windowH;
+    SetDrawArea((DR_AREA *)packet, &clipRect);
+    *packet = PACKET_TAG(packet + 3, 2);
+    packet += 3;
+    SetDrawMode((DR_MODE *)packet, 1, 1, 0x88, 0);
+    *packet = PACKET_TAG(packet + 3, 2);
+    packet += 3;
+    origin.x = -map->screen.scrollX + map->screen.windowX + (map->screen.windowW >> 1);
+    origin.y = -map->screen.scrollY + map->screen.windowY + (map->screen.windowH >> 1) + drawArea->rectangle.y;
+    SetDrawOffset((DR_OFFSET *)packet, &origin.x);
+    *packet = PACKET_TAG(packet + 3, 2);
+    packet += 3;
+    g_mapOriginX = 0;
+    g_mapOriginY = 0;
+    packet[1] = 0x64808080;
+    packet[2] = g_mapOriginWord;
+    packet[3] = 0x7fc00000;
+    packet[4] = 0x1000100;
+    *packet = PACKET_TAG(packet + 5, 4);
+    packet += 5;
+    if (g_gameplayState.storyProgress < 2) {
+        uint32_t *nextPacket = packet + 4;
+        packet[1] = 0x6000ffff;
+        g_mapSpriteX = 89;
+        g_mapSpriteY = 219;
+        packet[3] = 0x20002;
+        packet[2] = g_mapSpritePositionWord;
+        *packet = PACKET_TAG(nextPacket, 3);
+        packet = nextPacket;
+    } else {
+        packet = DrawMapIcon(packet, 91, 220, 6);
+    }
+    packet = DrawMapPlayerArrow(packet, (int16_t)x, (int16_t)y);
+    if (GetAutoNavState() == 1 && map->runtime.autoNavMarker != 0) {
+        packet = DrawAutoNavMarker(packet, map->runtime.autoNavMarker[2], map->runtime.autoNavMarker[3], 1);
+    }
+    if (map->runtime.selectedMarker != 0) {
+        packet = DrawAutoNavMarker(packet, map->runtime.selectedMarker[2], map->runtime.selectedMarker[3], 0);
+    }
+    SetDrawArea((DR_AREA *)packet, &drawArea->rectangle);
+    *packet = PACKET_TAG(packet + 3, 2);
+    packet += 3;
+    origin.x = drawArea->rectangle.x;
+    origin.y = drawArea->rectangle.y;
+    SetDrawOffset((DR_OFFSET *)packet, &origin.x);
+    *packet = *ot | 0x2000000;
+    *ot = PACKET_LINK(g_nextPacket);
+    packet += 3;
+    g_nextPacket = packet;
+}
+
+/* 0x800EF854 */
+uint32_t *AddMapSpriteList(uint32_t *packet, MapSpriteEntry *sprites)
+{
+    uint32_t *next;
+    while (sprites->x != MAP_SPRITES_END) {
+        /* Sprite positions are already in screen coordinates. */
+        packet[1] = 0x64808080;
+        packet[2] = (uint16_t)sprites->x | ((uint32_t)(uint16_t)sprites->y << 16);
+        packet[3] = sprites->uv | 0x7fc00000;
+        packet[4] = (sprites->size & 0xff) | ((sprites->size & 0xff00) << 8);
+        next = packet + 5;
+        *packet = PACKET_TAG(next, 4);
+        packet = next;
+        sprites++;
+    }
+    return packet;
+}
+
+/* 0x800EB530 */
+SulphurBottomRoomOffset g_sulphurBottomMapRooms[12] = {
+    { 0, 44, 0 },   { -28, 28, 1 }, { -28, 52, 1 }, { 28, 60, 1 }, { 0, 44, 0 },   { 16, -20, 0 },
+    { 10, -76, 0 }, { -28, 28, 1 }, { -28, 52, 1 }, { 28, 60, 1 }, { -12, 28, 0 }, { -77, -36, 1 },
+};
+
+/* 0x800EA388 */
+void DrawMapSulphurBottom(void)
+{
+    int y;
+    int x;
+    SulphurBottomRoomOffset *room;
+    ScreenRect *screenArea;
+    uint32_t *ot;
+    uint32_t *packet;
+    ScreenRect mapArea;
+    struct {
+        uint16_t x, y;
+    } origin;
+    MapScreen *mapScreen = &g_mapScreenState;
+    if (mapScreen->initialized == 0) {
+        switch (g_gameplayState.location.bytes.stage) {
+            case 0x3d:
+                mapScreen->room = g_gameplayState.location.bytes.area;
+                break;
+            case 0x3e:
+                mapScreen->room = g_gameplayState.location.bytes.area + 4;
+                break;
+            default:
+                mapScreen->room = g_gameplayState.location.bytes.area + 10;
+                break;
+        }
+        room = &g_sulphurBottomMapRooms[mapScreen->room];
+        mapScreen->floor = g_gameplayState.location.bytes.stage - 0x3d;
+        mapScreen->floorCount = 3;
+        mapScreen->lastFloor = 0xff;
+        mapScreen->roomNameStyle = 0x30;
+        mapScreen->scrollMinX = -96;
+        mapScreen->scrollMinY = -112;
+        mapScreen->scrollMaxX = 96;
+        mapScreen->scrollMaxY = 112;
+        if (room->flag != 0) {
+            x = room->x;
+            y = room->y;
+        } else {
+            x = (g_playerEntity.position.components.x.parts.units >> 5) + room->x;
+            y = room->y - (g_playerEntity.position.components.z.parts.units >> 5);
+        }
+        mapScreen->scrollX = x;
+        mapScreen->scrollY = y;
+        mapScreen->initialized++;
+    } else {
+        room = &g_sulphurBottomMapRooms[mapScreen->room];
+        if (room->flag != 0) {
+            x = room->x;
+            y = room->y;
+        } else {
+            x = (g_playerEntity.position.components.x.parts.units >> 5) + room->x;
+            y = room->y - (g_playerEntity.position.components.z.parts.units >> 5);
+        }
+    }
+    ClampMapScroll();
+    mapScreen->lastFloor = mapScreen->floor;
+    ot = &g_currentDrawBuffer->orderingTable[2];
+    packet = g_nextPacket;
+    screenArea = &g_screenModeDrawAreas[g_screenMode][g_drawBufferIndex].rectangle;
+    mapArea.x = mapScreen->windowX;
+    mapArea.y = mapScreen->windowY + screenArea->y;
+    mapArea.w = mapScreen->windowW;
+    mapArea.h = mapScreen->windowH;
+    SetDrawArea((DR_AREA *)packet, &mapArea);
+    packet[0] = PACKET_TAG(packet + 3, 2);
+    packet += 3;
+    SetDrawMode((DR_MODE *)packet, 1, 1, 0x9c, 0);
+    packet[0] = PACKET_TAG(packet + 3, 2);
+    packet += 3;
+    origin.x = -mapScreen->scrollX + mapScreen->windowX + (mapScreen->windowW >> 1);
+    origin.y = -mapScreen->scrollY + mapScreen->windowY + (mapScreen->windowH >> 1) + screenArea->y;
+    /* The GPU draw offset positions every map sprite. */
+    SetDrawOffset((DR_OFFSET *)packet, &origin.x);
+    packet[0] = PACKET_TAG(packet + 3, 2);
+    packet += 3;
+    ((MenuBackdropTile *)packet)->color = 0x60686038;
+    ((MenuBackdropTile *)packet)->xy = 0xff80ff80;
+    ((MenuBackdropTile *)packet)->wh = 0x1000100;
+    ((MenuBackdropTile *)packet)->tag = PACKET_TAG(packet + 4, 3);
+    packet = AddSulphurBottomMapSprites(packet + 4, g_sulphurBottomMapFloorSprites[mapScreen->floor], 0x808080);
+    if (mapScreen->floor == 2) {
+        PRIM_RGBC((POLY_FT4 *)packet) = 0x2c808080;
+        PRIM_XY((POLY_FT4 *)packet, 0) = 0xffedffec;
+        PRIM_XY((POLY_FT4 *)packet, 1) = 0xffed001c;
+        PRIM_XY((POLY_FT4 *)packet, 2) = 0x001dffec;
+        PRIM_XY((POLY_FT4 *)packet, 3) = 0x001d001c;
+        PRIM_UV((POLY_FT4 *)packet) = 0x7fc02020;
+        *(uint32_t *)&((POLY_FT4 *)packet)->u1 = 0x009c2050;
+        *(uint32_t *)&((POLY_FT4 *)packet)->u2 = 0x5020;
+        *(uint32_t *)&((POLY_FT4 *)packet)->u3 = 0x5050;
+        ((POLY_FT4 *)packet)->tag = PACKET_TAG(packet + 10, 9);
+        packet += 10;
+    }
+    if (mapScreen->floor == g_gameplayState.location.bytes.stage - 0x3d) {
+        packet = DrawMapPlayerArrow(packet, (int16_t)x, (int16_t)y);
+    }
+    SetDrawArea((DR_AREA *)packet, screenArea);
+    packet[0] = PACKET_TAG(packet + 3, 2);
+    packet += 3;
+    origin.x = screenArea->x;
+    origin.y = screenArea->y;
+    SetDrawOffset((DR_OFFSET *)packet, &origin.x);
+    packet[0] = *ot | 0x2000000;
+    packet += 3;
+    *ot = PACKET_ADDRESS(g_nextPacket);
     g_nextPacket = packet;
 }

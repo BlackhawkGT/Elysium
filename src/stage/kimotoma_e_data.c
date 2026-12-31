@@ -464,13 +464,12 @@ MapTileTextures g_kimotomaEMapTileTextures = {
 
 extern GroupSpawn g_kimotomaESpawnGroup0[];
 extern GroupSpawn g_kimotomaESpawnGroup1[];
-extern GroupSpawn g_kimotomaESpawnGroup2[];
 
 /* 0x800FD3E8 */
 GroupSpawn *g_kimotomaESpawnGroups[3] = {
     g_kimotomaESpawnGroup0,
     g_kimotomaESpawnGroup1,
-    g_kimotomaESpawnGroup2,
+    g_kimotomaESpawnGroup1 + 4,
 };
 
 extern StageAreaUpdate g_emptyTwoAreaUpdates[];
@@ -512,16 +511,13 @@ GroupSpawn g_kimotomaESpawnGroup0[7] = {
 };
 /* clang-format on */
 
+/* Group 1 spawns the whole list; group 2 starts at the fifth entry. */
 /* 0x800FD268 */
-GroupSpawn g_kimotomaESpawnGroup1[4] = {
+GroupSpawn g_kimotomaESpawnGroup1[16] = {
     { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_MODEL, 0x02, 0x01, 0, 0, 0, { 0, 0, 0, 0 }, 2176, 0, -3456, 0, 0 },
     { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_MODEL, 0x02, 0x01, 0, 0, 0, { 0, 0, 0, 0 }, 1920, 0, -3200, 65184, 0 },
     { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_MODEL, 0x02, 0x01, 0, 0, 0, { 0, 0, 0, 0 }, 1664, 0, -2816, 65280, 0 },
     { ENTITY_ACTIVE | ENTITY_VISIBLE, 0, SPAWN_MODEL, 0x02, 0x01, 0, 0, 0, { 0, 0, 0, 0 }, 1536, 0, -2432, 464, 0 },
-};
-
-/* 0x800FD2C8 */
-GroupSpawn g_kimotomaESpawnGroup2[12] = {
     { ENTITY_ACTIVE, 0, SPAWN_SMALL, 0x06, 0x0A, 0, 1, 0, { 0, 0, 0, 0 }, -2304, 0, -1792, 0, 16 },
     { ENTITY_ACTIVE, 0, SPAWN_SMALL, 0x06, 0x0A, 0, 1, 0, { 0, 0, 0, 0 }, -1280, 0, -1792, 0, 17 },
     { ENTITY_ACTIVE, 0, SPAWN_SMALL, 0x06, 0x0A, 0, 1, 0, { 0, 0, 0, 0 }, -2304, 0, 256, 0, 19 },

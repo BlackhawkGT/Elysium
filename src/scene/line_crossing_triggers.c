@@ -94,29 +94,11 @@ void ShowMessageOnCrossingZBack(SmallEntity *trigger)
         ShowMessageAndSetFlag(trigger);
 }
 
-/* 0x800F6624 */
-void MessageTrigger_ShowMessageWhenAllFlagsSet(SmallEntity *trigger)
-{
-    *(signed char *)&trigger->spawn.settings.spawnSetting4 = -1;
-    ShowMessageWhenFlagsMatch(trigger);
-}
-
 /* 0x800F6648 */
 void ShowMessageForEquippedWeapon(SmallEntity *trigger)
 {
     if (g_player.equippedSpecialWeapon == trigger->position.x)
         ShowMessageAndSetFlag(trigger);
-}
-
-/* 0x800ED900 */
-void StartDialogueAndSetFlag(SmallEntity *trigger)
-{
-    short flag;
-    BeginDialogueAtPosition(0, 0, 0, 0, trigger->spawn.values.spawnValue);
-    trigger->state = 2;
-    flag = trigger->extra.gameFlag;
-    if (flag != -1)
-        SetGameFlag(flag);
 }
 
 /* 0x800F5848 */
@@ -128,20 +110,4 @@ void BeginDialogueAndSetFlag(SmallEntity *trigger)
     flag = trigger->extra.gameFlag;
     if (flag != -1)
         SetGameFlag(flag);
-}
-
-extern SmallEntityFunc g_saulKadaRuinsFlameJetPairSaulKadaRuinsCStates[];
-
-/* 0x8010064C */
-void UpdateSaulKadaRuinsFlameJetPair_SaulKadaRuinsC(SmallEntity *self)
-{
-    g_saulKadaRuinsFlameJetPairSaulKadaRuinsCStates[self->state](self);
-}
-
-extern SmallEntityFunc g_saulKadaRuinsKeyMoverSaulKadaRuinsCStates[];
-
-/* 0x801007C4 */
-void UpdateSaulKadaRuinsKeyMover_SaulKadaRuinsC(SmallEntity *self)
-{
-    g_saulKadaRuinsKeyMoverSaulKadaRuinsCStates[self->state](self);
 }

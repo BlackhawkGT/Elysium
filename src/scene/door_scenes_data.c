@@ -1,9 +1,11 @@
 #include "door_scenes.h"
+#include "event_scene_8.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "scalar_types.h"
 #include "scene_camera_data.h"
 #include "scene_event_steps.h"
+#include "scene_functions.h"
 #include "scene_script.h"
 #include "state_tables.h"
 
@@ -53,20 +55,6 @@ PaddedShortVector g_relativeCameraViews[3] = {
     { 0, 2048, 768, 0 },
     { 160, 1760, 800, 0 },
     { 208, 2048, 800, 0 },
-};
-
-extern SceneWord g_eventScene14CameraScript0[];
-extern SceneWord g_eventScene14CameraScript1[];
-extern SceneWord g_eventScene14CameraScript2[];
-extern SceneWord g_eventScene14CameraScript3[];
-
-/* 0x800F0BDC in DAT/ST58T.BIN */
-/* 0x800F15F0 in DAT/ST0BT.BIN */
-SceneWord *g_eventScene14Timelines[4] = {
-    g_eventScene14CameraScript0,
-    g_eventScene14CameraScript1,
-    g_eventScene14CameraScript2,
-    g_eventScene14CameraScript3,
 };
 
 /* 0x80101388 in DAT/ST0FT.BIN */
@@ -176,3 +164,39 @@ EventSceneStepFunc g_doorScene0Steps[3] = {
 
 /* 0x800F4BCC in DAT/ST08T.BIN; 23 other stage files have a copy. */
 signed char g_eventSceneStartDirections[5] = { -1, 0, 1, 0, -1 };
+
+void StartDoorScene2(EventScene *scene);
+void FinishDoorScene2(EventScene *scene);
+void FinishEventAfterAreaChange(EventScene *scene);
+void StartDoorScene1(EventScene *scene);
+void FinishDoorScene1(EventScene *scene);
+void BeginAreaTransitionScene(EventScene *scene);
+void FinishDoorScene6(EventScene *scene);
+
+/* 0x800EFC3C in DAT/ST1AT.BIN (US 0x800EFF48) */
+EventSceneStepFunc g_doorScene2Steps[3] = {
+    StartDoorScene2,
+    RunEventSceneTimeline,
+    FinishDoorScene2,
+};
+
+/* 0x800F4B58 in DAT/ST08T.BIN */
+EventSceneStepFunc g_doorScene1Steps[] = {
+    StartDoorScene1,
+    RunEventSceneTimeline,
+    FinishDoorScene1,
+};
+
+/* 0x800FFE80 in DAT/ST1902T.BIN */
+EventSceneStepFunc g_eventScene8Steps[] = {
+    StartEventScene8,
+    AdvanceEventScene8,
+    FinishEventAfterAreaChange,
+};
+
+/* 0x801013EC in DAT/ST0FT.BIN */
+EventSceneStepFunc g_doorScene6Steps[] = {
+    BeginAreaTransitionScene,
+    RunEventSceneTimeline,
+    FinishDoorScene6,
+};

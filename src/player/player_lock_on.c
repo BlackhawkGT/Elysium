@@ -1,12 +1,14 @@
 #include "angles.h"
 #include "camera.h"
 #include "collision_shape.h"
+#include "collision_state.h"
 #include "dialogue_event.h"
 #include "entity.h"
 #include "flag_names.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
+#include "hit_sphere_pairs.h"
 #include "math_macros.h"
 #include "player_data.h"
 #include "player_functions.h"
@@ -14,9 +16,22 @@
 #include "player_struct.h"
 #include "player_targeting.h"
 #include "player_views.h"
+#include "player_weapon_aim_views.h"
 #include "scalar_types.h"
 #include "sound_names.h"
 #include "world_units.h"
+#include <INLINE_C.H>
+
+#define NEARBY_HIT_SPHERE_RANGE_SQUARED (3200 * 3200)
+/* The projected screen point and the spots this function keeps, in fast memory. */
+typedef struct HitScreenPoint {
+    int16_t x, y;
+} HitScreenPoint;
+#define screenPoint (*(HitScreenPoint *)FAST_MEMORY(0x1F800120))
+#define targetSpot (*(WeaponAimPoint *)FAST_MEMORY(0x1F800128))
+#define nearestOnScreenSpot (*(WeaponAimPoint *)FAST_MEMORY(0x1F800130))
+#define nearestInRangeSpot (*(WeaponAimPoint *)FAST_MEMORY(0x1F800138))
+#define mostCenteredSpot (*(WeaponAimPoint *)FAST_MEMORY(0x1F800140))
 
 /* 0x800CBFF8 */
 int TryTargetWithActionButton(Player *player, int whileHeld)
@@ -222,5 +237,231 @@ void TrackPlayerLockOnTarget(Player *player)
     }
     if (player->lockOnSoundTimer >= 0 && --player->lockOnSoundTimer < 0) {
         PlaySoundAtPlayer(SOUND_LOCK_ON);
+    }
+}
+
+/* 0x8004356C */
+void UpdateLockOnTargets(uint32_t sphereCount, uint32_t mask)
+{
+    Player *player = &g_player;
+    int targetCount;
+    int dangerNearby;
+    uint32_t nearestDistance;
+    uint32_t onScreenDistance;
+    uint32_t inRangeDistance;
+    uint32_t centerDistance;
+    int z;
+    HitSphere *nearestOnScreen;
+    HitSphere *nearestInRange;
+    uint32_t centeredIndex;
+    HitSphere *nearest;
+    int counted;
+    uint32_t previousIndex;
+    int playerX;
+    int playerZ;
+    HitSphere *sphere;
+    uint32_t distanceSquared;
+    uint32_t sphereFlags;
+    int danger;
+    uint32_t offCenterSquared;
+    int dx;
+    int dz;
+    int offsetX;
+    int offsetY;
+    HitRecord *hit;
+
+    playerX = player->position.components.x.parts.units;
+    playerZ = player->position.components.z.parts.units;
+    sphere = g_hitSpheres;
+    nearestDistance = 0xffffffff;
+    centerDistance = 0xffffffff;
+    inRangeDistance = 0xffffffff;
+    onScreenDistance = 0xffffffff;
+    centeredIndex = 0;
+    dangerNearby = 0;
+    nearest = 0;
+    nearestInRange = 0;
+    nearestOnScreen = 0;
+    gte_SetRotMatrix(&g_viewMatrix);
+    gte_SetTransMatrix(&g_viewMatrix);
+    previousIndex = player->previousLockOnIndex;
+    targetCount = 0;
+    if (player->lockOnTarget == 0) {
+        while (sphereCount-- > 0) {
+            danger = 0;
+            sphereFlags = sphere->id;
+            counted = 0;
+            if ((sphere->shape & HIT_CAPSULE) == 0) {
+                targetSpot = *(WeaponAimPoint *)sphere;
+            } else {
+                targetSpot.x = (sphere[0].x + sphere[1].x) >> 1;
+                targetSpot.y = (sphere[0].y + sphere[1].y) >> 1;
+                targetSpot.z = (sphere[0].z + sphere[1].z) >> 1;
+                sphere++;
+                sphereCount--;
+            }
+            if (g_hitClassCollisions[(mask >> 21) & (sphereFlags >> 21)] & 0x40) {
+                dx = targetSpot.x - playerX;
+                dz = targetSpot.z - playerZ;
+                dx *= dx;
+                dz *= dz;
+                distanceSquared = dx + dz;
+                if (distanceSquared < nearestDistance) {
+                    nearestDistance = distanceSquared;
+                    nearest = sphere;
+                }
+                if (distanceSquared < NEARBY_HIT_SPHERE_RANGE_SQUARED &&
+                    (sphere->attack & HIT_NO_DANGER_WARNING) == 0) {
+                    danger = 1;
+                }
+                if ((sphereFlags & HIT_NO_LOCK_ON) == 0) {
+                    if (distanceSquared < 13312 * 13312) {
+                        gte_ldv0(&targetSpot);
+                        gte_rtps();
+                        gte_stsxy(&screenPoint);
+                        gte_stflg(&z);
+                        if (z >= 0 && (uint16_t)screenPoint.x < 320) {
+                            if (distanceSquared < onScreenDistance) {
+                                targetCount++;
+                                counted = 1;
+                                if (previousIndex != sphereFlags >> 24) {
+                                    onScreenDistance = distanceSquared;
+                                    nearestOnScreen = sphere;
+                                    nearestOnScreenSpot = targetSpot;
+                                    player->lockOnSoundTimer = 8;
+                                }
+                            }
+                            offsetX = screenPoint.x - 160;
+                            offsetY = screenPoint.y - 60;
+                            offsetX *= offsetX;
+                            offsetY *= offsetY;
+                            offCenterSquared = offsetX + offsetY;
+                            if (offCenterSquared < centerDistance) {
+                                centerDistance = offCenterSquared;
+                                centeredIndex = sphereFlags >> 24;
+                                mostCenteredSpot = targetSpot;
+                            }
+                            danger = 0;
+                        }
+                        if (distanceSquared < NEARBY_HIT_SPHERE_RANGE_SQUARED && distanceSquared < inRangeDistance) {
+                            if (counted == 0)
+                                targetCount++;
+                            if (previousIndex != sphereFlags >> 24) {
+                                inRangeDistance = distanceSquared;
+                                nearestInRange = sphere;
+                                nearestInRangeSpot = targetSpot;
+                                player->lockOnSoundTimer = 8;
+                            }
+                        }
+                    }
+                } else {
+                    gte_ldv0(&targetSpot);
+                    gte_rtps();
+                    gte_stsxy(&screenPoint);
+                    gte_stflg(&z);
+                    if (z >= 0 && (uint16_t)screenPoint.x < 320)
+                        danger = 0;
+                }
+            }
+            dangerNearby |= danger;
+            sphere++;
+        }
+        if (targetCount < 2)
+            player->lastLockOnTarget = 0;
+    } else {
+        while (sphereCount-- > 0) {
+            danger = 0;
+            sphereFlags = sphere->id;
+            if ((sphere->shape & HIT_CAPSULE) == 0) {
+                targetSpot = *(WeaponAimPoint *)sphere;
+            } else {
+                targetSpot.x = (sphere[0].x + sphere[1].x) >> 1;
+                targetSpot.y = (sphere[0].y + sphere[1].y) >> 1;
+                targetSpot.z = (sphere[0].z + sphere[1].z) >> 1;
+                sphere++;
+                sphereCount--;
+            }
+            if (g_hitClassCollisions[(mask >> 21) & (sphereFlags >> 21)] & 0x40) {
+                dx = targetSpot.x - playerX;
+                dz = targetSpot.z - playerZ;
+                dx *= dx;
+                dz *= dz;
+                distanceSquared = dx + dz;
+                if (distanceSquared < nearestDistance) {
+                    nearestDistance = distanceSquared;
+                    nearest = sphere;
+                }
+                if (distanceSquared < NEARBY_HIT_SPHERE_RANGE_SQUARED &&
+                    (sphere->attack & HIT_NO_DANGER_WARNING) == 0) {
+                    danger = 1;
+                }
+                if ((sphereFlags & HIT_NO_LOCK_ON) == 0) {
+                    gte_ldv0(&targetSpot);
+                    gte_rtps();
+                    gte_stsxy(&screenPoint);
+                    if (sphereFlags >> 24 == player->lockOnIndex) {
+                        hit = (HitRecord *)((uintptr_t)HitRecordAt(sphere->id & 0x7ffff));
+                        hit->flags |= HIT_LOCKED_ON;
+                        if ((uint16_t)screenPoint.x < 320 && (uint16_t)screenPoint.y < 240 &&
+                            distanceSquared < onScreenDistance) {
+                            onScreenDistance = distanceSquared;
+                            nearestOnScreen = sphere;
+                            nearestOnScreenSpot = targetSpot;
+                        }
+                        if (distanceSquared < inRangeDistance) {
+                            inRangeDistance = distanceSquared;
+                            nearestInRange = sphere;
+                            nearestInRangeSpot = targetSpot;
+                        }
+                    }
+                    if ((uint16_t)screenPoint.x < 320 && (uint16_t)screenPoint.y < 240) {
+                        offsetX = screenPoint.x - 160;
+                        offsetY = screenPoint.y - 60;
+                        offsetX *= offsetX;
+                        offsetY *= offsetY;
+                        offCenterSquared = offsetX + offsetY;
+                        if (offCenterSquared < centerDistance) {
+                            centeredIndex = sphereFlags >> 24;
+                            centerDistance = offCenterSquared;
+                            mostCenteredSpot = targetSpot;
+                        }
+                        danger = 0;
+                    }
+                } else {
+                    gte_ldv0(&targetSpot);
+                    gte_rtps();
+                    gte_stsxy(&screenPoint);
+                    if ((uint16_t)screenPoint.x < 320 && (uint16_t)screenPoint.y < 240)
+                        danger = 0;
+                }
+            }
+            dangerNearby |= danger;
+            sphere++;
+        }
+    }
+    if (nearestOnScreen != 0) {
+        player->lockOnIndex = nearestOnScreen->id >> 24;
+        PLAYER_AIM_DATA(player)->targeting.lockOnAimPoint = nearestOnScreenSpot;
+    } else if (nearestInRange != 0) {
+        player->lockOnIndex = nearestInRange->id >> 24;
+        PLAYER_AIM_DATA(player)->targeting.lockOnAimPoint = nearestInRangeSpot;
+    } else {
+        player->lockOnTarget = 0;
+        *(uint32_t *)&player->lockOnIndex = 0;
+    }
+    if (player->lockOnTarget != 0) {
+        player->lastLockOnTarget = player->lockOnTarget;
+        *(uint16_t *)&player->previousLockOnIndex = *(uint16_t *)&player->lockOnIndex;
+    }
+    player->nearbyTargetIndex = centeredIndex;
+    PLAYER_AIM_DATA(player)->targeting.nearbyAimPoint = mostCenteredSpot;
+    if (nearest != 0) {
+        hit = (HitRecord *)((uintptr_t)HitRecordAt(nearest->id & 0x7ffff));
+        hit->flags |= HIT_NEAREST_TARGET;
+    }
+    if (dangerNearby == 0) {
+        g_dangerWarning = 0;
+    } else if (g_dangerWarning == 0) {
+        g_dangerWarning = 1;
     }
 }

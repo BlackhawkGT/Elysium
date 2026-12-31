@@ -1,4 +1,8 @@
+#include "collision_shape.h"
+#include "effect_functions.h"
+#include "game_functions.h"
 #include "scalar_types.h"
+#include "stage_prop_functions.h"
 #include "state_tables.h"
 #include "yosyonke_prop_drawing.h"
 
@@ -31,4 +35,30 @@ uint8_t g_yosyonkeCityPropBarEndFace[4] = {
     11,
     9,
     10,
+};
+
+void YosyonkeCityProps_Init(Model *self);
+void YosyonkeCityProps_RunVariant(Model *self);
+
+/* 0x800F2C34 */
+ModelFunc g_yosyonkeCityPropsStates[] = {
+    YosyonkeCityProps_Init,
+    YosyonkeCityProps_RunVariant,
+    RemoveModelState,
+};
+
+/* 0x800F2C04 */
+CollisionShape g_yosyonkeCityLiftablePropCollisionShape = { -24, 24, -24, 24, -24, 24 };
+
+/* 0x800F2C10 */
+CollisionCylinder g_yosyonkeCityLiftablePropExtraCollisionShapes[1] = {
+    { 0, 0, 0, 128, -256, -16 },
+};
+
+/* 0x800F2C1C */
+CollisionShape g_yosyonkeCityExaminablePropCollisionShape = { -16, 16, -16, 0, -16, 16 };
+
+/* 0x800F2C28 */
+CollisionCylinder g_yosyonkeCityExaminablePropExtraCollisionShapes[1] = {
+    { 0, 0, 0, 16, -64, 64 },
 };

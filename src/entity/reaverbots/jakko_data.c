@@ -3,7 +3,6 @@
 #include "golbesh_steps.h"
 #include "jakko_carried.h"
 #include "jakko_manda_ruins_states.h"
-#include "jakko_stage00.h"
 #include "jakko_states.h"
 #include "jakko_step_tables.h"
 #include "reaverbot_functions.h"
@@ -32,24 +31,6 @@ CollisionCylinder g_jakkoMandaRuinsExtraCollisionShapes[1] = {
 
 void Jakko_RunDefeatSequence(Actor *self);
 void Jakko_RunCarriedSteps(Actor *self);
-void Stage00Miniature_Init(Actor *self);
-void Stage00Miniature_AimAtPlayer(Actor *self);
-void Stage00Miniature_PlayAnimation(Actor *self);
-void Stage00Miniature_PlayRandomAnimations(Actor *self);
-void Stage00Miniature_ReactToHits(Actor *self);
-void Stage00Miniature_CycleFaceTexture(Actor *self);
-void Stage00Miniature_PickAnimationWithPad(Actor *self);
-
-/* 0x800EF6E0 */
-ActorFunc g_stage00MiniatureStates[] = {
-    Stage00Miniature_Init,
-    Stage00Miniature_AimAtPlayer,
-    Stage00Miniature_PlayAnimation,
-    Stage00Miniature_PlayRandomAnimations,
-    Stage00Miniature_ReactToHits,
-    Stage00Miniature_CycleFaceTexture,
-    Stage00Miniature_PickAnimationWithPad,
-};
 
 void Jakko_Init(Actor *self);
 void Jakko_Appear(Actor *self);

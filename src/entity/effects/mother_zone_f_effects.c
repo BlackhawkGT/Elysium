@@ -28,6 +28,8 @@
 #include <INLINE_C.H>
 #include "sera_black_hole_steps.h"
 
+extern UnitFunc g_seraBlackHoleStates[];
+
 /* 0x800F35EC */
 void SeraBlackHole_SpawnPeriodically(Unit *self)
 {
@@ -925,4 +927,10 @@ void MotherZoneFUnit_DrawSpinningRing(Unit *self)
 void SeraBlackHole_RunStep(Unit *self)
 {
     g_seraBlackHoleSteps[self->step](self);
+}
+
+/* 0x800F34F0 */
+void UpdateSeraBlackHole(Unit *self)
+{
+    g_seraBlackHoleStates[self->state](self);
 }

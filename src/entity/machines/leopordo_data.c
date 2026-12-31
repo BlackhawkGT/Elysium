@@ -66,3 +66,8 @@ uint8_t g_leopordoMoveTimings[16] = {
 uint8_t g_leopordoSightDelays[24] = {
     90, 120, 90, 60, 90, 120, 90, 60, 90, 60, 90, 120, 90, 30, 90, 120, 241, 22, 241, 21, 239, 22, 0, 0,
 };
+
+/* 0x800F9424 in DAT/ST2901T.BIN */
+uint8_t g_leopordoTurnDelays[16] = {
+    60, 45, 60, 75, 60, 45, 60, 75, 45, 60, 30, 60, 75, 60, 30, 60,
+};

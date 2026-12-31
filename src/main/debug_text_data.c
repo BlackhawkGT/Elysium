@@ -1,5 +1,4 @@
 #include "scalar_types.h"
-#include "state_tables.h"
 
 /* 0x80068244 */
 uint8_t g_debugTextColors[5] = { 0, 2, 3, 4, 5 };

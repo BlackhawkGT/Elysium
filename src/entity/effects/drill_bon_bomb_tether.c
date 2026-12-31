@@ -7,6 +7,9 @@
 #include "scalar_types.h"
 #include "units.h"
 #include <INLINE_C.H>
+#include "scene_objects.h"
+#include "effect_functions.h"
+#include "entity_allocators.h"
 
 extern uint16_t g_beamStripUVs[24];
 extern int16_t g_beamStripHeights[2];
@@ -111,4 +114,18 @@ extern UnitFunc g_drillBonBombTetherSaulKadaRuinsCStates[];
 void UpdateDrillBonBombTether_SaulKadaRuinsC(Unit *self)
 {
     g_drillBonBombTetherSaulKadaRuinsCStates[self->state](self);
+}
+
+/* 0x800FF558 */
+void SpawnDrillBonBombTether(SceneObject *spawner)
+{
+    Unit *unit;
+    DrillBonLaunchedArmData *settings = DRILL_BON_LAUNCHED_ARM_DATA(spawner);
+    unit = CreateStageUnit();
+    if (unit) {
+        unit->flags = 1;
+        unit->type = 0x15;
+        BEAM_UNIT_DATA(unit)->endpoints[0] = (EntityBody *)settings->sidePieces[0];
+        BEAM_UNIT_DATA(unit)->endpoints[1] = (EntityBody *)settings->sidePieces[1];
+    }
 }

@@ -21,6 +21,7 @@
 #include "main_disc.h"
 #include "main_state_words.h"
 #include "main_video_task.h"
+#include "map_piece.h"
 #include "menu_functions.h"
 #include "message_functions.h"
 #include "nino_zimmerman_scene.h"
@@ -253,4 +254,85 @@ void NinoEvent3A_HidePlayerAndChangeArea(EventScene *scene)
             transition->fadeOut = 0xff;
             break;
     }
+}
+
+/* 0x800FC4E0 */
+void NinoEvent3A_StepForwardAndChangeArea(EventScene *scene)
+{
+    Player *player = &g_player;
+    AreaTransition *transition = &g_areaTransition;
+    switch (scene->cuePhase) {
+        case 0:
+            RequestPlayerAnimation(0x82, 0, PLAYER_ANIMATION_RESTART);
+            scene->cuePhase++;
+        case 1:
+            MovePositionAtHeading(&player->position.coordinates, player->rotation.heading, 0, 0, -72);
+            if ((*(signed char *)&player->animationStatus & ANIMATION_FINISHED) != 0) {
+                RequestPlayerAnimation(0x83, 0, PLAYER_ANIMATION_RESTART);
+                scene->cuePhase++;
+            }
+            break;
+        case 2:
+            if (player->animationFrame < 10) {
+                MovePositionAtHeading(&player->position.coordinates, player->rotation.heading, 0, 0, -72);
+            }
+            if ((*(signed char *)&player->animationStatus & ANIMATION_FINISHED) != 0) {
+                scene->cuePhase++;
+            }
+            break;
+        case 3:
+            if (scene->cueTime == 295) {
+                RequestPlayerAnimation(0x84, 0, PLAYER_ANIMATION_RESTART);
+            }
+    }
+    if (scene->cueTime == 443) {
+        transition->state = -1;
+        transition->placement = 0;
+        transition->doorId = 0;
+        transition->doorParam = 0;
+        transition->stage = 0x18;
+        transition->area = 1;
+        transition->posX = 96;
+        transition->posY = -2816;
+        transition->posZ = 192;
+        transition->angle = 3072;
+        transition->fadeIn = 0xff;
+        transition->fadeOut = 0xff;
+        EVENT_RESET_CUE_PHASES(scene);
+    }
+}
+
+/* 0x800FC694 */
+void NinoEvent3A_RaisePlayerAndChangeArea(EventScene *scene)
+{
+    Player *player = &g_player;
+    AreaTransition *transition = &g_areaTransition;
+    if ((scene->cuePhase == 0) && (transition->state == 0)) {
+        SetMapPieceState(g_mapCells[g_mapCellCountX * (64 - g_mapCellMinZ) + (64 - g_mapCellMinX)].attribute, 1);
+        SetMapPieceState(g_mapCells[g_mapCellCountX * (64 - g_mapCellMinZ) + (63 - g_mapCellMinX)].attribute, 1);
+        SetMapPieceState(g_mapCells[g_mapCellCountX * (63 - g_mapCellMinZ) + (64 - g_mapCellMinX)].attribute, 1);
+        SetMapPieceState(g_mapCells[g_mapCellCountX * (63 - g_mapCellMinZ) + (63 - g_mapCellMinX)].attribute, 1);
+        scene->cuePhase = 1;
+    }
+    switch (scene->cueTime) {
+        case 199:
+            transition->state = -1;
+            transition->placement = 0;
+            transition->doorId = 0;
+            transition->doorParam = 0;
+            transition->stage = 0x18;
+            transition->area = 5;
+            transition->posX = 32;
+            transition->posY = -3424;
+            transition->posZ = 308;
+            transition->angle = 3072;
+            transition->fadeIn = 0xff;
+            transition->fadeOut = 0xff;
+            break;
+    }
+    player->position.components.y.value -= WORLD_UNITS(4);
+    if (player->position.components.y.value < WORLD_UNITS(-3424)) {
+        player->position.components.y.value = WORLD_UNITS(-3424);
+    }
+    RequestPlayerAnimation(0x85, 0, PLAYER_ANIMATION_RESTART);
 }

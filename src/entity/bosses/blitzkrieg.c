@@ -62,7 +62,6 @@
 #include "scene_data.h"
 #include "scene_entity_functions.h"
 #include "sera.h"
-#include "servbot_mole.h"
 #include "shop_menu.h"
 #include "sound_names.h"
 #include "stage_data.h"
@@ -1317,38 +1316,6 @@ uint32_t Blitzkrieg_TakeDamage(Actor *self)
         return 1;
     }
     return 0;
-}
-
-/* 0x800F5598 */
-void ServbotMole_ShakeAndTurnToPlayer(Actor *self)
-{
-    int d;
-    switch (self->phase) {
-        case 0:
-            self->turnSpeed = 48;
-            g_servbotMoleData->timer = 20;
-            self->subPhase = 0;
-            self->phase++;
-        case 1:
-            self->position.components.y.value = GetEntityFloorHeight(self) << 16;
-            if (++self->subPhase & 1)
-                self->position.components.y.value += 0x40000;
-            d = ABS(TurnEntityToward((struct EntityBody *)self, g_servbotMoleData->headingToPlayer, self->turnSpeed) <=
-                    self->turnSpeed);
-            if (g_servbotMoleData->timer != 0)
-                g_servbotMoleData->timer--;
-            if (d <= self->turnSpeed && g_servbotMoleData->timer == 0) {
-                self->position.components.y.value = GetEntityFloorHeight(self) << 16;
-                if (GetEntityFloorHeight((EntityBody *)&g_player) < 0) {
-                    self->step = 7;
-                } else {
-                    self->step = 6;
-                }
-                ENTITY_RESET_PHASE(self);
-            }
-            break;
-    }
-    SpawnAnimatedSpriteAtRandomGroundSpot(self);
 }
 
 /* ABS evaluates its argument twice, so the turn call runs twice. */

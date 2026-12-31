@@ -215,3 +215,9 @@ void RuminoaB_KeepDoorsUnlocked2(StageEventState *state)
 {
     ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
 }
+
+/* 0x800E7524 */
+void KeepDoorsUnlocked(StageEventState *state)
+{
+    ClearGameFlag(FLAG_ALL_DOORS_LOCKED);
+}

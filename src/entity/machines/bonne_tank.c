@@ -2,7 +2,6 @@
 #include "bola_calls.h"
 #include "bola_shared_fade.h"
 #include "bonne_tank_scene_steps.h"
-#include "bonne_tank_timing.h"
 #include "boss_functions.h"
 #include "character_functions.h"
 #include "collision_shape.h"
@@ -44,10 +43,6 @@
 #include "weapon_functions.h"
 #include "world_functions.h"
 #include "world_units.h"
-
-uint8_t g_leopordoTurnSpeeds[16] = {
-    16, 24, 16, 32, 16, 24, 16, 32, 16, 24, 16, 32, 16, 24, 16, 32,
-};
 
 CollisionShape g_bonneTankSceneCollisionShape = { -32, 32, -160, 0, -32, 32 };
 
@@ -207,44 +202,6 @@ void BonneTank_Init(Actor *self)
         }
     }
     ENTITY_START_STATE(self, 1);
-}
-
-/* 0x800ED900 */
-void Leopordo_TurnToPlayerAfterDelay(Actor *self)
-{
-    int result;
-    uint32_t headingToPlayer;
-    BonneTankData *data = BONNE_TANK_DATA(self);
-    switch (self->phase) {
-        case 0:
-            self->animation = 0;
-            data->moveFlags = data->moveFlags & 0x3e | 1;
-            self->velocity.z = 0;
-            data->actionFlags = 0;
-            data->turretMode = 0;
-            ENTITY_START_PHASE(self, 1);
-        case 1:
-            headingToPlayer = GetHeadingTo(&g_player.position.coordinates, &self->position.coordinates);
-            result = ShortestAngleDelta12(self->rotation.heading, headingToPlayer);
-            if (result + 768U >= 1536) {
-                if (--data->turnDelay == 0) {
-                    data->targetHeading = headingToPlayer;
-                    NEXT_RANDOM2();
-                    data->turnSpeed = g_leopordoTurnSpeeds[g_randomSeed & 0xf];
-                    ENTITY_START_PHASE(self, 2);
-                }
-            } else {
-                NEXT_RANDOM2();
-                data->turnDelay = g_leopordoTurnDelays[g_randomSeed & 0xf];
-            }
-            break;
-        case 2:
-            result = TurnAndMoveTowardHeading(self, 0, data->turnSpeed);
-            if (result != 0) {
-                ENTITY_START_PHASE(self, 1);
-            }
-            break;
-    }
 }
 
 /* 0x800F040C */

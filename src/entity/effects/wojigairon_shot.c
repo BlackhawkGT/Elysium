@@ -1,11 +1,11 @@
 #include "effect_functions.h"
 #include "entity.h"
+#include "entity_allocators.h"
 #include "entity_helpers.h"
 #include "entity_variant_dispatch.h"
 #include "entity_views.h"
 #include "fixed_point.h"
 #include "flag_names.h"
-#include "galgalfummi_bubble.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
@@ -20,21 +20,6 @@
 #include "wojigairon_shot_collision.h"
 #include "wojigairon_trail_work.h"
 #include "world_functions.h"
-
-/* The target is not used. */
-/* 0x800FDF84 */
-void TurnTowardStoredAngles(SceneObject *self, EntityPosition *target)
-{
-    GalgalfummiBubbleData *data = GALGALFUMMI_BUBBLE_DATA(self);
-    int16_t angle;
-    TurnEntityTowardNoSnap((EntityBody *)self, data->heading, 16);
-    angle = self->rotation.pitch;
-    if (data->pitch - (int)angle > 0) {
-        self->rotation.pitch = angle + 16;
-        return;
-    }
-    self->rotation.pitch = angle - 16;
-}
 
 extern SceneObjectFunc g_wojigaironShotFlyingStates[];
 
@@ -71,6 +56,34 @@ void WojigaironShot_InitFlying(SceneObject *self)
     data->hit.z = self->position.coordinates.z.parts.units;
     self->state++;
     PlaySoundAt(SOUND_FLAME_SPRAY, &self->position.coordinates);
+}
+
+/* 0x80100EE4 */
+CollisionShape g_wojigaironShotCollisionShape = { -64, 64, -64, 64, -64, 64 };
+
+/* 0x800F7F90 */
+void WojigaironShot_InitImpactTrail(SceneObject *self)
+{
+    WojigaironTrailWork *work = WOJIGAIRON_TRAIL_WORK(self);
+    signed char i;
+    self->collisionShape = &g_wojigaironShotCollisionShape;
+    work->initialTextureOffset = NEXT_RANDOM2() & 0x1f;
+    work->width = (NEXT_RANDOM2() & 0x1f) + 32;
+    i = 0;
+    work->textureOffset = 0;
+    self->acceleration.y = 192;
+    work->age = 0;
+    work->timeLeft = 60;
+    do {
+        work->points[i].position.x = self->position.coordinates.x.parts.units;
+        work->points[i].position.y = self->position.coordinates.y.parts.units;
+        work->points[i].position.z = self->position.coordinates.z.parts.units;
+        work->points[i].heading = (short)i << 9;
+        work->verticalSpeeds[i] = -768;
+        work->forwardSpeeds[i] = -768;
+        i++;
+    } while (i < 8);
+    self->state++;
 }
 
 /* 0x800F7E3C */
@@ -113,6 +126,26 @@ void WojigaironShot_DrawImpactTrailUntilDone(SceneObject *self)
         return;
     }
     self->state = 2;
+}
+
+/* 0x800F8500 */
+void WojigaironShot_SpawnImpactTrail(SceneObject *self)
+{
+    SceneObject *object = CreateStageObject();
+    if (object) {
+        object->flags = 1;
+        object->type = 0xf;
+        object->spawnFlags |= 2;
+        object->subtype = 0;
+        object->variant = 1;
+        object->statsRow = 0;
+        self->rotation.roll = 0;
+        object->rotation.pitch = 0;
+        object->rotation.heading = self->rotation.heading;
+        object->position.components.x.value = self->position.components.x.value;
+        object->position.components.y.value = self->position.components.y.value;
+        object->position.components.z.value = self->position.components.z.value;
+    }
 }
 
 extern SceneObjectFunc g_wojigaironShotVariants[];

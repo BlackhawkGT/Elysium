@@ -1,3 +1,4 @@
+#include "compact_scene_work.h"
 #include "dust_start_motion.h"
 #include "effect_sprite.h"
 #include "entity.h"
@@ -5,6 +6,7 @@
 #include "flag_names.h"
 #include "flutter_scene_effect_functions.h"
 #include "flutter_scene_effects.h"
+#include "frame_counter.h"
 #include "game_functions.h"
 #include "game_globals.h"
 #include "game_macros.h"
@@ -266,4 +268,42 @@ void FlutterSceneEffects_StartArcAndSpawn(Unit *self)
     data->framesLeft = g_arcAndSpawnKeyframes[self->variant][0].frames;
     self->extra.size = 128;
     self->state = 1;
+}
+
+/* 0x800ECC7C */
+void FlutterSceneEffects_StartTrail(Unit *self)
+{
+    FlutterSceneEffectData *data = FLUTTER_SCENE_EFFECT_DATA(self);
+    self->flags &= ~ENTITY_VISIBLE;
+    ZeroWordRange(data, &self->data.words[3]);
+    data->framesLeft = g_arcAndBounceKeyframes[self->variant * 16].frames;
+    ENTITY_START_STATE(self, 1);
+}
+
+/* 0x800ECCF0 */
+void LeaveFlutterSceneEffectsTrailEveryOtherFrame(Unit *self)
+{
+    Unit *trail;
+    unsigned variant;
+    ((SceneSpriteKeyframeWork *)&self->data)->size = self->spawn.values.spawnValue;
+    variant = self->variant;
+    AdvanceSceneKeyframe(self, g_arcAndBounceKeyframes + variant * 16, &g_arcAndBounceKeyframeSettings[variant]);
+    if (!(g_frameCounter & 1)) {
+        trail = CreateStageUnit();
+        if (trail) {
+            trail->flags = 1;
+            trail->type = 0x12;
+            trail->subtype = 1;
+            trail->variant = 3;
+            *(PositionSpot *)&trail->position = *(PositionSpot *)&self->position;
+        }
+    }
+    trail = CreateStageUnit();
+    if (trail) {
+        trail->flags = 1;
+        trail->type = 0x12;
+        trail->subtype = 1;
+        trail->variant = 4;
+        *(PositionSpot *)&trail->position = *(PositionSpot *)&self->position;
+    }
 }

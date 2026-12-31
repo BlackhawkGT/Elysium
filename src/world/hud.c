@@ -474,7 +474,7 @@ void ResetGauges(void)
     Gauge *gauge;
 
     /* The cleared range runs 0x29C bytes past the start of the gauges, into the data stored after them. */
-    ClearGaugesAndTheDataAfter();
+    ClearGauges();
     gauge = &g_gauges[0];
     gauge->flags = GAUGE_UPDATE | GAUGE_DRAW;
     gauge->kind = 0;

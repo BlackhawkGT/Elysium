@@ -15,7 +15,7 @@ extern EntitySpawn g_saulKadaRuinsDFightMessageTrigger[1];
 extern EntitySpawn g_saulKadaRuinsDWojigairon[1];
 extern EntitySpawn g_saulKadaRuinsDAfterFightMessageTrigger[1];
 extern uint16_t g_glydesBaseEnemiesLeft;
-extern int16_t g_glydesBaseCountdown;
+extern int32_t g_glydesBaseCountdown;
 extern uint16_t g_pitMammooFlags[3];
 extern int16_t g_pitMammooSpots[12];
 extern EntitySpawn g_flutterELivingRoomFires[13];

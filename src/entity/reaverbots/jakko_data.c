@@ -125,11 +125,15 @@ uint8_t g_jakkoModels[4] = {
 };
 
 /* 0x80107644 in DAT/ST12T.BIN */
-int16_t g_jakkoAttackRanges[4] = {
+int16_t g_jakkoAttackRanges[7] = {
     1024,
     512,
     256,
     0,
+    /* The PS1 reads these after the table (DAT/ST14T.BIN), so Jakkos that drop in only attack once they're hit */
+    -25952,
+    -32754,
+    -25548,
 };
 
 /* 0x8010767C in DAT/ST12T.BIN */

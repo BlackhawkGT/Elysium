@@ -5,8 +5,8 @@
 #ifndef __cplusplus
 /* Where a clear of an entity's data area really ends */
 void *DataAreaEnd(void *last);
-/* ResetGauges' clear, which on the PS1 runs on past the gauges */
-void ClearGaugesAndTheDataAfter(void);
+void ClearGauges(void);
+void ClearLastRace(void);
 uint16_t *MapPieceDamageAt(unsigned piece);
 uint8_t *GameFlagByteToTest(uint32_t byteNumber);
 struct AreaSignal;

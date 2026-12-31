@@ -6,6 +6,7 @@
 #include "collision_state.h"
 #include "entity.h"
 #include "entity_lifetime_functions.h"
+#include "entity_model_parts.h"
 #include "event_scene.h"
 #include "game_globals.h"
 #include "gameplay_state.h"
@@ -175,10 +176,8 @@ extern uint16_t g_mapPieceHitCount;
 extern uint16_t g_mapPieceDamage[64];
 extern uint16_t g_mapPieceGroupDamage[64];
 
-/* ResetGauges clears 672 bytes from the gauges on (US 0x800E0BD8), which on the PS1 reach the data after them, up to
-   the 36th group damage. The 4 bytes after the interaction state and the dialogue target, and the 12 after the hit
-   count, are never read. */
-void ClearGaugesAndTheDataAfter(void)
+/* Clears the gauges along with the HUD and the map damage like it does on the PS1 (US 0x800E0BD8) */
+void ClearGauges(void)
 {
     memset(g_gauges, 0, sizeof(g_gauges));
     memset(&g_hudState, 0, sizeof(g_hudState));
@@ -186,7 +185,16 @@ void ClearGaugesAndTheDataAfter(void)
     memset(g_mapPieceHitQueue, 0, sizeof(g_mapPieceHitQueue));
     g_mapPieceHitCount = 0;
     memset(g_mapPieceDamage, 0, sizeof(g_mapPieceDamage));
-    memset(g_mapPieceGroupDamage, 0, 36 * sizeof(g_mapPieceGroupDamage[0]));
+    memset(g_mapPieceGroupDamage, 0, 36 * sizeof(g_mapPieceGroupDamage[0])); /* the PS1 stops here too */
+}
+
+/* Clears the last race before it starts a new one like it does on the PS1 (US 0x800E72C0).
+   Causes corruption without it. */
+void ClearLastRace(void)
+{
+    memset(&g_stageSharedValues, 0, sizeof(g_stageSharedValues));
+    memset(&g_modelPartGroups[0], 0, sizeof(g_modelPartGroups[0]));
+    memset(&g_modelPartGroups[1], 0, sizeof(uint32_t));
 }
 
 /* Damage to map pieces after the first 64 lands on the PS1 in the group damages and then the auto-nav search's tables

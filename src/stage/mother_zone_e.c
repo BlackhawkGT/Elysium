@@ -91,7 +91,7 @@ void UpdateStage59To5B(void)
 
     switch (g_stageEventEntityTable.event.step) {
         case 0:
-            ZeroWordRange(&storage->clearWords[0], &storage->clearWords[60]);
+            ClearLastRace();
             storage->race.course = g_gameplayState.location.bytes.stage - 0x59;
             ResetSceneViewState();
             storage->race.speedDisplay = CreateSmallEntity();

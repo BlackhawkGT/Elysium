@@ -725,7 +725,7 @@ uint8_t g_glydesBaseAGlydeTankBurstTimes[8] = {
 };
 
 /* 0x801033E0 */
-int16_t g_glydesBaseCountdown = 0;
+int32_t g_glydesBaseCountdown = 0; /* 16 bits on the PS1, but the timer reads 32 */
 
 /* 0x801033E6 */
 uint16_t g_glydesBaseEnemiesLeft = 0;

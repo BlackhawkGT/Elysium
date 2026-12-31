@@ -459,8 +459,7 @@ void WarpPlayerToSpawnPoint(SmallEntity *race)
 
     switch (race->phase) {
         case 0:
-            /* The second argument is never passed. */
-            ((void (*)())StartScreenFade)(FADE_OUT_TO_BLACK);
+            StartScreenFade(FADE_OUT_TO_BLACK, 0);
             race->phase++;
             break;
         case 1:
@@ -476,7 +475,7 @@ void WarpPlayerToSpawnPoint(SmallEntity *race)
                 player->rotation.heading = g_raceCourseStarts[currentRace->course].heading;
                 player->status &= ~PLAYER_ON_ELECTRIC_FLOOR;
                 ResetMessageBox(1, 1);
-                ((void (*)())StartScreenFade)(FADE_IN_FROM_BLACK);
+                StartScreenFade(FADE_IN_FROM_BLACK, 0);
                 race->step = 0;
                 ENTITY_RESET_PHASE(race);
             }

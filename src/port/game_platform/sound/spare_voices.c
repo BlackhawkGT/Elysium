@@ -45,7 +45,7 @@ static struct {
     int distance;
     int reverb;
     int placed; /* it has a place in the world, which follows */
-    int place[3];
+    EntityPosition place;
 } s_spares[SPARE_VOICES];
 static unsigned s_update;
 static int s_updating;
@@ -277,9 +277,9 @@ static void set_up_spare(int spare, const AudioState *state, int channel, int pl
     s_spares[spare].sound = g_soundVoices[channel];
     s_spares[spare].reverb = (state->reverbOn >> channel) & 1;
     s_spares[spare].placed = placed;
-    s_spares[spare].place[0] = state->commandRecord.pair8.position.x;
-    s_spares[spare].place[1] = state->commandRecord.pair8.position.y;
-    s_spares[spare].place[2] = (int16_t)state->commandRecord.tail.fields.value;
+    s_spares[spare].place.x.value = state->commandRecord.pair8.position.x;
+    s_spares[spare].place.y.value = state->commandRecord.pair8.position.y;
+    s_spares[spare].place.z.value = (int16_t)state->commandRecord.tail.fields.value;
 }
 
 /* Ends the object's copies of the sound beside its channels until no more than `most` play */
@@ -404,12 +404,13 @@ int PlayOnSpareVoices(void *context, uint8_t *sound, int bank, int distance)
 
 /* Pans the voice by the sound's direction in the camera's view with equal power, the side following the sine as
    ProcessSequenceChannelData (0x8001F7E0) does */
-static void pan_from_camera(int voice, const SoundVoice *sound, const int *place)
+static void pan_from_camera(int voice, const SoundVoice *sound, const EntityPosition *place)
 {
+    const EntityPosition *camera = (const EntityPosition *)&g_cameraState.position;
     const int level = sound->leftLevel * g_audioState.effectsVolume / AUDIO_MAX_VOLUME;
-    const int toSound = GetHeadingTo(&g_cameraState.position.x, place);
+    const int toSound = GetHeadingTo(camera, place);
     /* Turned the way the game counts its listener's facing, from the target back to the camera */
-    const int ahead = GetHeadingTo(&g_cameraState.target.x, &g_cameraState.position.x);
+    const int ahead = GetHeadingTo((const EntityPosition *)&g_cameraState.target, camera);
     const double side = g_sinTable64[((toSound - ahead) & ANGLE_MASK) >> 6] / 4096.0;
     const double angle = (1 - side) * (3.14159265358979323846 / 4);
     SpuSetVoiceVolume(voice, (short)(level * cos(angle)), (short)(level * sin(angle)));
@@ -450,7 +451,7 @@ void EndSpareSoundUpdate(void)
         MixerReleaseSpareVoice(FIRST_SPARE_VOICE + i);
         ApplySoundVoiceParameters(&s_spares[i].sound, FIRST_SPARE_VOICE + i);
         if (s_spares[i].placed) {
-            pan_from_camera(FIRST_SPARE_VOICE + i, &s_spares[i].sound, s_spares[i].place);
+            pan_from_camera(FIRST_SPARE_VOICE + i, &s_spares[i].sound, &s_spares[i].place);
         }
         /* Another object starts the same sound in this update */
         for (j = 0; j < count && (s_spares[started[j]].sound.sample != s_spares[i].sound.sample ||

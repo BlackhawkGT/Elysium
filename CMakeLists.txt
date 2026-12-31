@@ -321,8 +321,6 @@ elysium_warnings(elysium_ui)
 # Letters are made as the game first draws them, so this is optimized in Debug builds too
 set_target_properties(elysium_ui PROPERTIES MSVC_RUNTIME_CHECKS "")
 target_compile_options(elysium_ui PRIVATE $<$<CONFIG:Debug>:$<IF:$<CXX_COMPILER_ID:MSVC>,/O2;/Ob2,-O2>>)
-# Warnings from stb_truetype's own code are turned off
-set_source_files_properties(src/port/ui/font.cpp PROPERTIES COMPILE_OPTIONS "$<IF:$<CXX_COMPILER_ID:MSVC>,/wd4244;/wd4245;/wd4456;/wd4701;/wd4189,-Wno-unused-function>")
 
 # The PS1's math as a game's code gets it from the BIOS, the PS1's libraries and the geometry chip. The libraries are
 # the PS1 decomp's C for them, which reads the game's headers; the BIOS and the chip are worked out natively.

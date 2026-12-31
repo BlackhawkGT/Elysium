@@ -46,8 +46,7 @@ void ResetPlayerAndGaugesForStages59To5B(SmallEntity *self)
 /* 0x800E9754 */
 void StartAreaTransitionWithFade(uint8_t stage, uint8_t area, const AreaDoorSpot *position)
 {
-    /* The second argument is never passed. */
-    ((void (*)())StartScreenFade)(FADE_OUT_TO_BLACK);
+    StartScreenFade(FADE_OUT_TO_BLACK, 0);
     g_areaTransition.state = 2;
     g_areaTransition.placement = 0;
     g_areaTransition.doorId = 0;

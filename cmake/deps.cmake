@@ -4,7 +4,7 @@ set(FETCHCONTENT_QUIET OFF)
 
 FetchContent_Declare(VulkanHeaders
     GIT_REPOSITORY https://github.com/KhronosGroup/Vulkan-Headers.git
-    GIT_TAG v1.4.363
+    GIT_TAG v1.4.372
     GIT_SHALLOW TRUE)
 FetchContent_Declare(volk
     GIT_REPOSITORY https://github.com/zeux/volk.git
@@ -12,26 +12,25 @@ FetchContent_Declare(volk
     GIT_SHALLOW TRUE)
 FetchContent_Declare(vk_bootstrap
     GIT_REPOSITORY https://github.com/charles-lunarg/vk-bootstrap.git
-    GIT_TAG v1.4.363
+    GIT_TAG v1.4.372
     GIT_SHALLOW TRUE)
 FetchContent_Declare(VulkanMemoryAllocator
     GIT_REPOSITORY https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator.git
-    GIT_TAG v3.4.0
+    GIT_TAG v3.5.0
     GIT_SHALLOW TRUE)
 FetchContent_Declare(SDL3
     GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
-    GIT_TAG release-3.4.16
+    GIT_TAG release-3.4.22
     GIT_SHALLOW TRUE)
-# glslang 16.6.0 (BSD, MIT and Apache 2.0) compiles the shaders from GLSL to SPIR-V when the game starts
+# glslang 16.7.0 (BSD, MIT and Apache 2.0) compiles the shaders from GLSL to SPIR-V when the game starts
 FetchContent_Declare(glslang
     GIT_REPOSITORY https://github.com/KhronosGroup/glslang.git
-    GIT_TAG 16.6.0
+    GIT_TAG 16.7.0
     GIT_SHALLOW TRUE)
-# stb_truetype v1.26 (public domain or MIT): turns a font file into letter images for the menus. One file, taken
-# from a fixed commit of nothings/stb.
+# stb_truetype 1.28 (public domain or MIT) turns a font file into letter images for the menus.
 FetchContent_Declare(stb_truetype
-    URL https://raw.githubusercontent.com/nothings/stb/2c980bb59875b0d32144a71867fbdebb2f77cd20/stb_truetype.h
-    URL_HASH SHA256=ecd30b05e0dd4fea3a13c26810dd9e1992dc379049482c393d5a19e6b5090aab
+    URL https://raw.githubusercontent.com/nothings/stb/9f755b604db3492df2cbeb39bf84b81e3e3932e3/stb_truetype.h
+    URL_HASH SHA256=428cfe93520f2aed5e413a220b0db5bba5b17e2ebe5a64e4a8efa9eeeb67ec5f
     DOWNLOAD_NO_EXTRACT TRUE
     DOWNLOAD_DIR ${FETCHCONTENT_BASE_DIR}/stb_truetype-src)
 # The Inter font 4.1 (SIL Open Font License 1.1) for the menus; the program uses extras/ttf/Inter-SemiBold.ttf
